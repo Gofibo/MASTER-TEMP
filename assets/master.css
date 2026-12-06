@@ -1,16 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+@import url('fonts.css');
 @import url('design-tokens.css');
 
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:var(--cnv-font);color:var(--cnv-ink)}
 body{background:var(--cnv-bg-soft)}
 .topbar{height:76px;padding:0 clamp(20px,4.5vw,64px);background:var(--cnv-bg);border-bottom:1px solid var(--cnv-line);display:flex;align-items:center;justify-content:space-between;position:relative;z-index:4}
+.topbar:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--cnv-gradient);opacity:.85}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--cnv-ink)}
-.brand-mark{width:38px;height:38px;position:relative;display:grid;place-items:center;border-radius:12px;background:var(--cnv-brand);transform:rotate(-5deg)}
-.brand-mark span{position:absolute;width:16px;height:3px;border-radius:5px;background:#fff;transform:rotate(-45deg)}
-.brand-mark span:nth-child(1){margin-top:-8px;margin-left:-5px;width:9px}
-.brand-mark span:nth-child(2){width:19px}
-.brand-mark span:nth-child(3){margin-top:8px;margin-left:5px;width:9px}
+.brand-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--cnv-gradient);box-shadow:0 6px 16px rgba(232,54,93,.2);transform:rotate(-5deg)}
+.brand-mark img{width:24px;height:24px;object-fit:contain;filter:brightness(0) invert(1)}
 .brand-wordmark b{display:block;font-size:15px;line-height:1.2;font-weight:800;letter-spacing:.025em}
 .brand-wordmark b span{color:var(--cnv-brand)}
 .brand-wordmark small{display:block;margin-top:4px;color:var(--cnv-faint);font-size:8px;font-weight:600;letter-spacing:.14em}
@@ -35,7 +33,7 @@ body{background:var(--cnv-bg-soft)}
 .nav-item:hover .nav-arrow,.nav-item.active .nav-arrow{opacity:1}
 .nav-item:hover .nav-arrow{transform:translate(2px,-2px)}
 .side-bottom{margin-top:auto;padding:20px 13px 0;border-top:1px solid var(--cnv-line)}
-.ornament{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--cnv-brand-ring);border-radius:50%;color:var(--cnv-brand)}
+.ornament{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--cnv-gradient);color:#fff;box-shadow:0 6px 14px rgba(84,88,232,.18)}
 .ornament svg{width:19px;height:19px;fill:currentColor}
 .side-bottom p{margin:13px 0 10px;color:var(--cnv-muted);font-size:13px;line-height:1.65}
 .side-bottom strong{color:var(--cnv-ink);font-weight:700}

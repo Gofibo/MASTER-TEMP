@@ -1,1 +1,2 @@
-.hero{padding-top:24px}.hero-card{background:radial-gradient(circle at 90% 20%,#245384 0,#102c4a 44%,#071a33 100%)}
+.hero{padding-top:24px}.hero-card{background:var(--cnv-gradient);box-shadow:0 18px 42px rgba(84,88,232,.18)}.hero-card:after{border-color:rgba(255,255,255,.28);box-shadow:0 0 0 25px rgba(255,255,255,.08),0 0 0 50px rgba(255,255,255,.04)}
+.title-gradient{background:var(--cnv-gradient);-webkit-background-clip:text;background-clip:text;color:transparent}

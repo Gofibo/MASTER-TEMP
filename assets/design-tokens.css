@@ -26,6 +26,8 @@
   --cnv-zalo:#0068ff;
   --cnv-yellow:#ffc700;
   --cnv-coral:#f1416c;
+  --cnv-gradient:linear-gradient(112deg,#e8365d 0%,#ff6a88 46%,#5458e8 100%);
+  --cnv-gradient-soft:linear-gradient(130deg,#fff0f4 0%,#eef0ff 100%);
   --cnv-font:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
   --cnv-font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   --cnv-text-xs:10px;
