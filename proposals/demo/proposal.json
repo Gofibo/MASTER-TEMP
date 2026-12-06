@@ -6,7 +6,8 @@
   "customer": {
     "name": "Tiệm Mộc (thương hiệu mô phỏng)",
     "shortName": "Tiệm Mộc",
-    "logo": ""
+    "logo": "assets/coca-cola-logo.png",
+    "logoAlt": "Logo Coca-Cola dùng làm hình minh họa trong demo proposal Tiệm Mộc"
   },
   "consultant": {
     "name": "Tư vấn CNV (mô phỏng)",

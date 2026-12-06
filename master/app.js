@@ -25,11 +25,11 @@
   document.getElementById('consultant-zalo').textContent = `Zalo — ${config.consultant?.zalo || '094.3452.098'}`;
 
   const customerBrand = document.getElementById('customer-brand');
-  customerBrand.setAttribute('aria-label', config.customer?.name ? `Thương hiệu khách hàng: ${config.customer.name}` : 'Logo khách hàng');
+  customerBrand.setAttribute('aria-label', config.customer?.logoAlt || (config.customer?.name ? `Thương hiệu khách hàng: ${config.customer.name}` : 'Logo khách hàng'));
   if (config.customer?.logo) {
     const image = document.createElement('img');
     image.src = config.customer.logo;
-    image.alt = config.customer.name ? `Logo ${config.customer.name}` : 'Logo khách hàng';
+    image.alt = config.customer.logoAlt || (config.customer.name ? `Logo ${config.customer.name}` : 'Logo khách hàng');
     customerBrand.append(image);
   } else {
     const placeholder = document.createElement('span');
