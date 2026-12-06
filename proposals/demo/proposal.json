@@ -15,12 +15,23 @@
   },
   "loyaltyPrograms": [
     {
+      "id": "points-earn",
+      "name": "Tích điểm (mô phỏng)",
+      "flows": [
+        {
+          "id": "LOY-002",
+          "version": "1.0.0",
+          "metadata": "../../library/loyalty-flows/LOY-002-earn-points/metadata.json"
+        }
+      ]
+    },
+    {
       "id": "points-reward",
       "name": "Đổi điểm lấy quà (mô phỏng)",
       "flows": [
         {
           "id": "LOY-001",
-          "version": "1.0.0",
+          "version": "1.0.1",
           "metadata": "../../library/loyalty-flows/LOY-001-point-redemption/metadata.json"
         }
       ]

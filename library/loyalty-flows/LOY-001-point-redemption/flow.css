@@ -214,16 +214,25 @@
 .loy-redemption .lr-caption { max-width: 36ch; margin-top: 4px; font-size: 13px; }
 .loy-redemption .lr-rule { padding: 16px; border-radius: 12px; background: var(--lr-violet); }
 .loy-redemption .lr-rule p { margin-top: 4px; }
+.loy-redemption .lr-scroll-hint { display: none; }
 
 /* The iframe viewport is the gallery column (or the shared viewer). */
 @media (max-width: 767px) {
   .loy-redemption { padding: 16px; }
   .loy-redemption h1 { font-size: 20px; }
   .loy-redemption h2 { font-size: 16px; }
-  .loy-redemption .lr-steps { grid-template-columns: minmax(0, 1fr); gap: 48px; padding: 16px; }
+  .loy-redemption .lr-steps {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
+  }
+  .loy-redemption .lr-scroll-hint { display: block; margin-bottom: -12px; color: var(--cnv-muted,#64748b); font-size: 12px; }
+  .loy-redemption .lr-steps > li { flex: 0 0 min(72vw, 210px); scroll-snap-align: start; }
   .loy-redemption .lr-steps > li:not(:last-child)::after {
-    top: calc(100% + 18px);
-    left: calc(50% - 11px);
-    transform: rotate(90deg);
+    left: calc(100% + 1px);
   }
 }

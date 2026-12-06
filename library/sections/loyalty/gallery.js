@@ -82,12 +82,15 @@
     const {selection, card, label} = record;
     try {
       const metaURL = localURL(selection.metadata,record.base);
+      metaURL.searchParams.set('v',selection.version);
       const meta = await json(metaURL);
       if (meta.id !== selection.id || meta.version !== selection.version || !meta.html || !meta.name) throw Error('Sai thông tin phiên bản.');
       label.textContent = typeLabels[meta.type] || meta.type;
       const frame = document.createElement('iframe');
       frame.title = meta.name;
-      frame.src = localURL(meta.html, metaURL).href;
+      const flowURL = localURL(meta.html, metaURL);
+      flowURL.searchParams.set('v',meta.version);
+      frame.src = flowURL.href;
       const control = button('Xem toàn màn hình','expand','pill-brand');
       control.setAttribute('aria-label','Xem toàn màn hình · '+meta.name);
       control.disabled = true;

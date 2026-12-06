@@ -1,16 +1,23 @@
 {
   "heading": "Từ điểm thưởng đến quà tặng",
-  "description": "Hội viên Tiệm Mộc tích điểm, đổi một ly trà và theo dõi phiếu quà trong các bước mô phỏng.",
+  "description": "Khám phá cách hội viên tích điểm và đổi quà qua hai hành trình minh họa.",
   "introTitle": "Hành trình hội viên",
   "introText": "Thử đổi điểm trên một hồ sơ minh họa. Không có giao dịch hoặc kết nối thật.",
   "steps": ["Ghi nhận lượt ghé", "Cộng điểm", "Đổi quà", "Dùng phiếu"],
   "programs": [
+    { "id": "earn", "name": "Tích điểm", "icon": "points" },
     { "id": "redeem", "name": "Đổi điểm lấy quà", "icon": "gift" }
   ],
   "flows": [
     {
-      "id": "LOY-001",
+      "id": "LOY-002",
       "version": "1.0.0",
+      "metadata": "../../library/loyalty-flows/LOY-002-earn-points/metadata.json",
+      "programs": ["earn"]
+    },
+    {
+      "id": "LOY-001",
+      "version": "1.0.1",
       "metadata": "../../library/loyalty-flows/LOY-001-point-redemption/metadata.json",
       "programs": ["redeem"]
     }

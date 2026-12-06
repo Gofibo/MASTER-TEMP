@@ -1,7 +1,7 @@
 {
   "id": "LOY-001",
   "name": "Đổi điểm lấy một ly trà",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "Mobile Journey",
   "status": "draft",
   "scope": "shared",

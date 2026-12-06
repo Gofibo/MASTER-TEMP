@@ -1,0 +1,20 @@
+{
+  "id": "LOY-002",
+  "name": "Tích điểm sau lượt mua",
+  "version": "1.0.0",
+  "type": "Mobile Journey",
+  "status": "draft",
+  "scope": "shared",
+  "language": "vi",
+  "simulation": true,
+  "description": "Minh họa cách hội viên ghi nhận lượt mua và nhận điểm vào ví. Số tiền, điểm và chính sách trong các màn hình đều là dữ liệu giả lập.",
+  "programs": ["Tích điểm"],
+  "tags": ["tích điểm", "ghi nhận lượt mua", "ví điểm"],
+  "html": "flow.html",
+  "assets": ["flow.css"],
+  "dependencies": {
+    "sharedStyles": ["../../../master/tokens.css"],
+    "scripts": []
+  },
+  "previewAlt": "Ba màn hình mô phỏng: nhập thông tin lượt mua, xem điểm dự kiến và nhận điểm vào ví."
+}
