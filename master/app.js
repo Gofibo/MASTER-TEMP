@@ -38,13 +38,6 @@
     placeholder.textContent = config.customer?.shortName || config.customer?.name || 'Logo khách hàng';
     customerBrand.append(placeholder);
   }
-  if (config.simulation) {
-    const badge = document.createElement('span');
-    badge.className = 'demo-badge';
-    badge.textContent = 'DEMO';
-    customerBrand.append(badge);
-  }
-
   function showNotice(message) {
     clearTimeout(noticeTimer);
     notice.textContent = message;

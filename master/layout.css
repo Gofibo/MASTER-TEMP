@@ -22,9 +22,8 @@ button { font: inherit; cursor: pointer; }
 .pdf-button:hover { color: var(--cnv-white); background: var(--cnv-primary-dark); border-color: var(--cnv-primary-dark); }
 .pdf-button svg, .menu-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .header-divider { width: 1px; height: 28px; background: var(--cnv-border); }
-.customer-brand { display: flex; align-items: center; justify-content: center; max-width: 120px; max-height: 40px; min-width: 80px; overflow: hidden; }
+.customer-brand { display: flex; align-items: center; justify-content: center; max-width: 144px; max-height: 40px; min-width: 120px; padding-inline: 8px; }
 .customer-brand img { display: block; width: auto; height: auto; max-width: 120px; max-height: 40px; object-fit: contain; }
-.customer-brand:has(.demo-badge) img { max-width: 84px; }
 .customer-brand__placeholder { color: var(--cnv-muted); font-size: 11px; line-height: 1.2; text-align: center; }
 .customer-brand__name { color: var(--cnv-heading); font-size: 12px; line-height: 1.2; font-weight: 700; text-align: right; }
 .demo-badge { margin-left: 5px; padding: 3px 6px; color: var(--cnv-primary-dark); background: var(--cnv-soft-pink); border-radius: 999px; font-size: 9px; line-height: 1; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
@@ -55,7 +54,6 @@ button { font: inherit; cursor: pointer; }
   .header-actions { gap: 8px; }
   .customer-brand { max-width: 80px; max-height: 32px; min-width: 0; }
   .customer-brand img { max-width: 80px; max-height: 32px; }
-  .customer-brand:has(.demo-badge) img { max-width: 44px; }
   .customer-brand__placeholder { font-size: 9px; }
   .pdf-button--compact, .menu-button { display: inline-flex; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; }
   .menu-button { align-items: center; justify-content: center; border: 0; border-radius: 8px; color: var(--cnv-heading); background: transparent; }
