@@ -28,7 +28,7 @@
   customerBrand.setAttribute('aria-label', config.customer?.logoAlt || (config.customer?.name ? `Thương hiệu khách hàng: ${config.customer.name}` : 'Logo khách hàng'));
   if (config.customer?.logo) {
     const image = document.createElement('img');
-    image.src = config.customer.logo;
+    image.src = new URL(config.customer.logo, window.CNV_PROPOSAL_URL || location.href).href;
     image.alt = config.customer.logoAlt || (config.customer.name ? `Logo ${config.customer.name}` : 'Logo khách hàng');
     customerBrand.append(image);
   } else {
