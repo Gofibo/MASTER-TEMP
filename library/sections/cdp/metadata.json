@@ -1,0 +1,20 @@
+{
+  "id": "cdp",
+  "name": "Nền tảng quản trị CDP",
+  "version": "1.0.0",
+  "status": "draft",
+  "language": "vi",
+  "simulation": true,
+  "description": "Mô phỏng hồ sơ thành viên, nguồn dữ liệu và điều kiện đối chiếu giao dịch.",
+  "src": "index.html",
+  "printSrc": "index.html",
+  "assets": [
+    "cdp.css"
+  ],
+  "dependencies": {
+    "sharedStyles": [
+      "../../../master/tokens.css"
+    ]
+  },
+  "guideline": "../../../docs/SECTION_05_CDP.md"
+}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tổng quan đề xuất · Tiệm Mộc</title>
+  <link rel="stylesheet" href="../../../master/tokens.css">
+  <style>
+    body:has(> .overview) { margin:0; }
+    .overview { color:var(--cnv-heading); line-height:1.6; }
+    .overview *, .overview *::before { box-sizing:border-box; }
+    .overview :is(h1,h2,h3,p,figure) { margin:0; }
+    .overview .inner { max-width:var(--cnv-max-width); margin:auto; padding-inline:var(--cnv-page-padding); }
+    .overview .hero { position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(135deg,var(--cnv-soft-pink),var(--cnv-white) 50%,#f3efff); }
+    .overview .hero::before { content:""; position:absolute; inset:0 0 0 46%; z-index:-1; background:repeating-radial-gradient(circle at 60% 50%,transparent 0 40px,#ad7ba323 41px 42px),radial-gradient(ellipse at center,#cfbdfe45,transparent 66%); mask-image:linear-gradient(to right,transparent,#000 20%); }
+    .overview .hero .inner { display:grid; grid-template-columns:minmax(0,55fr) minmax(0,45fr); align-items:center; padding-block:52px; }
+    .overview .lead { max-width:740px; }
+    .overview .eyebrow { font-size:12px; font-weight:700; letter-spacing:.14em; color:var(--cnv-primary-dark); }
+    .overview .customer { margin:8px 0 24px; font-size:22px; font-weight:700; }
+    .overview h1 { font-size:64px; font-weight:800; line-height:1.12; letter-spacing:-.055em; text-wrap:balance; }
+    .overview h1 em { color:var(--cnv-primary-dark); font-style:normal; }
+    .overview .summary { margin-block:20px 28px; max-width:57ch; color:var(--cnv-body); }
+    .overview .cta { display:inline-flex; align-items:center; gap:16px; min-height:48px; padding:10px 24px; border-radius:999px; font-size:15px; font-weight:700; color:white; background:var(--cnv-primary-dark); text-decoration:none; }
+    .overview .cta:focus-visible { outline:3px solid var(--cnv-secondary); outline-offset:4px; }
+    .overview .cta:hover { background:#ad1741; }
+    .overview .cta[hidden] { display:none; }
+    .overview .mockup { display:flex; justify-content:center; padding:8px; }
+    .overview .mockup img { width:min(63%,235px); height:auto; object-fit:contain; transform:rotate(5deg); filter:drop-shadow(12px 18px 15px #34294830); }
+    .overview .scope { padding-block:56px 72px; }
+    .overview .scope h2 { font-size:32px; line-height:1.25; letter-spacing:-.04em; }
+    .overview .topics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); gap:24px; margin-top:28px; }
+    .overview .topic { border-top:2px solid var(--cnv-border); padding-top:16px; }
+    .overview .topic h3 { font-size:20px; margin-bottom:6px; }
+    .overview .topic p { color:var(--cnv-body); }
+    @media(max-width:1199px) { .overview h1 { font-size:48px; } }
+    @media(max-width:767px) {
+      .overview .hero .inner { grid-template-columns:minmax(0,1fr); gap:32px; padding-block:44px; }
+      .overview .hero::before { inset:49% 0 0; }
+      .overview h1 { font-size:36px; }
+      .overview .mockup img { width:min(50%,188px); }
+      .overview .scope { padding-block:36px; }
+      .overview .scope h2 { font-size:28px; }
+    }
+    @media print {
+      .overview .hero { background:white; }
+      .overview .hero::before,.overview .cta { display:none; }
+      .overview .inner { padding-inline:0; }
+      .overview .hero .inner { grid-template-columns:2fr 1fr; gap:8mm; padding-block:4mm; }
+      .overview h1 { font-size:25pt; }
+      .overview .mockup img { width:30mm; transform:none; filter:none; }
+      .overview .scope { padding-block:4mm; }
+      .overview .topics { display:block; margin-top:3mm; }
+      .overview .topic { padding:3mm 0; break-inside:avoid; }
+    }
+  </style>
+</head>
+<body><main class="overview">
+  <section class="hero"><div class="inner">
+    <div class="lead">
+      <p class="eyebrow">ĐỀ XUẤT GIẢI PHÁP DÀNH CHO</p>
+      <p class="customer">Tiệm Mộc <small>· Thương hiệu mô phỏng</small></p>
+      <h1>Thẻ thành viên trên <em>Zalo Mini App</em></h1>
+      <p class="summary">Khách ghé tiệm có thể mở thẻ, tích điểm và đổi một tách trà ngay trong Zalo. Đề xuất minh họa từng bước của hành trình đó bằng dữ liệu thử.</p>
+      <a class="cta" href="../mini-app/index.html" data-print-hide>Trải Nghiệm Giải Pháp <span aria-hidden="true">→</span></a>
+    </div>
+    <figure class="mockup"><img src="assets/moc-home.webp" width="420" height="866" fetchpriority="high" alt="Trang chủ Mini App Tiệm Mộc với thẻ 120 điểm và các mục tích điểm, đổi quà, ví ưu đãi."></figure>
+  </div></section>
+  <section class="scope inner" aria-label="Phạm vi đề xuất">
+    <h2>Hành trình hội viên tại tiệm</h2>
+    <div class="topics">
+      <article class="topic"><h3>Mở thẻ</h3><p>Hội viên xem số dư điểm và tìm các tiện ích trên cùng một màn hình.</p></article>
+      <article class="topic"><h3>Ghi nhận lượt ghé</h3><p>Một lượt ghé mô phỏng làm thay đổi số điểm đang có trên thẻ.</p></article>
+      <article class="topic"><h3>Nhận và dùng quà</h3><p>Hội viên chọn quà bằng điểm, nhận phiếu trong ví và theo dõi trạng thái sử dụng.</p></article>
+    </div>
+  </section>
+</main>
+<script>
+  // The standalone entry links to its sibling package. Embedded proposals use the master's tab.
+  if (window.frameElement && window.parent.CNV_PROPOSAL) {
+    const link = document.querySelector('.overview .cta');
+    const included = window.parent.CNV_PROPOSAL.sections.some(section => section.enabled && section.id === 'mini-app');
+    link.hidden = !included;
+    if (included) {
+      const target = new URL(window.parent.location.href);
+      target.hash = 'mini-app';
+      link.href = target.href;
+      link.target = '_parent';
+    }
+  }
+</script></body></html>

@@ -1,0 +1,59 @@
+{
+  "heading": "Từ điểm thưởng đến quà tặng",
+  "description": "Khám phá cách hội viên của Tiệm Mộc tích điểm, đổi quà và dùng phiếu qua các tình huống mô phỏng.",
+  "introTitle": "Hành trình hội viên",
+  "introText": "Theo dõi điểm và phiếu quà qua từng lượt ghé tiệm.",
+  "steps": [
+    "Ghi nhận lượt ghé",
+    "Cộng điểm vào thẻ",
+    "Đổi quà",
+    "Sử dụng phiếu"
+  ],
+  "programs": [
+    {
+      "id": "earn",
+      "name": "Tích điểm",
+      "icon": "points"
+    },
+    {
+      "id": "redeem",
+      "name": "Đổi quà",
+      "icon": "gift"
+    }
+  ],
+  "flows": [
+    {
+      "id": "MOC-EARN",
+      "version": "1.0.0",
+      "metadata": "samples/earn/metadata.json",
+      "programs": [
+        "earn"
+      ]
+    },
+    {
+      "id": "MOC-USE",
+      "version": "1.0.0",
+      "metadata": "samples/use/metadata.json",
+      "programs": [
+        "redeem"
+      ]
+    },
+    {
+      "id": "MOC-CHECK",
+      "version": "1.0.0",
+      "metadata": "samples/check/metadata.json",
+      "programs": [
+        "earn",
+        "redeem"
+      ]
+    },
+    {
+      "id": "LOY-001",
+      "version": "1.0.0",
+      "metadata": "../../loyalty-flows/LOY-001-point-redemption/metadata.json",
+      "programs": [
+        "redeem"
+      ]
+    }
+  ]
+}

@@ -2,47 +2,65 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Đề xuất giải pháp khách hàng từ CNVCDP.">
-  <title>CNVCDP × Đối tác | Đề xuất giải pháp</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon-192.png">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
-  <link rel="preload" href="assets/fonts/be-vietnam-pro-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/be-vietnam-pro-400-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/be-vietnam-pro-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/be-vietnam-pro-700-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/master.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>CNVCDP — Proposal demo</title>
+  <link rel="icon" href="master/assets/cnv-cdp-logo.png">
+  <link rel="stylesheet" href="master/tokens.css">
+  <link rel="stylesheet" href="master/layout.css">
+  <script defer src="master/bootstrap.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#overview" aria-label="CNVCDP, về tổng quan">
-      <span class="brand-mark" aria-hidden="true"><img src="assets/brand/cnv-heart.png" alt=""></span>
-      <span class="brand-wordmark"><b>CNV<span>CDP</span></b><small>CUSTOMER DATA PLATFORM</small></span>
-    </a>
-    <div class="proposal-meta"><span class="meta-dot"></span><span>ĐỀ XUẤT GIẢI PHÁP</span><i></i><img id="client-logo" alt=""><strong id="client-name">ĐỐI TÁC</strong></div>
-    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="proposal-nav" aria-label="Mở mục lục"><span></span><span></span></button>
-  </header>
+  <div class="site-shell">
+    <header class="master-header" id="master-header">
+      <div class="master-header__inner">
+        <a class="brand-link" href="#overview" aria-label="CNVCDP — về Tổng quan">
+          <img class="brand-logo" src="master/assets/cnv-cdp-logo.png" alt="CNVCDP" width="160" height="40">
+        </a>
 
-  <div class="shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="side-heading"><span>MỤC LỤC</span><span id="section-total">07 PHẦN</span></div>
-      <nav id="proposal-nav" aria-label="Các phần trong đề xuất"></nav>
-      <div class="side-bottom">
-        <div class="ornament"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 39 24 59 19 45 33 58 47 38 42 32 61 26 42 6 47 19 33 5 19 25 24Z"/></svg></div>
-        <p>Dữ liệu kết nối.<br><strong>Tăng trưởng bền vững.</strong></p>
-        <span>CNV CUSTOMER DATA PLATFORM</span>
+        <nav class="desktop-nav" aria-label="Các phần của proposal">
+          <div class="desktop-nav__list" id="desktop-tabs"></div>
+        </nav>
+
+        <div class="header-actions">
+          <button class="pdf-button pdf-button--desktop" type="button" data-export-pdf aria-label="Xuất toàn bộ proposal thành PDF">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg><span>Xuất PDF</span>
+          </button>
+          <span class="header-divider" aria-hidden="true"></span>
+          <div class="customer-brand" id="customer-brand" aria-label="Logo khách hàng"></div>
+          <button class="pdf-button pdf-button--compact" type="button" data-export-pdf aria-label="Xuất toàn bộ proposal thành PDF" title="Xuất PDF">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
+          </button>
+          <button class="menu-button" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Mở menu">
+            <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+          </button>
+        </div>
       </div>
-    </aside>
+      <nav class="mobile-menu" id="mobile-menu" aria-label="Các phần của proposal" hidden>
+        <div id="mobile-tabs"></div>
+      </nav>
+    </header>
 
-    <main class="main">
-      <div class="mobile-context"><span class="context-mark">CNV</span><span id="mobile-section">Tổng quan</span><span id="mobile-count">01 / 07</span></div>
-      <div class="frame-wrap"><iframe id="section-frame" title="Nội dung đề xuất CNVCDP" src="sections/overview/index.html"></iframe></div>
-      <footer class="page-footer"><span><b>CNVCDP</b><i>·</i> SOLUTION PROPOSAL</span><span id="page-count">01 <i>/</i> 07</span></footer>
+    <main class="section-host" id="section-host" aria-label="Nội dung proposal">
+      <div class="section-empty" id="section-empty" role="status" hidden></div>
     </main>
+
+    <footer class="master-footer">
+      <div class="master-footer__inner">
+        <div class="footer-contact">
+          <strong id="consultant-name">Consultant — Nguyễn Phi</strong>
+          <span id="consultant-zalo">Zalo — 094.3452.098</span>
+        </div>
+        <div class="footer-thanks">
+          <img src="master/assets/cnv-cdp-logo.png" alt="CNVCDP" width="120" height="60">
+          <span>Trân trọng cảm ơn quý khách!</span>
+        </div>
+      </div>
+    </footer>
   </div>
-  <script src="assets/proposal.config.js"></script>
-  <script src="assets/master.js"></script>
+
+  <div id="print-document" aria-hidden="true"></div>
+  <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

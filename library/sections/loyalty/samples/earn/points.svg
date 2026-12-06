@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 420" width="740" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">Điểm sau một lượt ghé</title><desc id="desc">120 điểm ban đầu cộng 20 điểm cho lượt ghé tạo thành số dư 140 điểm.</desc>
+  <defs><linearGradient id="paper" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#203c32"/><stop offset="1" stop-color="#315646"/></linearGradient></defs>
+  <rect x="0" y="0" width="740" height="420" rx="22" fill="url(#paper)"/>
+  <g fill="none" stroke="#acc18b" opacity=".17"><circle cx="692" cy="115" r="92"/><circle cx="692" cy="115" r="111"/><circle cx="692" cy="115" r="130"/><circle cx="692" cy="115" r="149"/><circle cx="692" cy="115" r="168"/></g>
+  <g font-family="Arial, sans-serif">
+    <text x="38" y="60" font-size="19" letter-spacing="3" font-weight="700" fill="#d9e7c1">MỘC / THẺ HỘI VIÊN</text>
+    <text x="38" y="111" font-size="36" font-weight="700" fill="#fff">Điểm sau một lượt ghé</text>
+    <rect x="38" y="158" width="271" height="207" rx="18" fill="#f6f6ec"/>
+    <rect x="431" y="158" width="271" height="207" rx="18" fill="#dcebb9"/>
+    <g fill="#214535" font-weight="700"><text x="60" y="202" font-size="22">Trước lượt ghé</text><text x="453" y="202" font-size="22">Sau lượt ghé</text>
+      <text x="60" y="288" font-size="72">120</text><text x="453" y="288" font-size="72">140</text></g>
+    <g fill="#405648" font-size="22"><text x="61" y="331">điểm trên thẻ</text><text x="454" y="331">điểm trên thẻ</text></g>
+    <text x="371" y="245" text-anchor="middle" fill="white" font-size="28" font-weight="700">+20</text>
+  </g><path d="M328 267h78m-15-14 16 14-16 14" fill="none" stroke="#dcebb9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

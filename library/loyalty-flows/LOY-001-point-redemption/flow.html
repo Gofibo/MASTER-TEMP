@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đổi điểm lấy một ly trà · Mô phỏng</title>
+  <link rel="stylesheet" href="../../../master/tokens.css">
+  <link rel="stylesheet" href="flow.css">
+</head>
+<body class="lr-document">
+<article class="loy-redemption" data-flow-id="LOY-001" data-flow-version="1.0.0">
+  <header class="lr-header">
+    <p class="lr-label">Mô phỏng · Bản nháp</p>
+    <h1>Đổi điểm lấy một ly trà</h1>
+  </header>
+  <p class="lr-intro">Theo chân một hội viên dùng 100 điểm để đổi phiếu trà. Số dư, phần thưởng và giao dịch trong ví dụ đều là dữ liệu giả lập.</p>
+
+  <ol class="lr-steps" role="list" aria-label="Hành trình đổi điểm">
+    <li>
+      <h2><span class="lr-step-number" aria-hidden="true">1</span> Chọn quà</h2>
+      <div class="lr-phone" aria-hidden="true">
+        <div class="lr-screen">
+          <p class="lr-screen-heading">Ví điểm</p>
+          <div class="lr-balance"><span>Điểm hiện có</span><strong>250</strong></div>
+          <div class="lr-reward">
+            <svg viewBox="0 0 80 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 28h41v9a18 18 0 0 1-18 18h-5a18 18 0 0 1-18-18zM59 30h5a7 7 0 0 1 0 14h-6M14 55h53M30 22c-3-4 4-7 1-12M40 22c-3-4 4-7 1-12M50 22c-3-4 4-7 1-12"/>
+            </svg>
+            <b>Phiếu trà</b><span>100 điểm</span>
+          </div>
+        </div>
+      </div>
+      <p class="lr-action">Xem quà trong ví điểm</p>
+      <p class="lr-caption">Hội viên có 250 điểm và chọn phiếu cho một ly trà giá 100 điểm.</p>
+    </li>
+    <li>
+      <h2><span class="lr-step-number" aria-hidden="true">2</span> Xác nhận</h2>
+      <div class="lr-phone" aria-hidden="true">
+        <div class="lr-screen">
+          <p class="lr-screen-heading">Chi tiết đổi quà</p>
+          <div class="lr-receipt">
+            <span>Phần thưởng</span><b>01 phiếu trà</b>
+            <div class="lr-cost"><span>Điểm sử dụng</span><strong>100</strong></div>
+            <span>Còn lại sau đổi</span><b>150 điểm</b>
+          </div>
+          <span class="lr-confirm">Xác nhận đổi</span>
+        </div>
+      </div>
+      <p class="lr-action">Kiểm tra số điểm sẽ dùng</p>
+      <p class="lr-caption">Màn hình báo trước số dư sau đổi là 150 điểm. Hội viên xác nhận dùng 100 điểm.</p>
+    </li>
+    <li>
+      <h2><span class="lr-step-number" aria-hidden="true">3</span> Nhận phiếu</h2>
+      <div class="lr-phone" aria-hidden="true">
+        <div class="lr-screen">
+          <p class="lr-screen-heading">Ví quà</p>
+          <div class="lr-ticket">
+            <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="24" cy="24" r="18"/><path d="m15 24 6 6 12-13"/>
+            </svg>
+            <span>Đổi thành công</span><b>01 phiếu trà</b>
+            <div class="lr-ticket-stub">Phiếu mô phỏng</div>
+          </div>
+          <p class="lr-remaining">Số dư ví điểm <b>150 điểm</b></p>
+        </div>
+      </div>
+      <p class="lr-action">Mở phiếu trong ví quà</p>
+      <p class="lr-caption">Ví quà hiển thị một phiếu trà mô phỏng. Số dư ví điểm còn 150 điểm.</p>
+    </li>
+  </ol>
+
+  <div class="lr-rule">
+    <h2>Điều kiện đổi trong mô phỏng</h2>
+    <p>Hội viên cần có ít nhất 100 điểm để đổi một phiếu. Nếu số dư thấp hơn, ví giữ nguyên số điểm và chưa cấp phiếu.</p>
+  </div>
+</article>
+</body>
+</html>

@@ -1,0 +1,41 @@
+.loyalty .dark-section { position:relative; isolation:isolate; overflow:clip; }
+.loyalty .dark-section::before { content:""; pointer-events:none; position:absolute; inset:0; z-index:-1; background:radial-gradient(ellipse at 0 12%,#e8365d16,transparent 36%),repeating-radial-gradient(ellipse at 110% 115%,transparent 0 44px,#a78bfa0c 45px 46px); }
+.loyalty .section-inner { display:grid; gap:32px; }
+.loyalty .section-heading { margin-bottom:0; }
+.loyalty .strategy { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,7fr); gap:24px; align-items:center; padding:24px; border:1px solid #a78bfa4d; border-radius:20px; background:linear-gradient(110deg,#e8365d29,#6b5ce71a); }
+.loyalty .strategy-icon { width:44px; height:44px; display:grid; place-items:center; background:linear-gradient(135deg,var(--cnv-primary-dark),var(--cnv-primary)); border-radius:12px; }
+.loyalty .strategy h2 { font-size:24px; margin:12px 0 4px; line-height:1.25; }
+.loyalty .strategy p { color:#cbd5e1; }
+.loyalty .strategy ol { display:flex; flex-wrap:wrap; gap:16px 24px; margin:0; padding:0; list-style:none; counter-reset:step; }
+.loyalty .strategy li { display:flex; position:relative; gap:8px; align-items:center; padding:8px 14px 8px 8px; border:1px solid #a78bfa4d; border-radius:999px; background:#10132280; font-size:14px; }
+.loyalty .strategy li::before { counter-increment:step; content:counter(step); border-radius:50%; width:25px; height:25px; display:grid; place-items:center; color:white; font-weight:700; background:var(--cnv-primary-dark); }
+.loyalty .strategy li:not(:last-child)::after { content:'→'; position:absolute; left:calc(100% + 5px); color:#d2bafd; }
+.loyalty .programs { display:flex; flex-wrap:wrap; gap:12px; }
+.loyalty .programs button { padding:12px 24px; border-color:#cbd5e166; }
+.loyalty .programs button[aria-pressed=true] { border-color:var(--cnv-primary); color:var(--cnv-primary-dark); background:linear-gradient(120deg,var(--cnv-soft-pink),#fbcfe8); }
+.loyalty .gallery-shell { position:static; inset:auto; width:100%; max-width:none; min-width:0; max-height:none; margin:0; padding:0; border:0; color:inherit; background:transparent; }
+.loyalty .gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:24px; }
+.loyalty .flow-card { min-width:0; border-radius:20px; background:var(--cnv-white); color:var(--cnv-body); border:1px solid var(--cnv-border); padding:18px; }
+.loyalty .flow-card:only-child { grid-column:1/-1; }
+.loyalty .flow-label { display:flex; align-items:center; gap:10px; color:var(--cnv-primary-dark); font-size:13px; font-weight:700; margin-bottom:12px; }
+.loyalty .flow-number { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; color:white; background:var(--cnv-primary-dark); }
+.loyalty .flow-card iframe { display:block; width:100%; border:0; }
+.loyalty .flow-card .pill-brand { margin-top:12px; }
+.loyalty .flow-error { padding:12px; background:var(--cnv-soft-pink); border-radius:12px; }
+.loyalty .gallery-shell.immersive { position:fixed; inset:0; padding:0 max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); height:100dvh; background:var(--cnv-navy); color:white; }
+.loyalty .viewer-tools { position:sticky; top:0; z-index:1; display:flex; justify-content:flex-end; padding:max(12px,env(safe-area-inset-top)) 0 12px; background:var(--cnv-navy); }
+.loyalty .immersive .gallery { grid-template-columns:minmax(0,1fr); }
+.loyalty .immersive .flow-card .pill-brand { display:none; }
+@media(max-width:1199px) {
+  .loyalty .section-inner { gap:24px; }
+  .loyalty .strategy { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:767px) {
+  .loyalty .strategy { padding:20px; }
+  .loyalty .strategy h2 { font-size:20px; }
+  .loyalty .strategy ol { display:grid; padding-left:4px; }
+  .loyalty .strategy li { justify-self:start; }
+  .loyalty .strategy li:not(:last-child)::after { content:'↓'; top:100%; left:20px; line-height:16px; }
+  .loyalty .gallery { grid-template-columns:minmax(0,1fr); gap:16px; }
+  .loyalty .flow-card { padding:12px; }
+}

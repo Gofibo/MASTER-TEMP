@@ -1,0 +1,78 @@
+{
+  "id": "demo-moc-an-coffee",
+  "title": "CNVCDP — Đề xuất giải pháp khách hàng thân thiết | Tiệm Mộc",
+  "language": "vi",
+  "simulation": true,
+  "customer": {
+    "name": "Tiệm Mộc (thương hiệu mô phỏng)",
+    "shortName": "Tiệm Mộc",
+    "logo": ""
+  },
+  "consultant": {
+    "name": "Tư vấn CNV (mô phỏng)",
+    "zalo": "090.000.0000"
+  },
+  "loyaltyPrograms": [
+    {
+      "id": "points-reward",
+      "name": "Đổi điểm lấy quà (mô phỏng)",
+      "flows": [
+        {
+          "id": "LOY-001",
+          "version": "1.0.0",
+          "metadata": "../../library/loyalty-flows/LOY-001-point-redemption/metadata.json"
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "label": "Tổng quan",
+      "enabled": true,
+      "version": "1.0.0",
+      "src": "library/sections/overview/01-overview.html",
+      "printSrc": "library/sections/overview/01-overview.html"
+    },
+    {
+      "id": "mini-app",
+      "label": "Zalo Mini App",
+      "enabled": true,
+      "version": "1.0.0",
+      "src": "library/sections/mini-app/index.html",
+      "printSrc": "library/sections/mini-app/print.html"
+    },
+    {
+      "id": "loyalty",
+      "label": "Loyalty",
+      "enabled": true,
+      "version": "1.0.0",
+      "src": "library/sections/loyalty/index.html?selection=../../../proposals/demo/loyalty-selection.json",
+      "printSrc": "library/sections/loyalty/print.html"
+    },
+    {
+      "id": "pos",
+      "label": "Kết nối POS",
+      "enabled": true,
+      "version": "1.0.0",
+      "src": "library/sections/pos/index.html",
+      "printSrc": "library/sections/pos/index.html"
+    },
+    {
+      "id": "cdp",
+      "label": "Nền tảng quản trị CDP",
+      "enabled": true,
+      "version": "1.0.0",
+      "src": "library/sections/cdp/index.html",
+      "printSrc": "library/sections/cdp/index.html"
+    },
+    {
+      "id": "crm",
+      "label": "CRM",
+      "enabled": true,
+      "version": "1.0.0",
+      "src": "library/sections/crm/index.html",
+      "printSrc": "library/sections/crm/index.html"
+    }
+  ]
+}

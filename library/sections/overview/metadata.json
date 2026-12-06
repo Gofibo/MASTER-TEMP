@@ -1,0 +1,15 @@
+{
+  "id": "overview",
+  "name": "Tổng quan",
+  "version": "1.0.0",
+  "status": "draft",
+  "simulation": true,
+  "html": "01-overview.html",
+  "printSrc": "01-overview.html",
+  "guideline": "../../../docs/SECTION_01_OVERVIEW.md",
+  "dependencies": [
+    "../../../master/tokens.css",
+    "01-overview.html",
+    "assets/moc-home.webp"
+  ]
+}

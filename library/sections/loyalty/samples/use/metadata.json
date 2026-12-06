@@ -1,0 +1,25 @@
+{
+  "id": "MOC-USE",
+  "name": "Sử dụng một phiếu trà",
+  "version": "1.0.0",
+  "type": "Motion",
+  "status": "draft",
+  "scope": "shared",
+  "language": "vi",
+  "simulation": true,
+  "description": "Theo dõi một phiếu trà từ khi còn trong ví đến khi hội viên xác nhận sử dụng.",
+  "programs": [
+    "Đổi quà"
+  ],
+  "html": "flow.html",
+  "assets": [
+    "poster.webp",
+    "voucher.mp4"
+  ],
+  "dependencies": {
+    "sharedStyles": [
+      "../../../../../master/tokens.css",
+      "../flow.css"
+    ]
+  }
+}

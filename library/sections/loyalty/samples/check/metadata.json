@@ -1,0 +1,25 @@
+{
+  "id": "MOC-CHECK",
+  "name": "Kiểm tra điều kiện đổi quà",
+  "version": "1.0.0",
+  "type": "Code-based",
+  "status": "draft",
+  "scope": "shared",
+  "language": "vi",
+  "simulation": true,
+  "description": "Đổi một tách trà cần 60 điểm trong tình huống mẫu. Chọn một số dư để xem quyết định của ví điểm.",
+  "programs": [
+    "Tích điểm",
+    "Đổi quà"
+  ],
+  "html": "flow.html",
+  "assets": [
+    "decision.js"
+  ],
+  "dependencies": {
+    "sharedStyles": [
+      "../../../../../master/tokens.css",
+      "../flow.css"
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Từ hóa đơn đến hồ sơ khách hàng · POS Integration</title>
+  <link rel="stylesheet" href="../../../master/tokens.css">
+  <link rel="stylesheet" href="./pos.css">
+</head>
+<body class="pos-page">
+  <main class="cnv-pos" data-section-id="pos">
+    <div class="sheet">
+      <header class="intro">
+        <p class="eyebrow"><span data-section-number></span>POS Integration</p>
+        <h1>Từ hóa đơn đến hồ sơ khách hàng</h1>
+        <p>Theo dõi một hóa đơn mẫu từ quầy bán đến hồ sơ CNVCDP để xác định dữ liệu và quy tắc cần đối soát.</p>
+      </header>
+
+      <figure class="flow">
+        <figcaption>
+          <span class="tag">Sơ đồ đề xuất</span>
+          <h2>Đường đi của một hóa đơn</h2>
+          <p>Minh họa một chiều từ POS đến CNVCDP. Toàn bộ dữ liệu bên dưới là dữ liệu mô phỏng.</p>
+        </figcaption>
+        <ol class="nodes" aria-label="Các bước theo thứ tự xử lý">
+          <li>
+            <div class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3l2 1.5L10 3l2 1.5L14 3l2 1.5L18 3v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z"/><path d="M9 9h6m-6 4h6"/></svg></div>
+            <span class="node-label">Nguồn · POS</span>
+            <h3>Hóa đơn tại quầy</h3>
+            <dl><dt>Mã hóa đơn</dt><dd>GD-M01</dd><dt>Mã thành viên</dt><dd>TV-M01</dd></dl>
+          </li>
+          <li>
+            <div class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h10M9 6c4 0 1 12 8 12"/></svg></div>
+            <span class="node-label">Xử lý · Quy tắc đề xuất</span>
+            <h3>Đối chiếu mã</h3>
+            <p>Kiểm tra mã hóa đơn đã nhận và tìm hồ sơ có cùng mã thành viên.</p>
+          </li>
+          <li>
+            <div class="node-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg></div>
+            <span class="node-label">Đích · CNVCDP</span>
+            <h3>Giao dịch trong hồ sơ</h3>
+            <p>Gắn hóa đơn GD-M01 vào lịch sử của thành viên TV-M01 nếu khớp duy nhất.</p>
+          </li>
+        </ol>
+      </figure>
+
+      <section class="review" aria-labelledby="pos-review">
+        <div><h2 id="pos-review">Trước khi kết nối</h2>
+          <p>Khả năng trao đổi dữ liệu với POS của khách hàng cần được xác minh cùng đơn vị vận hành.</p></div>
+        <dl class="checks">
+          <div><dt>Nguồn và quyền đọc</dt><dd>Đề nghị nhà cung cấp POS xác nhận cách lấy dữ liệu, các trường được phép đọc và tần suất cập nhật.</dd></div>
+          <div><dt>Ngoại lệ đối soát</dt><dd>Đề xuất tách hóa đơn thiếu mã thành viên hoặc khớp nhiều hồ sơ để kiểm tra thủ công. Thống nhất cách xử lý hóa đơn hủy, trả hàng và giao dịch gửi lại.</dd></div>
+        </dl>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

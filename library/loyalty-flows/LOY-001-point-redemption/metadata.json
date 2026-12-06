@@ -1,0 +1,21 @@
+{
+  "id": "LOY-001",
+  "name": "Đổi điểm lấy một ly trà",
+  "version": "1.0.0",
+  "type": "Mobile Journey",
+  "status": "draft",
+  "scope": "shared",
+  "language": "vi",
+  "simulation": true,
+  "description": "Mô phỏng ba bước đổi 100 trong số 250 điểm lấy một phiếu trà. Toàn bộ dữ liệu là giả lập.",
+  "programs": ["Đổi điểm lấy quà"],
+  "tags": ["điểm thưởng", "đổi quà", "phiếu quà tặng"],
+  "html": "flow.html",
+  "assets": ["flow.css", "preview.webp"],
+  "dependencies": {
+    "sharedStyles": ["../../../master/tokens.css"],
+    "scripts": []
+  },
+  "preview": "preview.webp",
+  "previewAlt": "Mô phỏng ví có 250 điểm, đổi phiếu trà với 100 điểm và còn 150 điểm."
+}

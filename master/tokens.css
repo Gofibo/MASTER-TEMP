@@ -1,0 +1,38 @@
+:root {
+  --cnv-primary: #E8365D;
+  --cnv-primary-dark: #C91E50;
+  --cnv-secondary: #6B5CE7;
+  --cnv-soft-pink: #FFF3F7;
+  --cnv-white: #FFFFFF;
+  --cnv-heading: #17192D;
+  --cnv-body: #475569;
+  --cnv-muted: #64748B;
+  --cnv-border: #E5E7EB;
+  --cnv-navy: #101322;
+  --cnv-max-width: 1440px;
+  --cnv-header-height: 72px;
+  --cnv-page-padding: 48px;
+  font-family: 'Be Vietnam Pro', Arial, sans-serif;
+  color: var(--cnv-heading);
+  background: var(--cnv-white);
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  src: url('./assets/fonts/be-vietnam-pro-400-vietnamese.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  src: url('./assets/fonts/be-vietnam-pro-700-vietnamese.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@media (max-width: 1199px) {
+  :root { --cnv-header-height: 64px; --cnv-page-padding: 24px; }
+}
+@media (max-width: 767px) {
+  :root { --cnv-page-padding: 16px; }
+}
