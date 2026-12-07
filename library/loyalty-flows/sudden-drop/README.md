@@ -1,0 +1,2 @@
+# Sudden Drop — Draft 0.1.0
+Type 04 — Mobile Journey, RedWok / BiaCraft. Mở preview.html để xem. Flow HTML là fragment, tải flow.css và flow.js một lần. Host gán số thứ tự vào [data-flow-order], bỏ hidden; xử lý event cnv:flow-fullscreen (detail.flow). Đường dẫn assets tương đối với package, host cần resolve khi ghép. CTA OA chuyển tới bước 2 chỉ là mô phỏng. ID và schema metadata chờ chốt; chưa tích hợp Master thực tế. Không kèm Source of Truth.

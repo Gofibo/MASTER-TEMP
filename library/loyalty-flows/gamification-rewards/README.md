@@ -1,0 +1,3 @@
+# Gamification Rewards — Draft 0.1.0
+Type 04 Mobile Journey, riêng RedWok. Giữ 8 bước, 3 template game và logic gốc.
+Mở preview.html sau giải nén. Host nạp flow.css, flow.js một lần, ghép flow.html, phân giải assets theo package, điền data-flow-order từ proposal và bỏ hidden. Event cnv:flow-fullscreen là adapter tạm theo Welcome Rewards; cần nối Viewer thật. Font Be Vietnam Pro do Master cấp; preview dùng Google Fonts, fallback khi offline. Ảnh gốc giữ nguyên tỷ lệ, không bọc thêm khung; mockup code dùng khung iPhone 16. CTA chỉ mô phỏng điều hướng, không kết nối production. Metadata và ID chưa chính thức. Không kèm guideline nguồn.
