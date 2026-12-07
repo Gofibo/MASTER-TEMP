@@ -60,7 +60,8 @@ function catalog() {
 
   return {
     sections,
-    flows: scan('library/loyalty-flows')
+    flows: scan('library/loyalty-flows'),
+    source: 'filesystem'
   };
 }
 

@@ -35,7 +35,9 @@
       $('#library-source').textContent = 'Đọc trực tiếp từ metadata trong thư viện trên máy này.';
     } catch {
       index = await json(new URL('catalog.json', location.href));
-      $('#library-source').textContent = 'Danh mục từ catalog.json. Mở bằng Open-Builder.cmd để tự quét package mới.';
+      $('#library-source').textContent = index.source === 'filesystem'
+        ? 'Đọc trực tiếp từ metadata trong thư viện trên máy này.'
+        : 'Danh mục từ catalog.json. Mở bằng Open-Builder.cmd để tự quét package mới.';
     }
     async function load(paths, type) {
       return (await Promise.all(paths.map(async (path) => {
@@ -100,7 +102,7 @@
     const {meta, url} = record;
     const card = elt('article', null, 'catalog-card');
     const visual = elt('div', null, 'card-visual');
-    if (meta.preview) {
+    if (meta.preview && /\.(?:avif|gif|jpe?g|png|svg|webp)(?:[?#]|$)/i.test(meta.preview)) {
       const image = document.createElement('img'); image.src = local(meta.preview, url).href; image.alt = meta.previewAlt || meta.name;
       visual.classList.add('has-image'); visual.append(image);
     } else {
@@ -213,7 +215,9 @@
       const {meta, path} = record;
       const {card, actions} = cardShell(record, 'flow');
       const assign = elt('div', null, 'assign');
-      if (!draft.loyaltyPrograms.length) {
+      if (!meta.id || meta.id === 'PENDING') {
+        actions.append(elt('span', 'Chờ cấp mã Flow ID để chọn', 'unavailable-note'));
+      } else if (!draft.loyaltyPrograms.length) {
         const add = moveButton('+ Chọn flow', () => {
           const index = draft.loyaltyPrograms.length + 1;
           draft.loyaltyPrograms.push({id: `program-${index}`, name: meta.programs?.[0] || 'Chương trình mới', flows: [{id: meta.id, version: meta.version, metadata: `../../${path}`}]});
