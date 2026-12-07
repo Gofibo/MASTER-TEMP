@@ -14,6 +14,7 @@
     <header class="topbar">
       <a class="brand" href="../index.html"><strong>CNVCDP</strong><span>Proposal Builder</span></a>
       <div class="top-actions">
+        <button id="open-library-import" type="button">+ Import Library</button>
         <button id="new" type="button">Tạo mới</button>
         <button id="load-demo" type="button">Nạp mẫu</button>
         <label class="file-button">Nhập JSON<input id="import" type="file" accept=".json,application/json"></label>
@@ -74,5 +75,23 @@
       </main>
     </div>
   </div>
+  <dialog id="library-dialog" class="library-dialog" aria-labelledby="library-title">
+    <form id="library-form">
+      <div class="import-heading"><div><h2 id="library-title">Thêm tài nguyên vào thư viện</h2><p>Import cả thư mục HTML, CSS, JS và assets.</p></div><button id="close-library-import" type="button" aria-label="Đóng">×</button></div>
+      <label>Loại tài nguyên<select name="kind"><option value="flow">Loyalty Flow</option><option value="section">Section</option></select></label>
+      <label>Thư mục module<input id="library-folder" type="file" webkitdirectory multiple required></label>
+      <p id="library-file-summary" class="import-help"></p>
+      <label>Tên hiển thị<input name="name" required maxlength="200"></label>
+      <label>Mô tả<textarea name="description" rows="2"></textarea></label>
+      <div class="import-grid"><label>Version<input name="version" value="1.0.0" required pattern="[0-9]+\.[0-9]+\.[0-9]+"></label><label>Phạm vi<select name="scope"><option value="shared">Dùng chung</option><option value="customer-specific">Riêng khách hàng</option></select></label></div>
+      <label id="import-customer" hidden>Tên khách hàng<input name="customer"></label>
+      <div id="import-flow-fields"><label>Loại Flow<select name="type"><option>Mobile Journey</option><option>Code-based</option><option>Static Image</option><option>Motion</option></select></label><label>Chương trình Loyalty<input name="programs" placeholder="Tên chương trình, phân cách bằng dấu phẩy"></label><label>Tags<input name="tags" placeholder="voucher, membership"></label></div>
+      <label>HTML hiển thị<select name="html" required></select></label>
+      <label id="import-print" hidden>HTML bản in<select name="printSrc"></select></label>
+      <p class="import-help">ID và metadata được tạo tự động. Trạng thái: Draft. Chỉ nhập module từ nguồn tin cậy. Không ghi đè module cũ.</p>
+      <p id="library-import-status" role="status" aria-live="polite"></p>
+      <div class="import-actions"><button id="cancel-library-import" type="button">Hủy</button><button id="submit-library-import" type="submit">Thêm vào thư viện</button></div>
+    </form>
+  </dialog>
 </body>
 </html>

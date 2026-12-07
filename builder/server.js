@@ -1,3 +1,4 @@
+
 'use strict';
 
 const http = require('node:http');
@@ -5,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { buildProposal, BuildError } = require('./build-proposal.cjs');
+const { importLibrary, ImportError } = require('./import-library.cjs');
 
 const root = path.resolve(__dirname, '..');
 const library = path.join(root, 'library');
@@ -24,13 +26,14 @@ const mime = {
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.mp4': 'video/mp4',
+  '.gif': 'image/gif', '.webm': 'video/webm', '.mjs': 'text/javascript; charset=utf-8', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.vtt': 'text/vtt',
 };
 
 function metadataPaths(folder, recursive = false) {
   if (!fs.existsSync(folder)) return [];
   const found = [];
   for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
+    if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
     const directory = path.join(folder, entry.name);
     const metadata = path.join(directory, 'metadata.json');
     if (fs.existsSync(metadata)) found.push(path.relative(root, metadata).split(path.sep).join('/'));
@@ -44,6 +47,21 @@ const server = http.createServer((request, response) => {
     response.writeHead(403).end('Host not allowed');
     return;
   }
+  if (request.url?.split('?')[0] === '/__builder/import-library') {
+    const origin = `http://127.0.0.1:${port}`;
+    const send = (status, data) => response.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(data));
+    if (request.method !== 'POST') return send(405,{error:'Chỉ hỗ trợ POST.'});
+    if (request.headers.origin !== origin || !String(request.headers['content-type'] || '').toLowerCase().startsWith('application/json')) return send(403,{error:'Import request not allowed'});
+    let size = 0, chunks = [], tooLarge = false;
+    request.on('data', chunk => { if (tooLarge) return; size += chunk.length; if(size > 60*1024*1024){tooLarge=true;chunks=[];} else chunks.push(chunk); });
+    request.on('end', () => {
+      if (tooLarge) return send(413,{error:'Package vượt giới hạn upload.'});
+      try { send(201,importLibrary(root,JSON.parse(Buffer.concat(chunks).toString('utf8')))); }
+      catch(error) { const status = error instanceof ImportError ? error.status : error instanceof SyntaxError ? 400 : 500; if(status===500) console.error(error); send(status,{error:status===500?'Import thất bại. Kiểm tra CMD.':error.message}); }
+    });
+    return;
+  }
+
   if (request.url?.split('?')[0] === '/__builder/build') {
     const origin = `http://127.0.0.1:${port}`;
     if (request.method !== 'POST') return response.writeHead(405, {Allow: 'POST'}).end();
