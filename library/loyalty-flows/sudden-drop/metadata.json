@@ -1,0 +1,30 @@
+{
+  "id": "PENDING",
+  "name": "Sudden Drop",
+  "type": "Mobile Journey",
+  "version": "0.1.0",
+  "status": "draft",
+  "scope": "customer-specific",
+  "customer": "RedWok",
+  "description": "Ưu đãi nóng BiaCraft ngày 23/12/2026 — khách hạng Bạc sinh nhật tháng 12.",
+  "tags": [
+    "sudden-drop",
+    "birthday",
+    "voucher"
+  ],
+  "html": "flow.html",
+  "dependencies": [
+    "flow.css",
+    "flow.js",
+    "Master design tokens",
+    "Be Vietnam Pro",
+    "Shared Fullscreen Viewer"
+  ],
+  "assets": [
+    "assets/step-02-my-voucher.webp",
+    "assets/step-03-claim-voucher.webp",
+    "assets/step-04-voucher-qr.webp"
+  ],
+  "preview": "preview.html",
+  "schemaStatus": "provisional; pending Technical Specification and official Flow ID"
+}
