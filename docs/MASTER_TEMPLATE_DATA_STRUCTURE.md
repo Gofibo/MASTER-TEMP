@@ -94,6 +94,10 @@ Khi thư viện có nhiều flow, Builder cần **tìm theo tên/ID, lọc theo 
 - Với Loyalty: các chương trình được chọn, tên/thứ tự chương trình và danh sách **Flow ID + Version** trong từng chương trình; thứ tự flow trong gallery.
 - Cấu hình nội dung tĩnh cần cho PDF và phiên bản của các package đã dùng.
 
+Asset riêng của khách hàng được đặt trong `proposals/<customer-slug>/assets/`. Giá trị `customer.logo` là đường dẫn tương đối với chính file `proposal.json` (ví dụ `assets/customer-logo.png`), không phải đường dẫn tương đối với `index.html` hoặc thư mục `master/`. Không đưa asset khách hàng vào `master/assets/`; thư mục đó dành cho tài nguyên thương hiệu CNV dùng chung. `customer.logoAlt` mô tả logo cho accessibility và có thể ghi rõ khi logo chỉ dùng làm hình minh họa trong demo.
+
+Trong fixture demo hiện tại, proposal là Tiệm Mộc; logo Coca-Cola được dùng làm hình minh họa có ghi chú, không đổi tên thương hiệu/nội dung mô phỏng Tiệm Mộc. Consultant và Zalo của demo dùng giá trị mặc định trong Master Layout: **Nguyễn Phi** và **094.3452.098**. Logo minh họa được lưu tại `proposals/demo/assets/coca-cola-logo.png`.
+
 Builder kiểm tra ID trùng, package/phiên bản không tồn tại, assets thiếu, đường dẫn sai và flow chưa được duyệt trước khi preview hoặc tạo bản xuất. Section bị tắt và flow không được chọn không được tải hay đưa vào PDF.
 
 ## 7. Trang Builder trực quan

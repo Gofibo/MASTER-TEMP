@@ -1,6 +1,6 @@
 # MASTER LAYOUT GUIDELINE
 
-**CNV Master Proposal Template — V1.0**
+**CNV Master Proposal Template — V1.1**
 
 ## 1. Mục tiêu và phạm vi
 
@@ -62,7 +62,7 @@ Ba khu vực trên một hàng:
 
 - **Trái — CNVCDP Logo:** logo chính thức, rộng tối đa `160px`, cao tối đa `40px`, giữ tỷ lệ và căn trái.
 - **Giữa — Navigation Menu:** dùng toàn bộ khoảng trống giữa hai khu vực logo; Tabs căn giữa, gap `20px`, có thể giảm tới `12px`. Không kéo giãn hoặc thu nhỏ chữ để ép menu vào một hàng. Tên dài được phép tối đa hai dòng.
-- **Phải — PDF Export và Customer Logo:** nút PDF ở bên trái logo; gap `16px`, có đường phân cách dọc màu `#E5E7EB` giữa hai thành phần. Logo khách hàng rộng tối đa `120px`, cao tối đa `40px`, giữ tỷ lệ.
+- **Phải — PDF Export và Customer Logo:** nút PDF ở bên trái logo; gap `16px`, có đường phân cách dọc màu `#E5E7EB` giữa hai thành phần. Logo khách hàng rộng tối đa `120px`, cao tối đa `40px`, giữ tỷ lệ. Chừa khoảng thở quanh logo để nhận diện không bị sát divider hoặc nút; không đặt badge trạng thái `DEMO` cạnh logo.
 
 #### 4.2.4. Thiết kế Navigation Menu
 
@@ -202,6 +202,8 @@ Codex nghiên cứu cách xuất PDF trong Technical Specification: ưu tiên đ
 ## 10. HTML và assets
 
 Master Layout tích hợp Global CSS, Design Tokens, font, logo hai bên, Navigation Logic, Shared Components và Print Styles. Section có HTML/assets riêng, CSS/JS riêng khi cần, guideline tương ứng; Loyalty Flow có HTML/assets riêng theo Flow Guideline. Không sao chép tài nguyên chung trong từng section.
+
+`index.html` khai báo favicon riêng tại `master/assets/cnv-favicon.png`, độc lập với lockup logo hiển thị ở Header/Footer. Logo khách hàng lấy từ `proposal.json`; đường dẫn phải được phân giải theo quy ước trong [MASTER_TEMPLATE_DATA_STRUCTURE.md](MASTER_TEMPLATE_DATA_STRUCTURE.md). Dấu hiệu dữ liệu mô phỏng đặt trong nội dung phù hợp, không ghép vào vùng logo khách hàng.
 
 Tích hợp phải giữ đúng đường dẫn assets, không dùng đường dẫn tuyệt đối của máy, ID trùng, CSS/JS xung đột hoặc phụ thuộc section tắt. Không sửa section khác chỉ để thêm section mới. Loyalty tự quản lý flow được chọn; Master Layout không điều phối chi tiết từng flow.
 

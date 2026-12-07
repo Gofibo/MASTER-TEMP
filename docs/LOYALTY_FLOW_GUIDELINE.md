@@ -1,6 +1,6 @@
 # LOYALTY FLOW GUIDELINE
 
-**Visual & HTML Design Guideline — V1.0**
+**Visual & HTML Design Guideline — V1.1**
 
 ## 1. Mục đích
 
@@ -93,7 +93,7 @@ Khung điện thoại chuẩn **iPhone 16**: thân máy **71,6:147,6**, vùng m�
 
 Màn hình có thể là asset, screenshot hoặc HTML/CSS; không bắt buộc tương tác như Mini App Demo. Nội dung màn hình theo thương hiệu khách hàng; số bước, mũi tên, heading, box, mô tả bên ngoài theo Visual Guideline CNV. Detailed Explanation ở dưới cả hành trình, tùy case có thể gồm logic hệ thống, Automation, điều kiện, đồng bộ dữ liệu, kết quả nghiệp vụ, lưu ý.
 
-Desktop có thể xếp ngang và xuống hàng, giữ thứ tự/hướng nối, không ép quá nhiều máy vào một hàng. Mobile xếp dọc, mũi tên hướng xuống, tên và mô tả đi cùng màn hình, không thu nhỏ nhiều máy trên một hàng. Fullscreen tận dụng chiều rộng khả dụng, giữ tỷ lệ, cho xem rõ từng bước và giữ phần diễn giải phía dưới.
+Desktop có thể xếp ngang và xuống hàng, giữ thứ tự/hướng nối, không ép quá nhiều máy vào một hàng. Trên mobile, các màn hình điện thoại được trình bày thành dải cuộn ngang trong Journey Container; người dùng vuốt để xem bước tiếp theo. Mỗi bước giữ thứ tự số → tên → màn hình → hành động → mô tả, snap về đầu bước khi cuộn và có gợi ý vuốt khi cần. Không làm trang hoặc card bên ngoài tràn ngang. Giữ chiều rộng khung máy đủ đọc, không ép nhiều máy co nhỏ trên cùng một hàng. Phần diễn giải chi tiết vẫn nằm dưới toàn bộ hành trình. Fullscreen tận dụng chiều rộng khả dụng, giữ tỷ lệ và cho xem rõ từng bước.
 
 ## 8. Assets và nhận diện
 
