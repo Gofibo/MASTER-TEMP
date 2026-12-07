@@ -1,7 +1,7 @@
 # CNV Master Template — Project Status
 
 **Last updated:** 2026-12-07  
-**Repository:** `Gofibo/CNV-PROPOSAL`, workspace branch `Gofibo/Master-Temp`
+**Repository:** `Gofibo/CNV-PROPOSAL`
 **Prior demo commit:** `ec3b3f1` — `Build CNV master proposal demo`
 
 ## Purpose and current state
@@ -12,11 +12,12 @@ The current demo config enables six sections in order: Overview, Zalo Mini App, 
 
 ## Owner decisions and authorization recorded
 
-- The Master Template guidelines in `docs/` are the design and behavior requirements. The owner asked that they remain unchanged while this status file is written.
+- The Master Template guidelines in `docs/` are the design and behavior requirements. The owner initially asked that they remain unchanged while the status file was prepared, then explicitly requested that the specifications be updated to reflect the approved implementation decisions.
 - The owner authorized implementation from the existing project Markdown specifications, delegation to coding agents, review and approval of their code, simulated data for the demo, and pushing the completed work to GitHub.
-- For the Loyalty demo, the owner requested two sample flows and horizontal swipe navigation between phone screens on mobile to reduce vertical scrolling. This project-specific direction is recorded here; the approved general Loyalty guideline remains unchanged.
+- For the Loyalty demo, the owner requested two sample flows and horizontal swipe navigation between phone screens on mobile to reduce vertical scrolling. This direction is now recorded in `docs/SECTION_03_LOYALTY.md` and `docs/LOYALTY_FLOW_GUIDELINE.md`.
+- The owner requested a separate favicon, more breathing room for the customer logo without a `DEMO` badge beside it, and the default Consultant/Zalo footer details; these are reflected in the Master Layout and data-structure specifications.
 - The owner requested continuation after worker interruptions, retaining the same models for retries. The section and loyalty work was completed after retrying.
-- The completed implementation was pushed to `main` at commit `ec3b3f1`.
+- The initial implementation was pushed to `main` at commit `ec3b3f1`; the later demo and specification updates are recorded in the repository history.
 - The owner confirmed that the existing guideline files are sufficient to proceed with Builder implementation, requested a local source copy per person instead of shared server storage, and requested a one-click opening path instead of a manually started PowerShell server.
 - No approval to deploy, connect production services, or represent simulated capabilities as verified production functionality is recorded.
 
@@ -25,6 +26,7 @@ The current demo config enables six sections in order: Overview, Zalo Mini App, 
 - Reorganized `PUBLIC/MASTER-TEMP` around `docs/`, `master/`, `library/`, `proposals/`, `builder/` and `output/`, following the structure described by the data-structure document.
 - Implemented the Master shell and demo bootstrap/configuration. Enabled sections are rendered as tabs in configured order; active section numbering is propagated to screen and print content.
 - Implemented simulated Tiệm Mộc packages for Overview, Zalo Mini App, Loyalty, POS, CDP and CRM. The POS/CDP/CRM packages include demo metadata and print sources.
+- Added the CNV favicon, used a Coca-Cola logo as a clearly labeled illustrative asset for the Tiệm Mộc demo, removed the adjacent header `DEMO` badge, and set the demo footer to Nguyễn Phi / 094.3452.098.
 - Added the Loyalty gallery and a simulated, draft Mobile Journey flow, `LOY-001` version `1.0.1`, showing a 250-to-150-point redemption. Other sample flow types are also included in the Loyalty package.
 - Added a second draft Mobile Journey, `LOY-002` version `1.0.0`, for simulated purchase earn points. `LOY-001` is now version `1.0.1` with the mobile layout update. The two demo flows are assigned to separate program filters, and both are included in the static Loyalty print edition.
 - Changed both selected demo journeys to use a horizontally scrollable, touch-friendly row for phone screens on narrow viewports, with an on-screen swipe hint.
@@ -32,6 +34,7 @@ The current demo config enables six sections in order: Overview, Zalo Mini App, 
 - Added package metadata and local assets, the demo selection JSON, and usage notes in the root and Loyalty READMEs.
 - Added an internal Builder UI that reads a metadata catalog, edits proposal details and section order, selects pinned Loyalty flows, validates configuration, imports/exports JSON, saves a local browser draft, and previews the draft in Master Layout. The preview Loyalty gallery uses the draft's selected flows. Preview PDF is explicitly disabled because the static print HTML does not yet reflect arbitrary draft choices.
 - Added a Windows one-click local launcher at the repository root (`Open-Builder.cmd` and `tools/open-builder.cjs`). It opens the Builder on a fixed loopback URL so each recipient can work from their own source copy without manually starting a server; Node.js is required locally.
+- Updated the corresponding Master Layout, data-structure, Loyalty section and Loyalty Flow specifications to match these owner-approved decisions; the requirements were documented without copying full guideline content into this status file.
 - Committed and pushed the work to GitHub. Local `.DS_Store` changes were intentionally left out of the commit.
 
 ## Verification completed and limits
@@ -58,7 +61,7 @@ The current demo config enables six sections in order: Overview, Zalo Mini App, 
 1. Read this status file and `README.md`.
 2. Read the applicable approved requirements in `docs/`: `VISUAL_GUIDELINE.md`, `MASTER_LAYOUT_GUIDELINE.md`, `MASTER_TEMPLATE_DATA_STRUCTURE.md`, `LOYALTY_FLOW_GUIDELINE.md`, and the relevant `SECTION_*.md` files.
 3. Inspect the live implementation at `index.html`, `master/`, `proposals/demo/` and `library/`; treat the guidelines as requirements and the demo as an implementation to evaluate, not as a replacement for them.
-4. Start with the pending Technical Specification and surface any conflicts between current behavior and the guidelines for owner review. Do not silently change approved guidelines.
+4. Record the remaining technical decisions as implementation proceeds and surface any conflict between behavior and approved guidelines for owner review.
 5. Keep customer data simulated until approved content is provided; validate changes and update this file when project state changes.
 
 ## Reference map

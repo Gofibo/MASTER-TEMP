@@ -1,6 +1,6 @@
 # SECTION 03 — LOYALTY
 
-**CNV Master Proposal Template**
+**CNV Master Proposal Template — V1.1**
 
 ## 1. Mục tiêu
 
@@ -102,6 +102,10 @@ Gallery nằm dưới thanh lựa chọn. Mỗi box tích hợp từ **một fil
 4. Type 04 — Mobile Journey Flow.
 
 Không yêu cầu mỗi chương trình có đủ bốn loại và không giới hạn số luồng. Desktop mặc định hai cột; box lớn có thể chiếm toàn chiều rộng. Tablet dùng một hoặc hai cột theo chỗ trống; mobile một cột. Khoảng cách box desktop/tablet **24px**, mobile **16px**. Chiều cao box theo nội dung; không ép bằng nhau hoặc cắt nội dung để vừa lưới.
+
+Với flow loại **Mobile Journey**, phần màn hình điện thoại trên mobile cuộn ngang bên trong Journey Container, có gợi ý vuốt và giữ tên/mô tả gắn với từng bước. Không xếp toàn bộ màn hình thành cột dọc kéo dài; không để cuộn ngang lan ra gallery hoặc toàn trang. Chi tiết flow tuân thủ [LOYALTY_FLOW_GUIDELINE.md](LOYALTY_FLOW_GUIDELINE.md).
+
+Fixture demo hiện chọn hai luồng bản nháp: `LOY-002` (Tích điểm sau lượt mua) và `LOY-001` (Đổi điểm lấy một ly trà), mỗi luồng thuộc một chương trình lọc riêng. Đây là nội dung mô phỏng, không phải chính sách Loyalty đã xác nhận.
 
 Visual Design và cấu trúc trong từng box tuân thủ `LOYALTY_FLOW_GUIDELINE.md` khi tài liệu đó được cung cấp. Không áp dụng bố cục cố định minh họa một bên, diễn giải một bên cho nội dung luồng.
 
