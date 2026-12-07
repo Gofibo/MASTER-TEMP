@@ -45,10 +45,10 @@
     noticeTimer = setTimeout(() => { notice.hidden = true; }, 5500);
   }
 
-  if (window.CNV_BUILDER_PREVIEW) {
+  if (window.CNV_BUILDER_PREVIEW || window.CNV_BUILDER_OUTPUT) {
     document.querySelectorAll('[data-export-pdf]').forEach((button) => {
-      button.title = 'PDF chưa hỗ trợ cho bản nháp Builder';
-      button.setAttribute('aria-label', 'PDF chưa hỗ trợ cho bản nháp Builder');
+      button.title = 'PDF chưa hỗ trợ cho proposal được tạo từ Builder';
+      button.setAttribute('aria-label', 'PDF chưa hỗ trợ cho proposal được tạo từ Builder');
       const label = button.querySelector('span');
       if (label) label.textContent = 'PDF chưa hỗ trợ';
     });
@@ -235,7 +235,7 @@
   }
 
   async function exportPdf() {
-    if (window.CNV_BUILDER_PREVIEW) return showNotice('PDF chưa hỗ trợ cho bản nháp Builder: các bản in section hiện là nội dung tĩnh và không phản ánh lựa chọn Loyalty Flow.');
+    if (window.CNV_BUILDER_PREVIEW || window.CNV_BUILDER_OUTPUT) return showNotice('PDF chưa hỗ trợ cho proposal được Build: bản in section hiện là nội dung tĩnh và không phản ánh lựa chọn Loyalty Flow.');
     if (!sections.length) return showNotice('Chưa có section nào được bật để xuất PDF.');
     const printRoot = document.getElementById('print-document');
     printRoot.replaceChildren();

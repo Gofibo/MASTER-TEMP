@@ -2,7 +2,7 @@
   'use strict';
 
   const status = document.getElementById('section-empty');
-  const proposalUrl = new URL('proposals/demo/proposal.json', location.href);
+  const proposalUrl = new URL(window.CNV_PROPOSAL_CONFIG_PATH || 'proposals/demo/proposal.json', location.href);
   const preview = new URLSearchParams(location.search).has('builderPreview') &&
     window.parent !== window && new URL(document.referrer || location.href).origin === location.origin;
   if (preview) {

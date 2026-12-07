@@ -164,13 +164,16 @@
   }
   async function start() {
     const builderPreview = window.frameElement && window.parent.CNV_BUILDER_PREVIEW === true;
+    const builtProposal = window.frameElement && window.parent.CNV_BUILDER_OUTPUT === true;
     const selection = new URLSearchParams(location.search).get('selection') || 'selection.json';
-    const base = builderPreview ? localURL(window.parent.CNV_PROPOSAL_URL, document.baseURI) : localURL(selection,document.baseURI);
-    const data = builderPreview ? {
-      heading: 'Chương trình hội viên · bản nháp',
-      description: 'Các luồng được chọn trong Builder. Nội dung mô phỏng, chưa được duyệt để gửi khách hàng.',
+    const base = builderPreview || builtProposal ? localURL(window.parent.CNV_PROPOSAL_URL, document.baseURI) : localURL(selection,document.baseURI);
+    const data = builderPreview || builtProposal ? {
+      heading: builderPreview ? 'Chương trình hội viên · bản nháp' : 'Chương trình hội viên',
+      description: window.parent.CNV_PROPOSAL?.simulation
+        ? 'Các luồng hội viên được chọn cho proposal mô phỏng.'
+        : 'Các luồng hội viên được chọn cho proposal này.',
       introTitle: 'Hành trình đã chọn',
-      introText: 'Xem từng luồng theo chương trình trong bản nháp hiện tại.',
+      introText: builderPreview ? 'Xem từng luồng theo chương trình trong bản nháp hiện tại.' : 'Xem từng luồng theo chương trình trong proposal.',
       steps: ['Chọn chương trình', 'Xem luồng hội viên', 'Đối chiếu điều kiện'],
       programs: window.parent.CNV_PROPOSAL.loyaltyPrograms || []
     } : await json(base);
