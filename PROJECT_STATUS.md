@@ -1,14 +1,14 @@
 # CNV Master Template — Project Status
 
 **Last updated:** 2026-12-07  
-**Repository:** `Gofibo/CNV-PROPOSAL`, branch `main`  
-**Latest implementation commit:** `ec3b3f1` — `Build CNV master proposal demo` (pushed to `origin/main`)
+**Repository:** `Gofibo/CNV-PROPOSAL`, workspace branch `Gofibo/Master-Temp`
+**Prior demo commit:** `ec3b3f1` — `Build CNV master proposal demo`
 
 ## Purpose and current state
 
 This project is a reusable, configurable CNV proposal website and section/loyalty-flow library. The current deliverable is a browser-based demo proposal for the fictional **Tiệm Mộc** brand, using simulated data. The Master Template is organized under this directory and is served as static files over HTTP. It is a demo, not a production integration or a finished authoring tool.
 
-The current demo config enables six sections in order: Overview, Zalo Mini App, Loyalty, POS, CDP, CRM. Its Loyalty gallery includes the simulated journeys `LOY-001` (redemption, version `1.0.1`) and `LOY-002` (earn points, version `1.0.0`). The canonical demo configuration is `proposals/demo/proposal.json`; the Loyalty gallery selection is `proposals/demo/loyalty-selection.json`.
+The current demo config enables six sections in order: Overview, Zalo Mini App, Loyalty, POS, CDP, CRM. Its Loyalty gallery includes the simulated journeys `LOY-001` (redemption, version `1.0.1`) and `LOY-002` (earn points, version `1.0.0`). The canonical demo configuration is `proposals/demo/proposal.json`; the Loyalty gallery selection is `proposals/demo/loyalty-selection.json`. A first internal static Builder is available in `builder/` for creating and previewing configuration drafts.
 
 ## Owner decisions and authorization recorded
 
@@ -17,6 +17,7 @@ The current demo config enables six sections in order: Overview, Zalo Mini App, 
 - For the Loyalty demo, the owner requested two sample flows and horizontal swipe navigation between phone screens on mobile to reduce vertical scrolling. This project-specific direction is recorded here; the approved general Loyalty guideline remains unchanged.
 - The owner requested continuation after worker interruptions, retaining the same models for retries. The section and loyalty work was completed after retrying.
 - The completed implementation was pushed to `main` at commit `ec3b3f1`.
+- The owner confirmed that the existing guideline files are sufficient to proceed with Builder implementation, requested a local source copy per person instead of shared server storage, and requested a one-click opening path instead of a manually started PowerShell server.
 - No approval to deploy, connect production services, or represent simulated capabilities as verified production functionality is recorded.
 
 ## Completed
@@ -29,6 +30,8 @@ The current demo config enables six sections in order: Overview, Zalo Mini App, 
 - Changed both selected demo journeys to use a horizontally scrollable, touch-friendly row for phone screens on narrow viewports, with an on-screen swipe hint.
 - Implemented proposal print assembly from the configured enabled sections, including a demo cover and static print editions. The browser's print dialog is used to save as PDF.
 - Added package metadata and local assets, the demo selection JSON, and usage notes in the root and Loyalty READMEs.
+- Added an internal Builder UI that reads a metadata catalog, edits proposal details and section order, selects pinned Loyalty flows, validates configuration, imports/exports JSON, saves a local browser draft, and previews the draft in Master Layout. The preview Loyalty gallery uses the draft's selected flows. Preview PDF is explicitly disabled because the static print HTML does not yet reflect arbitrary draft choices.
+- Added a Windows one-click local launcher at the repository root (`Open-Builder.cmd` and `tools/open-builder.cjs`). It opens the Builder on a fixed loopback URL so each recipient can work from their own source copy without manually starting a server; Node.js is required locally.
 - Committed and pushed the work to GitHub. Local `.DS_Store` changes were intentionally left out of the commit.
 
 ## Verification completed and limits
@@ -37,17 +40,18 @@ The current demo config enables six sections in order: Overview, Zalo Mini App, 
 - The browser demo was served over local HTTP and checked with all six sections loaded, expected order/numbering, Loyalty demo content, fullscreen/simulation interactions, and no horizontal overflow at a 390px viewport. The worker reports also cover responsive browser checks at multiple widths and standalone searchable one-page section printouts.
 - The combined print document was checked for section order, static assets, numbering, scripts and missing resources. The full combined PDF was not downloaded/visually inspected in this verification.
 - Physical iOS Safari and Android Chrome were not tested.
+- Builder JavaScript syntax, catalog JSON/metadata reads, `git diff --check`, and local HTTP routes were checked. A browser smoke test confirmed that removing `LOY-002` leaves only `LOY-001` in preview, PDF preview reports its limitation, and disabling simulation rejects the current draft packages. The one-click launcher served Builder/demo routes over loopback; browser auto-opening itself has not been verified. The Builder has not been deployed.
 - POS/CDP/CRM integration capabilities and all other production behavior remain unverified. All customer details and behavior in the demo are simulated.
 
 ## Open issues and next work
 
-1. **Technical Specification:** The current data-structure document explicitly describes the schema, metadata discovery, version pinning, asset resolution, HTML composition, PDF strategy and Builder technology as pending Technical Specification decisions. Write and get owner approval for that specification before building the Builder or changing architecture.
-2. **Builder:** `builder/` is only a placeholder. The demo reads JSON directly; there is no visual proposal authoring, validation, save, preview or customer-output generation tool. A future Builder should make proposal configuration manageable without hand-editing JSON, as described in the data-structure guideline.
+1. **Technical decisions:** The data-structure guideline leaves exact schema, metadata discovery, asset resolution, HTML composition, PDF strategy and Builder technology open. The owner accepted the existing guidelines as sufficient to proceed; record and verify these implementation choices as work continues.
+2. **Builder completion:** The first Builder is a static local editor. Its catalog is maintained manually; browser drafts stay in localStorage, and exported JSON must be placed with customer assets in a proposal directory. Customer asset paths are currently checked relative to the demo proposal. There is no asset upload, packaged customer output, or dynamic PDF generation for arbitrary selections. The owner wants separate source copies per person, not shared server storage.
 3. **Library readiness and approval workflow:** `LOY-001` and `LOY-002` are marked draft in their metadata. The guidelines expect approval before a flow is used in a customer-facing deliverable. Treat them as demo-only until reviewed and approved. Establish validation and approval handling for section/flow packages and their versions.
-4. **End-to-end print review:** Run the full combined proposal through the supported browser print flow, inspect the resulting PDF visually and confirm pagination, searchable text, assets, cover/footer and section order. Add or adjust print editions as required by approved guidelines.
+4. **End-to-end print review:** Generate customer-specific print editions from Builder selections, then inspect the resulting PDF visually and confirm pagination, searchable text, assets, cover/footer and section order. The standalone demo still uses its existing static print content.
 5. **Cross-device review:** Check actual or representative iOS Safari and Android Chrome behavior, especially mobile Mini App fullscreen/safe-area handling and interactive Loyalty flows.
 6. **Content and production readiness:** Replace simulated customer and consultant data only with owner-approved proposal content. Verify claims, integrations, privacy of assets/data, customer branding and licensing before any customer use. Do not imply production connectivity based on this demo.
-7. **Delivery packaging:** The current demo serves the whole working tree locally. Define and implement the approved build/export process so customer output contains only selected sections, flows and assets and excludes internal Builder/library content, if required by the owner-approved specification.
+7. **Delivery packaging:** The current demo serves the whole working tree locally. Define and implement a build/export process so customer output contains only selected sections, flows and assets and excludes internal Builder/library content.
 
 ## Suggested handoff sequence
 

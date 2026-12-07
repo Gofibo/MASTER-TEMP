@@ -163,9 +163,17 @@
     return [...flows.values()];
   }
   async function start() {
+    const builderPreview = window.frameElement && window.parent.CNV_BUILDER_PREVIEW === true;
     const selection = new URLSearchParams(location.search).get('selection') || 'selection.json';
-    const base = localURL(selection,document.baseURI);
-    const data = await json(base);
+    const base = builderPreview ? localURL(window.parent.CNV_PROPOSAL_URL, document.baseURI) : localURL(selection,document.baseURI);
+    const data = builderPreview ? {
+      heading: 'Chương trình hội viên · bản nháp',
+      description: 'Các luồng được chọn trong Builder. Nội dung mô phỏng, chưa được duyệt để gửi khách hàng.',
+      introTitle: 'Hành trình đã chọn',
+      introText: 'Xem từng luồng theo chương trình trong bản nháp hiện tại.',
+      steps: ['Chọn chương trình', 'Xem luồng hội viên', 'Đối chiếu điều kiện'],
+      programs: window.parent.CNV_PROPOSAL.loyaltyPrograms || []
+    } : await json(base);
     document.querySelector('#headline').textContent = data.heading || 'Chương trình hội viên Tiệm Mộc';
     document.querySelector('#lead').textContent = data.description || 'Theo dõi hành trình của hội viên qua các chương trình được chọn cho đề xuất mô phỏng.';
     document.querySelector('#strategy-title').textContent = data.introTitle || 'Cách đọc chương trình';

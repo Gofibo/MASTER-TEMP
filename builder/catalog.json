@@ -1,0 +1,14 @@
+{
+  "sections": [
+    "library/sections/overview/metadata.json",
+    "library/sections/mini-app/metadata.json",
+    "library/sections/loyalty/metadata.json",
+    "library/sections/pos/metadata.json",
+    "library/sections/cdp/metadata.json",
+    "library/sections/crm/metadata.json"
+  ],
+  "flows": [
+    "library/loyalty-flows/LOY-001-point-redemption/metadata.json",
+    "library/loyalty-flows/LOY-002-earn-points/metadata.json"
+  ]
+}
