@@ -28,7 +28,15 @@
     for (const value of unique(values)) { const option = document.createElement('option'); option.value = value; option.textContent = value; select.append(option); }
   }
   async function readCatalog() {
-    const index = await json(new URL('catalog.json', location.href));
+    catalogErrors = [];
+    let index;
+    try {
+      index = await json(new URL('__builder/catalog', root));
+      $('#library-source').textContent = 'Đọc trực tiếp từ metadata trong thư viện trên máy này.';
+    } catch {
+      index = await json(new URL('catalog.json', location.href));
+      $('#library-source').textContent = 'Danh mục từ catalog.json. Mở bằng Open-Builder.cmd để tự quét package mới.';
+    }
     async function load(paths, type) {
       return (await Promise.all(paths.map(async (path) => {
         try {
@@ -41,10 +49,14 @@
     }
     sections = await load(index.sections || [], 'Section');
     flows = await load(index.flows || [], 'Flow');
+    for (const id of ['flow-type', 'flow-program', 'flow-status', 'flow-scope']) $('#'+id).replaceChildren($('#'+id).firstElementChild);
     optionList($('#flow-type'), flows.map(({meta}) => meta.type));
     optionList($('#flow-program'), flows.flatMap(({meta}) => meta.programs || []));
     optionList($('#flow-status'), flows.map(({meta}) => meta.status));
     optionList($('#flow-scope'), flows.map(({meta}) => meta.scope));
+    $('#section-count').textContent = $('#tab-section-count').textContent = sections.length;
+    $('#flow-count').textContent = $('#tab-flow-count').textContent = flows.length;
+    if (draft) render();
   }
   function blank() {
     return { id: '', title: '', language: 'vi', simulation: true,
@@ -69,36 +81,124 @@
   function render() {
     document.querySelectorAll('[data-field]').forEach((input) => { input.value = getField(input.dataset.field); });
     $('#simulation').checked = Boolean(draft.simulation);
-    renderSections(); renderPrograms(); renderFlows();
+    renderSections(); renderPrograms(); renderLibrarySections(); renderFlows();
+    $('#selected-section-count').textContent = draft.sections.filter((section) => section.enabled).length;
+    $('#selected-flow-count').textContent = draft.loyaltyPrograms.reduce((count, program) => count + (program.flows || []).length, 0);
   }
   function elt(tag, text, cls) { const node = document.createElement(tag); if (text != null) node.textContent = text; if (cls) node.className = cls; return node; }
   function move(list, from, delta) { const to = from + delta; if (to < 0 || to >= list.length) return; [list[from], list[to]] = [list[to], list[from]]; render(); }
   function moveButton(label, action, disabled) { const button = elt('button', label); button.type = 'button'; button.disabled = disabled; button.addEventListener('click', action); return button; }
+  function openPackage(record, kind) {
+    const {meta, url} = record;
+    $('#dialog-kind').textContent = kind === 'section' ? 'XEM TRƯỚC SECTION' : 'XEM TRƯỚC LOYALTY FLOW';
+    $('#dialog-title').textContent = `${meta.name} · v${meta.version}`;
+    $('#dialog-description').textContent = meta.description || `${meta.id} · ${meta.status || 'chưa có trạng thái'}`;
+    $('#dialog-frame').src = local(meta.html || meta.src, url).href;
+    $('#library-dialog').showModal();
+  }
+  function cardShell(record, kind, number) {
+    const {meta, url} = record;
+    const card = elt('article', null, 'catalog-card');
+    const visual = elt('div', null, 'card-visual');
+    if (meta.preview) {
+      const image = document.createElement('img'); image.src = local(meta.preview, url).href; image.alt = meta.previewAlt || meta.name;
+      visual.classList.add('has-image'); visual.append(image);
+    } else {
+      visual.append(elt('strong', kind === 'section' ? String(number).padStart(2, '0') : 'LOY'), elt('span', kind === 'section' ? 'SECTION' : meta.type || 'FLOW'));
+    }
+    const body = elt('div', null, 'card-body');
+    const top = elt('div', null, 'card-topline');
+    const status = elt('span', meta.status || 'unknown', `status-pill ${meta.status === 'approved' ? 'approved' : ''}`);
+    top.append(elt('span', `${meta.id} · v${meta.version}`, 'card-id'), status);
+    body.append(top, elt('h3', meta.name || meta.id), elt('p', meta.description || (kind === 'section' ? 'Section có sẵn trong thư viện Master Template.' : 'Loyalty Flow có sẵn trong thư viện.')));
+    const tags = elt('div', null, 'card-meta');
+    if (meta.type) tags.append(elt('span', meta.type));
+    if (meta.scope) tags.append(elt('span', meta.scope));
+    if (meta.simulation) tags.append(elt('span', 'Mô phỏng'));
+    body.append(tags);
+    const actions = elt('div', null, 'card-actions');
+    const preview = moveButton('Xem trước ↗', () => openPackage(record, kind), false); preview.className = 'ghost';
+    actions.append(preview); card.append(visual, body, actions);
+    return {card, actions};
+  }
+  function selectSection(record) {
+    let section = draft.sections.find((item) => item.id === record.meta.id);
+    if (!section) { section = blank().sections.find((item) => item.id === record.meta.id); draft.sections.push(section); }
+    const wasEnabled = Boolean(section.enabled);
+    section.enabled = !wasEnabled;
+    if (!wasEnabled) {
+      draft.sections = draft.sections.filter((item) => item !== section);
+      draft.sections.push(section);
+    }
+    render();
+  }
+  function ensureLoyaltySection() {
+    const record = sections.find(({meta}) => meta.id === 'loyalty');
+    if (!record) return;
+    let section = draft.sections.find((item) => item.id === 'loyalty');
+    if (!section) { section = blank().sections.find((item) => item.id === 'loyalty'); draft.sections.push(section); }
+    if (!section.enabled) {
+      section.enabled = true;
+      draft.sections = draft.sections.filter((item) => item !== section);
+      draft.sections.push(section);
+    }
+  }
+  function renderLibrarySections() {
+    const host = $('#library-sections'); host.replaceChildren();
+    const search = $('#section-search').value.trim().toLocaleLowerCase();
+    const filtered = sections.filter(({meta}) => [meta.id, meta.name, meta.description].join(' ').toLocaleLowerCase().includes(search));
+    filtered.forEach((record, index) => {
+      const {card, actions} = cardShell(record, 'section', sections.indexOf(record) + 1);
+      const selected = draft.sections.some((item) => item.id === record.meta.id && item.enabled);
+      card.classList.toggle('is-selected', selected);
+      const choose = moveButton(selected ? '✓ Đã chọn · Bỏ' : '+ Chọn section', () => selectSection(record), false);
+      if (selected) choose.className = 'chosen';
+      actions.append(choose); host.append(card);
+    });
+    if (!filtered.length) host.append(elt('p', 'Không tìm thấy section phù hợp.', 'empty-state'));
+  }
+  function moveSelectedSection(index, delta) {
+    const enabled = draft.sections.filter((section) => section.enabled);
+    const inactive = draft.sections.filter((section) => !section.enabled);
+    const to = index + delta;
+    if (to < 0 || to >= enabled.length) return;
+    [enabled[index], enabled[to]] = [enabled[to], enabled[index]];
+    draft.sections = [...enabled, ...inactive];
+    render();
+  }
   function renderSections() {
     const host = $('#sections'); host.replaceChildren();
-    draft.sections.forEach((section, i) => {
+    const enabled = draft.sections.filter((section) => section.enabled);
+    enabled.forEach((section, i) => {
       const record = sections.find(({meta}) => meta.id === section.id);
-      const row = elt('div', null, 'row');
-      const check = elt('label', null, 'check'); const input = document.createElement('input'); input.type = 'checkbox'; input.checked = Boolean(section.enabled); input.addEventListener('change', () => { section.enabled = input.checked; }); check.append(input, ' Bật');
-      const name = elt('strong', record?.meta.name || section.id || '(thiếu ID)');
-      const detail = elt('small', `${section.id || '?'} · v${section.version || '?'} · ${record?.meta.status || 'metadata thiếu'}`);
+      const row = elt('div', null, 'selected-item');
+      const top = elt('div', null, 'selected-item-top');
+      const actions = elt('div', null, 'selected-actions');
+      actions.append(moveButton('↑', () => moveSelectedSection(i, -1), i === 0), moveButton('↓', () => moveSelectedSection(i, 1), i === enabled.length - 1), moveButton('×', () => { section.enabled = false; render(); }, false));
+      top.append(elt('span', String(i + 1).padStart(2, '0'), 'selected-number'), elt('strong', record?.meta.name || section.id || '(thiếu ID)'), actions);
       const label = elt('label', 'Nhãn tab'); const field = document.createElement('input'); field.value = section.label || ''; field.addEventListener('input', () => { section.label = field.value; }); label.append(field);
-      row.append(check, name, detail, label, moveButton('↑', () => move(draft.sections, i, -1), i === 0), moveButton('↓', () => move(draft.sections, i, 1), i === draft.sections.length - 1)); host.append(row);
+      row.append(top, label); host.append(row);
     });
-    for (const record of sections.filter(({meta}) => !draft.sections.some((item) => item.id === meta.id))) {
-      const row = elt('div', null, 'row'); row.append(elt('strong', record.meta.name), elt('small', `${record.meta.id} · v${record.meta.version} · có trong thư viện`), moveButton('Thêm section', () => { const item = blank().sections.find((entry) => entry.id === record.meta.id); draft.sections.push(item); render(); }, false)); host.append(row);
-    }
+    if (!enabled.length) host.append(elt('p', 'Chưa chọn section. Chọn từ danh mục bên trái.', 'selection-empty'));
   }
   function renderPrograms() {
     const host = $('#programs'); host.replaceChildren();
     draft.loyaltyPrograms.forEach((program, i) => {
-      const row = elt('div', null, 'row');
+      const row = elt('div', null, 'program-item');
+      const top = elt('div', null, 'program-top'); const controls = elt('div', null, 'selected-actions');
+      controls.append(moveButton('↑', () => move(draft.loyaltyPrograms, i, -1), i === 0), moveButton('↓', () => move(draft.loyaltyPrograms, i, 1), i === draft.loyaltyPrograms.length - 1), moveButton('×', () => { draft.loyaltyPrograms.splice(i, 1); render(); }, false));
+      top.append(elt('strong', `Chương trình ${i + 1}`), controls); row.append(top);
       const id = elt('label', 'Mã chương trình'); const idInput = document.createElement('input'); idInput.value = program.id || ''; idInput.addEventListener('input', () => { program.id = idInput.value; renderFlows(); }); id.append(idInput);
       const name = elt('label', 'Tên chương trình'); const nameInput = document.createElement('input'); nameInput.value = program.name || ''; nameInput.addEventListener('input', () => { program.name = nameInput.value; renderFlows(); }); name.append(nameInput);
-      row.append(id, name, elt('small', `${(program.flows || []).length} flow`), moveButton('↑', () => move(draft.loyaltyPrograms, i, -1), i === 0), moveButton('↓', () => move(draft.loyaltyPrograms, i, 1), i === draft.loyaltyPrograms.length - 1), moveButton('Xóa', () => { draft.loyaltyPrograms.splice(i, 1); render(); }, false));
+      row.append(id, name);
+      const list = elt('ul', null, 'program-flows');
+      (program.flows || []).forEach((flow, j) => {
+        const item = elt('li'); item.append(elt('span', `${flow.id || '?'} · v${flow.version || '?'}`), moveButton('↑', () => move(program.flows, j, -1), j === 0), moveButton('↓', () => move(program.flows, j, 1), j === program.flows.length - 1), moveButton('×', () => { program.flows.splice(j, 1); render(); }, false)); list.append(item);
+      });
+      if (list.children.length) row.append(list);
       host.append(row);
-      (program.flows || []).forEach((flow, j) => { const item = elt('div', null, 'row'); item.append(elt('span', `${flow.id || '?'} · v${flow.version || '?'}`), moveButton('↑', () => { move(program.flows, j, -1); }, j === 0), moveButton('↓', () => { move(program.flows, j, 1); }, j === program.flows.length - 1), moveButton('Bỏ', () => { program.flows.splice(j, 1); render(); }, false)); host.append(item); });
     });
+    if (!draft.loyaltyPrograms.length) host.append(elt('p', 'Chưa có chương trình Loyalty.', 'selection-empty'));
   }
   function renderFlows() {
     const host = $('#flows'); host.replaceChildren();
@@ -109,28 +209,42 @@
         (!$('#flow-program').value || (meta.programs || []).includes($('#flow-program').value)) &&
         (!$('#flow-status').value || meta.status === $('#flow-status').value) && (!$('#flow-scope').value || meta.scope === $('#flow-scope').value);
     });
-    for (const {meta, url, path} of filtered) {
-      const card = elt('article', null, 'flow-card'); card.append(elt('h3', `${meta.name} · ${meta.id}`), elt('small', `${meta.type || '?'} · v${meta.version} · ${meta.status || '?'} · ${meta.scope || '?'}${meta.simulation ? ' · MÔ PHỎNG' : ''}`), elt('p', meta.description || ''));
-      if (meta.preview) { const image = document.createElement('img'); image.src = local(meta.preview, url).href; image.alt = meta.previewAlt || meta.name; card.append(image); }
-      else { const link = elt('a', 'Mở bản xem flow ↗'); link.href = local(meta.html, url).href; link.target = '_blank'; link.rel = 'noopener'; card.append(link); }
-      if (meta.status !== 'approved') card.append(elt('p', 'Flow nháp: chỉ sử dụng để mô phỏng, chưa được duyệt cho khách hàng.', 'warn'));
+    for (const record of filtered) {
+      const {meta, path} = record;
+      const {card, actions} = cardShell(record, 'flow');
       const assign = elt('div', null, 'assign');
-      draft.loyaltyPrograms.forEach((program) => {
-        program.flows ||= [];
-        const label = elt('label', null, 'check'); const input = document.createElement('input'); input.type = 'checkbox'; input.checked = program.flows.some((item) => item.id === meta.id && item.version === meta.version);
-        input.addEventListener('change', () => { if (input.checked) program.flows.push({ id: meta.id, version: meta.version, metadata: `../../${path}` }); else program.flows = program.flows.filter((item) => !(item.id === meta.id && item.version === meta.version)); renderPrograms(); });
-        label.append(input, ` ${program.name || program.id || 'Chương trình'}`); assign.append(label);
-      });
-      card.append(assign); host.append(card);
+      if (!draft.loyaltyPrograms.length) {
+        const add = moveButton('+ Chọn flow', () => {
+          const index = draft.loyaltyPrograms.length + 1;
+          draft.loyaltyPrograms.push({id: `program-${index}`, name: meta.programs?.[0] || 'Chương trình mới', flows: [{id: meta.id, version: meta.version, metadata: `../../${path}`}]});
+          ensureLoyaltySection();
+          render();
+        }, false);
+        actions.append(add);
+      } else {
+        draft.loyaltyPrograms.forEach((program) => {
+          program.flows ||= [];
+          const label = elt('label'); const input = document.createElement('input'); input.type = 'checkbox';
+          input.checked = program.flows.some((item) => item.id === meta.id && item.version === meta.version);
+          input.addEventListener('change', () => {
+            if (input.checked) { program.flows.push({id: meta.id, version: meta.version, metadata: `../../${path}`}); ensureLoyaltySection(); }
+            else program.flows = program.flows.filter((item) => !(item.id === meta.id && item.version === meta.version));
+            render();
+          });
+          label.append(input, ` ${program.name || program.id || 'Chương trình'}`); assign.append(label);
+        });
+        actions.append(assign);
+      }
+      host.append(card);
     }
-    if (!filtered.length) host.append(elt('p', 'Không có flow phù hợp.'));
+    if (!filtered.length) host.append(elt('p', 'Không tìm thấy Loyalty Flow phù hợp.', 'empty-state'));
   }
   async function validate() {
     const issues = [];
     const error = (message) => issues.push({ kind: 'error', message });
     const warn = (message) => issues.push({ kind: 'warn', message });
     const duplicate = (items, title) => { const seen = new Set(); for (const id of items) { if (!id) error(`${title}: thiếu ID.`); else if (seen.has(id)) error(`${title}: ID trùng ${id}.`); seen.add(id); } };
-    catalogErrors.forEach(error);
+    catalogErrors.forEach(warn);
     duplicate(sections.map(({meta}) => meta.id), 'Catalog section');
     duplicate(flows.map(({meta}) => `${meta.id}@${meta.version}`), 'Catalog flow');
     for (const field of ['id', 'title', 'customer.name', 'consultant.name', 'consultant.zalo']) if (!String(getField(field)).trim()) error(`Thiếu ${field}.`);
@@ -138,11 +252,16 @@
     duplicate(draft.sections.map((s) => s.id), 'Section'); duplicate(draft.loyaltyPrograms.map((p) => p.id), 'Chương trình');
     const checkPath = async (path, base, label) => { try { if (!await exists(local(path, base))) error(`${label}: không tìm thấy ${path}.`); } catch (e) { error(`${label}: ${e.message}`); } };
     const paths = (value) => Array.isArray(value) ? value : value && typeof value === 'object' ? Object.values(value).flatMap(paths) : typeof value === 'string' ? [value] : [];
-    for (const {meta, url} of [...sections, ...flows]) {
+    const selectedPackages = [
+      ...sections.filter(({meta}) => draft.sections.some((item) => item.enabled && item.id === meta.id)),
+      ...flows.filter(({meta}) => draft.loyaltyPrograms.some((program) => (program.flows || []).some((item) => item.id === meta.id && item.version === meta.version))),
+    ];
+    for (const {meta, url} of selectedPackages) {
       for (const path of [...paths(meta.assets), ...paths(meta.dependencies)]) await checkPath(path, url, `Package ${meta.id}`);
     }
     if (draft.customer.logo) await checkPath(draft.customer.logo, demoUrl, 'Logo');
     for (const section of draft.sections) {
+      if (!section.enabled) continue;
       const record = sections.find(({meta}) => meta.id === section.id);
       if (!record) { error(`Section ${section.id || '?'}: không có metadata trong catalog.`); continue; }
       if (section.version !== record.meta.version) error(`Section ${section.id}: phiên bản ${section.version} không có trong thư viện.`);
@@ -153,6 +272,7 @@
         if (draft.simulation) warn(message); else error(message);
       }
     }
+    if (draft.loyaltyPrograms.some((program) => (program.flows || []).length) && !draft.sections.some((section) => section.id === 'loyalty' && section.enabled)) error('Đã chọn Loyalty Flow nhưng chưa bật section Loyalty.');
     for (const program of draft.loyaltyPrograms) {
       if (!program.name?.trim()) error(`Chương trình ${program.id || '?'}: thiếu tên.`);
       duplicate((program.flows || []).map((f) => f.id), `Flow trong ${program.id || '?'}`);
@@ -194,9 +314,22 @@
   $('#import').addEventListener('change', async (event) => { try { setDraft(JSON.parse(await event.target.files[0].text())); notice('Đã nhập JSON vào bản nháp.'); } catch (e) { notice(`Không nhập được JSON: ${e.message}`, true); } event.target.value = ''; });
   $('#save').addEventListener('click', () => { try { localStorage.setItem(storeKey, JSON.stringify(draft)); notice('Đã lưu bản nháp trên trình duyệt này.'); } catch (e) { notice(`Không lưu được: ${e.message}`, true); } });
   $('#restore').addEventListener('click', () => { try { const raw = localStorage.getItem(storeKey); if (!raw) return notice('Chưa có bản lưu trên trình duyệt.', true); setDraft(JSON.parse(raw)); notice('Đã khôi phục bản lưu.'); } catch (e) { notice(`Không khôi phục được: ${e.message}`, true); } });
-  $('#add-program').addEventListener('click', () => { draft.loyaltyPrograms.push({ id: '', name: '', flows: [] }); renderPrograms(); renderFlows(); });
+  $('#add-program').addEventListener('click', () => { draft.loyaltyPrograms.push({ id: '', name: '', flows: [] }); render(); $('#programs').lastElementChild?.scrollIntoView({behavior:'smooth', block:'nearest'}); });
+  $('#section-search').addEventListener('input', renderLibrarySections);
   ['flow-search', 'flow-type', 'flow-program', 'flow-status', 'flow-scope'].forEach((id) => $(`#${id}`).addEventListener(id === 'flow-search' ? 'input' : 'change', renderFlows));
+  document.querySelectorAll('[data-library-tab]').forEach((button) => button.addEventListener('click', () => {
+    const selected = button.dataset.libraryTab;
+    document.querySelectorAll('[data-library-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab === button)));
+    $('#section-library').hidden = selected !== 'sections';
+    $('#flow-library').hidden = selected !== 'flows';
+  }));
+  $('#refresh-library').addEventListener('click', async () => {
+    try { await readCatalog(); notice(`Đã quét thư viện: ${sections.length} section, ${flows.length} Loyalty Flow.`); }
+    catch (error) { notice(`Không quét được thư viện: ${error.message}`, true); }
+  });
+  $('#dialog-close').addEventListener('click', () => $('#library-dialog').close());
+  $('#library-dialog').addEventListener('close', () => $('#dialog-frame').removeAttribute('src'));
   $('#validate').addEventListener('click', async () => { const good = await validate(); notice(good ? 'Đã kiểm tra: không có lỗi chặn.' : 'Cấu hình còn lỗi.', !good); });
-  $('#export').addEventListener('click', exportJson); $('#preview').addEventListener('click', preview);
-  readCatalog().then(() => { setDraft(blank()); notice('Đã đọc metadata thư viện. Chọn Nạp demo hoặc bắt đầu bản nháp mới.'); }).catch((e) => notice(`Không đọc được catalog: ${e.message}. Hãy mở qua HTTP.`, true));
+  $('#export').addEventListener('click', exportJson); $('#preview').addEventListener('click', preview); $('#selection-preview').addEventListener('click', preview);
+  readCatalog().then(() => { setDraft(blank()); notice(`Đã nạp ${sections.length} section và ${flows.length} Loyalty Flow từ thư viện.`); }).catch((e) => notice(`Không đọc được thư viện: ${e.message}. Hãy mở qua Open-Builder.cmd.`, true));
 })();

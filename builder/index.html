@@ -3,26 +3,106 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CNVCDP · Internal Builder</title>
+  <meta name="theme-color" content="#f7f8fb">
+  <title>CNVCDP · Proposal Builder</title>
   <link rel="icon" href="../master/assets/cnv-favicon.png">
   <link rel="stylesheet" href="builder.css">
   <script defer src="builder.js"></script>
 </head>
 <body>
-  <header class="top"><img src="../master/assets/cnv-cdp-logo.png" alt="CNVCDP"><div><strong>Proposal Builder</strong><span>Công cụ nội bộ · bản nháp trên máy này</span></div><a href="../index.html" target="_blank" rel="noopener">Mở demo</a></header>
-  <main>
-    <div class="intro"><div><p class="eyebrow">INTERNAL AUTHORING</p><h1>Soạn proposal</h1><p>Chọn nội dung thư viện, kiểm tra cấu hình rồi xem thử trong Master Layout.</p></div><span class="badge">Dữ liệu mô phỏng</span></div>
-    <div class="actions"><button id="new" type="button">Tạo bản nháp mới</button><button id="load-demo" type="button">Nạp demo</button><label class="file-button">Nhập proposal.json<input id="import" type="file" accept=".json,application/json"></label><button id="save" type="button">Lưu trên trình duyệt</button><button id="restore" type="button">Khôi phục bản lưu</button><button id="export" type="button">Tải proposal.json</button><button id="preview" type="button" class="primary">Xem thử</button></div>
-    <p class="privacy">Bản nháp chỉ lưu trong localStorage khi bạn chọn “Lưu trên trình duyệt”. Tải JSON về máy có thể chứa thông tin khách hàng. Trang tĩnh này không ghi file lên máy chủ, không đóng gói website/PDF để bàn giao và không có xác thực truy cập.</p>
-    <div id="notice" role="status" aria-live="polite"></div>
-    <section class="panel"><h2>01 · Thông tin proposal</h2><div class="fields">
-      <label>Mã proposal <input data-field="id" required></label><label>Tiêu đề <input data-field="title" required></label><label>Ngôn ngữ <input data-field="language" value="vi"></label>
-      <label>Tên khách hàng <input data-field="customer.name" required></label><label>Tên ngắn <input data-field="customer.shortName"></label><label>Đường dẫn logo (tương đối với proposal.json) <input data-field="customer.logo" placeholder="assets/logo.png"></label><label>Mô tả logo <input data-field="customer.logoAlt"></label>
-      <label>Tư vấn viên <input data-field="consultant.name" required></label><label>Zalo <input data-field="consultant.zalo" required></label>
-    </div><label class="check"><input id="simulation" type="checkbox" checked> Nội dung mô phỏng</label></section>
-    <section class="panel"><div class="panel-head"><div><h2>02 · Sections</h2><p>Đọc từ metadata thư viện. Dùng mũi tên để đổi thứ tự tab và bản in.</p></div></div><div id="sections" class="rows"></div></section>
-    <section class="panel"><div class="panel-head"><div><h2>03 · Loyalty</h2><p>Chương trình và luồng được lưu theo ID + phiên bản cụ thể.</p></div><button id="add-program" type="button">Thêm chương trình</button></div><div id="programs" class="rows"></div><div class="filters"><input id="flow-search" type="search" placeholder="Tìm ID, tên, tag…" aria-label="Tìm flow"><select id="flow-type" aria-label="Loại flow"><option value="">Mọi loại</option></select><select id="flow-program" aria-label="Chương trình gợi ý"><option value="">Mọi chương trình</option></select><select id="flow-status" aria-label="Trạng thái"><option value="">Mọi trạng thái</option></select><select id="flow-scope" aria-label="Phạm vi"><option value="">Mọi phạm vi</option></select></div><div id="flows" class="flow-grid"></div></section>
-    <section class="panel"><h2>04 · Kiểm tra & xem thử</h2><button id="validate" type="button">Kiểm tra cấu hình</button><ul id="issues" aria-live="polite"></ul><p class="privacy">Xem thử hiển thị section, nhãn tab và các Loyalty Flow đúng theo bản nháp. PDF bị chặn trong Builder preview vì các bản in section hiện là HTML tĩnh, chưa phản ánh lựa chọn flow. Bản nháp dùng section/flow chưa duyệt chỉ được xem thử khi bật “Nội dung mô phỏng”. Không dùng preview này làm bản giao khách hàng.</p><div id="preview-wrap" hidden><iframe id="preview-frame" title="Xem thử proposal trong Master Layout"></iframe></div></section>
-  </main>
+  <header class="topbar">
+    <a class="brand" href="#library" aria-label="CNVCDP Proposal Builder"><img src="../master/assets/cnv-cdp-logo.png" alt="CNVCDP"><span class="brand-divider"></span><span>Proposal Builder<small>Không gian làm việc cá nhân</small></span></a>
+    <div class="topbar-actions"><span class="local-badge">● Đang làm trên máy này</span><a href="../index.html" target="_blank" rel="noopener">Mở proposal demo ↗</a></div>
+  </header>
+
+  <div class="workspace">
+    <nav class="side-nav" aria-label="Các bước tạo proposal">
+      <p class="nav-caption">QUY TRÌNH</p>
+      <a href="#library" class="active"><span>01</span> Khám phá thư viện</a>
+      <a href="#selection"><span>02</span> Nội dung đã chọn</a>
+      <a href="#details"><span>03</span> Thông tin proposal</a>
+      <a href="#review"><span>04</span> Kiểm tra & xem thử</a>
+      <div class="nav-help"><strong>Cách dùng</strong><p>Xem danh mục, chọn section và Loyalty Flow, rồi chỉnh thứ tự trong cột “Proposal của bạn”.</p></div>
+    </nav>
+
+    <main>
+      <section class="page-heading" id="library">
+        <div><p class="eyebrow">THƯ VIỆN MASTER TEMPLATE</p><h1>Chọn nội dung cho proposal</h1><p>Khám phá các package có sẵn trong source, xem trước và thêm những phần phù hợp với khách hàng.</p></div>
+        <button id="refresh-library" type="button" class="secondary">↻ Quét lại thư viện</button>
+      </section>
+
+      <div class="toolbar" aria-label="Quản lý bản nháp">
+        <button id="new" type="button">Tạo mới</button>
+        <button id="load-demo" type="button">Nạp demo</button>
+        <label class="file-button">Nhập JSON<input id="import" type="file" accept=".json,application/json"></label>
+        <span class="toolbar-divider"></span>
+        <button id="save" type="button">Lưu bản nháp</button>
+        <button id="restore" type="button">Khôi phục</button>
+        <button id="export" type="button">Tải JSON</button>
+        <button id="preview" type="button" class="primary">Xem thử proposal ↗</button>
+      </div>
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+
+      <section class="library-panel" aria-labelledby="library-title">
+        <div class="panel-heading"><div><p class="eyebrow">DANH MỤC</p><h2 id="library-title">Thư viện hiện có</h2><p id="library-source">Đang đọc metadata…</p></div><div class="library-stats"><span><strong id="section-count">0</strong> section</span><span><strong id="flow-count">0</strong> Loyalty Flow</span></div></div>
+        <div class="library-tabs" role="tablist" aria-label="Loại thư viện">
+          <button type="button" role="tab" data-library-tab="sections" aria-selected="true">Sections <span id="tab-section-count">0</span></button>
+          <button type="button" role="tab" data-library-tab="flows" aria-selected="false">Loyalty Flows <span id="tab-flow-count">0</span></button>
+        </div>
+
+        <div id="section-library" class="library-view" role="tabpanel">
+          <div class="library-controls"><label class="search-field"><span class="sr-only">Tìm section</span><input id="section-search" type="search" placeholder="Tìm section theo tên hoặc ID…"></label><p>Chọn section để đưa vào thanh điều hướng của proposal.</p></div>
+          <div id="library-sections" class="catalog-grid"></div>
+        </div>
+
+        <div id="flow-library" class="library-view" role="tabpanel" hidden>
+          <div class="flow-controls">
+            <label class="search-field"><span class="sr-only">Tìm flow</span><input id="flow-search" type="search" placeholder="Tìm ID, tên hoặc tag…"></label>
+            <select id="flow-type" aria-label="Loại flow"><option value="">Mọi loại</option></select>
+            <select id="flow-program" aria-label="Chương trình gợi ý"><option value="">Mọi chương trình</option></select>
+            <select id="flow-status" aria-label="Trạng thái"><option value="">Mọi trạng thái</option></select>
+            <select id="flow-scope" aria-label="Phạm vi"><option value="">Mọi phạm vi</option></select>
+          </div>
+          <p class="hint">Flow có trạng thái nháp chỉ dùng trong proposal mô phỏng. Tạo chương trình ở cột bên phải để gán flow.</p>
+          <div id="flows" class="catalog-grid"></div>
+        </div>
+      </section>
+
+      <section id="details" class="content-panel">
+        <div class="panel-heading"><div><p class="eyebrow">THÔNG TIN</p><h2>Thông tin proposal</h2><p>Những thông tin này xuất hiện trong bản xem thử và file cấu hình.</p></div></div>
+        <div class="fields">
+          <label>Mã proposal <input data-field="id" required placeholder="vi-du: proposal-tiem-moc"></label>
+          <label>Tiêu đề <input data-field="title" required placeholder="Đề xuất giải pháp…"></label>
+          <label>Ngôn ngữ <input data-field="language" value="vi"></label>
+          <label>Tên khách hàng <input data-field="customer.name" required></label>
+          <label>Tên ngắn <input data-field="customer.shortName"></label>
+          <label>Đường dẫn logo <input data-field="customer.logo" placeholder="assets/logo.png"></label>
+          <label>Mô tả logo <input data-field="customer.logoAlt"></label>
+          <label>Tư vấn viên <input data-field="consultant.name" required></label>
+          <label>Zalo <input data-field="consultant.zalo" required></label>
+        </div>
+        <label class="simulation-toggle"><input id="simulation" type="checkbox" checked><span><strong>Proposal mô phỏng</strong><small>Cho phép chọn package đang ở trạng thái draft để xem thử.</small></span></label>
+      </section>
+
+      <section id="review" class="content-panel review-panel">
+        <div class="panel-heading"><div><p class="eyebrow">RÀ SOÁT</p><h2>Kiểm tra & xem thử</h2><p>Kiểm tra đường dẫn, phiên bản và trạng thái duyệt trước khi dùng cấu hình.</p></div><button id="validate" type="button" class="secondary">Kiểm tra cấu hình</button></div>
+        <ul id="issues" aria-live="polite"></ul>
+        <p class="hint">Bản xem thử hiển thị section và Loyalty Flow đã chọn. PDF trong preview chưa hỗ trợ vì bản in HTML hiện là nội dung tĩnh.</p>
+        <div id="preview-wrap" hidden><iframe id="preview-frame" title="Xem thử proposal trong Master Layout"></iframe></div>
+      </section>
+    </main>
+
+    <aside class="selection-panel" id="selection" aria-label="Nội dung proposal đã chọn">
+      <div class="selection-header"><p class="eyebrow">BẢN ĐANG SOẠN</p><h2>Proposal của bạn</h2><p><strong id="selected-section-count">0</strong> section · <strong id="selected-flow-count">0</strong> flow được chọn</p></div>
+      <div class="selection-block"><div class="selection-title"><h3>Sections</h3><span>Thứ tự hiển thị</span></div><div id="sections" class="selected-list"></div></div>
+      <div class="selection-block"><div class="selection-title"><h3>Loyalty</h3><button id="add-program" type="button" class="text-button">+ Chương trình</button></div><div id="programs" class="selected-list"></div></div>
+      <div class="selection-footer"><p>Bản nháp được lưu trong trình duyệt của máy này khi bạn bấm “Lưu bản nháp”.</p><button type="button" id="selection-preview" class="primary">Xem thử proposal</button></div>
+    </aside>
+  </div>
+
+  <dialog id="library-dialog" class="preview-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-heading"><div><p class="eyebrow" id="dialog-kind">XEM TRƯỚC</p><h2 id="dialog-title"></h2><p id="dialog-description"></p></div><button id="dialog-close" type="button" aria-label="Đóng xem trước">✕</button></div>
+    <iframe id="dialog-frame" title="Xem trước package thư viện"></iframe>
+  </dialog>
 </body>
 </html>
