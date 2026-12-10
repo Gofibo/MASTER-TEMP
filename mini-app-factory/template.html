@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Mô phỏng Zalo Mini App</title>
+  <style>/*__STYLE__*/</style>
+</head>
+<body>
+  <main class="mini-section">
+    <div class="section-inner">
+      <header class="section-heading">
+        <p class="eyebrow">MÔ PHỎNG ZALO MINI APP</p>
+        <h1>Trải nghiệm hành trình khách hàng trong một chạm</h1>
+        <p>Chọn tính năng, thao tác trực tiếp trên điện thoại và xem giá trị giải pháp ở bên phải.</p>
+      </header>
+      <div class="workspace">
+        <nav class="box feature-nav" aria-label="Danh sách tính năng">
+          <h2>Danh sách tính năng</h2><p>Chọn một màn hình để khám phá.</p>
+          <div id="feature-list" class="feature-list"></div>
+          <div class="compact-nav"><label for="feature-select">Màn hình đang xem</label><select id="feature-select"></select><div class="pager"><button id="previous" type="button" aria-label="Trước">←</button><span id="position"></span><button id="next" type="button" aria-label="Tiếp">→</button></div></div>
+        </nav>
+        <div class="device-column">
+          <div class="device-actions"><button id="expand" type="button" aria-label="Mở toàn màn hình" title="Mở toàn màn hình">⛶</button></div>
+          <div id="preview-slot"><div id="demo" class="demo">
+            <div class="phone"><div class="glass">
+              <div class="status-line" aria-hidden="true"><b>9:41</b><span class="island"></span><span>▮▮ ▰</span></div>
+              <div class="app-header"><span id="brand-symbol" class="brand-symbol"></span><span><b id="brand-name"></b><small>Zalo Mini App · Bản mô phỏng</small></span><span class="header-dots">•••</span></div>
+              <div id="screen" class="app-content"></div>
+              <nav id="app-nav" class="app-nav" aria-label="Điều hướng Mini App"></nav>
+            </div></div>
+            <button id="reset" class="reset" type="button">↺ &nbsp; Reset Demo</button>
+          </div></div>
+        </div>
+        <aside class="box description" aria-live="polite"><p class="eyebrow" id="module-number"></p><h2 id="module-title"></h2><p id="module-intro"></p><div class="detail"><h3>Trải nghiệm thử</h3><p id="module-steps"></p></div><p class="simulation">Dữ liệu minh họa · Không phát sinh giao dịch thật</p></aside>
+      </div>
+    </div>
+  </main>
+  <dialog id="fullscreen" class="immersive" aria-label="Mini App toàn màn hình"><button id="exit" type="button">✕ &nbsp; Đóng</button><div id="full-slot" class="immersive-slot"></div></dialog>
+  <script>/*__CONFIG__*/</script>
+  <script>/*__RUNTIME__*/</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "brand": {
+    "name": "Mộc Studio",
+    "tagline": "Một điểm chạm, nhiều niềm vui",
+    "primary": "#175B48",
+    "accent": "#E9B56B",
+    "symbol": "✦"
+  },
+  "customer": {
+    "name": "An",
+    "memberCode": "MOC-1024",
+    "startingPoints": 120
+  },
+  "hero": {
+    "eyebrow": "ĐẶC QUYỀN THÀNH VIÊN",
+    "title": "Chào An, hôm nay mình chọn gì?",
+    "description": "Khám phá sản phẩm yêu thích và nhận thêm điểm cho mỗi lần ghé thăm.",
+    "emoji": "☕"
+  },
+  "products": [
+    {"name":"Cà phê Mộc", "price":45000, "emoji":"☕", "description":"Rang vừa · hương vị cân bằng"},
+    {"name":"Trà đào cam sả", "price":55000, "emoji":"🍑", "description":"Thanh mát cho buổi chiều"},
+    {"name":"Bánh mousse cacao", "price":65000, "emoji":"🍰", "description":"Mềm nhẹ, ít ngọt"}
+  ],
+  "rewards": [
+    {"name":"Miễn phí cà phê Mộc", "points":80, "emoji":"🎁", "description":"Áp dụng cho một ly cỡ vừa"},
+    {"name":"Giảm 20.000đ", "points":120, "emoji":"🎟️", "description":"Áp dụng cho đơn từ 100.000đ"}
+  ],
+  "modules": ["home", "products", "cart", "member", "rewards", "wallet"],
+  "customPages": [
+    {"name":"Đặt bàn", "icon":"▦", "title":"Hẹn một buổi ghé Mộc", "description":"Để lại yêu cầu đặt bàn và chúng tôi sẽ liên hệ xác nhận.", "steps":"Nhấn nút đặt bàn mẫu để xem phản hồi minh họa.", "actionLabel":"Gửi yêu cầu đặt bàn", "actionFeedback":"Đã ghi nhận yêu cầu đặt bàn mẫu."}
+  ],
+  "visitPoints": 20,
+  "purchasePointsPer1000": 1
+}
