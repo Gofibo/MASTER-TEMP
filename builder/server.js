@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { buildProposal, BuildError } = require('./build-proposal.cjs');
+const { importPackage, ImportError } = require('./import-package.cjs');
 
 const root = path.resolve(__dirname, '..');
 const library = path.join(root, 'library');
@@ -42,6 +43,38 @@ function metadataPaths(folder, recursive = false) {
 const server = http.createServer((request, response) => {
   if (request.headers.host !== `127.0.0.1:${port}`) {
     response.writeHead(403).end('Host not allowed');
+    return;
+  }
+  if (request.url?.split('?')[0] === '/__builder/import-package') {
+    const origin = `http://127.0.0.1:${port}`;
+    if (request.method !== 'POST') return response.writeHead(405, {Allow: 'POST'}).end();
+    if ((request.headers.origin && request.headers.origin !== origin) ||
+        !String(request.headers['content-type'] || '').toLowerCase().startsWith('application/json')) {
+      return response.writeHead(403).end('Import request not allowed');
+    }
+    const limit = 56 * 1024 * 1024;
+    if (Number(request.headers['content-length'] || 0) > limit) return response.writeHead(413).end('Package too large');
+    let body = '';
+    let tooLarge = false;
+    request.setEncoding('utf8');
+    request.on('data', chunk => {
+      if (tooLarge) return;
+      body += chunk;
+      if (body.length > limit) { tooLarge = true; body = ''; }
+    });
+    request.on('end', () => {
+      if (tooLarge) return response.writeHead(413).end('Package too large');
+      try {
+        const result = importPackage(JSON.parse(body));
+        response.writeHead(201, {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'});
+        response.end(JSON.stringify(result));
+      } catch (error) {
+        const status = error instanceof ImportError ? error.status : error instanceof SyntaxError ? 400 : 500;
+        response.writeHead(status, {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'});
+        response.end(JSON.stringify({error: status === 500 ? 'Không thể thêm package vào thư viện.' : error.message}));
+        if (status === 500) process.stderr.write(`Library import failed: ${error.stack}\n`);
+      }
+    });
     return;
   }
   if (request.url?.split('?')[0] === '/__builder/build') {

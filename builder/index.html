@@ -15,7 +15,7 @@
       <a class="brand" href="../index.html"><strong>CNVCDP</strong><span>Proposal Builder</span></a>
       <div class="top-actions">
         <button id="new" type="button">Tạo mới</button>
-        <button id="load-demo" type="button">Nạp mẫu</button>
+        <button id="register-open" type="button">+ Thêm thư viện</button>
         <label class="file-button">Nhập JSON<input id="import" type="file" accept=".json,application/json"></label>
         <button id="save" type="button">Lưu nháp</button>
         <button id="restore" type="button">Khôi phục</button>
@@ -35,6 +35,7 @@
           </div>
           <label>Tiêu đề<input data-field="title" placeholder="Giải pháp dành cho khách hàng"></label>
           <details class="extra-details"><summary>Thông tin bổ sung</summary>
+            <button id="load-demo" type="button" class="small-button">Nạp proposal mẫu</button>
             <label>Tên ngắn<input data-field="customer.shortName"></label>
             <label>Ngôn ngữ<input data-field="language"></label>
             <label>Đường dẫn logo<input data-field="customer.logo" placeholder="assets/logo.png"></label>
@@ -74,5 +75,20 @@
       </main>
     </div>
   </div>
+  <dialog id="register-dialog" class="register-dialog" aria-labelledby="register-title">
+    <form id="register-form">
+      <div class="register-heading"><div><p class="eyebrow">THƯ VIỆN</p><h2 id="register-title">Khai báo package mới</h2></div><button id="register-close" type="button" aria-label="Đóng">×</button></div>
+      <p class="register-help">Chọn folder chứa HTML và <code>assets/</code>, rồi khai báo thông tin. Builder sẽ chép folder vào thư viện và tự tạo <code>metadata.json</code>.</p>
+      <div class="register-grid"><label>Loại package<select id="register-kind"><option value="section">Section</option><option value="flow">Loyalty Flow</option></select></label><label>Folder nguồn<input id="register-files" type="file" webkitdirectory directory multiple required></label></div>
+      <p id="register-files-summary" class="register-files-summary">Chưa chọn folder.</p>
+      <div class="register-grid"><label>ID package<input id="register-id" required placeholder="LOY-003 hoặc ten-section"></label><label>Phiên bản<input id="register-version" required value="1.0.0"></label></div>
+      <label>Tên hiển thị<input id="register-name" required></label>
+      <label>Mô tả<textarea id="register-description" rows="2"></textarea></label>
+      <div id="register-flow-fields" class="register-grid" hidden><label>Loại Flow<input id="register-type" placeholder="Mobile Journey"></label><label>Phạm vi<select id="register-scope"><option value="shared">Dùng chung</option><option value="customer-specific">Theo khách hàng</option></select></label></div>
+      <label>File HTML chính<select id="register-html" required><option value="">Chọn folder trước</option></select></label>
+      <p id="register-status" class="register-status" role="status" aria-live="polite"></p>
+      <div class="register-actions"><button id="register-cancel" type="button">Hủy</button><button id="register-submit" class="build-button" type="submit">Tạo metadata & thêm vào thư viện</button></div>
+    </form>
+  </dialog>
 </body>
 </html>

@@ -8,6 +8,8 @@ Trên Windows, nhấp đúp `Open-Builder.cmd` trong thư mục này hoặc ở 
 
 Builder đọc metadata trong `library/sections/` và `library/loyalty-flows/`. Bố cục gồm cột cấu hình bên trái và vùng Preview bên phải. Bấm tên section hoặc flow để xem riêng. Đánh dấu ô chọn để đưa package vào proposal; chọn flow sẽ bật section Loyalty. Flow có ID `PENDING` chỉ xem trước được, chưa thể chọn hoặc Build.
 
+Nút **Thêm thư viện** (vị trí nút “Nạp mẫu” cũ) mở popup để chọn folder có HTML và assets, khai báo loại Section/Flow, ID, tên, phiên bản, mô tả và file HTML chính. Builder chép folder vào thư viện riêng trên máy, tạo `metadata.json` với trạng thái `draft` và quét lại danh sách. Mỗi ID và phiên bản cần là duy nhất; Builder từ chối đường dẫn không an toàn hoặc package trùng. Nút nạp proposal mẫu vẫn nằm trong “Thông tin bổ sung”.
+
 Điền tên khách hàng, mã proposal và tiêu đề. Mã proposal trở thành tên thư mục đầu ra, ví dụ `output/abc-coffee/`. Có thể thêm thông tin tư vấn viên, logo và chương trình Loyalty trong “Thông tin bổ sung” và “Loyalty”. Nút **Preview toàn bộ** hiển thị proposal đã chọn trong Master Layout. Bản nháp có thể lưu/khôi phục bằng localStorage, nhập hoặc tải JSON.
 
 ## Build dự án

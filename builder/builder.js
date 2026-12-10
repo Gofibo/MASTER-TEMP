@@ -12,6 +12,7 @@
   let activeProgram = 0;
   let previewDraft = null;
   let activePackage = '';
+  let packageFiles = [];
 
   function notice(message, bad = false) {
     const node = $('#notice');
@@ -62,7 +63,12 @@
     $('#library-source').textContent = index.source === 'filesystem'
       ? `Thư viện trên máy · ${sections.length} section, ${flows.length} flow`
       : `Catalog tĩnh · ${sections.length} section, ${flows.length} flow`;
-    if (draft) render();
+    if (draft) {
+      for (const item of blank().sections) {
+        if (!draft.sections.some((section) => section.id === item.id)) draft.sections.push(item);
+      }
+      render();
+    }
   }
   function blank() {
     return {
@@ -382,6 +388,96 @@
       control.textContent = 'Build dự án';
     }
   }
+  function packageFilePath(file) {
+    const relative = file.webkitRelativePath || file.name;
+    return relative.includes('/') ? relative.slice(relative.indexOf('/') + 1) : relative;
+  }
+  function refreshPackageForm() {
+    $('#register-flow-fields').hidden = $('#register-kind').value !== 'flow';
+    packageFiles = [...$('#register-files').files];
+    const paths = packageFiles.map(packageFilePath);
+    const html = paths.filter((path) => /\.html?$/i.test(path));
+    const select = $('#register-html');
+    select.replaceChildren();
+    for (const path of html) {
+      const option = document.createElement('option');
+      option.value = path; option.textContent = path; select.append(option);
+    }
+    const preferred = html.find((path) => /^(?:index|flow)\.html$/i.test(path));
+    if (preferred) select.value = preferred;
+    const rootFolder = packageFiles[0]?.webkitRelativePath?.split('/')[0] || '';
+    $('#register-files-summary').textContent = packageFiles.length
+      ? `${rootFolder || 'Folder đã chọn'} · ${packageFiles.length} file · ${html.length} HTML`
+      : 'Chưa chọn folder.';
+    if (!packageFiles.length) return;
+    const slug = rootFolder.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    $('#register-name').value = rootFolder.replace(/[-_]+/g, ' ');
+    if ($('#register-kind').value === 'flow') {
+      const numbers = flows.map(({meta}) => /^LOY-(\d+)$/i.exec(meta.id)?.[1]).filter(Boolean).map(Number);
+      $('#register-id').value = `LOY-${String(Math.max(0, ...numbers) + 1).padStart(3, '0')}`;
+      $('#register-type').value = 'Mobile Journey';
+    } else {
+      $('#register-id').value = slug;
+      $('#register-type').value = 'Section';
+    }
+    $('#register-status').textContent = html.length ? '' : 'Folder cần có ít nhất một file HTML.';
+  }
+  function openPackageForm() {
+    const form = $('#register-form');
+    form.reset();
+    packageFiles = [];
+    $('#register-html').replaceChildren();
+    $('#register-files-summary').textContent = 'Chưa chọn folder.';
+    $('#register-status').textContent = '';
+    $('#register-flow-fields').hidden = true;
+    $('#register-dialog').showModal();
+  }
+  function encodeFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(Error(`Không đọc được ${file.name}.`));
+      reader.onload = () => resolve(String(reader.result).split(',')[1]);
+      reader.readAsDataURL(file);
+    });
+  }
+  async function importPackage(event) {
+    event.preventDefault();
+    const status = $('#register-status');
+    if (!packageFiles.length || !$('#register-html').value) return status.textContent = 'Hãy chọn folder có file HTML.';
+    if (packageFiles.length > 200 || packageFiles.reduce((total, file) => total + file.size, 0) > 30 * 1024 * 1024) {
+      return status.textContent = 'Folder vượt giới hạn 200 file hoặc 30 MB.';
+    }
+    const submit = $('#register-submit');
+    submit.disabled = true;
+    status.textContent = 'Đang đọc file và tạo metadata…';
+    try {
+      const files = await Promise.all(packageFiles.map(async (file) => ({path: packageFilePath(file), data: await encodeFile(file)})));
+      const payload = {
+        kind: $('#register-kind').value,
+        id: $('#register-id').value.trim(),
+        name: $('#register-name').value.trim(),
+        version: $('#register-version').value.trim(),
+        description: $('#register-description').value.trim(),
+        type: $('#register-type').value.trim(),
+        scope: $('#register-scope').value,
+        html: $('#register-html').value,
+        files
+      };
+      const response = await fetch(new URL('__builder/import-package', root), {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok) throw Error(result.error || `HTTP ${response.status}`);
+      await readCatalog();
+      $('#register-dialog').close();
+      notice(`Đã thêm ${payload.name} vào thư viện và tạo metadata.json tại ${result.path}.`);
+    } catch (error) {
+      status.textContent = `Không thêm được package: ${error.message}`;
+    } finally {
+      submit.disabled = false;
+    }
+  }
   window.addEventListener('message', (event) => {
     if (event.origin === location.origin && event.source === $('#preview-frame').contentWindow &&
         event.data?.type === 'cnv:builder-ready' && previewDraft) {
@@ -395,6 +491,12 @@
     try { setDraft(await json(demoUrl)); notice('Đã nạp proposal mẫu.'); }
     catch (error) { notice(error.message, true); }
   });
+  $('#register-open').addEventListener('click', openPackageForm);
+  $('#register-close').addEventListener('click', () => $('#register-dialog').close());
+  $('#register-cancel').addEventListener('click', () => $('#register-dialog').close());
+  $('#register-files').addEventListener('change', refreshPackageForm);
+  $('#register-kind').addEventListener('change', refreshPackageForm);
+  $('#register-form').addEventListener('submit', importPackage);
   $('#import').addEventListener('change', async (event) => {
     try { setDraft(JSON.parse(await event.target.files[0].text())); notice('Đã nhập proposal.json.'); }
     catch (error) { notice(`Không nhập được JSON: ${error.message}`, true); }
