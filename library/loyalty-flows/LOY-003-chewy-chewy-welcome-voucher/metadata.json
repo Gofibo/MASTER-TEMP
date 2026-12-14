@@ -1,0 +1,31 @@
+{
+  "id": "LOY-003",
+  "name": "Từ mã QR đến voucher chào mừng trên Zalo",
+  "version": "1.0.0",
+  "type": "Mobile Journey",
+  "status": "draft",
+  "scope": "customer-specific",
+  "customer": "Chewy Chewy Viet Nam",
+  "language": "vi",
+  "simulation": true,
+  "description": "Minh họa cách khách từ Social, Offline và Ads quét QR, đăng ký thành viên, cung cấp ngày sinh, nhận voucher chào mừng qua tin nhắn Zalo OA, xem voucher trong ví và dùng cho đơn hàng trên Zalo Mini App.",
+  "programs": [
+    "Quà chào mừng thành viên mới"
+  ],
+  "tags": [
+    "đăng ký thành viên",
+    "voucher chào mừng",
+    "Zalo Mini App"
+  ],
+  "html": "flow.html",
+  "assets": [
+    "flow.css"
+  ],
+  "dependencies": {
+    "sharedStyles": [
+      "../../../master/tokens.css"
+    ],
+    "scripts": []
+  },
+  "guideline": "../../../docs/LOYALTY_FLOW_GUIDELINE.md"
+}
