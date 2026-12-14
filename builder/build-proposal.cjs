@@ -27,14 +27,28 @@ function readMetadata(folder, recursive = false) {
   const base = safeSource(path.join(sourceRoot, folder));
   const records = [];
   function visit(directory) {
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    let entries;
+    try { entries = fs.readdirSync(directory, { withFileTypes: true }); }
+    catch (error) {
+      if (error.code === 'ENOENT' && directory !== base) return;
+      throw error;
+    }
+    for (const entry of entries) {
       if (entry.isSymbolicLink()) throw new BuildError('Thư viện chứa symlink; không thể Build an toàn.');
       if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
       const child = path.join(directory, entry.name);
       const metadata = path.join(child, 'metadata.json');
       if (fs.existsSync(metadata)) {
-        const real = safeSource(metadata);
-        const meta = JSON.parse(fs.readFileSync(real, 'utf8'));
+        let real;
+        let meta;
+        try {
+          real = fs.realpathSync(metadata);
+          if (!within(sourceRoot, real)) throw new BuildError('Package chứa metadata liên kết ra ngoài source.');
+          meta = JSON.parse(fs.readFileSync(real, 'utf8'));
+        } catch (error) {
+          if (error.code === 'ENOENT') continue;
+          throw error;
+        }
         records.push({meta, directory: child, name: path.relative(base, child).split(path.sep).join('/')});
       }
       if (recursive) visit(child);
