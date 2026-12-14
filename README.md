@@ -6,6 +6,8 @@ Thư mục này chứa Master Layout, thư viện section và Loyalty Flow, Buil
 
 Trên Windows, nhấp đúp `Open-Builder.cmd` trong thư mục này hoặc ở gốc repository. Máy cần cài Node.js. Trình duyệt mở `http://127.0.0.1:8765/builder/`; cửa sổ lệnh giữ máy chủ nội bộ chạy. Mỗi người có thể dùng bản source riêng trên máy của mình.
 
+Kho kiến thức CNV CDP (năng lực sản phẩm, playbook, tài liệu gốc trích từ docs.cnvcdp.com) nằm ở [library/knowledge/](library/knowledge/README.md); bắt đầu từ `library/knowledge/knowledge/product-catalog.md` và `library/knowledge/knowledge/capability-matrix.md`. Builder chưa đọc thư mục này.
+
 Builder đọc metadata trong `library/sections/` và `library/loyalty-flows/`. Bố cục gồm cột cấu hình bên trái và vùng Preview bên phải. Bấm tên section hoặc flow để xem riêng. Đánh dấu ô chọn để đưa package vào proposal; chọn flow sẽ bật section Loyalty. Flow có ID `PENDING` chỉ xem trước được, chưa thể chọn hoặc Build.
 
 Điền tên khách hàng, mã proposal và tiêu đề. Mã proposal trở thành tên thư mục đầu ra, ví dụ `output/abc-coffee/`. Có thể thêm thông tin tư vấn viên, logo và chương trình Loyalty trong “Thông tin bổ sung” và “Loyalty”. Nút **Preview toàn bộ** hiển thị proposal đã chọn trong Master Layout. Bản nháp có thể lưu/khôi phục bằng localStorage, nhập hoặc tải JSON.
