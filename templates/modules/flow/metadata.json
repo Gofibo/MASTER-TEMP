@@ -8,7 +8,6 @@
   "language": "vi",
   "simulation": true,
   "description": "Nội dung mô phỏng; cập nhật mô tả trước khi gửi duyệt.",
-  "programs": [],
   "tags": [],
   "html": "flow.html",
   "assets": ["flow-base.css", "flow.css"],

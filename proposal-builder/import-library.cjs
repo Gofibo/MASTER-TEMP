@@ -104,7 +104,7 @@ function importLibrary(root, input) {
   if ([...files.keys()].some(p=>/\.(js|mjs)$/i.test(p))) warnings.add('Kiểm tra thêm tài nguyên được JavaScript nạp động trong Preview và bản Build.');
   const list = v=>text(v,2000).split(',').map(s=>s.trim()).filter(Boolean);
   const meta = {...(isFlow?{}:{id}),name,version,status:'draft',simulation:true,language:'vi',scope,...(scope==='customer-specific'?{customer}:{}),description:text(input.description,2000),html:entry,assets:[...files.keys()].filter(p=>p!==entry&&p!==print),dependencies:[...deps]};
-  if (isFlow) Object.assign(meta,{automations:[],type:input.type,programs:list(input.programs),tags:list(input.tags)});
+  if (isFlow) Object.assign(meta,{automations:[],type:input.type,tags:list(input.tags)});
   else meta.printSrc = print;
   const staging = fs.mkdtempSync(path.join(base,'.import-'));
   try {

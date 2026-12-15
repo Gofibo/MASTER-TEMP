@@ -16,7 +16,7 @@ test('Build exports only selected packages and preserves working references', ()
   const proposal = JSON.parse(JSON.stringify(demo));
   proposal.id = slug;
   proposal.sections = proposal.sections.filter(section => ['overview', 'loyalty'].includes(section.id));
-  proposal.loyaltyPrograms = proposal.loyaltyPrograms.filter(program => program.flows.some(flow => flow.id === 'LOY-001-point-redemption'));
+  proposal.loyaltyPrograms[0].flows = proposal.loyaltyPrograms[0].flows.filter(flow => flow.id === 'LOY-001-point-redemption');
   try {
     const result = buildProposal(proposal);
     assert.equal(result.sections, 2);
@@ -106,6 +106,14 @@ test('Imported flow keeps its Vietnamese folder name, takes tags, and builds', (
   } finally {
     fs.rmSync(temp, {recursive: true, force: true});
   }
+});
+
+test('Every tag belongs to one of the customer-facing groups', () => {
+  const {readGroups, readTags} = require('../proposal-builder/automation-tags.cjs');
+  const groups = readGroups(root).map(group => group.id);
+  assert.equal(groups.length, 8);
+  assert.equal(readTags(root).length, 85);
+  assert.deepEqual(readTags(root).filter(item => !groups.includes(item.display)), []);
 });
 
 test('The flow brief embeds the exact frame and sample', () => {

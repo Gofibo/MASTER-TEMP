@@ -7,14 +7,24 @@ const { ImportError } = require('./import-library.cjs');
 const fail = (message, status) => { throw new ImportError(message, status); };
 
 // Danh mục là các bảng trong library/use-cases/automation-tags.md.
+const readLines = (root) =>
+  fs.readFileSync(path.join(root, 'library', 'use-cases', 'automation-tags.md'), 'utf8').split(/\r?\n/);
+
+// Nhóm hiển thị: tên các nút phân loại trong mục Loyalty, theo thứ tự trong bảng.
+function readGroups(root) {
+  return readLines(root)
+    .map((line) => /^\| `(nhom-[a-z-]+)` \| (.+?) \|/.exec(line))
+    .filter(Boolean)
+    .map((row) => ({ id: row[1], name: row[2] }));
+}
+
 function readTags(root) {
-  const file = path.join(root, 'library', 'use-cases', 'automation-tags.md');
   const tags = [];
   let group = '';
-  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+  for (const line of readLines(root)) {
     if (line.startsWith('### ')) group = line.slice(4).replace(/ \(\d+\)$/, '');
     const row = /^\| `((?:LOY-automation\.|MES-)[a-z0-9_]+)` \| (.+?) \|/.exec(line);
-    if (row) tags.push({ tag: row[1], name: row[2], group });
+    if (row) tags.push({ tag: row[1], name: row[2], group, display: /`(nhom-[a-z-]+)` \|\s*$/.exec(line)?.[1] });
   }
   return tags;
 }
@@ -34,4 +44,4 @@ function saveTags(root, input) {
   return { flow, automations: meta.automations };
 }
 
-module.exports = { readTags, saveTags };
+module.exports = { readGroups, readTags, saveTags };

@@ -193,7 +193,7 @@ Mỗi flow là Flow Package theo [LOYALTY_FLOW_GUIDELINE.md](LOYALTY_FLOW_GUIDEL
 | HTML và dependencies | Đường dẫn tương đối tới `flow.html` và assets cần dùng |
 | Preview (`views`) | Ba phiên bản của mỗi flow: ảnh `desktop`, ảnh `mobile` và thẻ tóm tắt `summary` |
 
-Khi thư viện có nhiều flow, Builder cần **tìm theo tên/ID, lọc theo loại, chương trình, trạng thái và phạm vi**, xem preview trước khi chọn. Mặc định chỉ flow **approved** được chọn vào bản gửi khách hàng; flow riêng của khách hàng khác không xuất hiện như tài nguyên dùng chung. Một flow có thể được gán cho nhiều chương trình Loyalty trong cùng proposal.
+Khi thư viện có nhiều flow, Builder cần **tìm theo tên/ID, lọc theo loại, chương trình, trạng thái và phạm vi**, xem preview trước khi chọn. Mặc định chỉ flow **approved** được chọn vào bản gửi khách hàng; flow riêng của khách hàng khác không xuất hiện như tài nguyên dùng chung. Một flow có thể thuộc nhiều nhóm phân loại trong cùng proposal.
 
 **Cập nhật flow:** tạo phiên bản mới thay vì ghi đè bản đã sử dụng. Proposal cũ tiếp tục dùng phiên bản đã chọn cho đến khi Project Owner chủ động cập nhật và kiểm tra lại.
 
@@ -204,7 +204,7 @@ Khi thư viện có nhiều flow, Builder cần **tìm theo tên/ID, lọc theo 
 - ID/tên proposal và khách hàng; đường dẫn logo khách hàng.
 - Consultant, Zalo và thông tin Footer.
 - Danh sách **module** được bật (khóa + phiên bản ghim, xem 3A.5), **thứ tự**, nhãn Tab và đường dẫn nội dung/assets riêng.
-- Với Loyalty: các chương trình được chọn, tên/thứ tự chương trình và danh sách **khóa flow + phiên bản** (`flow:An Biên Bảo Hành@1.2.0`) trong từng chương trình; thứ tự flow trong gallery.
+- Với Loyalty: các nhóm phân loại do Builder tự gom theo thẻ của luồng (`library/use-cases/automation-tags.md`) và danh sách **khóa flow + phiên bản** (`flow:An Biên Bảo Hành@1.2.0`) trong từng nhóm; thứ tự flow trong gallery.
 - Cấu hình nội dung tĩnh cần cho PDF và phiên bản của các package đã dùng.
 
 Asset riêng của khách hàng được đặt trong `proposals/<customer-slug>/assets/`. Giá trị `customer.logo` là đường dẫn tương đối với chính file `proposal.json` (ví dụ `assets/customer-logo.png`), không phải đường dẫn tương đối với `index.html` hoặc thư mục `master/`. Không đưa asset khách hàng vào `master/assets/`; thư mục đó dành cho tài nguyên thương hiệu CNV dùng chung. `customer.logoAlt` mô tả logo cho accessibility và có thể ghi rõ khi logo chỉ dùng làm hình minh họa trong demo.
@@ -219,7 +219,7 @@ Builder là **công cụ nội bộ riêng**, không nằm trong Header của pr
 
 1. **Thông tin proposal:** tên khách hàng, logo, tên proposal, Consultant và Zalo.
 2. **Section Picker:** danh sách thẻ section có mô tả/preview, công tắc bật/tắt, kéo thả đổi thứ tự, sửa nhãn Tab.
-3. **Loyalty Flow Picker:** chọn chương trình, tìm/lọc/xem thử flow, thêm/bỏ flow, sắp xếp flow trong từng chương trình. Có thể mở một flow từ nhiều chương trình.
+3. **Loyalty Flow Picker:** tìm/xem thử flow, thêm/bỏ flow, gắn thẻ. Nút phân loại tự có theo thẻ, không tạo chương trình bằng tay.
 4. **Kiểm tra:** thông báo dữ liệu/asset thiếu, flow chưa duyệt, package lỗi hoặc thiếu bản PDF tĩnh.
 5. **Preview và xuất:** xem website, xem bản PDF, lưu proposal và tạo bản giao khách hàng.
 
@@ -229,7 +229,7 @@ Chỉ Builder và công cụ build mới ghi `proposal.json`; không yêu cầu 
 
 1. Tạo proposal mới trong Builder và nhập thông tin khách hàng.
 2. Bật/tắt, sắp xếp section; CDP trước CRM chỉ là giá trị mẫu ban đầu.
-3. Chọn chương trình Loyalty và các flow/phiên bản từ thư viện; thêm nội dung/assets riêng đã duyệt.
+3. Chọn các flow/phiên bản Loyalty từ thư viện; thêm nội dung/assets riêng đã duyệt.
 4. Builder kiểm tra package, đường dẫn, quyền dùng và dữ liệu PDF.
 5. Preview website/PDF, chỉnh lựa chọn rồi lưu.
 6. Công cụ tạo bản giao chỉ chứa các section/flow/assets đã chọn. Việc deploy vẫn cần Project Owner phê duyệt.

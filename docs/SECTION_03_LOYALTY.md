@@ -22,14 +22,14 @@ Quy ước chung: [MASTER_TEMPLATE_DATA_STRUCTURE.md](MASTER_TEMPLATE_DATA_STRUC
 | Manifest | `module.json` cạnh file HTML chính; chỉ module `approved` được chọn vào bản gửi khách |
 | Thẻ gốc | `data-module="section:loyalty"`, `data-module-version`, DOM id `mod-section-loyalty` |
 | Tiền tố CSS | `.loyalty__*` |
-| Slot nhận nội dung | `header`, `intro`, `programs`, `flows` (danh sách khóa flow và phiên bản lấy từ proposal) |
-| Unit gắn `data-unit` | `program:<id>` (nút chương trình), `flow-card:<FlowID>` (thẻ tóm tắt), `viewer-open:<FlowID>` (mở Viewer), `action:flow-prev`, `action:flow-next` |
+| Slot nhận nội dung | `header`, `programs`, `flows` (danh sách khóa flow và phiên bản lấy từ proposal) |
+| Unit gắn `data-unit` | `program:<mã nhóm>` (nút phân loại), `flow-card:<FlowID>` (thẻ tóm tắt), `viewer-open:<FlowID>` (mở Viewer), `action:flow-prev`, `action:flow-next` |
 | Phụ thuộc (`requires`) | `shared:tokens`, `shared:base`, `shared:flow-viewer`; các flow gọi là module con `flow:<FlowID>` |
-| Flow con | Gọi qua danh sách `children` trong `proposal.json`; Gallery chỉ đọc `module.json` và ảnh xem trước, không tải `flow.html` khi chưa mở Viewer |
+| Flow con | Gọi qua danh sách `children` trong `proposal.json`; Gallery chỉ hiện thẻ tóm tắt, luồng chạy trong Viewer |
 
 ## 2. Cấu trúc
 
-Theo thứ tự: (1) Section Header, (2) box giới thiệu và luồng logic tư vấn, (3) thanh lựa chọn chương trình Loyalty có nút **Tất cả** để hiển thị mọi box luồng, (4) Loyalty Flow Gallery. Gallery mặc định hai cột trên desktop; vị trí cột cố định, nội dung từng box thay đổi theo proposal.
+Theo thứ tự: (1) Section Header, (2) thanh phân loại luồng có nút **Tất cả** để hiển thị mọi box luồng, (3) Loyalty Flow Gallery. Gallery mặc định hai cột trên desktop; vị trí cột cố định, nội dung từng box thay đổi theo proposal.
 
 ## 3. Visual Design và bố cục
 
@@ -62,7 +62,6 @@ Chỉ dùng **Be Vietnam Pro** cho giao diện section.
 | Eyebrow | 12px | 12px | 600 |
 | Section Heading | 40px | 28px | 700 |
 | Section Description | 16px | 16px | 400 |
-| Introduction Box Heading | 24px | 20px | 700 |
 | Program Button | 14px | 14px | 600 |
 | Body Text | 16px | 16px | 400 |
 
@@ -81,19 +80,20 @@ Giới hạn **1440px** lấy từ Design Token container dùng chung của Mast
 
 ## 4. Section Header
 
-Cấu trúc cố định, căn giữa: eyebrow (ví dụ trong cấu hình mẫu **03 — LOYALTY**), tiêu đề chính và mô tả định hướng giải pháp. Số thứ tự eyebrow lấy từ cấu hình proposal, không hardcode theo template. Eyebrow chữ hoa màu Accent Pink, letter spacing nhẹ; heading trắng, đậm. Tiêu đề và mô tả thay đổi theo chiến lược tư vấn. Không hardcode thông điệp kinh doanh, số liệu hay cam kết tăng trưởng.
+Cấu trúc cố định, căn giữa: eyebrow (ví dụ **03 — LOYALTY**), tiêu đề và mô tả. Số thứ tự eyebrow lấy từ cấu hình proposal, không hardcode theo template. Eyebrow chữ hoa màu Accent Pink, letter spacing nhẹ; heading trắng, đậm.
 
-## 5. Box giới thiệu và luồng logic tư vấn
+Tiêu đề và mô tả **cố định cho mọi khách** (2026-12-15):
 
-Một box lớn chiếm toàn bộ chiều rộng container. Desktop chia trái (icon, heading, mô tả ngắn) và phải (logic tư vấn/sơ đồ chiến lược); tỷ lệ gợi ý **30:70**, điều chỉnh theo nội dung. Có thể dùng đường phân cách mảnh.
+- Tiêu đề: **HÀNH TRÌNH KHÁCH HÀNG**
+- Mô tả: Tham khảo hành trình khách hàng qua các luồng minh họa bên dưới
 
-Box theo phong cách **Glass Surface** trên nền tối: gradient `linear-gradient(110deg, rgba(232,54,93,0.16), rgba(107,92,231,0.10))`, viền tím hồng 1px, radius **20px**, padding desktop **24px**, mobile **20px**, heading trắng và body `#CBD5E1`. Icon chính nằm trong box gradient hồng đỏ, radius **12px**.
+## 5. Dòng dẫn (đã bỏ)
 
-Mỗi bước logic có thể là Pill Block viền tròn, nền tối trong suốt, số thứ tự trong vòng tròn hồng, chữ trắng và mũi tên nối bước. Số bước, tên và logic không cố định. Cho phép cấu trúc tuần tự, phân nhánh hoặc sơ đồ phù hợp từng case.
+Bỏ box dẫn có icon ngôi sao từ 2026-12-15; câu dẫn chuyển thành mô tả của Section Header.
 
-## 6. Thanh lựa chọn chương trình
+## 6. Thanh phân loại luồng
 
-Nằm ngay sau box giới thiệu. Mỗi nút đại diện một chương trình Loyalty hoặc nhóm giải pháp. Mẫu triển khai có **hai nút** để kiểm tra chuyển đổi; số lượng thực tế không giới hạn. Tên, icon, thứ tự và các luồng thuộc chương trình đều linh hoạt. Có thêm nút **Tất cả** để hiển thị toàn bộ box luồng.
+Nằm ngay dưới Section Header. Nút phân loại **tự có theo thẻ** đã gắn cho luồng, gom về **8 nhóm** dễ hiểu (duyệt 2026-12-15): Khách mới, Tích điểm & đổi quà, Hạng thành viên, Sinh nhật, Minigame, Ưu đãi & giới thiệu, Đơn hàng & lịch hẹn, Chăm sóc sau mua. Tên, thứ tự nhóm và nhóm của từng thẻ khai báo tại `library/use-cases/automation-tags.md`. Chỉ hiện nhóm có luồng; luồng chưa gắn thẻ nằm ở nút **Khác**. Có thêm nút **Tất cả** để hiển thị toàn bộ box luồng.
 
 | Thuộc tính Pill Button | Giá trị |
 | --- | --- |
@@ -109,7 +109,7 @@ Nằm ngay sau box giới thiệu. Mỗi nút đại diện một chương trìn
 - **Active:** gradient `#FFF3F7 → #FBCFE8`, viền `#E8365D`, chữ và icon `#C91E50`, glow hồng nhẹ.
 - **Hover:** nền sáng hơn và viền rõ hơn; không đổi kích thước. Transition gợi ý **150–200ms**.
 
-Không dùng nút vuông hoặc bo góc nhỏ. Khi chọn chương trình, cập nhật active và chỉ hiển thị các luồng thuộc chương trình đó; **Tất cả** hiển thị toàn bộ. Không reload, mở tab mới hay làm dịch chuyển Header và box giới thiệu. Một chương trình có thể có nhiều luồng; một luồng thư viện có thể thuộc nhiều chương trình.
+Không dùng nút vuông hoặc bo góc nhỏ. Khi chọn nhóm, cập nhật active và chỉ hiển thị các luồng thuộc nhóm đó; **Tất cả** hiển thị toàn bộ. Không reload, mở tab mới hay làm dịch chuyển Header. Luồng có thẻ ở nhiều nhóm thì hiện trong cả các nhóm đó.
 
 ## 7. Loyalty Flow Gallery
 
@@ -122,9 +122,9 @@ Gallery nằm dưới thanh lựa chọn. Mỗi luồng tương ứng **một Fl
 
 Không yêu cầu mỗi chương trình có đủ bốn loại và không giới hạn số luồng. Desktop mặc định hai cột. Tablet dùng một hoặc hai cột theo chỗ trống; mobile một cột. Khoảng cách box desktop/tablet **24px**, mobile **16px**. Chiều cao box theo nội dung; không ép bằng nhau hoặc cắt nội dung để vừa lưới.
 
-Với flow loại **Mobile Journey**, phần màn hình điện thoại trên mobile cuộn ngang bên trong Journey Container, có gợi ý vuốt và giữ tên/mô tả gắn với từng bước. Không xếp toàn bộ màn hình thành cột dọc kéo dài; không để cuộn ngang lan ra gallery hoặc toàn trang. Chi tiết flow tuân thủ [LOYALTY_FLOW_GUIDELINE.md](LOYALTY_FLOW_GUIDELINE.md).
+Với flow loại **Mobile Journey**, trên mobile các bước **xếp dọc**; chỉ bước hoặc nhánh có nhiều màn hình mới có dải vuốt ngang riêng (mục 7A.6 của Loyalty Flow Guideline, duyệt 2026-12-15). Không để cuộn ngang lan ra gallery hoặc toàn trang. Chi tiết flow tuân thủ [LOYALTY_FLOW_GUIDELINE.md](LOYALTY_FLOW_GUIDELINE.md).
 
-Fixture demo hiện chọn hai luồng bản nháp: `LOY-002` (Tích điểm sau lượt mua) và `LOY-001` (Đổi điểm lấy một ly trà), mỗi luồng thuộc một chương trình lọc riêng. Đây là nội dung mô phỏng, không phải chính sách Loyalty đã xác nhận.
+Fixture demo hiện chọn hai luồng bản nháp: `LOY-002-earn-points` (Tích điểm sau lượt mua) và `LOY-001-point-redemption` (Đổi điểm lấy một ly trà), cùng thuộc nhóm Tích điểm & đổi quà. Đây là nội dung mô phỏng, không phải chính sách Loyalty đã xác nhận.
 
 Visual Design và cấu trúc trong từng box tuân thủ `LOYALTY_FLOW_GUIDELINE.md` khi tài liệu đó được cung cấp. Không áp dụng bố cục cố định minh họa một bên, diễn giải một bên cho nội dung luồng.
 
@@ -132,12 +132,12 @@ Visual Design và cấu trúc trong từng box tuân thủ `LOYALTY_FLOW_GUIDELI
 
 Thẻ tóm tắt là khung **cố định** của section; **dữ liệu** thẻ lấy từ metadata của Flow Package (xem `LOYALTY_FLOW_GUIDELINE.md`, mục 9). Thẻ được tạo **tự động** cho mọi luồng có trong proposal; người làm proposal không dựng thẻ thủ công.
 
-- **Khung thẻ:** nền trắng, radius **20px**, viền `1px solid #E5E7EB`, shadow nhẹ, padding desktop **24px**, mobile **16px**. Chiều cao theo nội dung; không ép bằng nhau. Trong hai cột, mỗi thẻ rộng khoảng một nửa trừ khoảng cách; `min-width` **400px**.
-- **Thứ tự nội dung:** (1) hàng đầu gồm số thứ tự trong proposal (vòng tròn Brand Gradient, lấy từ proposal, không hardcode), tên luồng 20px weight 700 và dòng meta 13px `#64748B` (Flow ID · loại · số bước hoặc số màn hình); (2) hàng nhãn: nhãn nguồn gốc ("Case Study" nền `#F3EFFF` hoặc "Thiết kế mới · minh họa" nền `#FFF3F7`, chữ `#C91E50`) và số màn hình; (3) **dải xem trước**; (4) câu tóm tắt 15px `#475569`; (5) nút **Xem toàn bộ luồng**.
+- **Khung thẻ:** nền trắng, radius **20px**, viền `1px solid #E5E7EB`, shadow nhẹ, padding desktop **24px**, mobile **16px**. Chiều cao theo nội dung; không ép bằng nhau. Trong hai cột, mỗi thẻ rộng khoảng một nửa trừ khoảng cách; dưới 900px thì về một cột.
+- **Thứ tự nội dung:** (1) hàng đầu gồm số thứ tự trong proposal (vòng tròn Brand Gradient, lấy từ proposal, không hardcode), tên luồng 20px weight 700 và dòng meta 13px `#64748B` (loại · số bước); (2) hàng nhãn: nhãn nguồn gốc ("Case Study" nền `#F3EFFF` hoặc "Thiết kế mới · minh họa" nền `#FFF3F7`, chữ `#C91E50`) và số màn hình; (3) **dải xem trước**; (4) câu tóm tắt 15px `#475569`; (5) nút **Xem toàn bộ luồng**.
 - **Dải xem trước:** khối nền `#F5F6FA`, radius 14px, viền mảnh, padding 16px, các ảnh xem trước cao **170px** xếp ngang theo thứ tự hành trình, tối đa **5** ảnh. Còn nhiều hơn thì thêm một ô viền đứt `+n` cùng kích thước. Không tạo thanh cuộn trong thẻ; ảnh vượt chiều rộng được gom vào `+n`.
 - **Nút:** pill radius 999px, nền `#C91E50`, chữ trắng, icon Expand, min-height 44px, weight 600, padding ngang 24px (cùng kiểu nút Fullscreen của flow). Toàn thẻ cũng có thể bấm được để mở luồng.
-- **Nguồn dữ liệu:** thẻ chỉ đọc metadata và ảnh xem trước; **không tải `flow.html`** và không nhân bản nội dung luồng. Ảnh xem trước tải lười (lazy).
-- **Lọc chương trình:** theo trường `programs` trong metadata của từng luồng (mục 6).
+- **Nguồn dữ liệu:** tên và câu tóm tắt lấy từ tờ khai. Số bước, số màn hình, nhãn nguồn gốc và dải xem trước lấy thẳng từ `flow.html` (chỉ đọc chữ và tối đa 5 màn hình đầu), không cần ảnh xem trước riêng. Toàn bộ luồng chỉ mở và chạy trong Viewer.
+- **Phân loại:** theo thẻ đã gắn cho luồng (mục 6).
 - **Mobile:** gallery một cột; dải xem trước hiển thị tối đa 3 ảnh rồi `+n` để không thu nhỏ ảnh quá mức; nút cao tối thiểu 48px.
 
 ## 8. Fullscreen Flow Viewer
@@ -152,9 +152,9 @@ Theo loại nội dung: ảnh tĩnh hỗ trợ zoom/pan; video có play/pause/vo
 
 ## 9. Responsive
 
-- **Desktop ≥1200px:** box giới thiệu hai khu vực; luồng tư vấn ngang nếu đủ chỗ; chương trình xếp ngang; gallery hai cột.
-- **Tablet 768–1199px:** box giới thiệu có thể tách hai hàng; nút tự xuống dòng; gallery một hoặc hai cột theo chiều rộng thực.
-- **Mobile <768px:** Header căn giữa; box giới thiệu và logic tư vấn chuyển dọc; nút vẫn dạng pill, thanh nút có thể cuộn ngang khi nhiều chương trình và tự đưa active vào vùng nhìn; gallery một cột, box dùng toàn bộ chiều rộng, phần mô tả dưới minh họa.
+- **Desktop ≥1200px:** chương trình xếp ngang; gallery hai cột.
+- **Tablet 768–1199px:** nút tự xuống dòng; gallery một hoặc hai cột theo chiều rộng thực.
+- **Mobile <768px:** Header căn giữa; nút vẫn dạng pill, thanh phân loại gọn **một hàng vuốt ngang**, không icon, padding 16px, cách nhau 8px, tự đưa active vào vùng nhìn; gallery một cột, box dùng toàn bộ chiều rộng, phần mô tả dưới minh họa.
 
 Vùng bấm tối thiểu **44 × 44 CSS px**. Không cuộn ngang toàn website. Fullscreen hỗ trợ `100dvh` và iOS Safe Area. Giảm glow và họa tiết phức tạp trên màn hình nhỏ.
 
@@ -163,8 +163,7 @@ Vùng bấm tối thiểu **44 × 44 CSS px**. Không cuộn ngang toàn website
 | Thành phần | Phạm vi |
 | --- | --- |
 | Section Layout, Dark Gradient, họa tiết | Fixed |
-| Khung box giới thiệu | Fixed |
-| Nội dung giới thiệu, logic tư vấn | Dynamic |
+| Tiêu đề và mô tả | Fixed |
 | Vị trí và hình dạng nút | Fixed |
 | Số lượng, tên nút và phân nhóm luồng | Dynamic |
 | Flow Gallery Layout, Flow Summary Card (khung), Fullscreen Viewer, responsive | Fixed |
@@ -172,9 +171,9 @@ Vùng bấm tối thiểu **44 × 44 CSS px**. Không cuộn ngang toàn website
 
 ## 11. Tổ chức HTML và hiệu năng
 
-Section dùng một HTML chung cho Header, box giới thiệu, Program Navigation và Flow Gallery; Fullscreen Viewer là module dùng chung `shared:flow-viewer`. Mỗi luồng Loyalty ở file HTML độc lập, có assets đi kèm khi cần. Không hardcode toàn bộ luồng vào HTML chung. Codex đề xuất cách ghép HTML, dữ liệu và đường dẫn assets theo kiến trúc dự án.
+Section dùng một HTML chung cho Header, Program Navigation và Flow Gallery; Fullscreen Viewer là module dùng chung `shared:flow-viewer`. Mỗi luồng Loyalty ở file HTML độc lập, có assets đi kèm khi cần. Không hardcode toàn bộ luồng vào HTML chung. Codex đề xuất cách ghép HTML, dữ liệu và đường dẫn assets theo kiến trúc dự án.
 
-Ưu tiên HTML5, CSS thuần, inline SVG, Vanilla JavaScript. Gallery chỉ tải metadata và ảnh xem trước của chương trình đang hiện; `flow.html` và media của luồng chỉ tải khi mở Viewer. Không tải trước toàn bộ video, không autoplay nhiều video cùng lúc; lazy load ảnh phù hợp. Không nhân bản nội dung luồng chỉ để mở Fullscreen hoặc dựng thẻ tóm tắt. Hỗ trợ `prefers-reduced-motion`; không đưa ảnh concept vào production.
+Ưu tiên HTML5, CSS thuần, inline SVG, Vanilla JavaScript. Gallery chỉ tải tờ khai, phần chữ của `flow.html` và tối đa 5 màn hình đầu cho thẻ đang hiện; media còn lại chỉ tải khi mở Viewer. Không tải trước toàn bộ video, không autoplay nhiều video cùng lúc; lazy load ảnh phù hợp. Không nhân bản nội dung luồng chỉ để mở Fullscreen hoặc dựng thẻ tóm tắt. Hỗ trợ `prefers-reduced-motion`; không đưa ảnh concept vào production.
 
 ## 12. Tiêu chí nghiệm thu
 
@@ -182,7 +181,7 @@ Section dùng một HTML chung cho Header, box giới thiệu, Program Navigatio
 - Hai nút mẫu chuyển đổi được nội dung; nút Tất cả hiển thị toàn bộ luồng.
 - Hiển thị được bốn loại HTML luồng mẫu; thêm/bớt luồng không phải sửa khung section.
 - Thẻ tóm tắt có chiều cao linh hoạt, tạo tự động từ metadata; thêm luồng vào proposal tự hiện thẻ mà không dựng thủ công.
-- Gallery không tải `flow.html` khi chưa mở; Viewer tải luồng khi mở và hiển thị toàn bộ nội dung, có nút Luồng trước/sau.
+- Thẻ chỉ hiện phần tóm tắt; Viewer mở luồng khi bấm và hiển thị toàn bộ nội dung, có nút Luồng trước/sau.
 - Responsive trên desktop, tablet và mobile; không ảnh hưởng section khác.
 - Section, mỗi thẻ luồng và mỗi chương trình có đúng `data-module`/`data-unit` (1A); thêm flow chỉ cần khai báo khóa và phiên bản trong proposal.
 - Không tự động deploy khi chưa được Project Owner phê duyệt.

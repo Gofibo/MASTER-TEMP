@@ -34,7 +34,7 @@ The metadata contract is:
 | `scope` | Optional (`shared` or `customer-specific`) | Required |
 | `customer` | Required for customer-specific packages | Required for customer-specific packages |
 | `simulation` | Required boolean | Required boolean |
-| `description`, `language`, `tags`, `assets`, `dependencies`, `guideline` | Optional | Optional; flows may also define `programs`, `preview`, and `previewAlt` |
+| `description`, `language`, `tags`, `assets`, `dependencies`, `guideline` | Optional | Optional; flows may also define `preview`, and `previewAlt` |
 
 `version` follows `MAJOR.MINOR.PATCH`. Keep an ID stable when content changes; bump the version and describe material changes in the package README or changelog. Use `draft` while content is being authored, `review` while awaiting review, `approved` only after the owner accepts it, and `archived` when it should no longer be selected for new proposals.
 

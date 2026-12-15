@@ -1,14 +1,4 @@
 {
-  "heading": "Từ điểm thưởng đến quà tặng",
-  "description": "Khám phá cách hội viên của Tiệm Mộc tích điểm, đổi quà và dùng phiếu qua các tình huống mô phỏng.",
-  "introTitle": "Hành trình hội viên",
-  "introText": "Theo dõi điểm và phiếu quà qua từng lượt ghé tiệm.",
-  "steps": [
-    "Ghi nhận lượt ghé",
-    "Cộng điểm vào thẻ",
-    "Đổi quà",
-    "Sử dụng phiếu"
-  ],
   "programs": [
     {
       "id": "earn",
@@ -18,7 +8,7 @@
     {
       "id": "redeem",
       "name": "Đổi quà",
-      "icon": "gift"
+      "icon": "nhom-diem"
     }
   ],
   "flows": [

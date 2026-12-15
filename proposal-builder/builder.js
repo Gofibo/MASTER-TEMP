@@ -9,9 +9,9 @@
   let sections = [];
   let flows = [];
   let automationTags = [];
+  let tagGroups = [];
   let catalogErrors = [];
   let draft = null;
-  let activeProgram = 0;
   let previewDraft = null;
   let activePackage = '';
 
@@ -77,6 +77,7 @@
     }
 
     automationTags = index.tags || [];
+    tagGroups = index.groups || [];
     sections = await load(index.sections || [], 'Section');
     flows = await load(index.flows || [], 'Flow');
 
@@ -185,7 +186,6 @@
       }
     }
 
-    activeProgram = 0;
     previewDraft = null;
 
     $('#preview-frame').hidden = true;
@@ -241,17 +241,16 @@
 
     $('#simulation').checked = Boolean(draft.simulation);
 
+    groupFlows(chosenFlows());
+
     renderSections();
-    renderPrograms();
     renderFlows();
 
     const selectedSections = draft.sections.filter(
       (item) => item.enabled
     ).length;
 
-    const selectedFlows = draft.loyaltyPrograms.reduce(
-      (n, p) => n + (p.flows || []).length, 0
-    );
+    const selectedFlows = chosenFlows().length;
 
     $('#selection-summary').textContent =
       `${selectedSections} section · ${selectedFlows} Loyalty Flow đã chọn`;
@@ -426,103 +425,36 @@
     if (section) section.enabled = true;
   }
 
-  function renderPrograms() {
-    const host = $('#programs');
+  /* Nút phân loại của mục Loyalty lấy từ thẻ của luồng, theo bảng
+     "Nhóm hiển thị" trong library/use-cases/automation-tags.md. */
+  function chosenFlows() {
+    const chosen = new Map();
 
-    host.replaceChildren();
-
-    draft.loyaltyPrograms.forEach((program, index) => {
-      const card = el('div', null, 'program-card');
-
-      card.classList.toggle(
-        'active',
-        index === activeProgram
-      );
-
-      const head = el('div', null, 'program-head');
-
-      head.append(
-        button(
-          program.name || `Chương trình ${index + 1}`,
-          () => {
-            activeProgram = index;
-            renderPrograms();
-            renderFlows();
-          },
-          'program-select'
-        )
-      );
-
-      head.append(
-        el(
-          'span',
-          `${(program.flows || []).length} flow`,
-          'program-count'
-        )
-      );
-
-      head.append(
-        button('×', () => {
-          draft.loyaltyPrograms.splice(index, 1);
-
-          activeProgram = Math.max(
-            0,
-            Math.min(
-              activeProgram,
-              draft.loyaltyPrograms.length - 1
-            )
-          );
-
-          render();
-        }, 'program-remove')
-      );
-
-      card.append(head);
-
-      if (index === activeProgram) {
-        const id = document.createElement('input');
-
-        id.value = program.id || '';
-        id.placeholder = 'Mã chương trình';
-
-        id.setAttribute(
-          'aria-label',
-          'Mã chương trình'
-        );
-
-        id.addEventListener('input', () => {
-          program.id = id.value;
-        });
-
-        const name = document.createElement('input');
-
-        name.value = program.name || '';
-        name.placeholder = 'Tên chương trình';
-
-        name.setAttribute(
-          'aria-label',
-          'Tên chương trình'
-        );
-
-        name.addEventListener('input', () => {
-          program.name = name.value;
-        });
-
-        card.append(id, name);
-      }
-
-      host.append(card);
-    });
-
-    if (!host.children.length) {
-      host.append(
-        el(
-          'p',
-          'Chọn flow để tạo chương trình đầu tiên.',
-          'empty-list'
-        )
-      );
+    for (const flow of draft.loyaltyPrograms.flatMap((p) => p.flows || [])) {
+      chosen.set(flow.id, flow);
     }
+
+    return [...chosen.values()];
+  }
+
+  function groupFlows(chosen) {
+    const groupsOf = (flow) => {
+      const meta = flows.find((item) => item.meta.id === flow.id)?.meta;
+
+      const ids = (meta?.automations || [])
+        .map((tag) => automationTags.find((item) => item.tag === tag)?.display)
+        .filter((id) => tagGroups.some((group) => group.id === id));
+
+      return ids.length ? ids : ['nhom-khac'];
+    };
+
+    draft.loyaltyPrograms = [...tagGroups, {id: 'nhom-khac', name: 'Khác'}]
+      .map(({id, name}) => ({
+        id,
+        name,
+        flows: chosen.filter((flow) => groupsOf(flow).includes(id))
+      }))
+      .filter((group) => group.flows.length);
   }
 
   function renderFlows() {
@@ -556,14 +488,10 @@
 
       check.type = 'checkbox';
 
-      const program = draft.loyaltyPrograms[activeProgram];
-
-      check.checked = Boolean(
-        program?.flows?.some(
-          (item) =>
-            item.id === meta.id &&
-            item.version === meta.version
-        )
+      check.checked = chosenFlows().some(
+        (item) =>
+          item.id === meta.id &&
+          item.version === meta.version
       );
 
       check.setAttribute(
@@ -572,39 +500,19 @@
       );
 
       check.addEventListener('change', () => {
-        let target = draft.loyaltyPrograms[activeProgram];
-
-        if (!target) {
-          target = {
-            id: 'program-1',
-            name: meta.programs?.[0] || 'Chương trình mới',
-            flows: []
-          };
-
-          draft.loyaltyPrograms.push(target);
-          activeProgram = draft.loyaltyPrograms.length - 1;
-        }
-
-        target.flows ||= [];
+        const chosen = chosenFlows().filter((item) => item.id !== meta.id);
 
         if (check.checked) {
-          target.flows.push({
+          chosen.push({
             id: meta.id,
             version: meta.version,
             metadata: `../../${path}`
           });
 
           ensureLoyalty();
-
-        } else {
-          target.flows = target.flows.filter(
-            (item) => !(
-              item.id === meta.id &&
-              item.version === meta.version
-            )
-          );
         }
 
+        groupFlows(chosen);
         render();
       });
 
@@ -697,11 +605,6 @@
 
     seen(enabled.map((item) => item.id), 'Section');
 
-    seen(
-      draft.loyaltyPrograms.map((item) => item.id),
-      'Chương trình'
-    );
-
     const checkPath = async (path, base, label) => {
       try {
         if (!await exists(local(path, base))) {
@@ -773,54 +676,43 @@
     }
 
     if (
-      draft.loyaltyPrograms.some((p) => p.flows?.length) &&
+      chosenFlows().length &&
       !enabled.some((s) => s.id === 'loyalty')
     ) {
       error('Chọn section Loyalty để dùng Loyalty Flow.');
     }
 
-    for (const program of draft.loyaltyPrograms) {
-      if (!program.name?.trim()) {
-        error(`Chương trình ${program.id || '?'}: thiếu tên.`);
-      }
-
-      seen(
-        (program.flows || []).map((f) => f.id),
-        `Flow của ${program.id || '?'}`
+    for (const flow of chosenFlows()) {
+      const record = flows.find(
+        ({meta}) =>
+          meta.id === flow.id &&
+          meta.version === flow.version
       );
 
-      for (const flow of program.flows || []) {
-        const record = flows.find(
-          ({meta}) =>
-            meta.id === flow.id &&
-            meta.version === flow.version
-        );
+      if (!record) {
+        error(`Luồng ${flow.id || '?'}: không có trong thư viện hoặc sai phiên bản.`);
+        continue;
+      }
 
-        if (!record) {
-          error(`Luồng ${flow.id || '?'}: không có trong thư viện hoặc sai phiên bản.`);
-          continue;
-        }
+      if (local(flow.metadata, demoUrl).href !== record.url.href) {
+        error(`Flow ${flow.id}: metadata không khớp thư viện.`);
+      }
 
-        if (local(flow.metadata, demoUrl).href !== record.url.href) {
-          error(`Flow ${flow.id}: metadata không khớp thư viện.`);
-        }
+      await checkPath(
+        record.meta.html,
+        record.url,
+        `Flow ${flow.id}`
+      );
 
-        await checkPath(
-          record.meta.html,
-          record.url,
-          `Flow ${flow.id}`
-        );
+      if (!record.meta.automations?.length) {
+        warn(`Luồng ${flow.id} chưa gắn thẻ automation.`);
+      }
 
-        if (!record.meta.automations?.length) {
-          warn(`Luồng ${flow.id} chưa gắn thẻ automation.`);
-        }
+      if (record.meta.status !== 'approved') {
+        const message =
+          `Flow ${flow.id} còn ở trạng thái ${record.meta.status}.`;
 
-        if (record.meta.status !== 'approved') {
-          const message =
-            `Flow ${flow.id} còn ở trạng thái ${record.meta.status}.`;
-
-          draft.simulation ? warn(message) : error(message);
-        }
+        draft.simulation ? warn(message) : error(message);
       }
     }
 
@@ -984,6 +876,16 @@
     });
   });
 
+  // Đổi sang khách khác thì bỏ tên ngắn của khách cũ, tránh hiện nhầm tên.
+  $('[data-field="customer.name"]').addEventListener('change', () => {
+    const {name = '', shortName = ''} = draft.customer;
+
+    if (shortName && !name.toLocaleLowerCase().includes(shortName.toLocaleLowerCase())) {
+      draft.customer.shortName = '';
+      render();
+    }
+  });
+
   $('#simulation').addEventListener('change', (event) => {
     draft.simulation = event.target.checked;
   });
@@ -1047,20 +949,6 @@
     } catch (error) {
       notice(`Không khôi phục được: ${error.message}`, true);
     }
-  });
-
-  $('#add-program').addEventListener('click', () => {
-    const index = draft.loyaltyPrograms.length + 1;
-
-    draft.loyaltyPrograms.push({
-      id: `program-${index}`,
-      name: `Chương trình ${index}`,
-      flows: []
-    });
-
-    activeProgram = index - 1;
-
-    render();
   });
 
   $('#flow-search').addEventListener(
@@ -1425,7 +1313,7 @@
       if (!response.ok) throw Error(result.error || `HTTP ${response.status}`);
 
       taggedFlow.meta.automations = result.automations;
-      renderFlows();
+      render();
       tagDialog.close();
       notice(`Đã lưu ${tags.length} thẻ cho ${taggedFlow.meta.name}.`);
 

@@ -25,6 +25,8 @@ Trạng thái: ⬜ chưa làm · 🟨 đang làm · ✅ xong
 | 14 | **Bỏ mã số cho luồng Loyalty.** Luồng nhận diện bằng **tên thư mục** tự đặt (ví dụ `An Biên Bảo Hành`). Tính năng automation là **thẻ** dạng `LOY-automation.warranty_reminder`, một luồng gắn nhiều thẻ, gắn trong Proposal Builder. Danh mục 56 thẻ: `library/use-cases/automation-tags.md`. Thay phần mã LOY-001 → 017 ở quyết định 7 |
 | 15 | 29 mẫu tin ZNS trong knowledge có thẻ dạng `MES-<tên>`, ví dụ `MES-appointment_reminder`. Chung danh mục và chỗ gắn với thẻ automation |
 | 16 | **Luồng Loyalty:** trong proposal chỉ hiện thẻ tóm tắt, bấm "Xem toàn bộ luồng" mới mở cả luồng, co giãn theo màn hình. Luồng không có nút toàn màn hình. Tờ khai và thẻ do Builder lo. AI bên ngoài chỉ cần một file: `templates/modules/flow/HUONG_DAN_THIET_KE_LUONG.md` |
+| 17 | Trong khung xem luồng, màn hình điện thoại dùng **ảnh thật** bấm vào thì phóng to. Màn hình vẽ bằng code không cần |
+| 18 | Nút phân loại trong mục Loyalty **tự có theo thẻ của luồng**, gom về 8 nhóm dễ hiểu; khai báo ở `library/use-cases/automation-tags.md`. Bỏ ô "+ Chương trình" trong Builder. Tiêu đề cố định **HÀNH TRÌNH KHÁCH HÀNG**, mô tả cố định "Tham khảo hành trình khách hàng qua các luồng minh họa bên dưới"; bỏ box dẫn có ngôi sao. Trên điện thoại, nút phân loại gọn thành một hàng vuốt ngang |
 
 ---
 
@@ -59,7 +61,7 @@ Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết đ�
 | 2.2a ✅ | Master Layout: đầu trang, tab, chân trang | Duyệt ảnh 2026-12-15. Code tách thành `master/visual/` và `master/features/`, xem `master/README.md` |
 | 2.2b ✅ | Module Tổng quan (Section 01) | Duyệt ảnh 2026-12-15 |
 | 2.2c ✅ | Module Mô phỏng Zalo Mini App (Section 02) | Duyệt ảnh 2026-12-15, ô logo kiểu B |
-| 2.2d ⬜ | Module Loyalty (Section 03) | |
+| 2.2d 🟨 | Module Loyalty (Section 03) | Thẻ tóm tắt, khung xem và khung chuẩn luồng đã dựng 2026-12-15, chờ duyệt ảnh. Còn 5 luồng cũ chưa theo khung chuẩn |
 | 2.2e ⬜ | Module Kết nối POS (Section 04) | |
 | 2.2f ⬜ | Module CDP (Section 05) | |
 | 2.2g ⬜ | Module CRM (Section 06) | |

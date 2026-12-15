@@ -37,7 +37,7 @@
           </div>
           <label>Tiêu đề<input data-field="title" placeholder="Giải pháp dành cho khách hàng"></label>
           <details class="extra-details"><summary>Thông tin bổ sung</summary>
-            <label>Tên ngắn<input data-field="customer.shortName"></label>
+            <label>Tên ngắn<input data-field="customer.shortName" placeholder="Để trống: dùng tên khách hàng"></label>
             <label>Ngôn ngữ<input data-field="language"></label>
             <label>Đường dẫn logo<input data-field="customer.logo" placeholder="assets/logo.png"></label>
             <label>Mô tả logo<input data-field="customer.logoAlt"></label>
@@ -52,8 +52,8 @@
           <div id="sections" class="section-list"></div>
         </section>
         <section class="config-group loyalty-group">
-          <div class="group-head"><h2>03 Loyalty</h2><button id="add-program" type="button" class="small-button">+ Chương trình</button></div>
-          <div id="programs" class="program-list"></div>
+          <div class="group-head"><h2>03 Loyalty</h2></div>
+          <p class="group-hint">Đánh dấu luồng cần đưa vào. Nút phân loại trong proposal tự có theo thẻ của luồng.</p>
           <label class="search-wrap"><span class="sr-only">Tìm Loyalty Flow</span><input id="flow-search" type="search" placeholder="Tìm Loyalty Flow..."></label>
           <div id="flows" class="flow-list"></div>
           <p id="library-source" class="library-source">Đang đọc thư viện…</p>
@@ -86,7 +86,7 @@
       <label>Mô tả<textarea name="description" rows="2"></textarea></label>
       <div class="import-grid"><label>Version<input name="version" value="1.0.0" required pattern="[0-9]+\.[0-9]+\.[0-9]+"></label><label>Phạm vi<select name="scope"><option value="shared">Dùng chung</option><option value="customer-specific">Riêng khách hàng</option></select></label></div>
       <label id="import-customer" hidden>Tên khách hàng<input name="customer"></label>
-      <div id="import-flow-fields"><label>Loại Flow<select name="type"><option>Mobile Journey</option><option>Code-based</option><option>Static Image</option><option>Motion</option></select></label><label>Chương trình Loyalty<input name="programs" placeholder="Tên chương trình, phân cách bằng dấu phẩy"></label><label>Từ khóa tìm kiếm<input name="tags" placeholder="voucher, membership"></label></div>
+      <div id="import-flow-fields"><label>Loại Flow<select name="type"><option>Mobile Journey</option><option>Code-based</option><option>Static Image</option><option>Motion</option></select></label><label>Từ khóa tìm kiếm<input name="tags" placeholder="voucher, membership"></label></div>
       <label>HTML hiển thị<select name="html" required></select></label>
       <label id="import-print" hidden>HTML bản in<select name="printSrc"></select></label>
       <p class="import-help">Tờ khai được tạo tự động, trạng thái bản nháp. Với luồng Loyalty, cửa sổ gắn thẻ sẽ mở ngay sau khi nhập xong. Chỉ nhập module từ nguồn tin cậy. Không ghi đè module cũ.</p>

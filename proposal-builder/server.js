@@ -7,7 +7,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { buildProposal, BuildError } = require('./build-proposal.cjs');
 const { importLibrary, ImportError } = require('./import-library.cjs');
-const { readTags, saveTags } = require('./automation-tags.cjs');
+const { readGroups, readTags, saveTags } = require('./automation-tags.cjs');
 
 const root = path.resolve(__dirname, '..');
 const library = path.join(root, 'library');
@@ -107,6 +107,7 @@ const server = http.createServer((request, response) => {
         sections: metadataPaths(path.join(library, 'sections')),
         flows: metadataPaths(path.join(library, 'loyalty-flows'), true),
         tags: readTags(root),
+        groups: readGroups(root),
         source: 'filesystem',
       });
       response.writeHead(200, {
