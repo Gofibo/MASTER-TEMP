@@ -30,11 +30,15 @@ Section gồm Header và ba khu vực căn mép trên. Chiều rộng nội dung
 
 | Khu vực | Tỷ lệ desktop | Nội dung |
 | --- | ---: | --- |
-| Trái | 22% | Danh sách tính năng |
-| Giữa | 36% | Màn hình mô phỏng iPhone 16 |
-| Phải | 42% | Box mô tả tính năng |
+| Trái | 24% | Danh sách tính năng |
+| Giữa | 33% | Màn hình mô phỏng iPhone 16 |
+| Phải | 43% | Box mô tả tính năng |
+
+**Duyệt 2026-12-15:** tỷ lệ chính thức là **24:33:43** (`grid-template-columns: 312fr 432fr 552fr`), thay số 22:36:42 ghi ở bản nháp trước. Giữ nguyên số đã lên code, không chỉnh lại.
 
 Không đổi vị trí ba khu vực khi chuyển tính năng. Không chỉnh tỷ lệ điện thoại để ép vừa bố cục. Bố cục đáp ứng desktop, tablet và mobile theo mục 10.
+
+**Chiều cao hai box sáng (duyệt 2026-12-15):** box **Danh sách tính năng** và box **Mô tả** (khu vực trái và phải) cao tối đa bằng chiều cao khung iPhone 16 đang hiển thị (`577px × --phone-scale`), chỉ áp dụng khi hai box đứng cùng hàng với điện thoại (desktop ≥1100px cho cả hai box; tablet 768–1099px chỉ áp dụng cho box mô tả vì box danh sách đã ẩn). Dưới 768px ba khu vực xếp dọc, bỏ giới hạn này. Danh sách tính năng dài hơn chiều cao box thì **cuộn bên trong danh sách**, không đẩy giãn box hay điện thoại.
 
 ## 3. Section Header
 
@@ -44,9 +48,11 @@ Header nằm phía trên ba khu vực, **canh trái**. Cấu trúc cố định 
 
 ## 4. Danh sách tính năng — khu vực trái
 
-Khung cố định là box nền sáng gồm tiêu đề **Danh sách tính năng**, hướng dẫn ngắn và danh sách dọc. Mỗi mục có icon, tên, biểu tượng điều hướng cùng trạng thái mặc định, hover và active. Mục active dùng nền hồng nhạt, chữ đỏ CNV và icon tương ứng.
+Khung cố định là box nền sáng gồm tiêu đề **Danh sách tính năng**, hướng dẫn ngắn và danh sách dọc. Mỗi mục có icon, tên và trạng thái mặc định, hover và active. Mục active dùng nền hồng nhạt, chữ đỏ CNV và icon tương ứng.
 
-Số lượng, tên, icon, thứ tự, cách phân nhóm và màn hình Mini App tương ứng thay đổi theo khách hàng. Không giới hạn cứng số tính năng. Danh sách dài cuộn bên trong box và không làm thay đổi kích thước điện thoại.
+Số lượng, tên, icon, thứ tự, cách phân nhóm và màn hình Mini App tương ứng thay đổi theo khách hàng. Không giới hạn cứng số tính năng. Danh sách dài cuộn bên trong box và không làm thay đổi kích thước điện thoại hay chiều cao box (xem mục 2, giới hạn chiều cao bằng khung điện thoại).
+
+**Trạng thái nhỏ bên trong một tính năng (duyệt 2026-12-15):** một tính năng có thể có thêm các trạng thái/màn hình con (ví dụ "Tích điểm" có thêm "Lịch sử tích điểm", "Đổi quà từ điểm"…). Tính năng đó có thêm **mũi tên sổ ra** ở cuối hàng; bấm mũi tên mở/đóng danh sách con thụt lề bên dưới, bấm vào tên tính năng vẫn chọn màn hình chính và tự mở danh sách con. **Chỉ tính năng có trạng thái con mới có mũi tên này; tính năng không có trạng thái con thì không hiển thị mũi tên** (khác quy định bản nháp trước, lúc đó mọi mục đều có icon điều hướng).
 
 Khi chọn tính năng, phải đồng thời (1) cập nhật active, (2) chuyển màn hình Mini App tương ứng, (3) cập nhật box mô tả. Ba khu vực luôn đồng bộ.
 
