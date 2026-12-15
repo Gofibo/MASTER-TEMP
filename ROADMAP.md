@@ -35,8 +35,8 @@ Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết đ�
 | 1.2 | Đưa repo lên GitHub, chế độ riêng tư: `Gofibo/MASTER-TEMP` | ✅ 2026-12-15 |
 | 1.3 | Đưa mã use case, mẫu Kế hoạch, giá, kho kiến thức, skill Mini App vào repo | ✅ 2026-12-15 |
 | 1.4 | Audit và viết lại TS | ✅ 2026-12-15, TS đã duyệt |
-| 1.5 | Dọn bản cũ: `PUBLIC/MASTER-TEMP`, `MASTER-TEMP-DRAFTS`, `mini-app-builder`, `customers` trong `CNV-PROPOSAL` | ⬜ chờ cậu duyệt, làm sau 1.2 |
-| 1.6 | Cập nhật `CLAUDE.md` của `CNV-PROPOSAL`, trỏ sang repo này | ⬜ làm cùng 1.5 |
+| 1.5 | Dọn bản cũ: `PUBLIC/MASTER-TEMP`, `MASTER-TEMP-DRAFTS`, `mini-app-builder`, `customers` trong `CNV-PROPOSAL` | ✅ 2026-12-15 |
+| 1.6 | Cập nhật `CLAUDE.md` của `CNV-PROPOSAL`, trỏ sang repo này | ✅ 2026-12-15 |
 | 1.7 | Chặn thư mục `_input/` trên web của `CNV-PROPOSAL` | ⬜ |
 
 **Xong khi:** Build được từ repo này và không còn phát triển ở nơi cũ.
