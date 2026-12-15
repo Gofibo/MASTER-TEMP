@@ -1,0 +1,23 @@
+{
+  "slug": "demo",
+  "name": "[Thương hiệu]",
+  "page_title": "Proposal mẫu — CNVCDP",
+  "logo": null,
+  "contact": {
+    "consultant": "Nguyễn Phi",
+    "zalo": "094.3452.098"
+  },
+  "brand": {
+    "color": "#0F9F74",
+    "soft": "#D5EFE5",
+    "screen_bg": "#F6FBF8"
+  },
+  "modules": [
+    {
+      "module": "section:mini-app",
+      "version": "1.0.0",
+      "tab": "Mô phỏng Zalo Mini App",
+      "content": "content/mini-app.json"
+    }
+  ]
+}

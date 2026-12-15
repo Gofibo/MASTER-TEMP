@@ -1,0 +1,120 @@
+<section id="mod-section-mini-app" class="sec sec--dark mini-app" data-module="section:mini-app" data-module-version="{{module.version}}" aria-labelledby="mini-app-title">
+  <div class="mini-app__glow" aria-hidden="true"></div>
+  <div class="sec__inner">
+
+    <header class="mini-app__head rv">
+      <div class="mini-app__eyebrow-row">
+        <span class="eyebrow">{{eyebrow}}</span>
+        <span data-slot="customer-logo" class="mini-app__logo-wrap">{{logo_slot}}</span>
+      </div>
+      <h2 id="mini-app-title" class="mini-app__title">{{title}}</h2>
+      <p class="mini-app__intro">{{intro}}</p>
+    </header>
+
+    <div class="mini-app__grid">
+
+      <!-- Cột 1: danh sách tính năng (desktop ≥1100px) -->
+      <aside class="mini-app__list rv" style="animation-delay:.08s" aria-label="Danh sách tính năng">
+        <h3>Danh sách tính năng</h3>
+        <p class="mini-app__hint">Chọn một tính năng để xem mô phỏng.</p>
+        <div class="mini-app__feats" role="tablist" aria-orientation="vertical">
+          {{#each features}}
+          <button type="button" class="mini-app__feat" role="tab" data-unit="feature:{{id}}" data-pick="{{@n}}" aria-selected="false">
+            <span class="mini-app__num">{{@n}}</span>
+            <span class="mini-app__feat-name">{{name}}</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          {{/each}}
+        </div>
+      </aside>
+
+      <!-- Cột 2: điện thoại. Trên màn nhỏ, bộ chọn nằm phía trên điện thoại -->
+      <div class="mini-app__stage rv" style="animation-delay:.16s">
+        <div class="mini-app__spin spin" aria-hidden="true"></div>
+
+        <div class="mini-app__nav">
+          <div class="mini-app__dd">
+            <button type="button" class="mini-app__dd-btn" data-dd-toggle aria-haspopup="listbox" aria-expanded="false">
+              <span class="mini-app__num" data-cur-num>1</span>
+              <span class="mini-app__dd-name" data-cur-name></span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="mini-app__dd-list" role="listbox" data-dd-list hidden>
+              {{#each features}}
+              <button type="button" class="mini-app__dd-opt" role="option" data-unit="feature:{{id}}" data-pick="{{@n}}" aria-selected="false"><span class="mini-app__num">{{@n}}</span>{{name}}</button>
+              {{/each}}
+            </div>
+          </div>
+          <div class="mini-app__step">
+            <button type="button" class="icon-btn" data-unit="action:feature-prev" data-step="-1" aria-label="Tính năng trước"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <span class="mini-app__count">Tính năng <span data-cur-num>1</span> / {{count}}</span>
+            <button type="button" class="icon-btn" data-unit="action:feature-next" data-step="1" aria-label="Tính năng sau"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+
+        <button type="button" class="icon-btn mini-app__fs-open" data-unit="action:fullscreen" data-fs-open aria-label="Xem toàn màn hình">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
+        </button>
+
+        <div class="mini-app__box" data-box>
+          <button type="button" class="icon-btn mini-app__fs-close" data-fs-close aria-label="Đóng toàn màn hình" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+          <div class="mini-app__phone" role="img" aria-label="Mô phỏng Zalo Mini App">
+            <div class="mini-app__screen">
+              <i class="mini-app__island" aria-hidden="true"></i>
+              <div class="mini-app__app-head">
+                <strong>{{client.name}}</strong>
+                <span>Xin chào, {{screens.user_name}}</span>
+              </div>
+              <div class="mini-app__app-body">
+
+                <div class="mini-app__scr" data-screen="1">
+                  <div class="mini-app__card"><small>Điểm hiện có</small><div class="mini-app__big" data-pts>{{screens.points.start}}</div><div class="mini-app__bar"><i style="width:{{screens.points.progress}}%"></i></div></div>
+                  <button type="button" class="mini-app__cta" data-earn data-earn-value="{{screens.points.earn}}">Nhận thêm {{screens.points.earn}} điểm</button>
+                  <div class="mini-app__row"><span>Đơn gần nhất</span><strong>+{{screens.points.last_order}}</strong></div>
+                </div>
+
+                <div class="mini-app__scr" data-screen="2" hidden>
+                  {{#each screens.vouchers}}
+                  <div class="mini-app__voucher"><strong>{{title}}</strong><span>{{note}}</span></div>
+                  {{/each}}
+                  <button type="button" class="mini-app__cta">Dùng ngay</button>
+                </div>
+
+                <div class="mini-app__scr" data-screen="3" hidden>
+                  <div class="mini-app__card"><small>Số dư ví</small><div class="mini-app__big">{{screens.wallet.balance}}</div></div>
+                  <div class="mini-app__duo"><button type="button" class="mini-app__cta">Nạp tiền</button><button type="button" class="mini-app__cta mini-app__cta--line">Lịch sử</button></div>
+                </div>
+
+                <div class="mini-app__scr" data-screen="4" hidden>
+                  <div class="mini-app__card mini-app__card--center"><small>Mã giới thiệu của bạn</small><div class="mini-app__code">{{screens.referral.code}}</div></div>
+                  <div class="mini-app__row mini-app__row--col">{{screens.referral.goal}}<div class="mini-app__bar"><i style="width:{{screens.referral.progress}}%"></i></div></div>
+                  <button type="button" class="mini-app__cta">Chia sẻ mã</button>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn--ghost mini-app__reset" data-unit="action:reset" data-reset>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Reset Demo
+        </button>
+      </div>
+
+      <!-- Cột 3: mô tả -->
+      <article class="mini-app__desc rv" style="animation-delay:.24s" aria-live="polite">
+        <span class="mini-app__module">MODULE <span data-cur-pad>01</span> / {{count_pad}}</span>
+        <h3 data-d-name></h3>
+        <p class="mini-app__d-text" data-d-desc></p>
+        <div class="mini-app__box-a"><b>Mục đích</b><p data-d-purpose></p></div>
+        <div class="mini-app__box-a mini-app__box-a--violet"><b>Cách sử dụng</b><p data-d-usage></p></div>
+        <div class="mini-app__status"><i></i><span data-d-status></span></div>
+        <p class="mini-app__disc">{{disclaimer}}</p>
+      </article>
+    </div>
+
+    <script type="application/json" data-mini-app-data>{{features_json}}</script>
+  </div>
+</section>

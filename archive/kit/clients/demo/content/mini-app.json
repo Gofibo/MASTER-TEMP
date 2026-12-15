@@ -1,0 +1,71 @@
+{
+  "eyebrow": "02 — MÔ PHỎNG ZALO MINI APP",
+  "title": "Trải Nghiệm Zalo Mini App",
+  "intro": "Chọn từng tính năng để xem màn hình tương ứng trên điện thoại và mô tả nghiệp vụ.",
+  "disclaimer": "Dữ liệu thử dùng chung giữa Preview và Fullscreen. Nội dung minh họa, chưa phải chính sách đã xác nhận.",
+  "features": [
+    {
+      "id": "tich-diem",
+      "name": "Tích điểm",
+      "desc": "Khách tích điểm sau mỗi lượt mua và theo dõi số điểm ngay trong Zalo.",
+      "purpose": "Khuyến khích khách quay lại mua lần sau.",
+      "usage": "Khách nhận điểm sau đơn hàng hoặc quét mã tại quầy.",
+      "status": "Đang được mô phỏng",
+      "simulated": true
+    },
+    {
+      "id": "voucher",
+      "name": "Voucher",
+      "desc": "Kho ưu đãi cá nhân hóa, dùng trực tiếp khi thanh toán.",
+      "purpose": "Đưa ưu đãi đúng người, đúng thời điểm.",
+      "usage": "Khách chọn voucher, xuất trình mã tại quầy hoặc áp dụng khi đặt hàng.",
+      "status": "Đang được mô phỏng",
+      "simulated": true
+    },
+    {
+      "id": "vi-nap-tien",
+      "name": "Ví nạp tiền",
+      "desc": "Khách nạp trước một khoản và dùng số dư để thanh toán.",
+      "purpose": "Tăng tần suất mua và giữ dòng tiền ổn định.",
+      "usage": "Khách nạp tiền, theo dõi số dư và lịch sử giao dịch.",
+      "status": "Đang được mô phỏng",
+      "simulated": true
+    },
+    {
+      "id": "gioi-thieu-ban-be",
+      "name": "Giới thiệu bạn bè",
+      "desc": "Khách mời người quen bằng mã giới thiệu và nhận quà khi bạn bè mua hàng.",
+      "purpose": "Mở rộng tệp khách hàng qua truyền miệng.",
+      "usage": "Khách chia sẻ mã, hệ thống ghi nhận và thưởng khi đủ điều kiện.",
+      "status": "Chỉ được đề xuất, chưa mô phỏng",
+      "simulated": false
+    }
+  ],
+  "screens": {
+    "user_name": "Lan",
+    "points": {
+      "start": 1250,
+      "earn": 50,
+      "progress": 62,
+      "last_order": 120
+    },
+    "vouchers": [
+      {
+        "title": "Giảm 20.000đ",
+        "note": "Đơn từ 150.000đ · Hạn dùng 31/12"
+      },
+      {
+        "title": "Tặng 1 món bất kỳ",
+        "note": "Đổi bằng 500 điểm"
+      }
+    ],
+    "wallet": {
+      "balance": "500.000đ"
+    },
+    "referral": {
+      "code": "LAN2024",
+      "goal": "Mời 3 bạn để nhận quà",
+      "progress": 33
+    }
+  }
+}

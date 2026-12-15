@@ -1,6 +1,8 @@
 # SECTION 01 — TỔNG QUAN
 
-**CNV Master Proposal Template V1**
+**CNV Master Proposal Template V1.1 (nháp)**
+
+> **Thay đổi:** thêm mục 1A (Module ID và thẻ gắn).
 
 ## 1. Mục tiêu
 
@@ -8,9 +10,23 @@ Thiết kế section Tổng quan cho Master Website để tái sử dụng trong
 
 Tuân thủ [VISUAL_GUIDELINE.md](VISUAL_GUIDELINE.md). Đây là website đề xuất giải pháp dành cho khách hàng, không phải landing page quảng cáo sản phẩm.
 
+## 1A. Module ID và thẻ gắn
+
+Quy ước chung: [MASTER_TEMPLATE_DATA_STRUCTURE.md](MASTER_TEMPLATE_DATA_STRUCTURE.md), mục 3A.
+
+| Mục | Giá trị |
+| --- | --- |
+| Module Key | `section:overview`; bất biến, không phụ thuộc tên file hay số thứ tự hiển thị |
+| Manifest | `module.json` cạnh file HTML chính; chỉ module `approved` được chọn vào bản gửi khách |
+| Thẻ gốc | `data-module="section:overview"`, `data-module-version`, DOM id `mod-section-overview` |
+| Tiền tố CSS | `.overview__*` |
+| Slot nhận nội dung | `customer-name`, `hero-title`, `hero-description`, `hero-image`, `blocks` (các khối bên dưới Hero) |
+| Unit gắn `data-unit` | `hero-cta`, `block:<id>` (mỗi khối nội dung dưới Hero) |
+| Phụ thuộc (`requires`) | `shared:tokens`, `shared:base` |
+
 ## 2. Cấu trúc file
 
-- Toàn bộ section Tổng quan nằm trong một file HTML duy nhất: `01-overview.html`.
+- Toàn bộ section Tổng quan nằm trong một file HTML duy nhất: `01-overview.html`. Tên file và tiền tố `01` chỉ để dễ nhìn; định danh là Module Key `section:overview`.
 - Không tách Hero hoặc các khối nội dung thành file HTML riêng.
 - Không tạo thanh menu, header hay footer trong section. Thanh menu thuộc file mẹ của Master Website.
 - Dùng chung CSS, JavaScript, Design Tokens và component của Master Website.

@@ -1,0 +1,1 @@
+{ "name": "cnv-proposal-kit", "private": true, "type": "module", "scripts": { "build": "node scripts/build-all.mjs", "build:one": "node scripts/build.mjs" } }

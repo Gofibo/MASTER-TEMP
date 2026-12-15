@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+/output/*
+!/output/.gitkeep
+/archive/kit/dist/
+.env
+.env.*

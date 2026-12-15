@@ -1,0 +1,14 @@
+
+{
+  "name": "cnv-master-builder",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "validate:library": "node ../scripts/validate-library.mjs",
+    "new:module": "node ../scripts/new-module.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

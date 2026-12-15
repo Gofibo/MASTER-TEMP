@@ -1,0 +1,436 @@
+{
+ "agent-policy": {
+  "role": "agent",
+  "screen": "agentPolicy",
+  "stack": [
+   "home"
+  ]
+ },
+ "agent-policy-bottom": {
+  "role": "agent",
+  "screen": "agentPolicy",
+  "stack": [
+   "home"
+  ],
+  "_scroll": 1
+ },
+ "agent-info-terms": {
+  "role": "retail",
+  "screen": "agentInfo",
+  "stack": [
+   "home"
+  ],
+  "_mid": 1
+ },
+ "list-mid": {
+  "screen": "list",
+  "_mid": 1
+ },
+ "list-end": {
+  "screen": "list",
+  "_scroll": 1
+ },
+ "list-bar": {
+  "screen": "list",
+  "cart": {
+   "1": 1,
+   "2": 2,
+   "4": 1
+  },
+  "csel": [
+   1,
+   2
+  ]
+ },
+ "cartsheet": {
+  "screen": "list",
+  "cart": {
+   "1": 1,
+   "2": 2,
+   "4": 1
+  },
+  "csel": [
+   1,
+   2
+  ],
+  "sheet": "cartList"
+ },
+ "list-addsheet": {
+  "screen": "list",
+  "pid": 3,
+  "sheet": "cart",
+  "sq": 1
+ },
+ "aff-intro": {
+  "screen": "affiliateInfo",
+  "stack": [
+   "home"
+  ]
+ },
+ "aff-pending": {
+  "role": "affpending",
+  "screen": "affPending",
+  "stack": [
+   "home"
+  ]
+ },
+ "aff-dash": {
+  "role": "ctv",
+  "screen": "affDash",
+  "stack": [
+   "home"
+  ]
+ },
+ "aff-dash-bottom": {
+  "role": "ctv",
+  "screen": "affDash",
+  "stack": [
+   "home"
+  ],
+  "_scroll": 1
+ },
+ "aff-members": {
+  "role": "ctv",
+  "screen": "affDash",
+  "stack": [
+   "home"
+  ],
+  "affTab": "mem"
+ },
+ "aff-member": {
+  "role": "ctv",
+  "screen": "affMember",
+  "stack": [
+   "home",
+   "affDash"
+  ],
+  "mem": 0
+ },
+ "ctv-detail": {
+  "role": "ctv",
+  "screen": "detail",
+  "pid": 1,
+  "stack": [
+   "list"
+  ]
+ },
+ "share-modal": {
+  "role": "ctv",
+  "screen": "detail",
+  "pid": 1,
+  "stack": [
+   "list"
+  ],
+  "share": "modal"
+ },
+ "share-pick": {
+  "role": "ctv",
+  "screen": "detail",
+  "pid": 1,
+  "stack": [
+   "list"
+  ],
+  "share": "pick",
+  "shareSel": [
+   0,
+   2,
+   4
+  ]
+ },
+ "share-chat": {
+  "role": "ctv",
+  "screen": "detail",
+  "pid": 1,
+  "stack": [
+   "list"
+  ],
+  "share": "chat",
+  "shareSel": [
+   0,
+   2,
+   4
+  ],
+  "chatTo": 0
+ },
+ "guest-oasheet": {
+  "role": "guest",
+  "sheet": "oa"
+ },
+ "guest-regsheet": {
+  "role": "guest",
+  "screen": "account",
+  "sheet": "reg"
+ },
+ "member-home": {
+  "oaFollow": true
+ },
+ "oa-chat": {
+  "share": "oa",
+  "oaFollow": true
+ },
+ "oa-chat-msgs": {
+  "share": "oa",
+  "oaFollow": true,
+  "oaMsgs": [
+   {
+    "me": 1,
+    "t": "Xin chào"
+   },
+   {
+    "t": "H2B Global đã nhận được tin nhắn của bạn. Nhân viên tư vấn sẽ phản hồi trong ít phút (demo)."
+   }
+  ],
+  "_js": "document.getElementById('oachat').scrollTop=1e6"
+ },
+ "retail-home": {},
+ "guest-home": {
+  "role": "guest"
+ },
+ "agent-home": {
+  "role": "agent"
+ },
+ "retail-detail": {
+  "screen": "detail",
+  "pid": 1,
+  "stack": [
+   "home"
+  ]
+ },
+ "retail-detail-bottom": {
+  "screen": "detail",
+  "pid": 1,
+  "stack": [
+   "home"
+  ],
+  "_scroll": 1
+ },
+ "retail-sheet": {
+  "screen": "detail",
+  "pid": 1,
+  "stack": [
+   "home"
+  ],
+  "sheet": "cart",
+  "sq": 2
+ },
+ "agent-sheet": {
+  "role": "agent",
+  "screen": "detail",
+  "pid": 1,
+  "stack": [
+   "home"
+  ],
+  "sheet": "cart",
+  "sq": 4
+ },
+ "retail-checkout": {
+  "screen": "checkout",
+  "stack": [
+   "list"
+  ],
+  "cart": {
+   "1": 1,
+   "2": 2
+  },
+  "csel": [
+   1,
+   2
+  ]
+ },
+ "retail-checkout-bottom": {
+  "screen": "checkout",
+  "stack": [
+   "list"
+  ],
+  "cart": {
+   "1": 1,
+   "2": 2
+  },
+  "csel": [
+   1,
+   2
+  ],
+  "applied": "welcome",
+  "pay": "cod",
+  "_scroll": 1
+ },
+ "retail-paysheet": {
+  "screen": "checkout",
+  "stack": [
+   "list"
+  ],
+  "cart": {
+   "1": 1,
+   "2": 2
+  },
+  "csel": [
+   1,
+   2
+  ],
+  "sheet": "pay",
+  "_scroll": 1
+ },
+ "retail-vsheet": {
+  "screen": "checkout",
+  "stack": [
+   "list"
+  ],
+  "cart": {
+   "1": 1,
+   "2": 2
+  },
+  "csel": [
+   1,
+   2
+  ],
+  "sheet": "voucher",
+  "claimedOffers": [
+   "welcome"
+  ]
+ },
+ "retail-account": {
+  "screen": "account",
+  "orders": [
+   {
+    "id": "H2B482913",
+    "date": "10/12/2026",
+    "total": 1250000,
+    "items": [
+     {
+      "id": 1,
+      "q": 1
+     },
+     {
+      "id": 2,
+      "q": 2
+     }
+    ],
+    "st": "wait",
+    "pay": "bank"
+   }
+  ]
+ },
+ "retail-account-bottom": {
+  "screen": "account",
+  "orders": [
+   {
+    "id": "H2B482913",
+    "date": "10/12/2026",
+    "total": 1250000,
+    "items": [
+     {
+      "id": 1,
+      "q": 1
+     },
+     {
+      "id": 2,
+      "q": 2
+     }
+    ],
+    "st": "wait",
+    "pay": "bank"
+   }
+  ],
+  "_scroll": 1
+ },
+ "agent-account": {
+  "role": "agent",
+  "screen": "account"
+ },
+ "guest-account": {
+  "role": "guest",
+  "screen": "account"
+ },
+ "retail-tier": {
+  "screen": "tier",
+  "stack": [
+   "account"
+  ]
+ },
+ "retail-addr": {
+  "screen": "addrBook",
+  "stack": [
+   "account"
+  ]
+ },
+ "retail-addr-empty": {
+  "screen": "addrBook",
+  "stack": [
+   "account"
+  ],
+  "addrs": []
+ },
+ "retail-addrform": {
+  "screen": "addrBook",
+  "stack": [
+   "account"
+  ],
+  "sheet": "addr"
+ },
+ "retail-orders": {
+  "screen": "orders",
+  "stack": [
+   "account"
+  ],
+  "orders": [
+   {
+    "id": "H2B482913",
+    "date": "10/12/2026",
+    "total": 1250000,
+    "items": [
+     {
+      "id": 1,
+      "q": 1
+     },
+     {
+      "id": 2,
+      "q": 2
+     }
+    ],
+    "st": "wait",
+    "pay": "bank"
+   }
+  ],
+  "ordTab": "wait"
+ },
+ "msg-order": {
+  "role": "agent",
+  "share": "msg",
+  "msgTpl": "order",
+  "_js": "msgScroll()"
+ },
+ "msg-pay": {
+  "role": "agent",
+  "share": "msg",
+  "msgTpl": "pay",
+  "_js": "msgScroll()"
+ },
+ "msg-ship": {
+  "role": "agent",
+  "share": "msg",
+  "msgTpl": "ship",
+  "_js": "msgScroll()"
+ },
+ "msg-ship-end": {
+  "role": "agent",
+  "share": "msg",
+  "msgTpl": "ship",
+  "_js": "document.getElementById('msgchat').scrollTop=1e6"
+ },
+ "msg-thanks": {
+  "share": "msg",
+  "msgTpl": "thanks",
+  "_js": "msgScroll()"
+ },
+ "msg-voucher": {
+  "share": "msg",
+  "msgTpl": "voucher",
+  "_js": "msgScroll()"
+ },
+ "retail-offers": {
+  "screen": "offers",
+  "claimedOffers": [
+   "welcome"
+  ]
+ }
+}

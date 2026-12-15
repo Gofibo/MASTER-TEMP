@@ -1,12 +1,28 @@
 # SECTION 04 — POS INTEGRATION
 
-**CNV Master Proposal Template — V1.0**
+**CNV Master Proposal Template — V1.1 (nháp)**
+
+> **Thay đổi:** thêm mục 1A (Module ID và thẻ gắn).
 
 ## 1. Mục tiêu
 
 Trình bày giải pháp kết nối **CNVCDP** với hệ thống POS hiện tại của khách hàng: mô hình kết nối, phạm vi đồng bộ dữ liệu, cơ chế vận hành và giá trị tích hợp. Phong cách **Visual Documentation** ưu tiên infographic, sơ đồ và minh họa dễ hiểu.
 
 Section dùng mô hình Hybrid Template có độ linh hoạt cao. **Section Header là thành phần duy nhất cố định về vị trí và cấu trúc**; mọi nội dung bên dưới được thiết kế theo nội dung tư vấn đã phê duyệt cho từng khách hàng. Không cố định số lượng, thứ tự, hình dạng infographic, số box, bố cục từng khối hay phương pháp minh họa. Toàn bộ giao diện tuân thủ [VISUAL_GUIDELINE.md](VISUAL_GUIDELINE.md).
+
+## 1A. Module ID và thẻ gắn
+
+Quy ước chung: [MASTER_TEMPLATE_DATA_STRUCTURE.md](MASTER_TEMPLATE_DATA_STRUCTURE.md), mục 3A.
+
+| Mục | Giá trị |
+| --- | --- |
+| Module Key | `section:pos`; bất biến, không phụ thuộc tên file hay số thứ tự hiển thị |
+| Manifest | `module.json` cạnh file HTML chính; chỉ module `approved` được chọn vào bản gửi khách |
+| Thẻ gốc | `data-module="section:pos"`, `data-module-version`, DOM id `mod-section-pos` |
+| Tiền tố CSS | `.pos__*` |
+| Slot nhận nội dung | `header`, `blocks` (bố cục dynamic), `media` (infographic, screenshot, mockup) |
+| Unit gắn `data-unit` | `block:<id>` (mỗi box/infographic), `zoom:<id>` (ảnh mở phóng to) |
+| Phụ thuộc (`requires`) | `shared:tokens`, `shared:base`, `shared:lightbox` (khi có xem phóng to) |
 
 ## 2. Visual Design
 
@@ -98,7 +114,7 @@ Phân biệt rõ **khả năng đã xác minh**, **giải pháp đề xuất** v
 
 ## 8. HTML và assets
 
-Toàn section nằm trong **`04-pos-integration.html`**; không bắt buộc tách infographic thành các HTML riêng như Loyalty Flow Library. Có thể dùng component Master Website. Assets có thể gồm logo POS/đối tác, infographic, screenshot, mockup và ảnh nghiệp vụ.
+Toàn section nằm trong **`04-pos-integration.html`** (tên file chỉ để dễ nhìn; định danh là `section:pos`) cùng `module.json`; không bắt buộc tách infographic thành các HTML riêng như Loyalty Flow Library. Có thể dùng component Master Website. Assets có thể gồm logo POS/đối tác, infographic, screenshot, mockup và ảnh nghiệp vụ.
 
 Không dùng ảnh concept section làm giao diện production; không khai báo lại CSS, font, Design Tokens dùng chung; không tạo header/footer riêng hoặc ảnh hưởng section khác.
 

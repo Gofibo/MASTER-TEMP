@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Design tokens của Master Template</title>
+<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
+<script src="./vendor/open-from-disk.js" data-key="e3477300-39fd-4df1-8d87-ec91db32fde7" data-page="Tokens.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.flow{animation:flow 1.6s linear infinite}
+.bob{animation:bob 6s ease-in-out infinite}
+@keyframes flow{to{stroke-dashoffset:-22}}
+@keyframes bob{50%{transform:translateY(-10px) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.flow,.bob{animation:none}}
+</style>
+</helmet>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #17192D; background: #FFFFFF; line-height: 1.6">
+  <div style="max-width: 1440px; margin: 0 auto; padding: 96px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 64px">
+
+    <div style="display: flex; flex-direction: column; gap: 12px; max-width: 760px">
+      <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: #C91E50">FILE CHA · DESIGN TOKENS</span>
+      <h1 style="margin: 0; font-size: 48px; line-height: 1.15; font-weight: 800; letter-spacing: -0.03em">Một bộ quy chuẩn cho mọi section</h1>
+      <p style="margin: 0; font-size: 16px; color: #475569">Mỗi section chỉ được dùng các giá trị dưới đây. Đổi một token ở đây là cả proposal đổi theo. Tông màu, họa tiết và chuyển động lấy cảm hứng từ cnvwork.com.</p>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 24px">
+      <h2 style="margin: 0; font-size: 24px; line-height: 1.3; font-weight: 700">Màu</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <sc-for list="{{colors}}" as="c" hint-placeholder-count="12">
+          <div style="width: 160px; display: flex; flex-direction: column; gap: 6px">
+            <div style="height: 72px; border-radius: 12px; border: 1px solid #E5E7EB"><div style="height: 100%; border-radius: 11px; background: {{c.hex}}"></div></div>
+            <strong style="font-size: 14px">{{c.name}}</strong>
+            <span style="font-size: 13px; color: #475569">{{c.hex}} · {{c.role}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <div style="flex: 1 1 280px; height: 72px; border-radius: 12px; background: linear-gradient(135deg, #C91E50, #E8365D, #6B5CE7); color: #FFFFFF; display: flex; align-items: center; padding: 0 20px; font-size: 14px; font-weight: 600">G01 Brand · nút, từ khóa</div>
+        <div style="flex: 1 1 280px; height: 72px; border-radius: 12px; border: 1px solid #E5E7EB; background: linear-gradient(135deg, #FFF3F7, #FFFFFF, #F3EFFF); display: flex; align-items: center; padding: 0 20px; font-size: 14px; font-weight: 600">G02 Light · hero, section sáng</div>
+        <div style="flex: 1 1 280px; height: 72px; border-radius: 12px; background: linear-gradient(135deg, #101322, #1B1D35, #352152); color: #FFFFFF; display: flex; align-items: center; padding: 0 20px; font-size: 14px; font-weight: 600">G03 Dark · Mini App, Loyalty</div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 24px; line-height: 1.3; font-weight: 700">Chữ · Be Vietnam Pro</h2>
+      <div style="display: flex; align-items: baseline; gap: 24px; border-bottom: 1px solid #E5E7EB; padding-bottom: 12px"><span style="width: 160px; flex: none; font-size: 13px; color: #475569">H1 · 64 / 800</span><span style="font-size: 64px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">Hero Heading</span></div>
+      <div style="display: flex; align-items: baseline; gap: 24px; border-bottom: 1px solid #E5E7EB; padding-bottom: 12px"><span style="width: 160px; flex: none; font-size: 13px; color: #475569">H2 · 40 / 700</span><span style="font-size: 40px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">Section Heading</span></div>
+      <div style="display: flex; align-items: baseline; gap: 24px; border-bottom: 1px solid #E5E7EB; padding-bottom: 12px"><span style="width: 160px; flex: none; font-size: 13px; color: #475569">H3 · 24 / 700</span><span style="font-size: 24px; line-height: 1.3; font-weight: 700">Component Heading</span></div>
+      <div style="display: flex; align-items: baseline; gap: 24px; border-bottom: 1px solid #E5E7EB; padding-bottom: 12px"><span style="width: 160px; flex: none; font-size: 13px; color: #475569">Body · 16 / 400</span><span style="font-size: 16px; color: #475569">Nội dung diễn giải dùng màu Body trên nền sáng.</span></div>
+      <div style="display: flex; align-items: baseline; gap: 24px"><span style="width: 160px; flex: none; font-size: 13px; color: #475569">Eyebrow · 12 / 600</span><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: #C91E50">NHÃN DẪN VÀO SECTION</span></div>
+    </section>
+
+    <section style="display: flex; flex-wrap: wrap; gap: 24px">
+      <div style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 24px; line-height: 1.3; font-weight: 700">Khoảng cách và hình khối</h2>
+        <ul style="margin: 0; padding-left: 20px; font-size: 15px; color: #475569">
+          <li>Container tối đa 1440px, padding ngang 48 / 24 / 16px</li>
+          <li>Khoảng cách section 96 / 64 / 48px; giữa các box 24px</li>
+          <li>Bo góc: card 16px, flow card 20px, banner 24px, nút 999px</li>
+          <li>Thang khoảng cách: 4, 8, 12, 16, 24, 32, 48, 64, 96px</li>
+          <li>Vùng bấm tối thiểu 44 × 44px</li>
+        </ul>
+      </div>
+      <div style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 24px; line-height: 1.3; font-weight: 700">Họa tiết nền (dựng bằng CSS)</h2>
+        <ul style="margin: 0; padding-left: 20px; font-size: 15px; color: #475569">
+          <li>Soft Grid 56px, mờ dần ra rìa bằng mask</li>
+          <li>Quầng sáng hồng và tím bằng radial-gradient</li>
+          <li>Vòng tròn đồng tâm, ma trận chấm, sóng dữ liệu</li>
+          <li>Hình nổi nhỏ (tam giác, nét lượn) trôi nhẹ ở hero</li>
+        </ul>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 24px; line-height: 1.3; font-weight: 700">Chuyển động</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <div style="flex: 1 1 260px; padding: 24px; box-sizing: border-box; border-radius: 16px; border: 1px solid #E5E7EB; display: flex; flex-direction: column; gap: 8px"><strong>Hiện dần khi vào trang</strong><span style="font-size: 14px; color: #475569">Trượt lên 18px, 0.7s, cubic-bezier(.22,.61,.36,1), mỗi phần trễ thêm 0.08s.</span></div>
+        <div style="flex: 1 1 260px; padding: 24px; box-sizing: border-box; border-radius: 16px; border: 1px solid #E5E7EB; display: flex; flex-direction: column; gap: 8px"><strong>Đường nối chạy</strong><svg aria-hidden="true" width="120" height="12" viewBox="0 0 120 12"><path class="flow" d="M0 6h120" stroke="#E8365D" stroke-width="2" stroke-dasharray="5 6" fill="none"></path></svg><span style="font-size: 14px; color: #475569">Nét đứt chạy 1.6s, linear, lặp vô hạn.</span></div>
+        <div style="flex: 1 1 260px; padding: 24px; box-sizing: border-box; border-radius: 16px; border: 1px solid #E5E7EB; display: flex; flex-direction: column; gap: 8px"><strong>Hình nổi</strong><svg class="bob" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="#6B5CE7"></path></svg><span style="font-size: 14px; color: #475569">Trôi 10px và xoay 8°, 6s, ease-in-out.</span></div>
+        <div style="flex: 1 1 260px; padding: 24px; box-sizing: border-box; border-radius: 16px; border: 1px solid #E5E7EB; display: flex; flex-direction: column; gap: 8px"><strong>Hover và giảm chuyển động</strong><span style="font-size: 14px; color: #475569">Card nhấc 4px, đổi màu 150ms. Tắt toàn bộ khi người dùng chọn giảm chuyển động.</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      colors: [
+        { name: 'Primary', hex: '#E8365D', role: 'nhấn' },
+        { name: 'Primary Dark', hex: '#C91E50', role: 'chữ, nút' },
+        { name: 'Secondary', hex: '#6B5CE7', role: 'phụ' },
+        { name: 'Accent Pink', hex: '#FF7AA8', role: 'nền tối' },
+        { name: 'Accent Violet', hex: '#A78BFA', role: 'nền tối' },
+        { name: 'Deep Navy', hex: '#101322', role: 'nền tối' },
+        { name: 'Dark Surface', hex: '#1B1D35', role: 'bề mặt tối' },
+        { name: 'Soft Pink', hex: '#FFF3F7', role: 'nền' },
+        { name: 'Soft Violet', hex: '#F3EFFF', role: 'nền' },
+        { name: 'Soft Grey', hex: '#F5F6FA', role: 'nền' },
+        { name: 'Heading', hex: '#17192D', role: 'tiêu đề' },
+        { name: 'Body', hex: '#475569', role: 'nội dung' },
+        { name: 'Muted', hex: '#64748B', role: 'phụ' },
+        { name: 'Border', hex: '#E5E7EB', role: 'viền' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 # SECTION 06 — CRM
 
-**CNV Master Proposal Template — V1.0**
+**CNV Master Proposal Template — V1.1 (nháp)**
+
+> **Thay đổi:** thêm mục 1A (Module ID và thẻ gắn); gói section có `module.json`.
 
 > Trong cấu hình mẫu, CRM đứng sau CDP và hiển thị số `06`. Số hiển thị lấy từ thứ tự section đang bật trong từng proposal; `crm` là định danh ổn định, không phụ thuộc vị trí.
 
@@ -9,6 +11,20 @@
 Trình bày giải pháp CRM được đề xuất để khách hàng hiểu giao diện, chức năng, cách sử dụng và giá trị trong quản lý khách hàng, vận hành doanh nghiệp. Ưu tiên screenshot phần mềm thực tế; kết hợp diễn giải, infographic và motion khi cần. Phong cách **Software Showcase + Visual Documentation**.
 
 Section theo Hybrid Template: chỉ **vị trí và cấu trúc Section Header** cố định. Toàn bộ phần dưới Header linh hoạt theo nội dung tư vấn đã phê duyệt; không cố định chức năng, thứ tự, số ảnh/infographic/box, bố cục hoặc cách minh họa. HTML tuân thủ [VISUAL_GUIDELINE.md](VISUAL_GUIDELINE.md).
+
+## 1A. Module ID và thẻ gắn
+
+Quy ước chung: [MASTER_TEMPLATE_DATA_STRUCTURE.md](MASTER_TEMPLATE_DATA_STRUCTURE.md), mục 3A.
+
+| Mục | Giá trị |
+| --- | --- |
+| Module Key | `section:crm`; bất biến, không phụ thuộc tên file hay số thứ tự hiển thị |
+| Manifest | `module.json` cạnh file HTML chính; chỉ module `approved` được chọn vào bản gửi khách |
+| Thẻ gốc | `data-module="section:crm"`, `data-module-version`, DOM id `mod-section-crm` |
+| Tiền tố CSS | `.crm__*` |
+| Slot nhận nội dung | `header`, `blocks` (bố cục dynamic), `media` (screenshot, infographic, video) |
+| Unit gắn `data-unit` | `block:<id>`, `zoom:<id>` (screenshot mở phóng to), `media:<id>` (video/GIF) |
+| Phụ thuộc (`requires`) | `shared:tokens`, `shared:base`, `shared:lightbox` |
 
 ## 2. Visual Design
 
@@ -100,6 +116,7 @@ Section là một gói độc lập. Tên gói dưới đây là tên mẫu, kh�
 ```text
 06-crm/
 ├── 06-crm.html
+├── module.json
 └── assets/
 ```
 

@@ -1,6 +1,8 @@
 # SECTION 05 — CUSTOMER DATA PLATFORM
 
-**CNV Master Proposal Template — V1.0**
+**CNV Master Proposal Template — V1.1 (nháp)**
+
+> **Thay đổi:** thêm mục 1A (Module ID và thẻ gắn); gói section có `module.json`.
 
 > Trong cấu hình mẫu, CDP đứng trước CRM và hiển thị số `05`. Số hiển thị lấy từ thứ tự section đang bật trong từng proposal; `cdp` là định danh ổn định, không phụ thuộc vị trí.
 
@@ -9,6 +11,20 @@
 Giới thiệu nền tảng quản trị **CNVCDP**: giao diện sử dụng, chức năng quản trị dữ liệu và vai trò trong những giải pháp đề xuất. Ưu tiên screenshot thực tế, kết hợp diễn giải, infographic, GIF/video khi cần. Phong cách **Software Showcase + Visual Documentation**.
 
 Section theo Hybrid Template: chỉ **vị trí và cấu trúc Section Header** cố định. Nội dung dưới Header linh hoạt theo phạm vi và nhu cầu đã phê duyệt; không cố định số/thứ tự chức năng, screenshot, infographic, box, bố cục hoặc media. Không biến thành danh sách tính năng giống nhau cho mọi proposal. HTML tuân thủ [VISUAL_GUIDELINE.md](VISUAL_GUIDELINE.md).
+
+## 1A. Module ID và thẻ gắn
+
+Quy ước chung: [MASTER_TEMPLATE_DATA_STRUCTURE.md](MASTER_TEMPLATE_DATA_STRUCTURE.md), mục 3A.
+
+| Mục | Giá trị |
+| --- | --- |
+| Module Key | `section:cdp`; bất biến, không phụ thuộc tên file hay số thứ tự hiển thị |
+| Manifest | `module.json` cạnh file HTML chính; chỉ module `approved` được chọn vào bản gửi khách |
+| Thẻ gốc | `data-module="section:cdp"`, `data-module-version`, DOM id `mod-section-cdp` |
+| Tiền tố CSS | `.cdp__*` |
+| Slot nhận nội dung | `header`, `blocks` (bố cục dynamic), `media` (screenshot, infographic, video) |
+| Unit gắn `data-unit` | `block:<id>`, `zoom:<id>` (screenshot mở phóng to), `media:<id>` (video/GIF) |
+| Phụ thuộc (`requires`) | `shared:tokens`, `shared:base`, `shared:lightbox` |
 
 ## 2. Visual Design
 
@@ -100,6 +116,7 @@ Section là một gói độc lập. Tên gói dưới đây là tên mẫu, kh�
 ```text
 05-cdp/
 ├── 05-cdp.html
+├── module.json
 └── assets/
 ```
 

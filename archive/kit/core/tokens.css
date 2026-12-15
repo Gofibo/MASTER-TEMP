@@ -1,0 +1,55 @@
+/* CNVCDP Master Proposal — Design Tokens
+   KHÔNG sửa trong thư mục clients/. Mọi màu/font/khoảng cách phải lấy từ biến ở đây.
+   Chỉ --client-* được đổi theo từng khách (khai báo trong clients/<tên>/client.json). */
+:root {
+  /* Thương hiệu CNVCDP */
+  --c-primary: #E8365D;
+  --c-primary-dark: #C91E50;
+  --c-secondary: #6B5CE7;
+  --c-accent-pink: #FF7AA8;
+  --c-accent-violet: #A78BFA;
+  --c-navy: #101322;
+  --c-surface-dark: #1B1D35;
+  --c-soft-pink: #FFF3F7;
+  --c-soft-violet: #F3EFFF;
+  --c-soft-grey: #F5F6FA;
+  --c-heading: #17192D;
+  --c-body: #475569;
+  --c-muted: #64748B;
+  --c-border: #E5E7EB;
+  --c-on-dark: #FFFFFF;
+  --c-on-dark-muted: #CBD5E1;
+  --c-phone-body: #0B0D1A;
+
+  /* Gradient */
+  --g-brand: linear-gradient(135deg, #C91E50 0%, #E8365D 50%, #6B5CE7 100%);
+  --g-dark: linear-gradient(135deg, #101322 0%, #1B1D35 60%, #352152 100%);
+
+  /* Font */
+  --font: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Bố cục */
+  --container: 1440px;
+  --pad-x: 48px;
+  --pad-y: 96px;
+  --gap: 24px;
+  --r-card: 16px;
+  --r-flow: 20px;
+  --r-pill: 999px;
+  --tap: 44px;
+
+  /* Đổ bóng */
+  --sh-card: 0 24px 48px -24px rgba(0, 0, 0, 0.5);
+
+  /* Màu riêng của khách — bị ghi đè bởi build theo client.json */
+  --client-brand: #0F9F74;
+  --client-brand-soft: #D5EFE5;
+  --client-screen-bg: #F6FBF8;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --pad-x: 16px;
+    --pad-y: 48px;
+  }
+}

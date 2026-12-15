@@ -1,0 +1,163 @@
+{
+  "$comment": "Schema nội dung Section 02. Agent chỉ được điền các trường này. Không thêm trường, không đổi cấu trúc HTML/CSS.",
+  "type": "object",
+  "required": [
+    "eyebrow",
+    "title",
+    "intro",
+    "disclaimer",
+    "features",
+    "screens"
+  ],
+  "properties": {
+    "eyebrow": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "02 — MÔ PHỎNG ZALO MINI APP"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Trải Nghiệm Zalo Mini App"
+    },
+    "intro": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "disclaimer": {
+      "type": "string",
+      "maxLength": 140,
+      "$comment": "Bắt buộc ghi nội dung là minh họa, chưa phải chính sách đã xác nhận."
+    },
+    "features": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "$comment": "4 tính năng, thứ tự cố định tương ứng 4 màn hình: 1 Tích điểm, 2 Voucher, 3 Ví nạp tiền, 4 Giới thiệu bạn bè. Tên tính năng có thể đổi theo khách.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "desc",
+          "purpose",
+          "usage",
+          "status",
+          "simulated"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 32,
+            "$comment": "Unit ID bất biến (feature:<id>); đổi nhãn không đổi id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "desc": {
+            "type": "string",
+            "maxLength": 140
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "usage": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "simulated": {
+            "type": "boolean",
+            "$comment": "false = chỉ đề xuất, chưa có màn hình mô phỏng"
+          }
+        }
+      }
+    },
+    "screens": {
+      "type": "object",
+      "required": [
+        "user_name",
+        "points",
+        "vouchers",
+        "wallet",
+        "referral"
+      ],
+      "properties": {
+        "user_name": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "points": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "integer"
+            },
+            "earn": {
+              "type": "integer"
+            },
+            "progress": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "last_order": {
+              "type": "integer"
+            }
+          }
+        },
+        "vouchers": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 28
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 48
+              }
+            }
+          }
+        },
+        "wallet": {
+          "type": "object",
+          "properties": {
+            "balance": {
+              "type": "string",
+              "maxLength": 14
+            }
+          }
+        },
+        "referral": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "maxLength": 12
+            },
+            "goal": {
+              "type": "string",
+              "maxLength": 36
+            },
+            "progress": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        }
+      }
+    }
+  }
+}

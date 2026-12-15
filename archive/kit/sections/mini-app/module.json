@@ -1,0 +1,51 @@
+{
+  "key": "section:mini-app",
+  "kind": "section",
+  "id": "mini-app",
+  "name": "Mô phỏng Zalo Mini App",
+  "description": "Mô phỏng Zalo Mini App thao tác được: danh sách tính năng, điện thoại, mô tả, Reset và Fullscreen.",
+  "version": "1.0.0",
+  "status": "review",
+  "scope": "shared",
+  "guideline": "docs/SECTION_02_ZALO_MINI_APP.md",
+  "entry": {
+    "html": "section.html",
+    "css": "section.css",
+    "js": "section.js"
+  },
+  "schema": "schema.json",
+  "slots": [
+    "customer-logo",
+    "header",
+    "features",
+    "screens",
+    "disclaimer"
+  ],
+  "units": [
+    "feature:<id>",
+    "action:reset",
+    "action:fullscreen",
+    "action:feature-prev",
+    "action:feature-next"
+  ],
+  "requires": [
+    "shared:tokens@^1",
+    "shared:base@^1"
+  ],
+  "views": {
+    "desktop": "preview/desktop.png",
+    "mobile": "preview/mobile.png"
+  },
+  "tags": [
+    "mini-app",
+    "demo",
+    "zalo"
+  ],
+  "replaces": null,
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "note": "Bản dựng HTML/CSS đầu tiên từ canvas"
+    }
+  ]
+}

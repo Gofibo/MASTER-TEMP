@@ -128,3 +128,11 @@ Họa tiết là lớp nền phụ: đặt sau nội dung, dùng độ tương p
 Visual Design Board là tài liệu tham chiếu thị giác cho Codex khi triển khai master template. Board cần thể hiện cùng một hệ màu, typography, button, card, họa tiết, thanh menu và cách phối hợp mảng sáng tối. Các thông số đã có trong tài liệu này là nguồn chuẩn để dựng board và các proposal.
 
 Brief hiện tại mới xác định **bo góc button/card/banner** và **chiều cao header**. Các trạng thái, kích thước, đường viền, đổ bóng và cấu trúc chi tiết của button, card, menu chưa được chốt; không tự xem hình minh họa là thông số kỹ thuật cho những phần này. Quy chuẩn cho từng section sẽ được bổ sung trong tài liệu Section Design.
+
+## 8. Design Tokens như một module
+
+Toàn bộ giá trị ở các mục trên được hiện thực thành hai module dùng chung: **`shared:tokens`** (file `tokens.css`: biến CSS cho màu, gradient, font, khoảng cách, bo góc, đổ bóng) và **`shared:base`** (reset, container, nút Pill, ô logo, animation vào trang). Mọi section và flow khai báo chúng trong `requires`; không khai báo lại giá trị hoặc viết màu/font cứng trong module.
+
+- Tên biến theo nhóm: `--c-*` (màu), `--g-*` (gradient), `--font`, `--container`, `--pad-x`, `--gap`, `--r-*` (bo góc), `--sh-*` (đổ bóng), `--tap` (vùng bấm tối thiểu 44px).
+- **Chỉ nhóm `--client-*`** (`--client-brand`, `--client-brand-soft`, `--client-screen-bg`) được thay theo từng khách hàng, khai báo trong cấu hình khách; dùng cho Mini App bên trong khung điện thoại và các mockup mang nhận diện khách. Màu của Master Website không đổi theo khách.
+- Đổi giá trị token là thay đổi MAJOR của `shared:tokens`; proposal đã gửi vẫn dùng phiên bản đã ghim. Quy ước phiên bản: [MASTER_TEMPLATE_DATA_STRUCTURE.md](MASTER_TEMPLATE_DATA_STRUCTURE.md), mục 3A.

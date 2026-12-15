@@ -1,0 +1,36 @@
+/* Master Layout — shell dùng chung mọi proposal (header/tabs/footer).
+   Tham chiếu giá trị từ Master Layout Main.dc.html; KHÔNG sửa trong clients/. */
+.site-header { position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, 0.92); border-bottom: 1px solid var(--c-border); backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px); }
+.site-header__in { max-width: var(--container); height: 72px; margin: 0 auto; padding: 0 var(--pad-x); display: flex; align-items: center; gap: var(--gap); }
+.site-header__logo { flex: none; width: 160px; height: 40px; }
+.site-header__logo img, .site-header__logo svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+.site-nav { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 20px; }
+.tab { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 2px; padding: 10px 2px 7px; min-height: var(--tap); box-sizing: border-box; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--c-heading); transition: color 0.15s; }
+.tab:hover { color: var(--c-primary); }
+.tab.is-active { border-bottom-color: var(--c-primary-dark); font-weight: 600; color: var(--c-primary-dark); }
+.site-header__aside { flex: none; display: flex; align-items: center; gap: 16px; }
+.btn-pdf { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: var(--r-pill); background: var(--c-soft-pink); color: var(--c-primary-dark); border: 1px solid var(--c-primary); font-size: 13px; font-weight: 600; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.btn-pdf:hover { background: var(--c-primary-dark); color: var(--c-on-dark); border-color: var(--c-primary-dark); }
+.site-header__divider { width: 1px; height: 28px; background: var(--c-border); }
+.site-header__client { flex: none; width: 120px; height: 40px; }
+.site-header__client img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+.site-footer { background: var(--c-on-dark); border-top: 1px solid var(--c-border); color: var(--c-heading); }
+.site-footer__in { max-width: var(--container); margin: 0 auto; padding: 32px var(--pad-x); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap); }
+.site-footer__contact { display: flex; flex-direction: column; gap: 2px; }
+.site-footer__contact b { font-size: 16px; font-weight: 700; color: var(--c-heading); }
+.site-footer__contact span { font-size: 14px; color: var(--c-body); }
+.site-footer__aside { display: flex; align-items: center; gap: 16px; text-align: right; }
+.site-footer__aside span { font-size: 14px; color: var(--c-body); }
+.site-footer__logo { width: 140px; height: 36px; }
+.site-footer__logo img, .site-footer__logo svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+@media (max-width: 767px) {
+  .site-header { position: static; }
+  .site-header__in { height: auto; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+  .site-nav { order: 3; flex-basis: 100%; justify-content: flex-start; gap: 0 14px; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
+  .site-header__aside { margin-left: auto; }
+  .btn-pdf { display: none; }
+  .site-footer__in { flex-direction: column; align-items: flex-start; }
+  .site-footer__aside { text-align: left; flex-direction: column; align-items: flex-start; }
+}

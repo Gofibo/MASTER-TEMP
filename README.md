@@ -1,25 +1,49 @@
-# CNV Master Proposal Template
+# MASTER-TEMP — xưởng sản xuất proposal CNV CDP
 
-Thư mục này chứa Master Layout, thư viện section và Loyalty Flow, Builder nội bộ và proposal demo. Nội dung đặc tả nằm trong [docs/](docs/).
+Mục đích: làm proposal cho khách mới bằng cách **chọn và lắp các module có sẵn**, thay vì dựng lại từ đầu.
+Repo này là "nhà máy". Proposal và Mini App đã giao khách nằm ở repo `CNV-PROPOSAL/PUBLIC/`.
 
-## Mở Builder
+## Đọc gì trước
 
-Trên Windows, nhấp đúp `Open-Builder.cmd` trong thư mục này hoặc ở gốc repository. Máy cần cài Node.js. Trình duyệt mở `http://127.0.0.1:8765/builder/`; cửa sổ lệnh giữ máy chủ nội bộ chạy. Mỗi người có thể dùng bản source riêng trên máy của mình.
+| Cậu muốn biết | Mở file |
+|---|---|
+| Đang tới đâu, làm gì tiếp | [ROADMAP.md](ROADMAP.md) (chỗ duy nhất theo dõi tiến độ) |
+| Đã làm được gì, dữ liệu từ đâu chuyển về | [docs/AUDIT-2026-12-15.md](docs/AUDIT-2026-12-15.md) |
+| Cách dùng Proposal Builder | [docs/HUONG_DAN_PROPOSAL_BUILDER.md](docs/HUONG_DAN_PROPOSAL_BUILDER.md) |
+| Hệ thống vận hành ra sao | [docs/00_BUC_TRANH_TONG.md](docs/00_BUC_TRANH_TONG.md) |
+| Quy định kỹ thuật | [docs/06_TECHNICAL_SPEC.md](docs/06_TECHNICAL_SPEC.md) (TS-0.2) |
 
-Kho kiến thức CNV CDP (năng lực sản phẩm, playbook, tài liệu gốc trích từ docs.cnvcdp.com) nằm ở [library/knowledge/](library/knowledge/README.md); bắt đầu từ `library/knowledge/knowledge/product-catalog.md` và `library/knowledge/knowledge/capability-matrix.md`. Builder chưa đọc thư mục này.
+## Thư mục
 
-Builder đọc metadata trong `library/sections/` và `library/loyalty-flows/`. Bố cục gồm cột cấu hình bên trái và vùng Preview bên phải. Bấm tên section hoặc flow để xem riêng. Đánh dấu ô chọn để đưa package vào proposal; chọn flow sẽ bật section Loyalty. Flow có ID `PENDING` chỉ xem trước được, chưa thể chọn hoặc Build.
+| Thư mục | Chứa gì |
+|---|---|
+| `design/` | **Thiết kế chuẩn** (Claude Design): token, khung, 7 section, 3 mẫu flow. Giao diện engine phải khớp với đây |
+| `master/` | Khung proposal: header, tab, footer, token |
+| `library/sections/` | Các phần của proposal |
+| `library/loyalty-flows/` | Các luồng Loyalty |
+| `library/knowledge/` | Kho kiến thức CNV CDP |
+| `library/use-cases/` | Danh mục mã use case |
+| `library/pricing/` | File giá gốc xlsx và thư viện giá |
+| `proposal-builder/` | **Proposal Builder**: chọn, xem trước, Build |
+| `mini-app-builder/` | **Mini App Builder**: tạo Mini App mô phỏng theo khách |
+| `customers/` | Gói Mini App do Mini App Builder tạo ra |
+| `proposals/demo/` | Proposal mẫu Tiệm Mộc |
+| `output/` | Kết quả Build (không lưu vào git) |
+| `templates/` | Mẫu Kế hoạch (`plan.md`) và khung module trống |
+| `docs/` | Quy chuẩn V1.3, spec, hướng dẫn |
+| `archive/` | Bản cũ để tham khảo. **Không phát triển tiếp** |
 
-Điền tên khách hàng, mã proposal và tiêu đề. Mã proposal trở thành tên thư mục đầu ra, ví dụ `output/abc-coffee/`. Có thể thêm thông tin tư vấn viên, logo và chương trình Loyalty trong “Thông tin bổ sung” và “Loyalty”. Nút **Preview toàn bộ** hiển thị proposal đã chọn trong Master Layout. Bản nháp có thể lưu/khôi phục bằng localStorage, nhập hoặc tải JSON.
+## Mở công cụ (cần Node.js 18 trở lên)
 
-## Build dự án
+| Công cụ | Mac | Windows |
+|---|---|---|
+| Proposal Builder | nhấp đúp `Open-Builder.command` | nhấp đúp `Open-Builder.cmd` |
+| Mini App Builder | `node mini-app-builder/server.cjs`, mở http://127.0.0.1:8767/ | như Mac |
 
-Nút **Build dự án** tạo `output/<ma-proposal>/` trong thư mục này. Bản xuất chứa `index.html`, `proposal.json`, `css/`, `js/`, `assets/`, `sections/` và `loyalty-flows/`. Chỉ các section và flow đã chọn được chép vào. Sau Build, bấm “Mở dự án vừa build” để xem qua máy chủ nội bộ. Để chạy bản xuất độc lập ở máy khác, phục vụ chính thư mục `output/<ma-proposal>/` bằng một web server tĩnh; không mở `index.html` trực tiếp bằng `file://` vì proposal tải JSON và iframe qua HTTP.
+## Kiểm tra
 
-Builder từ chối Build nếu mã dự án không hợp lệ, thiếu nội dung cần thiết hoặc thư mục đích đã tồn tại. Nó không ghi đè dự án cũ. Nếu mở Builder qua máy chủ tĩnh khác thay vì launcher, danh mục dự phòng là `builder/catalog.json` và nút Build không có máy chủ nội bộ để tạo thư mục. Các thư mục trong `output/` được bỏ qua bởi Git.
-
-Logo khách hàng hiện được đọc theo đường dẫn tương đối trong `proposals/demo/`; Builder chưa có nút tải ảnh lên. Các package đang ở trạng thái `draft` chỉ được dùng khi bật “Nội dung mô phỏng”. Bản PDF của proposal được Build đang bị chặn vì HTML in tĩnh chưa phản ánh chính xác lựa chọn Loyalty Flow. Nút PDF của proposal demo độc lập vẫn sử dụng bản in demo hiện có.
-
-## Proposal demo
-
-`index.html` tại gốc thư mục này đọc `proposals/demo/proposal.json` và dùng nội dung mô phỏng Tiệm Mộc. Demo Loyalty gồm `LOY-001` và `LOY-002`. Không đưa dữ liệu demo hoặc package chưa được duyệt vào tài liệu gửi khách hàng.
+```sh
+node --test tools/
+node scripts/validate-library.mjs
+node mini-app-builder/verify-import.cjs
+```

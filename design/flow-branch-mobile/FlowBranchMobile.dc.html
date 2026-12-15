@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Flow mẫu · Bản điện thoại</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
+<script src="./vendor/open-from-disk.js" data-key="ea933449-a196-4ad9-b27a-6d88abbdde8f" data-page="FlowBranchMobile.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+.rv{animation:rise .7s cubic-bezier(.22,.61,.36,1) both}
+.flow{animation:flow 1.6s linear infinite}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes flow{to{stroke-dashoffset:-22}}
+.zb{padding:0;border:0;background:none;cursor:zoom-in}
+.nav{-webkit-tap-highlight-color:transparent}
+.sw{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sw::-webkit-scrollbar{display:none}
+.shot{filter:drop-shadow(0 12px 16px rgba(16,19,34,0.22))}
+@media (prefers-reduced-motion:reduce){.rv,.flow{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; isolation: isolate; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #FFFFFF; line-height: 1.6; background: linear-gradient(135deg, #101322 0%, #1B1D35 60%, #352152 100%)">
+  <div aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 20% at 10% 2%, rgba(232,54,93,0.28), transparent 70%), radial-gradient(60% 20% at 96% 98%, rgba(107,92,231,0.30), transparent 72%)"></div>
+  <div style="box-sizing: border-box; padding: 24px 12px 32px; display: flex; flex-direction: column; gap: 12px">
+    <article class="rv" style="box-sizing: border-box; padding: 16px; border-radius: 20px; background: #FFFFFF; color: #17192D; display: flex; flex-direction: column; gap: 16px">
+
+      <header style="display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #E5E7EB">
+        <span style="flex: none; width: 36px; height: 36px; border-radius: 999px; background: linear-gradient(135deg, #C91E50, #E8365D, #6B5CE7); color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">3</span>
+        <h3 style="margin: 0; font-size: 22px; line-height: 1.3; font-weight: 700">Hành trình đổi điểm lấy Voucher / Gamification</h3>
+        <div style="font-size: 13px; color: #64748B">[Flow ID] · Mobile Journey rẽ nhánh · 2 nhánh · 7 màn hình</div>
+        <span style="align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: #F3EFFF; font-size: 12px; font-weight: 600; color: #475569">Case Study · dự án đã triển khai</span>
+      </header>
+
+      <p style="margin: 0; font-size: 15px; color: #475569">Khách nhận tin quyền lợi thành viên, bấm "Đổi điểm tại đây" rồi chọn đổi điểm lấy Voucher hoặc lượt chơi game.</p>
+
+      <div style="display: flex; flex-direction: column; align-items: stretch; gap: 10px">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+          <span style="min-width: 28px; height: 28px; padding: 0 8px; box-sizing: border-box; border-radius: 999px; background: #C91E50; color: #FFFFFF; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">1</span>
+          <strong style="font-size: 14px">Tin Zalo OA mời đổi điểm</strong>
+          <button type="button" class="zb" onClick="{{z1}}" aria-label="Phóng to: Tin Zalo OA quyền lợi thành viên hạng Member"><img class="shot" src="./assets/e5548d50cae6f473e63c40b2e53ba8fb.png" alt="Tin Zalo OA quyền lợi thành viên hạng Member" style="display: block; height: 400px; width: auto"></button>
+          <span style="padding: 4px 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #C91E50; color: #C91E50; font-size: 13px; font-weight: 600">Nút "Đổi điểm tại đây"</span>
+        </div>
+        <div style="display: flex; justify-content: center"><svg class="rv" aria-hidden="true" width="14" height="30" viewBox="0 0 14 30"><path class="flow" d="M7 0v22" stroke="#C91E50" stroke-width="2" stroke-dasharray="5 6" fill="none"></path><path d="M2 21l5 6 5-6" stroke="#C91E50" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <div style="text-align: center; font-size: 13px; font-weight: 600; color: #6B5CE7">Khách chọn một trong hai hướng</div>
+        
+        <div style="box-sizing: border-box; padding: 16px 0 12px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E5E7EB; display: flex; flex-direction: column; gap: 12px">
+          <div style="padding: 0 16px; display: flex; align-items: center; gap: 10px"><span style="min-width: 28px; height: 28px; padding: 0 8px; box-sizing: border-box; border-radius: 999px; background: #6B5CE7; color: #FFFFFF; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">2A</span><strong style="font-size: 16px; line-height: 1.3">Chuyển đổi điểm → Voucher</strong></div>
+          <div style="padding: 0 16px; font-size: 12px; color: #64748B">3 màn hình · vuốt ngang để xem tiếp, chạm để phóng to</div>
+          <div class="sw" style="display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 16px 8px; scroll-padding: 0 16px"><div style="flex: 0 0 230px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><button type="button" class="zb" onClick="{{z2}}" aria-label="Phóng to: Danh sách ưu đãi"><img class="shot" src="./assets/ed1d1fc09671975beb358b5fc888ec3e.png" alt="Danh sách ưu đãi" style="display: block; height: 360px; width: auto"></button><span style="font-size: 13px; font-weight: 600">1. Chọn ưu đãi</span></div><div style="flex: 0 0 230px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><button type="button" class="zb" onClick="{{z3}}" aria-label="Phóng to: Xác nhận đổi"><img class="shot" src="./assets/9160f04396b128a05c479a8db6849a1b.png" alt="Xác nhận đổi" style="display: block; height: 360px; width: auto"></button><span style="font-size: 13px; font-weight: 600">2. Xác nhận đổi</span></div><div style="flex: 0 0 230px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><button type="button" class="zb" onClick="{{z4}}" aria-label="Phóng to: Chi tiết Voucher"><img class="shot" src="./assets/b47ab9e1f8565456719c0086ab8fbfca.png" alt="Chi tiết Voucher" style="display: block; height: 360px; width: auto"></button><span style="font-size: 13px; font-weight: 600">3. Chi tiết Voucher</span></div></div>
+        </div>
+        
+        <div style="box-sizing: border-box; padding: 16px 0 12px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E5E7EB; display: flex; flex-direction: column; gap: 12px">
+          <div style="padding: 0 16px; display: flex; align-items: center; gap: 10px"><span style="min-width: 28px; height: 28px; padding: 0 8px; box-sizing: border-box; border-radius: 999px; background: #6B5CE7; color: #FFFFFF; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">2B</span><strong style="font-size: 16px; line-height: 1.3">Chuyển đổi điểm → Lượt chơi game</strong></div>
+          <div style="padding: 0 16px; font-size: 12px; color: #64748B">3 màn hình · vuốt ngang để xem tiếp, chạm để phóng to</div>
+          <div class="sw" style="display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 16px 8px; scroll-padding: 0 16px"><div style="flex: 0 0 230px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><button type="button" class="zb" onClick="{{z5}}" aria-label="Phóng to: Vòng quay"><img class="shot" src="./assets/67b49616aee7f8bace4cf6bafb2e0cbb.png" alt="Vòng quay" style="display: block; height: 360px; width: auto"></button><span style="font-size: 13px; font-weight: 600">1. Vòng quay trong Mini App</span></div><div style="flex: 0 0 230px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><button type="button" class="zb" onClick="{{z6}}" aria-label="Phóng to: Nhận mã quà"><img class="shot" src="./assets/97b8244d46981c472780800f7915fcad.png" alt="Nhận mã quà" style="display: block; height: 360px; width: auto"></button><span style="font-size: 13px; font-weight: 600">2. Nhận mã quà</span></div><div style="flex: 0 0 230px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><button type="button" class="zb" onClick="{{z7}}" aria-label="Phóng to: Tin báo trúng thưởng"><img class="shot" src="./assets/393ed8770de789551051ee41365b20bd.png" alt="Tin báo trúng thưởng" style="display: block; height: 360px; width: auto"></button><span style="font-size: 13px; font-weight: 600">3. Tin báo trúng thưởng</span></div></div>
+        </div>
+      </div>
+
+      <div style="box-sizing: border-box; padding: 16px 12px; border-radius: 16px; background: #F5F6FA; border: 1px solid #E5E7EB; display: flex; flex-direction: column; gap: 12px">
+        <strong style="font-size: 18px">Logic gửi tin theo hạng thành viên</strong>
+        <div style="box-sizing: border-box; padding: 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E5E7EB; display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 36px; height: 36px; border-radius: 8px; background: #C91E50; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14px; font-weight: 600; line-height: 1.4">Tệp khách hàng là thành viên</div></div>
+        <div style="display: flex; justify-content: center"><svg class="rv" aria-hidden="true" width="14" height="30" viewBox="0 0 14 30"><path class="flow" d="M7 0v22" stroke="#C91E50" stroke-width="2" stroke-dasharray="5 6" fill="none"></path><path d="M2 21l5 6 5-6" stroke="#C91E50" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <div style="box-sizing: border-box; padding: 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E5E7EB; display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 36px; height: 36px; border-radius: 8px; background: #C91E50; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14px; font-weight: 600; line-height: 1.4">Phân loại hạng thành viên</div></div>
+        <div style="position: relative; padding-left: 16px"><div aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; border-left: 2px dashed #E8365D"></div><div style="display: flex; flex-direction: column; gap: 8px"><span style="align-self: flex-start; padding: 2px 12px; border-radius: 999px; background: #FFF3F7; font-size: 12px; font-weight: 600; color: #475569">Hạng Thường</span><div style="box-sizing: border-box; padding: 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E5E7EB; display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 36px; height: 36px; border-radius: 8px; background: #C91E50; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">2.1</span><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14px; font-weight: 600; line-height: 1.4">Hạng Thường thiếu 100 điểm lên VIP</div></div><div style="box-sizing: border-box; padding: 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E5E7EB; display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 36px; height: 36px; border-radius: 8px; background: #C91E50; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">2.2</span><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14px; font-weight: 600; line-height: 1.4">Gửi tin thông báo và Voucher kích thích nâng hạng lên VIP</div></div></div></div>
+        <div style="position: relative; padding-left: 16px"><div aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; border-left: 2px dashed #E8365D"></div><div style="display: flex; flex-direction: column; gap: 8px"><span style="align-self: flex-start; padding: 2px 12px; border-radius: 999px; background: #F3EFFF; font-size: 12px; font-weight: 600; color: #475569">Hạng VIP</span><div style="box-sizing: border-box; padding: 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E5E7EB; display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 36px; height: 36px; border-radius: 8px; background: #C91E50; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14px; font-weight: 600; line-height: 1.4">Đang thuộc hạng VIP</div></div><div style="box-sizing: border-box; padding: 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E5E7EB; display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 36px; height: 36px; border-radius: 8px; background: #C91E50; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14px; font-weight: 600; line-height: 1.4">Gửi thông báo đổi điểm lấy Voucher<span style="padding: 2px 10px; border-radius: 999px; background: #F3EFFF; font-size: 12px; font-weight: 600; color: #6B5CE7">→ Nhánh 2A</span></div></div><div style="box-sizing: border-box; padding: 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E5E7EB; display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 36px; height: 36px; border-radius: 8px; background: #C91E50; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14px; font-weight: 600; line-height: 1.4">Gửi thông báo lấy lượt chơi game<span style="padding: 2px 10px; border-radius: 999px; background: #F3EFFF; font-size: 12px; font-weight: 600; color: #6B5CE7">→ Nhánh 2B</span></div></div></div></div>
+      </div>
+
+      <div style="box-sizing: border-box; padding: 16px; border-radius: 12px; background: #FFF3F7; border: 1px dashed #E8365D; display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 18px; font-weight: 600">Mục tiêu</div>
+        <div style="font-size: 14px; color: #64748B">Chưa khai báo cho flow này.</div>
+      </div>
+      <div style="box-sizing: border-box; padding: 16px; border-radius: 12px; background: #F3EFFF; border: 1px solid #E5E7EB; display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 18px; font-weight: 600">Tích hợp</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E5E7EB; font-size: 14px; font-weight: 600">Zalo OA</span><span style="padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E5E7EB; font-size: 14px; font-weight: 600">Zalo Mini App</span><span style="padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E5E7EB; font-size: 14px; font-weight: 600">CNV Loyalty</span><span style="padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E5E7EB; font-size: 14px; font-weight: 600">Gamification</span></div>
+      </div>
+    </article>
+  </div>
+
+  <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="Xem rõ từng màn hình" style="position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px">
+      <button type="button" aria-label="Đóng" onClick="{{close}}" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: rgba(16,19,34,0.96)"></button>
+      <img src="{{cur.src}}" alt="{{cur.alt}}" style="position: relative; pointer-events: none; display: block; max-width: 94vw; max-height: 74vh; width: auto; height: auto; object-fit: contain; border-radius: 10px">
+      <div style="position: relative; pointer-events: none; text-align: center; color: #FFFFFF; padding: 0 16px"><div style="font-size: 15px; font-weight: 600">{{cur.name}}</div><div style="font-size: 13px; color: #CBD5E1">{{cur.pos}} / 7 · {{cur.cap}}</div></div>
+      <div style="position: relative; display: flex; gap: 16px">
+        <button type="button" class="nav" aria-label="Màn hình trước" onClick="{{prev}}" style="width: 48px; height: 48px; border-radius: 999px; border: 1px solid rgba(203,213,225,0.4); background: rgba(255,255,255,0.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+        <button type="button" class="nav" aria-label="Màn hình sau" onClick="{{next}}" style="width: 48px; height: 48px; border-radius: 999px; border: 1px solid rgba(203,213,225,0.4); background: rgba(255,255,255,0.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+      </div>
+      <button type="button" class="nav" aria-label="Đóng" onClick="{{close}}" style="position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; border-radius: 999px; border: 1px solid rgba(203,213,225,0.4); background: rgba(255,255,255,0.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":3000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { z: 0 };
+  }
+  renderVals() {
+    const shots = [
+      { src: './assets/e5548d50cae6f473e63c40b2e53ba8fb.png', alt: 'Tin Zalo OA quyền lợi thành viên hạng Member', name: 'Bước 1 · Tin mời đổi điểm', cap: 'Đổi điểm tại đây' },
+      { src: './assets/ed1d1fc09671975beb358b5fc888ec3e.png', alt: 'Danh sách ưu đãi', name: 'Nhánh A · Đổi điểm lấy Voucher', cap: 'Chọn ưu đãi' },
+      { src: './assets/9160f04396b128a05c479a8db6849a1b.png', alt: 'Hộp thoại xác nhận đổi ưu đãi', name: 'Nhánh A · Đổi điểm lấy Voucher', cap: 'Xác nhận đổi' },
+      { src: './assets/b47ab9e1f8565456719c0086ab8fbfca.png', alt: 'Chi tiết ưu đãi đã đổi', name: 'Nhánh A · Đổi điểm lấy Voucher', cap: 'Chi tiết Voucher' },
+      { src: './assets/67b49616aee7f8bace4cf6bafb2e0cbb.png', alt: 'Vòng quay trong Mini App', name: 'Nhánh B · Đổi điểm lấy lượt chơi game', cap: 'Vòng quay trong Mini App' },
+      { src: './assets/97b8244d46981c472780800f7915fcad.png', alt: 'Hộp thoại nhận mã quà', name: 'Nhánh B · Đổi điểm lấy lượt chơi game', cap: 'Nhận mã quà' },
+      { src: './assets/393ed8770de789551051ee41365b20bd.png', alt: 'Tin báo trúng thưởng', name: 'Nhánh B · Đổi điểm lấy lượt chơi game', cap: 'Tin báo trúng thưởng' }
+    ];
+    const N = shots.length;
+    const z = this.state.z;
+    const go = (n) => () => this.setState({ z: n });
+    const out = {
+      open: z > 0,
+      cur: z > 0 ? { ...shots[z - 1], pos: z } : { src: '', alt: '', name: '', cap: '', pos: 0 },
+      close: go(0),
+      prev: () => this.setState({ z: z <= 1 ? N : z - 1 }),
+      next: () => this.setState({ z: z >= N ? 1 : z + 1 })
+    };
+    for (let i = 1; i <= N; i++) out['z' + i] = go(i);
+    return out;
+  }
+}
+</script>
+</body>
+</html>

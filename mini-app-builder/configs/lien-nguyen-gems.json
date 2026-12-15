@@ -1,0 +1,116 @@
+{
+  "slug": "lien-nguyen-gems",
+  "brand": {
+    "name": "Liên Nguyễn Gems",
+    "tagline": "",
+    "primary": "#162383",
+    "soft": "#f8f5ef",
+    "logo": "assets/image-1796725307955-9rypjx.png",
+    "banner": ""
+  },
+  "oaName": "Liên Nguyễn Gems",
+  "memberName": "Nguyễn Liên",
+  "memberPhone": "0942389102",
+  "modules": {
+    "commerce": true,
+    "news": true,
+    "loyalty": true
+  },
+  "pointsPerVnd": 1000,
+  "startingPoints": 2450,
+  "defaultAddress": "1014 Phạm Văn Đồng, phường Thủ Đức, TP.HCM",
+  "categories": [
+    "Tất cả",
+    "Vòng Tay",
+    "Dây Chuyền"
+  ],
+  "products": [
+    {
+      "id": "VT-01",
+      "name": "Vòng tay 1",
+      "category": "Vòng Tay",
+      "price": 500000,
+      "oldPrice": 600000,
+      "description": "Vòng tay đẹp sang trọng cho chị em phụ nữ đi sự kiện",
+      "image": "assets/image-1796725704856-wtmq9t.jpg"
+    },
+    {
+      "id": "DC-01",
+      "name": "Dây Chuyền 01",
+      "category": "Dây Chuyền",
+      "price": 1000000,
+      "oldPrice": 1200000,
+      "description": "Dây chuyền sang trọng quý phái cho mọi người chiêm ngưỡng",
+      "image": "assets/image-1796725780848-577fx4.jpg"
+    }
+  ],
+  "news": [
+    {
+      "id": "Blog01",
+      "title": "Câu chuyện của Đá",
+      "category": "Câu chuyện thương hiệu",
+      "summary": "Từ một thói quen chăm sóc nhỏ đến những khoảnh khắc an nhiên mỗi ngày.",
+      "body": "# Đá phong thủy – Vẻ đẹp thiên nhiên và ý nghĩa trong cuộc sống\n\nTrải qua hàng triệu năm hình thành trong lòng đất, mỗi viên đá tự nhiên đều mang trong mình màu sắc, đường vân và vẻ đẹp riêng biệt. Không chỉ được sử dụng làm trang sức, đá phong thủy còn mang nhiều ý nghĩa tinh thần, tượng trưng cho những mong cầu tốt đẹp trong cuộc sống.\n\n## Ý nghĩa của các loại đá phong thủy\n\nTheo quan niệm phong thủy, mỗi loại đá mang một ý nghĩa tượng trưng khác nhau:\n\n- **Thạch anh tím:** Tượng trưng cho sự bình an, trí tuệ và cân bằng cảm xúc.\n- **Thạch anh hồng:** Biểu tượng của tình yêu, sự gắn kết và hạnh phúc.\n- **Thạch anh vàng:** Tượng trưng cho tài lộc, thịnh vượng và thành công.\n- **Đá mắt hổ:** Biểu tượng của sự tự tin, lòng dũng cảm và ý chí mạnh mẽ.\n- **Đá Lapis Lazuli:** Tượng trưng cho trí tuệ, sự sáng suốt và khả năng sáng tạo.\n- **Đá ngọc bích:** Biểu tượng của sự bình an, may mắn và trường thọ.\n\n## Lựa chọn đá phong thủy phù hợp\n\nBạn có thể lựa chọn đá phong thủy dựa trên bản mệnh, màu sắc yêu thích, phong cách cá nhân hoặc ý nghĩa mà mình mong muốn gửi gắm.\n\nKhông nhất thiết phải tuân theo những quy tắc phong thủy cứng nhắc. Một món trang sức khiến bạn cảm thấy yêu thích, tự tin và thoải mái khi đeo cũng là một lựa chọn đầy ý nghĩa.\n\n## Vẻ đẹp đồng hành cùng bạn mỗi ngày\n\nTừ những chiếc vòng tay tinh tế, dây chuyền thanh lịch đến đôi khuyên tai độc đáo, trang sức đá tự nhiên không chỉ giúp tôn lên vẻ đẹp cá nhân mà còn là món quà gửi gắm những lời chúc tốt lành đến người thân yêu.\n\nTại **Liên Nguyên Gems**, mỗi món trang sức là sự kết hợp giữa vẻ đẹp của thiên nhiên và những giá trị tinh thần mà con người trân trọng.\n\nHãy khám phá bộ sưu tập trang sức đá phong thủy và lựa chọn cho mình một món trang sức mang dấu ấn riêng.\n\nLiên Nguyên Gems – Vẻ đẹp từ thiên nhiên, ý nghĩa từ tâm.",
+      "image": "assets/image-1796725927594-y358lq.jpg"
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Đồng",
+      "threshold": 0,
+      "benefits": "Tích điểm 1% giá trị đơn hàng.\nNhận voucher chào mừng thành viên.\nNhận ưu đãi vào dịp sinh nhật."
+    },
+    {
+      "name": "Bạc",
+      "threshold": 2000,
+      "benefits": "Tích điểm 2% giá trị đơn hàng.\nGiảm 3% khi mua hàng.\nNhận quà sinh nhật.\nMiễn phí vệ sinh trang sức."
+    },
+    {
+      "name": "Vàng",
+      "threshold": 10000,
+      "benefits": "Tích điểm 3% giá trị đơn hàng.\nGiảm 5% khi mua hàng.\nNhận quà sinh nhật đặc biệt.\nMiễn phí vệ sinh và thay dây vòng đá.\nƯu tiên mua bộ sưu tập mới."
+    },
+    {
+      "name": "Kim Cương",
+      "threshold": 25000,
+      "benefits": "Tích điểm 5% giá trị đơn hàng.\nGiảm 10% khi mua hàng.\nNhận quà sinh nhật cao cấp.\nMiễn phí vệ sinh và thay dây vòng đá.\nTư vấn lựa chọn đá phong thủy cá nhân hóa.\nĐặc quyền mua sản phẩm phiên bản giới hạn."
+    }
+  ],
+  "vouchers": [
+    {
+      "id": "welcome",
+      "title": "Giảm 30.000đ cho đơn đầu",
+      "type": "online",
+      "cost": 0,
+      "discountType": "fixed",
+      "discount": 30000,
+      "minOrder": 0,
+      "description": "Áp dụng cho đơn online dành cho khách thành viên mới"
+    },
+    {
+      "id": "tenpct",
+      "title": "Giảm 10% tối đa 100.000đ",
+      "type": "online",
+      "cost": 600,
+      "discountType": "percent",
+      "discount": 10,
+      "maxDiscount": 100000,
+      "minOrder": 1000000,
+      "description": "Áp dụng cho đơn online từ 1.000.000đ."
+    },
+    {
+      "id": "store",
+      "title": "Giảm 80.000đ tại cửa hàng",
+      "type": "offline",
+      "cost": 900,
+      "description": "Xuất trình mã QR tại quầy thanh toán."
+    },
+    {
+      "id": "gift",
+      "title": "Đổi quà chăm sóc tại cửa hàng",
+      "type": "gift",
+      "cost": 1800,
+      "description": "Xuất trình mã QR để nhận quà vật lý."
+    }
+  ]
+}

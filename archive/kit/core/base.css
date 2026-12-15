@@ -1,0 +1,34 @@
+/* Nền chung: reset, container, nút, animation. Dùng cho mọi section. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font); line-height: 1.6; color: var(--c-heading); background: var(--c-navy); }
+h1, h2, h3, p { margin: 0; }
+button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--c-accent-pink); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.sec { position: relative; overflow: hidden; isolation: isolate; color: var(--c-on-dark); }
+.sec--dark { background: var(--g-dark); }
+.sec__inner { max-width: var(--container); margin: 0 auto; padding: var(--pad-y) var(--pad-x); }
+
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: var(--c-accent-pink); text-transform: uppercase; }
+
+/* Nút pill */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tap); padding: 0 24px; border-radius: var(--r-pill); font-size: 14px; font-weight: 600; border: 1px solid transparent; }
+.btn--ghost { background: rgba(255, 255, 255, 0.06); border-color: rgba(203, 213, 225, 0.4); color: var(--c-on-dark); }
+.btn--ghost:hover { background: rgba(255, 255, 255, 0.14); }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: var(--r-pill); border: 1px solid rgba(203, 213, 225, 0.4); background: rgba(255, 255, 255, 0.08); color: var(--c-on-dark); }
+.icon-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+/* Ô logo khách (giữ chỗ khi chưa có logo) */
+.logo-slot { flex: none; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: var(--r-card); }
+.logo-slot--empty { flex-direction: column; gap: 4px; border: 1.5px dashed rgba(203, 213, 225, 0.55); background: rgba(255, 255, 255, 0.05); }
+.logo-slot--empty b { font-size: 12px; letter-spacing: 0.1em; color: var(--c-on-dark-muted); font-weight: 600; }
+.logo-slot--empty small { font-size: 12px; color: #94A3B8; }
+.logo-slot img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+/* Animation vào */
+.rv { animation: rise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .rv, .spin { animation: none !important; } }

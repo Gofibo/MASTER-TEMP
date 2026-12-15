@@ -1,0 +1,23 @@
+.module-section {
+  color: var(--cnv-text-primary, #17192d);
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+  margin: 0;
+}
+
+.module-section__content {
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 48px 20px;
+}
+
+.module-section__eyebrow {
+  color: var(--cnv-primary, #c91e50);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+@media print {
+  .module-section__content { max-width: none; padding: 0; }
+}

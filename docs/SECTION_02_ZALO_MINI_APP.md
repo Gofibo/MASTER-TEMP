@@ -1,6 +1,8 @@
 # SECTION 02 — MÔ PHỎNG ZALO MINI APP
 
-**CNV Master Proposal Template — V1.1**
+**CNV Master Proposal Template — V1.2 (nháp)**
+
+> **Thay đổi so với V1.1:** thêm mục 1A (Module ID và thẻ gắn); tỷ lệ ba cột **22:36:42** (trước đây 25:35:40); khung điện thoại hiển thị lớn hơn (~1,2×); Section Header canh trái, có **ô logo khách hàng** ngang dòng eyebrow; breakpoint desktop 1100px và hành vi tablet theo bản dựng mẫu (đã dựng HTML/CSS, cần Project Owner duyệt); tiêu đề mặc định "Trải Nghiệm Zalo Mini App".
 
 ## 1. Mục tiêu và phạm vi
 
@@ -8,21 +10,37 @@ Xây dựng section mô phỏng Zalo Mini App có thể thao tác trực tiếp 
 
 Tuân thủ [VISUAL_GUIDELINE.md](VISUAL_GUIDELINE.md). Thanh menu chính và footer thuộc file mẹ của Master Website, không tạo riêng trong section này.
 
+## 1A. Module ID và thẻ gắn
+
+Quy ước chung: [MASTER_TEMPLATE_DATA_STRUCTURE.md](MASTER_TEMPLATE_DATA_STRUCTURE.md), mục 3A.
+
+| Mục | Giá trị |
+| --- | --- |
+| Module Key | `section:mini-app`; bất biến, không phụ thuộc tên file hay số thứ tự hiển thị |
+| Manifest | `module.json` cạnh file HTML chính; chỉ module `approved` được chọn vào bản gửi khách |
+| Thẻ gốc | `data-module="section:mini-app"`, `data-module-version`, DOM id `mod-section-mini-app` |
+| Tiền tố CSS | `.mini-app__*` |
+| Slot nhận nội dung | `customer-logo` (logo khách hàng cạnh eyebrow), `header`, `features`, `screens` (màn hình Mini App), `disclaimer` |
+| Unit gắn `data-unit` | `feature:<id>` (mỗi tính năng; `id` bất biến, nhãn đổi được), `action:reset`, `action:fullscreen`, `action:feature-prev`, `action:feature-next` |
+| Phụ thuộc (`requires`) | `shared:tokens`, `shared:base`; khung điện thoại có thể tách thành `shared:phone-frame` khi module khác dùng chung |
+
 ## 2. Bố cục tổng thể
 
 Section gồm Header và ba khu vực căn mép trên. Chiều rộng nội dung tối đa **1440px** theo Design Token dùng chung; khoảng cách giữa các cột **24px**. Tỷ lệ tính trên không gian còn lại sau khi trừ các khoảng cách.
 
 | Khu vực | Tỷ lệ desktop | Nội dung |
 | --- | ---: | --- |
-| Trái | 25% | Danh sách tính năng |
-| Giữa | 35% | Màn hình mô phỏng iPhone 16 |
-| Phải | 40% | Box mô tả tính năng |
+| Trái | 22% | Danh sách tính năng |
+| Giữa | 36% | Màn hình mô phỏng iPhone 16 |
+| Phải | 42% | Box mô tả tính năng |
 
 Không đổi vị trí ba khu vực khi chuyển tính năng. Không chỉnh tỷ lệ điện thoại để ép vừa bố cục. Bố cục đáp ứng desktop, tablet và mobile theo mục 10.
 
 ## 3. Section Header
 
-Header nằm phía trên ba khu vực, căn giữa. Cấu trúc cố định gồm eyebrow **MÔ PHỎNG ZALO MINI APP**, tiêu đề chính và mô tả ngắn hướng dẫn trải nghiệm. Nội dung tiêu đề và mô tả thay đổi theo proposal. Dùng Be Vietnam Pro và typography trong Visual Guideline; không dùng font Serif hoặc font trang trí khác.
+Header nằm phía trên ba khu vực, **canh trái**. Cấu trúc cố định gồm eyebrow **MÔ PHỎNG ZALO MINI APP**, tiêu đề chính (mặc định **Trải Nghiệm Zalo Mini App**) và mô tả ngắn hướng dẫn trải nghiệm; nội dung tiêu đề và mô tả thay đổi theo proposal.
+
+**Ô logo khách hàng** (`data-slot="customer-logo"`): đây là section mang nhiều dấu ấn khách hàng nhất, nên Header luôn chừa chỗ cho logo khách. Desktop: ô 240 × 96px ở mép phải, **ngang tầm dòng eyebrow** (mép trên của khối chữ), mép phải thẳng với cột phải bên dưới. Mobile: ô 128 × 56px cùng hàng với eyebrow, bên phải. Khi chưa có logo, hiện ô giữ chỗ viền nét đứt; có logo thì logo nằm trong ô, giữ tỷ lệ gốc (`object-fit: contain`), nền trong suốt. Logo lấy từ `customer.logo` của proposal, không đặt trong thư mục của section. Dùng Be Vietnam Pro và typography trong Visual Guideline; không dùng font Serif hoặc font trang trí khác.
 
 ## 4. Danh sách tính năng — khu vực trái
 
@@ -47,6 +65,8 @@ Khi chọn tính năng, phải đồng thời (1) cập nhật active, (2) chuy�
 | Dynamic Island | Có |
 
 Dựng khung bằng HTML/CSS, dùng `aspect-ratio` và tính riêng tỷ lệ thân máy với vùng màn hình. Không dùng ảnh raster làm khung, không kéo giãn, thu ngắn hoặc biến dạng màn hình. Chiều cao thiết bị không tăng theo nội dung Mini App; nội dung cuộn trong vùng màn hình. Khi thu nhỏ phải giữ tỷ lệ toàn bộ thiết bị. **Thông số bằng văn bản có ưu tiên cao hơn tỷ lệ thể hiện trong ảnh concept.**
+
+**Cỡ hiển thị:** viewport mô phỏng 393 × 852 CSS px được dựng ở cỡ cơ sở 280 × 577px (thân máy) rồi **phóng đều ~1,2×** trên desktop và tablet (thân máy hiển thị khoảng 336 × 692px), ~1,14× trên mobile (khoảng 320 × 659px), 1× khi màn hình dưới 360px. Phóng đều bằng `transform: scale()` để mọi chi tiết bên trong tăng theo; không đổi tỷ lệ.
 
 ### 5.2. Giao diện Mini App linh hoạt
 
@@ -157,17 +177,17 @@ Không dùng font Serif trong ảnh concept.
 
 ## 10. Responsive Design
 
-### Desktop — từ 1200px
+### Desktop — từ 1100px
 
-Ba cột theo thứ tự danh sách — điện thoại — mô tả, tỷ lệ **25:35:40**, gap **24px**, padding ngang **48px**. Reset dưới điện thoại; icon Fullscreen bên ngoài góc trên bên phải khung.
+Ba cột theo thứ tự danh sách — điện thoại — mô tả, tỷ lệ **22:36:42**, gap **24px**, padding ngang **48px**. Reset dưới điện thoại; icon Fullscreen bên ngoài góc trên bên phải khung.
 
-### Tablet — 768–1199px
+### Tablet — 768–1099px
 
-Đưa danh sách tính năng thành thanh điều hướng ngang phía trên; điện thoại và box mô tả thành hai cột bên dưới. Nếu thiếu chỗ, chuyển một cột. Padding ngang **24px**; giữ tỷ lệ điện thoại.
+Bỏ cột danh sách; thay bằng dropdown chọn tính năng và nút trước/sau (cùng bộ điều khiển với mobile) đặt phía trên điện thoại; điện thoại và box mô tả thành hai cột. Logo khách hàng 160 × 64px cùng hàng eyebrow. Padding ngang **48px** hoặc theo Master; giữ tỷ lệ điện thoại.
 
 ### Mobile — dưới 768px
 
-Thứ tự: (1) Section Header, (2) dropdown chọn tính năng, (3) điều hướng trước/sau và chỉ số, (4) điện thoại, (5) Reset Demo, (6) box mô tả. Icon Fullscreen dễ nhận biết và thao tác. Dropdown hiển thị đầy đủ danh sách, không giới hạn số lượng; đồng bộ khi chuyển màn hình trong Mini App. Padding ngang **16px**.
+Thứ tự: (1) Section Header (logo khách cùng hàng eyebrow), (2) dropdown chọn tính năng, (3) điều hướng trước/sau và chỉ số, (4) điện thoại, (5) Reset Demo, (6) box mô tả. Icon Fullscreen dễ nhận biết và thao tác, đặt ở hàng riêng phía trên điện thoại, canh phải. Dropdown hiển thị đầy đủ danh sách, không giới hạn số lượng; đồng bộ khi chuyển màn hình trong Mini App. Padding ngang **16px**.
 
 Giữ tỷ lệ iPhone trong Preview Mode và co theo chiều rộng khả dụng. Không tràn ngang, không để menu file mẹ che nội dung, không kẹt trong vùng cuộn Mini App, không nhảy vị trí trang khi đổi tính năng. Vùng bấm tối thiểu **44 × 44 CSS px**. Giảm hiệu ứng nền trên mobile; hỗ trợ bàn phím ảo, màn hình dọc/ngang, Safari iOS và Chrome Android.
 
@@ -175,7 +195,8 @@ Giữ tỷ lệ iPhone trong Preview Mode và co theo chiều rộng khả dụn
 
 | Thành phần | Phạm vi |
 | --- | --- |
-| Layout Section Header, ba khu vực, danh sách, phone frame và box mô tả | Cố định |
+| Layout Section Header, vị trí ô logo khách, ba khu vực (22:36:42), danh sách, phone frame và box mô tả | Cố định |
+| Logo khách hàng trong ô logo | Linh hoạt |
 | Nội dung Header, tính năng, mô tả và màn hình Mini App | Linh hoạt |
 | Nhận diện Mini App, dữ liệu thử và logic nghiệp vụ | Linh hoạt |
 | Đồng bộ ba khu vực, Reset, Fullscreen, Shared State, responsive | Cố định |

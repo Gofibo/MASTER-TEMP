@@ -1,0 +1,172 @@
+{
+ "home-retail": {
+  "role": "retail",
+  "oaFollow": true
+ },
+ "home-retail-bottom": {
+  "role": "retail",
+  "oaFollow": true,
+  "_scroll": 1
+ },
+ "home-guest": {
+  "role": "guest",
+  "oaFollow": false
+ },
+ "guest-offers-oa": {
+  "role": "guest",
+  "oaFollow": false,
+  "sheet": "oa",
+  "afterOa": true,
+  "afterReg": "offers"
+ },
+ "guest-regsheet": {
+  "role": "guest",
+  "oaFollow": true,
+  "sheet": "reg",
+  "afterReg": "offers"
+ },
+ "flash": {
+  "role": "retail",
+  "oaFollow": true,
+  "screen": "flash",
+  "stack": [
+   "home"
+  ]
+ },
+ "flash-bottom": {
+  "role": "retail",
+  "oaFollow": true,
+  "screen": "flash",
+  "stack": [
+   "home"
+  ],
+  "_scroll": 1
+ },
+ "flash-sheet": {
+  "role": "retail",
+  "oaFollow": true,
+  "screen": "flash",
+  "stack": [
+   "home"
+  ],
+  "pid": 1,
+  "sheet": "cart",
+  "sq": 2
+ },
+ "detail-flash": {
+  "role": "retail",
+  "oaFollow": true,
+  "screen": "detail",
+  "pid": 1,
+  "stack": [
+   "home"
+  ]
+ },
+ "detail-normal": {
+  "role": "retail",
+  "oaFollow": true,
+  "screen": "detail",
+  "pid": 2,
+  "stack": [
+   "home"
+  ]
+ },
+ "list": {
+  "role": "retail",
+  "oaFollow": true,
+  "screen": "list"
+ },
+ "cart-list": {
+  "role": "retail",
+  "oaFollow": true,
+  "cart": {
+   "1": 1,
+   "2": 2
+  },
+  "csel": [
+   1,
+   2
+  ],
+  "sheet": "cartList"
+ },
+ "checkout": {
+  "role": "retail",
+  "oaFollow": true,
+  "cart": {
+   "1": 1,
+   "2": 2
+  },
+  "csel": [
+   1,
+   2
+  ],
+  "screen": "checkout",
+  "stack": [
+   "home"
+  ],
+  "pay": "cod",
+  "applied": "m300",
+  "claimedOffers": [
+   "m300"
+  ]
+ },
+ "offers": {
+  "role": "retail",
+  "oaFollow": true,
+  "screen": "offers",
+  "stack": [
+   "home"
+  ]
+ },
+ "account": {
+  "role": "retail",
+  "oaFollow": true,
+  "screen": "account"
+ },
+ "news-list": {
+  "role": "retail",
+  "oaFollow": true,
+  "screen": "news",
+  "stack": [
+   "home"
+  ]
+ },
+ "news-detail": {
+  "role": "retail",
+  "oaFollow": true,
+  "screen": "newsDetail",
+  "nid": 3,
+  "stack": [
+   "home",
+   "news"
+  ]
+ },
+ "msg-order": {
+  "role": "retail",
+  "oaFollow": true,
+  "share": "msg",
+  "msgTpl": "order",
+  "_js": "msgScroll()"
+ },
+ "msg-pay": {
+  "role": "retail",
+  "oaFollow": true,
+  "share": "msg",
+  "msgTpl": "pay",
+  "_js": "msgScroll()"
+ },
+ "msg-thanks": {
+  "role": "retail",
+  "oaFollow": true,
+  "share": "msg",
+  "msgTpl": "thanks",
+  "_js": "msgScroll()"
+ },
+ "msg-voucher": {
+  "role": "retail",
+  "oaFollow": true,
+  "share": "msg",
+  "msgTpl": "voucher",
+  "_js": "msgScroll()"
+ }
+}

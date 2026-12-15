@@ -1,0 +1,137 @@
+# ROADMAP — MASTER-TEMP
+
+> **Chỗ duy nhất theo dõi tiến độ.** Mỗi phiên: làm việc đầu tiên chưa xong của giai đoạn đang mở, xong thì đánh dấu ✅ kèm ngày.
+> Phạm vi đang làm: **P0 → P3**. P4–P6 giữ để sau.
+
+Trạng thái: ⬜ chưa làm · 🟨 đang làm · ✅ xong
+
+## Quyết định ngày 2026-12-15
+
+| # | Quyết định |
+|---|---|
+| 1 | Theo ROADMAP P0–P3. Báo cáo 14/12 và TS-0.1 chỉ còn để tham khảo |
+| 2 | Repo `MASTER-TEMP` chứa toàn bộ, gồm cả Builder. Không tách thêm repo |
+| 3 | Công cụ ghép proposal tên là **Proposal Builder**, làm lại giao diện trong một thread riêng |
+| 4 | Thiết kế ở `design/` là chuẩn hình thức của engine |
+| 5 | Ưu đãi tháng là quà mặc định, ghi theo tháng của ngày báo giá |
+| 6 | Mini App Builder cần nhập sản phẩm từ ảnh |
+
+**Chờ cậu duyệt:** quản lý module nằm trong Proposal Builder; quy ước ID và bảng mã LOY-004 → 017; chuẩn `module.json`. Tất cả ở `docs/06_TECHNICAL_SPEC.md`.
+
+---
+
+## P0 — Chốt nền ✅ (2026-12-11 → 2026-12-15)
+
+Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết định A–Z, phương án gom dữ liệu.
+
+---
+
+## P1 — Gom về một nhà máy 🟨
+
+| # | Việc | |
+|---|---|---|
+| 1.1 | Tạo repo, chuyển dữ liệu từ mọi nơi, giữ lịch sử git | ✅ 2026-12-15 (trên máy) |
+| 1.2 | Đưa repo lên GitHub, chế độ riêng tư | ⬜ chờ cậu bảo |
+| 1.3 | Đưa mã use case, mẫu Kế hoạch, giá, kho kiến thức, skill Mini App vào repo | ✅ 2026-12-15 |
+| 1.4 | Audit và viết lại TS | ✅ 2026-12-15, TS chờ duyệt |
+| 1.5 | Dọn bản cũ: `PUBLIC/MASTER-TEMP`, `MASTER-TEMP-DRAFTS`, `mini-app-builder`, `customers` trong `CNV-PROPOSAL` | ⬜ chờ cậu duyệt, làm sau 1.2 |
+| 1.6 | Cập nhật `CLAUDE.md` của `CNV-PROPOSAL`, trỏ sang repo này | ⬜ làm cùng 1.5 |
+| 1.7 | Chặn thư mục `_input/` trên web của `CNV-PROPOSAL` | ⬜ |
+
+**Xong khi:** Build được từ repo này và không còn phát triển ở nơi cũ.
+
+---
+
+## P2 — Đúng thiết kế, một chuẩn ⬜
+
+| # | Việc | Cậu nhận được |
+|---|---|---|
+| 2.1 | Nạp đủ phông, gộp về một bộ token theo `design/` | Cả proposal đúng phông và màu |
+| 2.2 | Làm lại khung và Section 01–06 theo `design/` | Ảnh so sánh từng section để duyệt |
+| 2.3 | Chuyển thư viện sang `module.json`, cấp ID | 3 luồng PENDING dùng được |
+| 2.4 | Gộp các bản quy tắc module thành `05_LIBRARY_RULES.md` (`MODULE_AUTHORING.md` đang theo chuẩn cũ) | Một tài liệu duy nhất |
+| 2.5 | Viết Hợp đồng Mini App | Mini App nào cũng nhúng được vào proposal |
+
+**Xong khi:** 6 section đạt ở 1440px và 390px, cậu duyệt từng ảnh.
+
+---
+
+## P3 — Proposal Builder v2 ⬜ *(thread riêng)*
+
+Đề bài: `docs/specs/proposal-builder-v2.md`.
+
+| # | Việc |
+|---|---|
+| 3.1 | Duyệt ảnh giao diện mẫu. *Làm được ngay, không cần chờ P2* |
+| 3.2 | Khách hàng, chọn section, chọn luồng, tải logo, lưu theo khách |
+| 3.3 | Tab Thư viện: thêm, cấp mã, duyệt module |
+| 3.4 | Section Báo giá: giá từ thư viện, ưu đãi theo tháng báo giá |
+| 3.5 | PDF đúng lựa chọn |
+| 3.6 | Đọc file Kế hoạch để điền sẵn |
+| 3.7 | Bản tiếng Anh ở `/en/`, báo khi thiếu chữ |
+
+**Xong khi:** cậu tự làm một proposal khách thật từ đầu đến PDF, không cần nhờ sửa code.
+
+---
+
+## P4 — Dựng lại dự án cũ (lấp thư viện)
+
+Mỗi dự án cũ đi qua cả dây chuyền. Mỗi lần dựng lại, phần nào thiếu thì bổ sung vào thư viện. Thư viện lớn dần theo từng dự án.
+
+| Thứ tự | Dự án | Lý do chọn thứ tự này |
+|---|---|---|
+| 1 | SHOPLIFE | Đã có plan thử, nhiều add-on bán lẻ, gần với H2B |
+| 2 | GAS AN PHÁT | Bản bổ sung, có máy tính ROI, đa chi nhánh |
+| 3 | JIVI CLINIC | Ngành dịch vụ, chia giai đoạn, booking và liệu trình |
+| 4 | METRANG COFFEE | F&B, gamification |
+| 5 | BISCAFUN | QR, sàn TMĐT, kho quà (cần sửa giá gia hạn 200M) |
+| 6 | Các dự án còn lại | TRẦN VŨ, TỔNG KHO SÁCH, HI-WAGYU, VIPGAS, KHÀN… |
+
+Với mỗi dự án:
+- [ ] Viết plan từ proposal cũ
+- [ ] Build, so với bản cũ, ghi chỗ khác biệt
+- [ ] Lập tóm tắt vào thư viện **Dự án đã làm** và **Case study**
+- [ ] Bổ sung khối, mẫu chương, luồng còn thiếu vào thư viện
+
+**Điều kiện xong:** dựng lại 3 dự án đầu mà phần làm mới cho mỗi dự án nhỏ dần.
+
+---
+
+## P5 — Mini App Builder *(song song từ P2)*
+
+| # | Việc |
+|---|---|
+| 5.0 | **Nhập sản phẩm từ ảnh** (ảnh, tên, giá, mã). Cách A qua Claude dùng được sớm, cách B là nút trong công cụ. Xem TS mục 7 |
+| 5.1 | Kiến trúc module: lõi + `modules/` + `configs/<app>.json` + `build.js` (đã duyệt) |
+| 5.2 | Tách module đầu tiên: Flash Sales từ H2B Chung |
+| 5.3 | Các module tiếp theo theo thứ tự cậu gửi ảnh tham chiếu: affiliate, game, referral, liên hệ, ví top-up, bảo hành, cửa hàng, booking, menu F&B, liệu trình spa |
+| 5.4 | Layout ngành: bán lẻ (có), dịch vụ, F&B, sản xuất / phân phối, giáo dục |
+| 5.5 | Đầu ra mỗi app đúng Hợp đồng Mini App, ghi vào `PUBLIC/<DỰ-ÁN>/miniapp/` |
+
+**Điều kiện xong cho mỗi module:** có mã use case, chạy được trong khung điện thoại của proposal, đổi màu bằng token.
+
+---
+
+## P6 — BA bằng Claude
+
+| # | Việc |
+|---|---|
+| 6.1 | Viết skill "phân tích BA": đọc `_input/`, tra kho kiến thức + dự án đã làm + thư viện giá, xuất plan nháp |
+| 6.2 | Viết playbook cho 16 mã còn thiếu, gắn mã cho 6 playbook chưa có mã |
+| 6.3 | Thử trên một khách mới thật |
+
+**Điều kiện xong:** từ brief của một khách mới, plan nháp đủ 10 mục, cậu chỉ sửa chứ không viết lại.
+
+---
+
+## Việc treo (không chặn giai đoạn nào)
+
+| # | Việc | Chờ |
+|---|---|---|
+| T1 | BISCAFUN: gia hạn kho quà 200M hay 80M | Cậu xác nhận với kinh doanh |
+| T2 | Nguồn giá "Hạ tầng hệ thống 20M", "Nạp card 20M", "Chat đa kênh 5 Page 3,36M" | Cậu tìm bảng giá cũ |
+| T3 | Sửa số tư vấn viên JIVI 093 → 094 | Cậu bảo thì sửa (bản cũ đang giao khách) |
+| T4 | Loại game cho module game | Cậu chọn |
+| T5 | Trang chủ Mini App: 4 nút một hàng, tối đa 8 rồi "Xem thêm" | Đề xuất, chưa chốt |
+| T6 | "Tiến độ dự án" trong proposal là lịch 21 ngày cố định, hay trạng thái cập nhật sau khi ký | Cậu chọn |
+| T7 | Repo GitHub `visual-master-temp` đang **công khai** | Cậu chọn chuyển riêng tư hay xóa |

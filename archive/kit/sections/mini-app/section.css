@@ -1,0 +1,125 @@
+/* Section 02 — Mô phỏng Zalo Mini App. Chỉ dùng biến từ core/tokens.css. */
+.mini-app { --s: 1.2; }
+.mini-app__glow { position: absolute; inset: 0; z-index: -1; background: radial-gradient(40% 36% at 12% 8%, rgba(232,54,93,0.28), transparent 70%), radial-gradient(38% 40% at 92% 70%, rgba(107,92,231,0.30), transparent 72%); }
+
+/* Tiêu đề: canh trái, logo khách ngang tầm dòng eyebrow */
+.mini-app__head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 48px; position: relative; }
+.mini-app__eyebrow-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; width: 100%; }
+.mini-app__eyebrow-row .eyebrow { padding-top: 2px; }
+.mini-app__eyebrow-row .logo-slot { width: 240px; height: 96px; position: absolute; right: 0; top: 0; }
+.mini-app__title { font-size: 40px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; max-width: 760px; }
+.mini-app__intro { max-width: 720px; font-size: 16px; color: var(--c-on-dark-muted); }
+
+/* Lưới 3 cột 22 : 36 : 42 */
+.mini-app__grid { display: grid; grid-template-columns: 22fr 36fr 42fr; gap: var(--gap); align-items: start; }
+
+.mini-app__list, .mini-app__desc { background: #fff; color: var(--c-heading); border-radius: var(--r-card); box-shadow: var(--sh-card); padding: 24px; min-width: 0; }
+.mini-app__list h3 { font-size: 20px; line-height: 1.3; font-weight: 700; margin-bottom: 4px; }
+.mini-app__hint { font-size: 13px; color: var(--c-muted); margin-bottom: 16px; }
+.mini-app__feats { display: flex; flex-direction: column; gap: 8px; }
+.mini-app__feat { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 1px solid transparent; background: #fff; color: var(--c-heading); font-size: 16px; font-weight: 600; text-align: left; }
+.mini-app__feat:hover { background: var(--c-soft-grey); }
+.mini-app__feat-name { flex: 1; }
+.mini-app__feat svg { opacity: 0.4; }
+.mini-app__feat[aria-selected="true"] { border-color: var(--c-primary); background: var(--c-soft-pink); color: var(--c-primary-dark); }
+.mini-app__feat[aria-selected="true"] svg { opacity: 1; }
+.mini-app__num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--r-pill); background: var(--c-soft-grey); color: var(--c-body); font-size: 13px; font-weight: 600; }
+[aria-selected="true"] > .mini-app__num, .mini-app__dd-btn .mini-app__num { background: var(--c-primary-dark); color: #fff; }
+
+/* Điện thoại */
+.mini-app__stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; }
+.mini-app__spin { position: absolute; left: 50%; top: 346px; width: 720px; height: 720px; margin: -360px 0 0 -360px; z-index: -1; pointer-events: none; background: repeating-radial-gradient(circle at 50% 50%, rgba(255,122,168,0.16) 0 1px, transparent 1px 46px); -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 100%); mask-image: radial-gradient(closest-side, #000 30%, transparent 100%); animation: spin 60s linear infinite; }
+.mini-app__nav { display: none; width: 100%; flex-direction: column; gap: 16px; }
+.mini-app__fs-open { position: absolute; top: 0; right: 0; width: var(--tap); height: var(--tap); }
+.mini-app__box { position: relative; width: calc(280px * var(--s)); height: calc(577px * var(--s)); flex: none; }
+.mini-app__phone { position: relative; width: 280px; height: 577px; transform: scale(var(--s)); transform-origin: 0 0; border-radius: 46px; background: var(--c-phone-body); box-shadow: inset 0 0 0 2px #3B3F5C, 0 40px 70px -24px rgba(0,0,0,0.7), 0 0 0 1px rgba(167,139,250,0.25); }
+.mini-app__screen { position: absolute; left: 11px; right: 11px; top: 9px; bottom: 9px; border-radius: 36px; background: var(--client-screen-bg); color: var(--c-heading); overflow: hidden; display: flex; flex-direction: column; font-size: 13px; line-height: 1.45; }
+.mini-app__island { position: absolute; top: 8px; left: 50%; margin-left: -42px; width: 84px; height: 24px; border-radius: var(--r-pill); background: var(--c-phone-body); z-index: 2; }
+.mini-app__app-head { flex: none; padding: 40px 16px 12px; background: var(--client-brand); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mini-app__app-head strong { font-size: 15px; }
+.mini-app__app-head span { font-size: 12px; }
+.mini-app__app-body { flex: 1; padding: 16px; overflow: hidden; }
+.mini-app__scr { display: flex; flex-direction: column; gap: 12px; }
+.mini-app__scr[hidden] { display: none; }
+.mini-app__card { padding: 16px; border-radius: var(--r-card); background: #fff; border: 1px solid var(--client-brand-soft); }
+.mini-app__card small { display: block; font-size: 12px; color: var(--c-body); }
+.mini-app__card--center { text-align: center; }
+.mini-app__big { font-size: 32px; line-height: 1.2; font-weight: 800; color: var(--client-brand); }
+.mini-app__code { font-size: 24px; font-weight: 800; letter-spacing: 0.08em; color: var(--client-brand); }
+.mini-app__bar { margin-top: 8px; height: 6px; border-radius: 6px; background: var(--c-border); }
+.mini-app__bar i { display: block; height: 6px; border-radius: 6px; background: var(--client-brand); }
+.mini-app__cta { min-height: var(--tap); border: 0; border-radius: var(--r-pill); background: var(--client-brand); color: #fff; font-size: 14px; font-weight: 600; }
+.mini-app__cta--line { background: #fff; color: var(--client-brand); border: 1px solid var(--client-brand); }
+.mini-app__row { padding: 12px; border-radius: 12px; background: #fff; border: 1px solid var(--c-border); display: flex; justify-content: space-between; }
+.mini-app__row--col { display: block; }
+.mini-app__row strong { color: var(--client-brand); }
+.mini-app__voucher { padding: 16px; border-radius: var(--r-card); background: #fff; border: 1px dashed var(--client-brand); display: flex; flex-direction: column; gap: 4px; }
+.mini-app__voucher strong { font-size: 18px; color: var(--client-brand); }
+.mini-app__voucher span { color: var(--c-body); }
+.mini-app__duo { display: flex; gap: 8px; } .mini-app__duo .mini-app__cta { flex: 1; }
+
+/* Mô tả */
+.mini-app__desc { display: flex; flex-direction: column; gap: 14px; }
+.mini-app__module { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: var(--c-primary-dark); }
+.mini-app__desc h3 { font-size: 28px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+.mini-app__d-text { font-size: 16px; color: var(--c-body); }
+.mini-app__box-a { padding: 14px 16px; border-radius: 12px; background: var(--c-soft-grey); border: 1px solid var(--c-border); }
+.mini-app__box-a--violet { background: var(--c-soft-violet); }
+.mini-app__box-a b { font-size: 13px; font-weight: 600; }
+.mini-app__box-a p { font-size: 15px; color: var(--c-body); }
+.mini-app__status { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.mini-app__status i { width: 10px; height: 10px; border-radius: var(--r-pill); background: var(--client-brand); }
+.mini-app__status.is-proposed i { background: var(--c-secondary); }
+.mini-app__disc { font-size: 13px; color: var(--c-muted); }
+
+/* Dropdown (màn nhỏ) */
+.mini-app__dd { position: relative; z-index: 5; }
+.mini-app__dd-btn { width: 100%; min-height: 52px; padding: 8px 16px; border-radius: 14px; border: 1px solid var(--c-primary); background: var(--c-soft-pink); color: var(--c-primary-dark); font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 12px; text-align: left; }
+.mini-app__dd-name { flex: 1; }
+.mini-app__dd-list { position: absolute; left: 0; right: 0; top: 60px; padding: 8px; border-radius: 14px; background: #fff; box-shadow: 0 24px 48px -12px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: 4px; }
+.mini-app__dd-opt { min-height: 48px; padding: 8px 12px; border-radius: 10px; border: 0; background: #fff; color: var(--c-heading); font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 12px; text-align: left; }
+.mini-app__dd-opt[aria-selected="true"] { background: var(--c-soft-pink); color: var(--c-primary-dark); }
+.mini-app__dd-opt[aria-selected="true"] .mini-app__num { background: var(--c-primary-dark); color: #fff; }
+.mini-app__step { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mini-app__count { font-size: 14px; font-weight: 600; color: var(--c-on-dark-muted); }
+
+/* Toàn màn hình (dùng chung một trạng thái với Preview) */
+.mini-app__fs-close { display: none; }
+.mini-app.is-full .mini-app__box { position: fixed; inset: 0; z-index: 1000; width: auto; height: auto; display: grid; place-items: center; background: rgba(11,13,26,0.97); }
+.mini-app.is-full .mini-app__phone { transform: scale(var(--sf, 1.3)); transform-origin: 50% 50%; }
+.mini-app.is-full .mini-app__fs-close { display: inline-flex; position: fixed; top: 16px; right: 16px; z-index: 2; }
+.mini-app.is-full .mini-app__fs-open { visibility: hidden; }
+.mini-app.is-full .mini-app__stage { z-index: 1000; }
+
+/* Tablet: 768–1099 → bỏ cột danh sách, điện thoại | mô tả */
+@media (max-width: 1099px) {
+  .mini-app__grid { grid-template-columns: 1fr 1fr; }
+  .mini-app__list { display: none; }
+  .mini-app__stage { grid-column: 1; }
+  .mini-app__nav { display: flex; }
+  .mini-app__fs-open { top: auto; position: static; align-self: flex-end; }
+  .mini-app__spin { top: 460px; }
+  .mini-app__title { font-size: 32px; }
+  .mini-app__eyebrow-row .logo-slot { position: static; width: 160px; height: 64px; }
+  .mini-app__eyebrow-row .logo-slot--empty small { display: none; }
+}
+
+/* Điện thoại: thứ tự Header → dropdown → trước/sau → phone → Reset → mô tả */
+@media (max-width: 767px) {
+  .mini-app { --s: 1.1429; }
+  .mini-app__grid { grid-template-columns: 1fr; gap: 20px; }
+  .mini-app__head { gap: 12px; margin-bottom: 20px; }
+  .mini-app__eyebrow-row .logo-slot { position: static; width: 128px; height: 56px; }
+  .mini-app__eyebrow-row .logo-slot--empty small { display: none; }
+  .mini-app__title { font-size: 28px; }
+  .mini-app__intro { font-size: 16px; }
+  .mini-app__desc { padding: 16px; }
+  .mini-app__desc h3 { font-size: 22px; }
+  .mini-app__spin { display: none; }
+  .mini-app__fs-open { width: 48px; height: 48px; }
+  .mini-app.is-full .mini-app__phone { transform: none; width: 100vw; height: 100dvh; border-radius: 0; background: none; box-shadow: none; }
+  .mini-app.is-full .mini-app__screen { inset: 0; border-radius: 0; font-size: 15px; }
+  .mini-app.is-full .mini-app__island { display: none; }
+  .mini-app.is-full .mini-app__app-head { padding-top: 56px; padding-right: 72px; }
+}
+@media (max-width: 359px) { .mini-app { --s: 1; } }

@@ -1,0 +1,22 @@
+.loyalty-flow {
+  box-sizing: border-box;
+  color: var(--cnv-text-primary, #17192d);
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+  margin: 0;
+  padding: 16px;
+}
+
+.loyalty-flow *, .loyalty-flow *::before, .loyalty-flow *::after { box-sizing: inherit; }
+
+.loyalty-flow__screen {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  margin: 0 auto;
+  max-width: 360px;
+  min-height: 480px;
+  padding: 24px;
+}
+
+.loyalty-flow__step { color: var(--cnv-primary, #c91e50); font-size: 12px; font-weight: 700; }
+.loyalty-flow__screen button { min-height: 44px; width: 100%; }

@@ -1,0 +1,23 @@
+/* In / xuất PDF: chỉ in tab đang mở, đúng quy định A4 dọc lề 15mm (MASTER_LAYOUT_GUIDELINE mục 9). */
+@page { size: A4 portrait; margin: 15mm; }
+
+@media print {
+  /* Ẩn mọi tương tác, giữ đúng màu in */
+  .site-header, .site-footer, .btn-pdf, [data-unit^="action:"], .mini-app__nav, .mini-app__fs-open { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: #fff; }
+
+  /* Chỉ tab đang mở được in; các tab ẩn không chiếm trang */
+  [data-tab-section][hidden] { display: none !important; }
+  [data-tab-section] { display: block; overflow: visible; }
+
+  /* Giãn khối bị giới hạn chiều cao/khung điện thoại để không bị cắt */
+  .sec, .sec__inner { overflow: visible !important; min-height: 0 !important; }
+  .mini-app__box, .mini-app__phone { position: static !important; transform: none !important; width: auto !important; height: auto !important; }
+  .mini-app__screen { position: static !important; inset: auto !important; border-radius: 24px; }
+  .mini-app.is-full .mini-app__box { position: static !important; background: none !important; }
+
+  /* Không vỡ khối giữa trang */
+  .sec__inner, .mini-app__card, .mini-app__voucher, .mini-app__feat, .mini-app__list, .mini-app__desc, .mini-app__stage { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
