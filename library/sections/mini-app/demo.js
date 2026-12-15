@@ -1,10 +1,10 @@
 /* Replace this simulation adapter to use a different customer's screens. */
 (() => {
   const features = [
-    { id:'home', icon:'home', name:'Thẻ thành viên', short:'Thẻ', intro:'Trang chủ tập hợp thẻ, số điểm hiện có và lối vào các tiện ích của hội viên.', steps:'Mở một tiện ích ngay trên thẻ hoặc dùng thanh điều hướng ở đáy điện thoại.' },
-    { id:'points', icon:'points', name:'Tích điểm', short:'Điểm', intro:'Theo dõi số dư điểm của hội viên sau một lượt ghé tiệm giả lập.', steps:'Nhấn “Ghi nhận lượt ghé” để cộng 20 điểm mẫu. Số dư trên thẻ và màn hình đổi quà cùng cập nhật.' },
-    { id:'rewards', icon:'gift', name:'Đổi quà', short:'Quà', intro:'Thành viên có thể dùng điểm để đổi một phiếu quà tặng và lưu phiếu vào ví.', steps:'Chọn đổi một tách trà với 60 điểm mẫu, sau đó mở ví để xem phiếu vừa nhận.' },
-    { id:'wallet', icon:'wallet', name:'Ví ưu đãi', short:'Ví', intro:'Ví ghi lại từng phiếu đã đổi và trạng thái sử dụng của phiếu trong phiên mô phỏng.', steps:'Chọn “Dùng phiếu” trên một phiếu còn hiệu lực. Trạng thái phiếu sẽ đổi sang “Đã sử dụng”.' }
+    { id:'home', icon:'home', name:'Thẻ thành viên', short:'Thẻ', intro:'Trang chủ tập hợp thẻ, số điểm hiện có và lối vào các tiện ích của hội viên.', purpose:'Cho hội viên thấy ngay số điểm và lối vào từng tiện ích.', steps:'Mở một tiện ích ngay trên thẻ hoặc dùng thanh điều hướng ở đáy điện thoại.' },
+    { id:'points', icon:'points', name:'Tích điểm', short:'Điểm', intro:'Theo dõi số dư điểm của hội viên sau một lượt ghé tiệm giả lập.', purpose:'Giúp hội viên thấy điểm tăng sau mỗi lượt ghé.', steps:'Nhấn “Ghi nhận lượt ghé” để cộng 20 điểm mẫu. Số dư trên thẻ và màn hình đổi quà cùng cập nhật.' },
+    { id:'rewards', icon:'gift', name:'Đổi quà', short:'Quà', intro:'Thành viên có thể dùng điểm để đổi một phiếu quà tặng và lưu phiếu vào ví.', purpose:'Cho hội viên một lý do cụ thể để dùng số điểm đã có.', steps:'Chọn đổi một tách trà với 60 điểm mẫu, sau đó mở ví để xem phiếu vừa nhận.' },
+    { id:'wallet', icon:'wallet', name:'Ví ưu đãi', short:'Ví', intro:'Ví ghi lại từng phiếu đã đổi và trạng thái sử dụng của phiếu trong phiên mô phỏng.', purpose:'Giữ mọi phiếu ở một nơi và cho biết phiếu nào còn dùng được.', steps:'Chọn “Dùng phiếu” trên một phiếu còn hiệu lực. Trạng thái phiếu sẽ đổi sang “Đã sử dụng”.' }
   ];
   const paths = {
   "home": "<path d=\"m3 10 9-7 9 7v10h-7v-6h-4v6H3z\"/>",

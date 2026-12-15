@@ -1,24 +1,42 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Mô phỏng Zalo Mini App</title><link rel="stylesheet" href="../../../master/tokens.css"><link rel="stylesheet" href="../_shared/section.css"><link rel="stylesheet" href="mini-app.css"></head>
-<body class="cnv-section mini"><main class="dark-section"><div class="section-inner">
-  <header class="section-heading"><p class="eyebrow">MÔ PHỎNG ZALO MINI APP</p><h1>Một chiếc thẻ, nhiều trải nghiệm</h1>
-    <p>Mở thẻ thành viên, thử tích điểm và chọn một món quà trong Mini App mẫu của Tiệm Mộc.</p></header>
+<body class="cnv-section mini"><main class="stage" id="mod-section-mini-app" data-module="section:mini-app" data-module-version="1.0.0"><div class="section-inner">
+  <header class="intro rise">
+    <p class="eyebrow">MÔ PHỎNG ZALO MINI APP</p>
+    <div class="customer-logo" data-slot="customer-logo"><b>LOGO<span> KHÁCH HÀNG</span></b><small>PNG/SVG nền trong · tối đa 200×72</small></div>
+    <h1>Trải Nghiệm Zalo Mini App</h1>
+    <p class="lead">Chọn từng tính năng để xem màn hình tương ứng trên điện thoại và mô tả nghiệp vụ đi kèm.</p>
+  </header>
   <noscript><p>Để xem hành trình hội viên khi JavaScript đang tắt, hãy <a class="pill pill-light" href="print.html">mở bản minh họa tĩnh</a>.</p></noscript>
   <div class="workspace">
-    <nav class="light-box feature-nav" aria-label="Tính năng Mini App"><h2>Danh sách tính năng</h2><p>Chọn một màn hình để trải nghiệm.</p>
+    <nav class="light-box feature-nav rise" style="--wait:.08s" aria-labelledby="feature-title">
+      <h2 id="feature-title">Danh sách tính năng</h2><p>Chọn một tính năng để xem mô phỏng.</p>
       <div class="feature-list" id="feature-list"></div>
-      <div class="compact-nav"><label for="feature-select">Màn hình đang xem</label><select id="feature-select"></select><div class="pager"><button type="button" id="previous" aria-label="Tính năng trước">←</button><span id="position"></span><button type="button" id="next" aria-label="Tính năng sau">→</button></div></div>
     </nav>
-    <div class="device-column"><div class="device-actions"><button type="button" id="expand" class="pill pill-light" aria-label="Mở toàn màn hình" title="Mở toàn màn hình"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></div>
+    <div class="compact-nav">
+      <div class="picker" id="picker">
+        <button type="button" class="feature picker-toggle is-active" id="picker-toggle" aria-expanded="false" aria-controls="picker-list"><span class="feature-number" id="picker-number"></span><span class="feature-name" id="picker-name"></span><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="picker-list" id="picker-list" hidden></div>
+      </div>
+      <div class="pager"><button type="button" class="round" id="previous" data-unit="action:feature-prev" aria-label="Tính năng trước"><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span id="position"></span><button type="button" class="round" id="next" data-unit="action:feature-next" aria-label="Tính năng sau"><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="device-column rise" style="--wait:.16s">
+      <button type="button" class="round" id="expand" data-unit="action:fullscreen" aria-label="Xem toàn màn hình" title="Xem toàn màn hình"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <div id="preview-slot"><div id="demo" class="demo">
-        <div class="phone"><div class="glass"><div class="status-line" aria-hidden="true"><b>9:41</b><span class="island"></span><span>▮▮ ▰</span></div>
+        <div class="phone-box"><div class="phone"><div class="glass"><span class="island" aria-hidden="true"></span><div class="status-line" aria-hidden="true"><b>9:41</b><span>▮▮ ▰</span></div>
           <div class="app-header"><span class="shop-mark"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19C3 10 6 5 20 3c1 12-6 17-13 15M4 21 16 9"/></svg></span><span><b>mộc</b><small>Tiệm thành viên</small></span></div>
           <div class="app-content" id="screen"></div><nav class="app-nav" aria-label="Màn hình trong điện thoại" id="app-nav"></nav>
-        </div></div>
-        <button type="button" class="pill pill-light" id="reset"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></svg> Reset Demo</button>
+        </div></div></div>
+        <button type="button" class="pill pill-light" id="reset" data-unit="action:reset"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg> Reset Demo</button>
       </div></div>
     </div>
-    <aside class="light-box description" aria-live="polite"><p class="eyebrow" id="module-number"></p><h2 id="module-title"></h2><p id="module-intro"></p><div class="detail"><h3>Thao tác thử</h3><p id="module-steps"></p></div><p class="simulation">Dữ liệu mô phỏng · Chỉ dùng để trải nghiệm</p></aside>
+    <aside class="light-box description rise" style="--wait:.24s" aria-live="polite">
+      <p class="module-number" id="module-number"></p><h2 id="module-title"></h2><p id="module-intro"></p>
+      <div class="detail"><h3>Mục đích</h3><p id="module-purpose"></p></div>
+      <div class="detail detail-violet"><h3>Cách sử dụng</h3><p id="module-steps"></p></div>
+      <p class="module-status" id="module-status"></p>
+      <p class="simulation">Dữ liệu thử dùng chung giữa màn hình này và chế độ toàn màn hình. Nội dung minh họa, chưa phải chính sách đã xác nhận.</p>
+    </aside>
   </div>
 </div></main>
 <dialog class="immersive" id="fullscreen" aria-label="Mini App toàn màn hình"><button type="button" id="exit" class="pill pill-light" autofocus><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg> Đóng</button><div class="immersive-slot" id="full-slot"></div></dialog>

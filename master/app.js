@@ -106,7 +106,10 @@
     try {
       const doc = frame.contentDocument;
       if (!doc?.body) return;
-      const height = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight, 480);
+      // offsetHeight co lại được khi nội dung ngắn đi; scrollHeight thì không nhỏ hơn khung.
+      const content = doc.documentElement.offsetHeight;
+      if (!content) return; // Tab đang ẩn
+      const height = Math.max(content, 480);
       frame.style.height = `${height}px`;
     } catch (_) {
       frame.style.height = '700px';
@@ -128,14 +131,33 @@
       }
     }
     if (marker) {
-      const label = `${String(index + 1).padStart(2, '0')} · `;
+      const label = `${String(index + 1).padStart(2, '0')} — `;
       if (marker.textContent !== label) marker.textContent = label;
     }
   }
 
+  // Đưa tên và logo khách vào các chỗ trống section chừa sẵn (data-slot).
+  function applyCustomer(root) {
+    const customer = config.customer || {};
+    const name = customer.shortName || customer.name;
+    root.querySelectorAll('[data-slot="customer-name"]').forEach((slot) => { if (name) slot.textContent = name; });
+    root.querySelectorAll('[data-simulation-only]').forEach((node) => { node.hidden = !config.simulation; });
+    root.querySelectorAll('[data-slot="customer-logo"]').forEach((slot) => {
+      if (!customer.logo && !name) return;
+      const doc = slot.ownerDocument;
+      const content = doc.createElement(customer.logo ? 'img' : 'strong');
+      if (customer.logo) {
+        content.src = new URL(customer.logo, window.CNV_PROPOSAL_URL || location.href).href;
+        content.alt = customer.logoAlt || (name ? `Logo ${name}` : 'Logo khách hàng');
+      } else content.textContent = name;
+      slot.replaceChildren(content);
+      slot.classList.add('is-filled');
+    });
+  }
+
   function attachFrameSizing(frame, sectionIndex) {
     frame.addEventListener('load', () => {
-      try { applySectionNumber(frame.contentDocument, sectionIndex); } catch (_) { /* Cross-origin sections own their numbering. */ }
+      try { applySectionNumber(frame.contentDocument, sectionIndex); applyCustomer(frame.contentDocument); } catch (_) { /* Cross-origin sections own their numbering. */ }
       updateFrameHeight(frame);
       try {
         const doc = frame.contentDocument;
@@ -277,6 +299,7 @@
         rebaseAssets(page.body, url);
         wrapper.append(...Array.from(page.body.childNodes).map((node) => document.importNode(node, true)));
         applySectionNumber(wrapper, sections.indexOf(section));
+        applyCustomer(wrapper);
         printRoot.append(wrapper);
       }
       const footer = document.createElement('div');

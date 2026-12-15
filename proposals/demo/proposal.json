@@ -48,7 +48,7 @@
     },
     {
       "id": "mini-app",
-      "label": "Zalo Mini App",
+      "label": "Mô phỏng Zalo Mini App",
       "enabled": true,
       "version": "1.0.0",
       "src": "library/sections/mini-app/index.html",

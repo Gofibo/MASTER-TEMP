@@ -18,6 +18,7 @@ Trạng thái: ⬜ chưa làm · 🟨 đang làm · ✅ xong
 | 7 | **Duyệt TS-0.2**: quản lý module nằm trong Proposal Builder, quy ước ID và mã LOY-004 → 017, một chuẩn `module.json` |
 | 8 | Repo GitHub `visual-master-temp` giữ công khai |
 | 9 | Tiến độ dự án là một module riêng cho từng khách, người dùng tự cập nhật (TS mục 6A) |
+| 10 | **Master Layout chỉ gồm khung** (đầu trang, tab, chân trang). Tổng quan là một module riêng như mọi section khác, ghép vào tùy khách, và được chuẩn hóa giao diện |
 
 ---
 
@@ -48,12 +49,19 @@ Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết đ�
 | # | Việc | Cậu nhận được |
 |---|---|---|
 | 2.1 ✅ | Nạp đủ phông, bổ sung bộ token theo `design/` — xong 2026-12-15 | Proposal và Builder đúng phông |
-| 2.2 | Làm lại khung và Section 01–06 theo `design/` | Ảnh so sánh từng section để duyệt |
+| 2.2 🟨 | **Chuẩn hóa giao diện theo `design/`**, từng phần một, duyệt riêng từng phần: | Ảnh so sánh 1440px và 390px của từng phần |
+| 2.2a 🟨 | Master Layout: đầu trang, tab, chân trang | Đã làm 2026-12-15, **chờ duyệt ảnh** |
+| 2.2b 🟨 | Module Tổng quan (Section 01) | Đã làm 2026-12-15, **chờ duyệt ảnh** |
+| 2.2c 🟨 | Module Mô phỏng Zalo Mini App (Section 02) | Đã làm 2026-12-15, **chờ duyệt ảnh** |
+| 2.2d ⬜ | Module Loyalty (Section 03) | |
+| 2.2e ⬜ | Module Kết nối POS (Section 04) | |
+| 2.2f ⬜ | Module CDP (Section 05) | |
+| 2.2g ⬜ | Module CRM (Section 06) | |
 | 2.3 | Chuyển thư viện sang `module.json`, cấp ID | 3 luồng PENDING dùng được |
 | 2.4 | Gộp các bản quy tắc module thành `05_LIBRARY_RULES.md` (`MODULE_AUTHORING.md` đang theo chuẩn cũ) | Một tài liệu duy nhất |
 | 2.5 | Viết Hợp đồng Mini App | Mini App nào cũng nhúng được vào proposal |
 
-**Xong khi:** 6 section đạt ở 1440px và 390px, cậu duyệt từng ảnh.
+**Xong khi:** Master Layout và 6 section đạt ở 1440px và 390px, cậu duyệt từng ảnh. Giao diện Báo giá (Section 07) và Tiến độ làm ở P3, mục 3.4 và 3.4b.
 
 ---
 
