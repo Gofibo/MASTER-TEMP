@@ -15,8 +15,9 @@ Trạng thái: ⬜ chưa làm · 🟨 đang làm · ✅ xong
 | 4 | Thiết kế ở `design/` là chuẩn hình thức của engine |
 | 5 | Ưu đãi tháng là quà mặc định, ghi theo tháng của ngày báo giá |
 | 6 | Mini App Builder cần nhập sản phẩm từ ảnh |
-
-**Chờ cậu duyệt:** quản lý module nằm trong Proposal Builder; quy ước ID và bảng mã LOY-004 → 017; chuẩn `module.json`. Tất cả ở `docs/06_TECHNICAL_SPEC.md`.
+| 7 | **Duyệt TS-0.2**: quản lý module nằm trong Proposal Builder, quy ước ID và mã LOY-004 → 017, một chuẩn `module.json` |
+| 8 | Repo GitHub `visual-master-temp` giữ công khai |
+| 9 | Tiến độ dự án là một module riêng cho từng khách, người dùng tự cập nhật (TS mục 6A) |
 
 ---
 
@@ -31,9 +32,9 @@ Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết đ�
 | # | Việc | |
 |---|---|---|
 | 1.1 | Tạo repo, chuyển dữ liệu từ mọi nơi, giữ lịch sử git | ✅ 2026-12-15 (trên máy) |
-| 1.2 | Đưa repo lên GitHub, chế độ riêng tư | ⬜ chờ cậu bảo |
+| 1.2 | Đưa repo lên GitHub, chế độ riêng tư: `Gofibo/MASTER-TEMP` | ✅ 2026-12-15 |
 | 1.3 | Đưa mã use case, mẫu Kế hoạch, giá, kho kiến thức, skill Mini App vào repo | ✅ 2026-12-15 |
-| 1.4 | Audit và viết lại TS | ✅ 2026-12-15, TS chờ duyệt |
+| 1.4 | Audit và viết lại TS | ✅ 2026-12-15, TS đã duyệt |
 | 1.5 | Dọn bản cũ: `PUBLIC/MASTER-TEMP`, `MASTER-TEMP-DRAFTS`, `mini-app-builder`, `customers` trong `CNV-PROPOSAL` | ⬜ chờ cậu duyệt, làm sau 1.2 |
 | 1.6 | Cập nhật `CLAUDE.md` của `CNV-PROPOSAL`, trỏ sang repo này | ⬜ làm cùng 1.5 |
 | 1.7 | Chặn thư mục `_input/` trên web của `CNV-PROPOSAL` | ⬜ |
@@ -66,6 +67,7 @@ Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết đ�
 | 3.2 | Khách hàng, chọn section, chọn luồng, tải logo, lưu theo khách |
 | 3.3 | Tab Thư viện: thêm, cấp mã, duyệt module |
 | 3.4 | Section Báo giá: giá từ thư viện, ưu đãi theo tháng báo giá |
+| 3.4b | Module Tiến độ: người dùng tự cập nhật hạng mục và trạng thái theo khách |
 | 3.5 | PDF đúng lựa chọn |
 | 3.6 | Đọc file Kế hoạch để điền sẵn |
 | 3.7 | Bản tiếng Anh ở `/en/`, báo khi thiếu chữ |
@@ -133,5 +135,3 @@ Với mỗi dự án:
 | T3 | Sửa số tư vấn viên JIVI 093 → 094 | Cậu bảo thì sửa (bản cũ đang giao khách) |
 | T4 | Loại game cho module game | Cậu chọn |
 | T5 | Trang chủ Mini App: 4 nút một hàng, tối đa 8 rồi "Xem thêm" | Đề xuất, chưa chốt |
-| T6 | "Tiến độ dự án" trong proposal là lịch 21 ngày cố định, hay trạng thái cập nhật sau khi ký | Cậu chọn |
-| T7 | Repo GitHub `visual-master-temp` đang **công khai** | Cậu chọn chuyển riêng tư hay xóa |

@@ -1,6 +1,6 @@
 # TECHNICAL SPEC — TS-0.2
 
-**Ngày:** 2026-12-15 · **Trạng thái:** chờ duyệt · Thay TS-0.1 (`docs/archive/`). Tiến độ theo dõi ở `ROADMAP.md`.
+**Ngày:** 2026-12-15 · **Trạng thái:** đã duyệt 2026-12-15 · Thay TS-0.1 (`docs/archive/`). Tiến độ theo dõi ở `ROADMAP.md`.
 
 ## 1. Phạm vi
 
@@ -33,7 +33,7 @@ Theo `MASTER_TEMPLATE_DATA_STRUCTURE.md` mục 3A. Dạng `product:id` của TS-
 - Phân loại bằng trường `industry` và `useCases`, không nhét vào ID.
 - Trạng thái: `draft` → `review` → `approved` → `archived`. Bản gửi khách chỉ nhận `approved`.
 
-### Cấp mã cho các luồng đang có (đề xuất)
+### Mã cho các luồng đang có (đã duyệt)
 
 | Mã | Luồng | Nguồn |
 |---|---|---|
@@ -78,6 +78,13 @@ Chuyển đổi làm một lần bằng script, kèm kiểm tra: số module tr�
 - Giá lấy từ `library/pricing/`, không gõ tay.
 - **Ưu đãi tháng** là gói quà mặc định, có trong mọi báo giá. Tiêu đề ghi theo tháng của **ngày báo giá**, ví dụ báo giá 15/12/2026 ghi "Chương trình ưu đãi tháng 12/2026". Không dùng lại chữ "2025" trong file gốc.
 - Mở lại báo giá cũ thì giữ tháng cũ, chỉ đổi khi sửa ngày báo giá.
+
+## 6A. Tiến độ dự án
+
+- Khóa `section:progress`. Khung hiển thị dùng chung, **dữ liệu riêng từng khách** nằm ở `proposals/<mã>/content/progress.json`.
+- Mỗi hạng mục có: tên, trạng thái (Chưa làm / Đang làm / Chờ khách / Xong), ngày dự kiến, ngày xong, ghi chú. Trang ghi ngày cập nhật gần nhất.
+- Người dùng tự cập nhật trong Proposal Builder. Có mẫu 21 ngày từ bảng giá để điền sẵn, sửa được.
+- Trang giao khách là trang tĩnh: sau khi cập nhật phải Build và đưa lên lại thì khách mới thấy.
 
 ## 7. Nhập sản phẩm từ ảnh (Mini App Builder)
 

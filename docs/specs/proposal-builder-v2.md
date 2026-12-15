@@ -1,6 +1,6 @@
 # Proposal Builder v2 — đề bài cho thread riêng
 
-Trạng thái: chờ duyệt. Làm trong thread riêng, code ở `proposal-builder/`. Đọc trước: `CLAUDE.md`, `docs/06_TECHNICAL_SPEC.md`, `docs/AUDIT-2026-12-15.md` mục 3, `design/`.
+Trạng thái: TS đã duyệt 2026-12-15. Ảnh giao diện mẫu chờ duyệt. Làm trong thread riêng, code ở `proposal-builder/`. Đọc trước: `CLAUDE.md`, `docs/06_TECHNICAL_SPEC.md`, `docs/AUDIT-2026-12-15.md` mục 3, `design/`.
 
 ## Vấn đề của bản hiện tại
 
@@ -22,6 +22,8 @@ Trạng thái: chờ duyệt. Làm trong thread riêng, code ở `proposal-build
 | 5. Kiểm tra và xuất | Danh sách việc còn thiếu, bấm vào là tới đúng chỗ. Xuất web và PDF |
 
 Khung xem trước luôn ở bên phải, có nút chuyển máy tính / điện thoại. Tự lưu theo khách vào `proposals/<mã>/`.
+
+**Tiến độ**: với khách đã ký, mở lại proposal để cập nhật trạng thái từng hạng mục rồi xuất lại (TS mục 6A).
 
 **Tab Thư viện**: xem mọi module bằng ảnh, thêm module, cấp mã tự động, đổi trạng thái duyệt, xem module đang dùng ở proposal nào.
 
