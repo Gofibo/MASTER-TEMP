@@ -42,6 +42,8 @@ The metadata contract is:
 
 ## Integration rules
 
+For the CDP showcase based on `design/s05-cdp/`, follow [Hướng dẫn thiết kế CDP](../templates/modules/cdp/HUONG_DAN_THIET_KE_CDP.md). It covers visual tokens, the current Section import contract, iframe-safe image dialogs, and a static print entry. CDP currently uses the generic Section importer; it has no locked-frame validator like Overview or Loyalty flows.
+
 - A section owns its content, responsive layout, interactions, and print representation. The Master Layout owns proposal navigation and shared header/footer.
 - A Loyalty Flow owns one reusable customer journey. It does not include a proposal header/footer, create its own gallery viewer, or connect to production systems.
 - Scope CSS to a package root selector or unique class. Avoid global element rules and duplicate IDs.

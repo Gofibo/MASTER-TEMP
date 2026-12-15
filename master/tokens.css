@@ -56,6 +56,25 @@
   --cnv-gap: 24px;
   --cnv-tap: 44px; /* vùng bấm nhỏ nhất */
 
+  /* Chữ và nhịp thị giác theo design/tokens/Tokens.dc.html */
+  --cnv-font-family: 'Be Vietnam Pro', Arial, sans-serif;
+  --cnv-text-hero: 64px;
+  --cnv-text-section: 40px;
+  --cnv-text-component: 24px;
+  --cnv-text-body: 16px;
+  --cnv-text-caption: 13px;
+  --cnv-text-eyebrow: 12px;
+  --cnv-section-space: 96px;
+  --cnv-grid-size: 56px;
+  --cnv-grid-line: color-mix(in srgb, var(--cnv-heading) 4.5%, transparent);
+  --cnv-motion-rise-distance: 18px;
+  --cnv-motion-rise-duration: .7s;
+  --cnv-motion-rise-ease: cubic-bezier(.22,.61,.36,1);
+  --cnv-motion-stagger: .08s;
+  --cnv-motion-hover: 150ms;
+  --cnv-motion-flow: 1.6s;
+  --cnv-motion-float: 6s;
+
   /* Màu khách: chỉ nhóm này đổi theo từng proposal */
   --client-brand: #0F9F74;
   --client-brand-soft: #D5EFE5;
@@ -68,10 +87,10 @@
 
 /* Máy tính bảng */
 @media (max-width: 1199px) {
-  :root { --cnv-header-height: 64px; --cnv-page-padding: 24px; }
+  :root { --cnv-header-height: 64px; --cnv-page-padding: 24px; --cnv-section-space: 64px; }
 }
 
 /* Điện thoại */
 @media (max-width: 767px) {
-  :root { --cnv-page-padding: 16px; }
+  :root { --cnv-page-padding: 16px; --cnv-section-space: 48px; }
 }

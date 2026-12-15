@@ -1,0 +1,45 @@
+{
+  "sourcePage": "https://cnv.vn/",
+  "downloadedOn": "2026-12-15",
+  "images": [
+    {
+      "file": "cnv-marketing-automation.webp",
+      "url": "https://cnv.vn/wp-content/uploads/2023/10/Automation-2-768x674.png.webp",
+      "usage": "Marketing: trình dựng chiến dịch và hành động Automation"
+    },
+    {
+      "file": "cnv-sales-integrations.webp",
+      "url": "https://cnv.vn/wp-content/uploads/2023/10/Group-39596-1536x797.png.webp",
+      "usage": "Bán hàng: sơ đồ kết nối hệ thống và dữ liệu nghiệp vụ"
+    },
+    {
+      "file": "cnv-loyalty-care.png",
+      "url": "https://cnv.vn/wp-content/uploads/2023/11/Automation-3@3x-768x651.png",
+      "usage": "Chăm sóc khách hàng: kịch bản ưu đãi đổi quà và Follow OA; không phải ảnh giao diện Customer 360"
+    },
+    {
+      "file": "feature-customer-360.png",
+      "url": "https://docs.cnvcdp.com/img/ui/c360-02-customer-journey.png",
+      "sourcePage": "https://docs.cnvcdp.com/khach-hang/customer-360",
+      "usage": "Ảnh giao diện tính năng customer-360 từ hướng dẫn CNV CDP"
+    },
+    {
+      "file": "feature-automation.png",
+      "url": "https://docs.cnvcdp.com/img/ui/auto-07-chon-hanh-dong.png",
+      "sourcePage": "https://docs.cnvcdp.com/chien-dich/buoc-4-hanh-dong",
+      "usage": "Ảnh giao diện tính năng automation từ hướng dẫn CNV CDP"
+    },
+    {
+      "file": "feature-tracking.png",
+      "url": "https://docs.cnvcdp.com/img/ui/tracking-19-chi-tiet-website.png",
+      "sourcePage": "https://docs.cnvcdp.com/khach-hang/tracking",
+      "usage": "Ảnh giao diện tính năng tracking từ hướng dẫn CNV CDP"
+    },
+    {
+      "file": "feature-ads-audience.png",
+      "url": "https://docs.cnvcdp.com/img/segment/ads-04-danh-sach.png",
+      "sourcePage": "https://docs.cnvcdp.com/khach-hang/ads-audience",
+      "usage": "Ảnh giao diện tính năng ads-audience từ hướng dẫn CNV CDP"
+    }
+  ]
+}
