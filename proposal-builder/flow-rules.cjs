@@ -64,4 +64,4 @@ function checkFlow(files, names = [...files.keys()]) {
   return errors;
 }
 
-module.exports = { BASE, isKitFlow, checkFlow };
+module.exports = { BASE, isKitFlow, checkFlow, selectors };

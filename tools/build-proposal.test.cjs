@@ -125,10 +125,54 @@ test('The flow brief embeds the exact frame and sample', () => {
   assert.ok(brief.includes(read(...sample, 'flow.html').replace(/.*tokens\.css.*\n/, '')), 'flow.html mẫu trong file hướng dẫn đã cũ');
 });
 
-test('The Overview section matches its approved design', () => {
-  const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-  const design = read('design/s01-overview/S01Overview.dc.html')
-    .replace('../../master/', '../../../master/')
-    .replace('../../library/sections/mini-app/', '../mini-app/');
-  assert.equal(read('library/sections/overview/01-overview.html'), design, 'Trang Tổng quan và bản thiết kế đã lệch nhau');
+test('The Overview brief, frame, sample and design stay identical', () => {
+  const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8');
+  const sample = read('library', 'sections', 'overview', '01-overview.html');
+  const brief = read('templates', 'modules', 'overview', 'HUONG_DAN_THIET_KE_TONG_QUAN.md');
+  for (const base of ['overview-base.css', 'overview-base.js']) {
+    const text = read('templates', 'modules', 'overview', base);
+    assert.equal(read('library', 'sections', 'overview', base), text, `${base} trong thư viện khác bản chuẩn`);
+    assert.ok(brief.includes(text.trim()), `${base} trong file hướng dẫn đã cũ`);
+  }
+  assert.ok(brief.includes(sample.replace(/.*tokens\.css.*\n/, '').trim()), 'Trang mẫu trong file hướng dẫn đã cũ');
+  const design = read('design', 's01-overview', 'S01Overview.dc.html')
+    .replace('../../master/', '../../../master/').replaceAll('../../library/sections/overview/', '');
+  assert.equal(sample, design, 'Trang Tổng quan và bản thiết kế đã lệch nhau');
+});
+
+test('A customer Overview is checked, imported with the standard frame, and builds', () => {
+  const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-overview-')));
+  try {
+    for (const folder of ['index.html', 'master', 'library', 'proposals', 'proposal-builder', 'templates']) {
+      fs.cpSync(path.join(root, folder), path.join(temp, folder), {recursive: true});
+    }
+    const {importLibrary} = require(path.join(temp, 'proposal-builder', 'import-library.cjs'));
+    const sample = fs.readFileSync(path.join(temp, 'library', 'sections', 'overview', '01-overview.html'), 'utf8').replace(/.*tokens\.css.*\n/, '');
+    const slot = (html, name, content) => html.replace(new RegExp(`(<(\\w+)[^>]*data-slot="${name}"[^>]*>)[\\s\\S]*?(</\\2>${name.startsWith('hero') ? '' : '\\s*</div>\\s*</section>'})`), (_, open, tag, close) => open + content + close);
+    let good = slot(sample, 'hero-title', 'Giữ khách quay lại bằng <em>thẻ hội viên</em>');
+    good = slot(good, 'hero-description', 'Một thẻ dùng chung cho mọi cửa hàng.');
+    good = slot(good, 'hero-image', '<img src="assets/hero.svg" alt="Thẻ hội viên">');
+    for (const name of ['current-state', 'goals', 'proposed-solution']) good = slot(good, name, `<div><h3>Ý chính ${name}</h3><p>Nội dung của khách.</p></div>`);
+    const input = (html, css = '.overview__content .box { color: red }') => ({kind: 'overview', name: 'Tổng quan An Biên', version: '1.0.0', scope: 'customer-specific', customer: 'An Biên',
+      files: Object.entries({'01-overview.html': html, 'overview.css': css, 'overview-base.css': '/* bị sửa */', 'overview-base.js': '', 'assets/hero.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>'})
+        .map(([as, text]) => ({path: as, data: Buffer.from(text).toString('base64')}))});
+
+    assert.throws(() => importLibrary(temp, input(sample)), /Còn nội dung mẫu chưa thay/);
+    assert.throws(() => importLibrary(temp, input(good.replace('BỐI CẢNH', 'TÌNH HÌNH'), 'h3 { color: red }')),
+      error => /Phần khung ngoài các slot/.test(error.message) && /Đang sai: h3/.test(error.message));
+    assert.equal(importLibrary(temp, input(good)).id, 'tong-quan-an-bien');
+
+    const saved = path.join(temp, 'library', 'sections', 'tong-quan-an-bien');
+    assert.match(fs.readFileSync(path.join(saved, '01-overview.html'), 'utf8'), /master\/tokens\.css/);
+    assert.equal(fs.readFileSync(path.join(saved, 'overview-base.css'), 'utf8'), fs.readFileSync(path.join(root, 'templates', 'modules', 'overview', 'overview-base.css'), 'utf8'));
+    assert.equal(JSON.parse(fs.readFileSync(path.join(saved, 'metadata.json'), 'utf8')).module, 'overview');
+
+    const proposal = JSON.parse(JSON.stringify(demo));
+    proposal.id = 'an-bien';
+    Object.assign(proposal.sections.find(section => section.id === 'overview'), {id: 'tong-quan-an-bien'});
+    require(path.join(temp, 'proposal-builder', 'build-proposal.cjs')).buildProposal(proposal);
+    assert.ok(fs.existsSync(path.join(temp, 'output', 'an-bien', 'sections', 'tong-quan-an-bien', 'overview-base.js')));
+  } finally {
+    fs.rmSync(temp, {recursive: true, force: true});
+  }
 });

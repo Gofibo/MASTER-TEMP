@@ -6,6 +6,7 @@ const TYPES = ['Static Image', 'Motion', 'Code-based', 'Mobile Journey'];
 const EXT = new Set(['.html','.css','.js','.mjs','.json','.svg','.png','.jpg','.jpeg','.webp','.avif','.gif','.ico','.woff','.woff2','.ttf','.otf','.mp4','.webm','.ogg','.mp3','.wav','.vtt','.txt','.md']);
 class ImportError extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
 const { BASE, checkFlow } = require('./flow-rules.cjs');
+const { ENTRY, BASES, checkOverview } = require('./overview-rules.cjs');
 
 const fail = (message, status) => { throw new ImportError(message, status); };
 const text = (v, max = 200) => typeof v === 'string' ? v.trim().slice(0,max) : '';
@@ -21,8 +22,8 @@ function flowFolder(v) {
   return safePath(folder);
 }
 function importLibrary(root, input) {
-  if (!input || !['section','flow'].includes(input.kind)) fail('Chọn Section hoặc Loyalty Flow.');
-  const isFlow = input.kind === 'flow';
+  if (!input || !['section','flow','overview'].includes(input.kind)) fail('Chọn Loyalty Flow, Tổng quan hoặc Section.');
+  const isFlow = input.kind === 'flow', isOverview = input.kind === 'overview';
   const name = text(input.name), slug = slugify(name);
   if (!name || !slug) fail('Tên module không hợp lệ.');
   const version = text(input.version) || '1.0.0';
@@ -70,8 +71,18 @@ function importLibrary(root, input) {
     const html = source.get('flow.html');
     if (!html.includes('../../../master/tokens.css')) files.set('flow.html',Buffer.from(html.replace(/([ \t]*)<link\b[^>]*flow-base\.css/i,'$1<link rel="stylesheet" href="../../../master/tokens.css">\n$&')));
   }
-  const entry = isFlow ? 'flow.html' : safePath(input.html);
-  const print = isFlow ? entry : safePath(input.printSrc || entry);
+  // Tổng quan: so khung với trang mẫu, thay file khung bằng bản chuẩn, tự nối bảng màu.
+  if (isOverview) {
+    const source = new Map([...files].filter(([rel])=>/\.(html|css)$/i.test(rel)).map(([rel,data])=>[rel,data.toString('utf8')]));
+    const sample = fs.readFileSync(path.join(base,'overview',ENTRY),'utf8');
+    const errors = checkOverview(source,[...files.keys()],sample);
+    if (errors.length) fail('Trang Tổng quan chưa đạt điều kiện nhập. Chép phần dưới đây gửi lại cho AI để sửa:\n'+errors.map((e,i)=>`${i+1}. ${e}`).join('\n'));
+    for (const file of BASES) files.set(file,fs.readFileSync(path.join(root,'templates','modules','overview',file)));
+    const html = source.get(ENTRY);
+    if (!html.includes('../../../master/tokens.css')) files.set(ENTRY,Buffer.from(html.replace(/([ \t]*)<link\b[^>]*overview-base\.css/i,'$1<link rel="stylesheet" href="../../../master/tokens.css">\n$&')));
+  }
+  const entry = isFlow ? 'flow.html' : isOverview ? ENTRY : safePath(input.html);
+  const print = isFlow || isOverview ? entry : safePath(input.printSrc || entry);
   for (const f of [entry,print]) {
     if (!/\.html$/i.test(f) || !files.has(f)) fail('Không tìm thấy HTML: '+f);
     const html = files.get(f).toString('utf8');
@@ -101,9 +112,9 @@ function importLibrary(root, input) {
     }
     for (const m of source.matchAll(/url\(\s*(?:["']([^"']*)["']|([^)'"\s]+))\s*\)/gi)) reference(m[1] ?? m[2],rel);
   }
-  if ([...files.keys()].some(p=>/\.(js|mjs)$/i.test(p))) warnings.add('Kiểm tra thêm tài nguyên được JavaScript nạp động trong Preview và bản Build.');
+  if (!isOverview && [...files.keys()].some(p=>/\.(js|mjs)$/i.test(p))) warnings.add('Kiểm tra thêm tài nguyên được JavaScript nạp động trong Preview và bản Build.');
   const list = v=>text(v,2000).split(',').map(s=>s.trim()).filter(Boolean);
-  const meta = {...(isFlow?{}:{id}),name,version,status:'draft',simulation:true,language:'vi',scope,...(scope==='customer-specific'?{customer}:{}),description:text(input.description,2000),html:entry,assets:[...files.keys()].filter(p=>p!==entry&&p!==print),dependencies:[...deps]};
+  const meta = {...(isFlow?{}:{id}),...(isOverview?{module:'overview'}:{}),name,version,status:'draft',simulation:true,language:'vi',scope,...(scope==='customer-specific'?{customer}:{}),description:text(input.description,2000),html:entry,assets:[...files.keys()].filter(p=>p!==entry&&p!==print),dependencies:[...deps]};
   if (isFlow) Object.assign(meta,{automations:[],type:input.type,tags:list(input.tags)});
   else meta.printSrc = print;
   const staging = fs.mkdtempSync(path.join(base,'.import-'));

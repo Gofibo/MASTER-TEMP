@@ -5,115 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tổng quan đề xuất · CNV CDP</title>
   <link rel="stylesheet" href="../../../master/tokens.css">
-  <style>
-    body:has(> .overview) { margin: 0; }
-    .overview { color: var(--cnv-heading); line-height: 1.6; }
-    .overview *, .overview *::before { box-sizing: border-box; }
-    .overview :is(h1, h2, h3, p, figure) { margin: 0; }
-    .overview [hidden] { display: none !important; }
-    .overview__inner { max-width: var(--cnv-max-width); margin: auto; padding: 96px var(--cnv-page-padding); }
-    .overview__kicker { color: var(--cnv-primary-dark); font-size: 12px; font-weight: 600; letter-spacing: .12em; }
-
-    /* HERO: nền chuyển màu, quầng sáng hồng tím, lưới caro và hình trang trí */
-    .overview__hero, .overview__band { position: relative; isolation: isolate; overflow: hidden; }
-    .overview__hero, .overview__band--solution { background: var(--cnv-gradient-light); }
-    .overview__hero::before, .overview__band--solution::before { content: ""; position: absolute; inset: 0; z-index: -2; background: radial-gradient(42% 46% at 14% 20%, rgba(255, 143, 171, .34), transparent 70%), radial-gradient(38% 42% at 90% 8%, rgba(107, 92, 231, .16), transparent 72%), radial-gradient(40% 40% at 70% 80%, rgba(255, 179, 198, .24), transparent 70%); }
-    .overview__hero::after, .overview__band--solution::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(23, 25, 45, .06) 1px, transparent 1px) 0 0 / 56px 56px, linear-gradient(90deg, rgba(23, 25, 45, .06) 1px, transparent 1px) 0 0 / 56px 56px; -webkit-mask-image: radial-gradient(75% 70% at 50% 40%, #000 35%, transparent 85%); mask-image: radial-gradient(75% 70% at 50% 40%, #000 35%, transparent 85%); }
-    .overview__shape { position: absolute; z-index: -1; animation: overview-bob 6s ease-in-out infinite; }
-    .overview__shape--a { left: 44%; top: 72px; }
-    .overview__shape--b { left: 6%; bottom: 48px; animation-delay: -2s; }
-    .overview__shape--c { right: 7%; bottom: 48px; animation-delay: -4s; }
-    .overview__hero .overview__inner { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); align-items: center; gap: 48px; }
-    .overview__lead { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; overflow-wrap: anywhere; }
-    .overview__customer { min-height: 40px; padding: 4px 20px; border: 1px solid var(--cnv-border); border-radius: var(--cnv-radius-pill); background: var(--cnv-white); box-shadow: 0 1px 2px rgba(16, 19, 34, .06); font-size: 18px; font-weight: 700; }
-    .overview__title { font-size: 64px; font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
-    .overview__title em { color: transparent; background: linear-gradient(100deg, var(--cnv-primary) 0%, #FF6A88 45%, var(--cnv-secondary) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-style: normal; }
-    .overview__description { max-width: 640px; color: var(--cnv-body); font-size: 18px; line-height: 1.65; }
-    .overview__cta { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; margin-top: 12px; padding: 0 28px; border-radius: var(--cnv-radius-pill); background: var(--cnv-primary-dark); box-shadow: 0 10px 24px -10px rgba(201, 30, 80, .6); color: var(--cnv-white); font-weight: 600; text-decoration: none; }
-    .overview__cta svg { transition: transform .2s; }
-    .overview__cta:hover svg { transform: translateX(4px); }
-    .overview__cta:focus-visible { outline: 3px solid var(--cnv-secondary); outline-offset: 4px; }
-    .overview__illustration { position: relative; display: flex; justify-content: center; }
-    .overview__illustration::before { content: ""; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 50% 50%, rgba(232, 54, 93, .16) 0 1.5px, transparent 1.5px 56px); -webkit-mask-image: radial-gradient(closest-side, #000 40%, transparent 100%); mask-image: radial-gradient(closest-side, #000 40%, transparent 100%); }
-    .overview__illustration > img { position: relative; width: auto; height: auto; max-width: 100%; max-height: 520px; object-fit: contain; filter: drop-shadow(0 28px 28px rgba(16, 19, 34, .28)); }
-    .overview__image-placeholder { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 520px; min-height: 400px; padding: 32px; border: 1.5px dashed var(--cnv-primary); border-radius: var(--cnv-radius-banner); background: rgba(255, 255, 255, .72); color: var(--cnv-body); font-size: 14px; text-align: center; }
-    .overview__image-placeholder strong { color: var(--cnv-heading); font-size: 16px; }
-
-    /* BA PHẦN DƯỚI HERO: đường nối chạy xuống nút số, tiêu đề, rồi nội dung */
-    .overview__band { background: var(--cnv-white); }
-    .overview__band--goals { background: var(--cnv-soft-grey); }
-    .overview__path { position: absolute; top: 0; left: 50%; height: 72px; margin-left: -6px; }
-    .overview :is(.overview__path, .overview__link) path { fill: none; stroke: var(--cnv-primary); stroke-width: 2; stroke-dasharray: 5 6; animation: overview-flow 1.6s linear infinite; }
-    .overview__heading { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 48px; text-align: center; }
-    .overview__number { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--cnv-gradient-brand); box-shadow: 0 10px 24px -10px rgba(201, 30, 80, .6); color: var(--cnv-white); font-size: 18px; font-weight: 700; }
-    .overview__heading h2 { font-size: 40px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
-    .overview__content :is(img, svg, video, canvas, iframe) { max-width: 100%; }
-    .overview__cards { display: flex; align-items: stretch; gap: 24px; }
-    .overview__card { flex: 1 1 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 32px; border: 1px solid var(--cnv-border); border-radius: var(--cnv-radius-card); background: var(--cnv-white); box-shadow: 0 0 20px rgba(76, 87, 125, .05); transition: border-color .2s, box-shadow .2s; }
-    .overview__card:hover { border-color: var(--cnv-accent-pink); box-shadow: 0 16px 32px -16px rgba(201, 30, 80, .3); }
-    .overview__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--cnv-soft-pink); }
-    .overview__icon svg { fill: none; stroke: var(--cnv-primary-dark); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-    .overview__card h3 { font-size: 24px; font-weight: 700; line-height: 1.3; }
-    .overview__card p { color: var(--cnv-body); }
-    .overview__link { flex: none; align-self: center; }
-
-    /* CHUYỂN ĐỘNG: nội dung hiện dần khi cuộn tới */
-    .overview__rise { animation: overview-rise .7s cubic-bezier(.22, .61, .36, 1) both; animation-delay: var(--wait, 0s); }
-    .overview__rise.is-waiting { animation: none; opacity: 0; }
-    @keyframes overview-rise { from { opacity: 0; transform: translateY(18px); } }
-    @keyframes overview-bob { 50% { transform: translateY(-10px) rotate(8deg); } }
-    @keyframes overview-flow { to { stroke-dashoffset: -22; } }
-
-    @media (max-width: 1199px) {
-      .overview__inner { padding-block: 64px; }
-      .overview__path { height: 48px; }
-      .overview__title { font-size: 48px; }
-      .overview__heading { margin-bottom: 32px; }
-      .overview__heading h2 { font-size: 32px; }
-      .overview__cards { gap: 16px; }
-      .overview__card { padding: 24px; }
-      .overview__card h3 { font-size: 22px; }
-      .overview__link { display: none; }
-    }
-    @media (max-width: 767px) {
-      .overview__inner { padding-block: 48px; }
-      .overview__path { height: 36px; }
-      .overview__hero .overview__inner { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-      .overview__lead { gap: 16px; }
-      .overview__title { font-size: 36px; }
-      .overview__description { font-size: 16px; }
-      .overview__cta { margin-top: 8px; }
-      .overview__image-placeholder { min-height: 280px; }
-      .overview__illustration > img { max-height: 440px; }
-      .overview__shape--a { left: auto; right: 8%; top: 40px; }
-      .overview__shape--b, .overview__shape--c { bottom: 12px; }
-      .overview__heading { margin-bottom: 24px; }
-      .overview__heading h2 { font-size: 28px; }
-      .overview__cards { flex-direction: column; }
-      .overview__card h3 { font-size: 20px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .overview :is(.overview__rise, .overview__shape, .overview__path path, .overview__link path) { animation: none; }
-    }
-    @media print {
-      .overview :is(.overview__rise, .overview__rise.is-waiting) { animation: none; opacity: 1; }
-      .overview :is(.overview__hero, .overview__band) { overflow: visible; background: white; }
-      .overview :is(.overview__hero, .overview__band, .overview__illustration)::before, .overview :is(.overview__hero, .overview__band)::after,
-      .overview :is(.overview__cta, .overview__shape, .overview__path, .overview__link, .overview__icon, .overview__number, .overview__image-placeholder) { display: none; }
-      .overview__inner { padding: 4mm 0; }
-      .overview__hero .overview__inner { grid-template-columns: 2fr 1fr; gap: 8mm; }
-      .overview__lead { gap: 3mm; }
-      .overview__title { font-size: 25pt; }
-      .overview__title em { color: var(--cnv-primary-dark); background: none; -webkit-text-fill-color: currentColor; }
-      .overview__description { font-size: 11pt; }
-      .overview__illustration > img { width: 30mm; filter: none; }
-      .overview__heading { align-items: flex-start; gap: 2mm; margin-bottom: 4mm; text-align: left; break-after: avoid; }
-      .overview__heading h2 { font-size: 18pt; }
-      .overview__cards { display: block; }
-      .overview__card { display: block; margin-bottom: 3mm; padding: 4mm; box-shadow: none; break-inside: avoid; }
-      .overview__card h3 { font-size: 13pt; }
-    }
-  </style>
+  <link rel="stylesheet" href="overview-base.css">
+  <link rel="stylesheet" href="overview.css">
 </head>
 <body>
   <main class="overview" id="mod-section-overview" data-module="section:overview" data-module-version="1.0.0" aria-label="Tổng quan đề xuất">
@@ -127,7 +20,7 @@
           <p class="overview__customer overview__rise" style="--wait:.08s" data-slot="customer-name">[TÊN KHÁCH HÀNG]</p>
           <h1 class="overview__title overview__rise" style="--wait:.16s" id="overview-title" data-slot="hero-title">Biến mỗi giao dịch thành một <em>khách hàng thân thiết</em></h1>
           <p class="overview__description overview__rise" style="--wait:.24s" data-slot="hero-description">Một hệ sinh thái gồm Zalo Mini App, chương trình tích điểm và nền tảng dữ liệu khách hàng, kết nối với hệ thống bán hàng bạn đang dùng.</p>
-          <a class="overview__cta overview__rise" style="--wait:.32s" data-unit="hero-cta" href="../mini-app/index.html" data-print-hide>Trải Nghiệm Giải Pháp <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="overview__cta overview__rise" style="--wait:.32s" data-unit="hero-cta" href="#mini-app" data-print-hide>Trải Nghiệm Giải Pháp <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
         <figure class="overview__illustration overview__rise" style="--wait:.2s" data-slot="hero-image">
           <div class="overview__image-placeholder">
@@ -139,134 +32,102 @@
       </div>
     </section>
 
-    <div data-slot="blocks">
-      <section class="overview__band" aria-labelledby="current-state-heading" data-unit="block:current-state">
-        <svg class="overview__path" aria-hidden="true" width="12" height="72" viewBox="0 0 12 72"><path d="M6 0v72"/></svg>
-        <div class="overview__inner">
-          <header class="overview__heading overview__rise">
-            <span class="overview__number" aria-hidden="true">1</span>
-            <p class="overview__kicker">BỐI CẢNH</p>
-            <h2 id="current-state-heading">Hiện trạng</h2>
-          </header>
-          <div class="overview__content" data-slot="current-state">
-            <!-- Nội dung mẫu: thay toàn bộ phần trong slot này bằng nội dung của dự án. -->
-            <div class="overview__cards">
-              <article class="overview__card overview__rise" style="--wait:0.00s">
-                <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M9 20v-6h6v6"/></svg></span>
-                <h3>Kênh bán hàng</h3>
-                <p>Khách đang mua ở đâu, cửa hàng vận hành bằng công cụ nào.</p>
-              </article>
-              <svg class="overview__link" aria-hidden="true" width="40" height="12" viewBox="0 0 40 12"><path d="M0 6h40"/></svg>
-              <article class="overview__card overview__rise" style="--wait:0.12s">
-                <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.5.6 4 2.5 4 5.5"/></svg></span>
-                <h3>Dữ liệu khách hàng</h3>
-                <p>Thông tin khách đang lưu ở đâu, đã dùng được vào việc gì.</p>
-              </article>
-              <svg class="overview__link" aria-hidden="true" width="40" height="12" viewBox="0 0 40 12"><path d="M0 6h40"/></svg>
-              <article class="overview__card overview__rise" style="--wait:0.24s">
-                <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19zM12 10v4M12 17v.1"/></svg></span>
-                <h3>Điểm nghẽn</h3>
-                <p>Vấn đề đã ghi nhận cùng khách và ảnh hưởng đến kinh doanh.</p>
-              </article>
-            </div>
+    <section class="overview__band" aria-labelledby="current-state-heading" data-unit="block:current-state">
+      <svg class="overview__path" aria-hidden="true" width="12" height="72" viewBox="0 0 12 72"><path d="M6 0v72"/></svg>
+      <div class="overview__inner">
+        <header class="overview__heading overview__rise">
+          <span class="overview__number" aria-hidden="true">1</span>
+          <p class="overview__kicker">BỐI CẢNH</p>
+          <h2 id="current-state-heading">Hiện trạng</h2>
+        </header>
+        <div class="overview__content" data-slot="current-state">
+          <div class="overview__cards">
+            <article class="overview__card overview__rise" style="--wait:0.00s">
+              <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M9 20v-6h6v6"/></svg></span>
+              <h3>Kênh bán hàng</h3>
+              <p>Khách đang mua ở đâu, cửa hàng vận hành bằng công cụ nào.</p>
+            </article>
+            <svg class="overview__link" aria-hidden="true" width="40" height="12" viewBox="0 0 40 12"><path d="M0 6h40"/></svg>
+            <article class="overview__card overview__rise" style="--wait:0.12s">
+              <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.5.6 4 2.5 4 5.5"/></svg></span>
+              <h3>Dữ liệu khách hàng</h3>
+              <p>Thông tin khách đang lưu ở đâu, đã dùng được vào việc gì.</p>
+            </article>
+            <svg class="overview__link" aria-hidden="true" width="40" height="12" viewBox="0 0 40 12"><path d="M0 6h40"/></svg>
+            <article class="overview__card overview__rise" style="--wait:0.24s">
+              <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19zM12 10v4M12 17v.1"/></svg></span>
+              <h3>Điểm nghẽn</h3>
+              <p>Vấn đề đã ghi nhận cùng khách và ảnh hưởng đến kinh doanh.</p>
+            </article>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="overview__band overview__band--goals" aria-labelledby="goals-heading" data-unit="block:goals">
-        <svg class="overview__path" aria-hidden="true" width="12" height="72" viewBox="0 0 12 72"><path d="M6 0v72"/></svg>
-        <div class="overview__inner">
-          <header class="overview__heading overview__rise">
-            <span class="overview__number" aria-hidden="true">2</span>
-            <p class="overview__kicker">ĐÍCH ĐẾN</p>
-            <h2 id="goals-heading">Mục tiêu</h2>
-          </header>
-          <div class="overview__content" data-slot="goals">
-            <!-- Nội dung mẫu: thay toàn bộ phần trong slot này bằng nội dung của dự án. -->
-            <div class="overview__cards">
-              <article class="overview__card overview__rise" style="--wait:0.00s">
-                <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
-                <h3>Kết quả mong muốn</h3>
-                <p>Điều khách muốn thay đổi sau khi triển khai.</p>
-              </article>
-              <svg class="overview__link" aria-hidden="true" width="40" height="12" viewBox="0 0 40 12"><path d="M0 6h40"/></svg>
-              <article class="overview__card overview__rise" style="--wait:0.12s">
-                <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-4M13 16V8M18 16v-6"/></svg></span>
-                <h3>Chỉ số theo dõi</h3>
-                <p>Cách đo kết quả, chỉ ghi con số đã thống nhất.</p>
-              </article>
-              <svg class="overview__link" aria-hidden="true" width="40" height="12" viewBox="0 0 40 12"><path d="M0 6h40"/></svg>
-              <article class="overview__card overview__rise" style="--wait:0.24s">
-                <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-                <h3>Thời điểm cần đạt</h3>
-                <p>Các mốc quan trọng khách đã đặt ra.</p>
-              </article>
-            </div>
+    <section class="overview__band overview__band--goals" aria-labelledby="goals-heading" data-unit="block:goals">
+      <svg class="overview__path" aria-hidden="true" width="12" height="72" viewBox="0 0 12 72"><path d="M6 0v72"/></svg>
+      <div class="overview__inner">
+        <header class="overview__heading overview__rise">
+          <span class="overview__number" aria-hidden="true">2</span>
+          <p class="overview__kicker">ĐÍCH ĐẾN</p>
+          <h2 id="goals-heading">Mục tiêu</h2>
+        </header>
+        <div class="overview__content" data-slot="goals">
+          <div class="overview__cards">
+            <article class="overview__card overview__rise" style="--wait:0.00s">
+              <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
+              <h3>Kết quả mong muốn</h3>
+              <p>Điều khách muốn thay đổi sau khi triển khai.</p>
+            </article>
+            <svg class="overview__link" aria-hidden="true" width="40" height="12" viewBox="0 0 40 12"><path d="M0 6h40"/></svg>
+            <article class="overview__card overview__rise" style="--wait:0.12s">
+              <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-4M13 16V8M18 16v-6"/></svg></span>
+              <h3>Chỉ số theo dõi</h3>
+              <p>Cách đo kết quả, chỉ ghi con số đã thống nhất.</p>
+            </article>
+            <svg class="overview__link" aria-hidden="true" width="40" height="12" viewBox="0 0 40 12"><path d="M0 6h40"/></svg>
+            <article class="overview__card overview__rise" style="--wait:0.24s">
+              <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+              <h3>Thời điểm cần đạt</h3>
+              <p>Các mốc quan trọng khách đã đặt ra.</p>
+            </article>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="overview__band overview__band--solution" aria-labelledby="proposed-solution-heading" data-unit="block:proposed-solution">
-        <svg class="overview__path" aria-hidden="true" width="12" height="72" viewBox="0 0 12 72"><path d="M6 0v72"/></svg>
-        <div class="overview__inner">
-          <header class="overview__heading overview__rise">
-            <span class="overview__number" aria-hidden="true">3</span>
-            <p class="overview__kicker">HƯỚNG ĐI</p>
-            <h2 id="proposed-solution-heading">Giải pháp đề xuất</h2>
-          </header>
-          <div class="overview__content" data-slot="proposed-solution">
-            <!-- Nội dung mẫu: thay toàn bộ phần trong slot này bằng nội dung của dự án. -->
-            <div class="overview__cards">
-              <article class="overview__card overview__rise" style="--wait:0.00s">
-                <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
-                <h3>Cấu phần thứ nhất</h3>
-                <p>Tên cấu phần được chọn và vấn đề mà nó giải quyết.</p>
-              </article>
-              <svg class="overview__link" aria-hidden="true" width="40" height="12" viewBox="0 0 40 12"><path d="M0 6h40"/></svg>
-              <article class="overview__card overview__rise" style="--wait:0.12s">
-                <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8C7 8 5 6 6 4s5-2 6 4c1-6 5-6 6-4s-1 4-6 4z"/></svg></span>
-                <h3>Cấu phần thứ hai</h3>
-                <p>Cách cấu phần này phối hợp với phần trước.</p>
-              </article>
-              <svg class="overview__link" aria-hidden="true" width="40" height="12" viewBox="0 0 40 12"><path d="M0 6h40"/></svg>
-              <article class="overview__card overview__rise" style="--wait:0.24s">
-                <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H6a5 5 0 0 0 0 10h3M15 7h3a5 5 0 0 1 0 10h-3M8 12h8"/></svg></span>
-                <h3>Cấu phần thứ ba</h3>
-                <p>Mối liên hệ với mục tiêu đã nêu ở trên.</p>
-              </article>
-            </div>
+    <section class="overview__band overview__band--solution" aria-labelledby="proposed-solution-heading" data-unit="block:proposed-solution">
+      <svg class="overview__path" aria-hidden="true" width="12" height="72" viewBox="0 0 12 72"><path d="M6 0v72"/></svg>
+      <div class="overview__inner">
+        <header class="overview__heading overview__rise">
+          <span class="overview__number" aria-hidden="true">3</span>
+          <p class="overview__kicker">HƯỚNG ĐI</p>
+          <h2 id="proposed-solution-heading">Giải pháp đề xuất</h2>
+        </header>
+        <div class="overview__content" data-slot="proposed-solution">
+          <div class="overview__cards">
+            <article class="overview__card overview__rise" style="--wait:0.00s">
+              <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+              <h3>Cấu phần thứ nhất</h3>
+              <p>Tên cấu phần được chọn và vấn đề mà nó giải quyết.</p>
+            </article>
+            <svg class="overview__link" aria-hidden="true" width="40" height="12" viewBox="0 0 40 12"><path d="M0 6h40"/></svg>
+            <article class="overview__card overview__rise" style="--wait:0.12s">
+              <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8C7 8 5 6 6 4s5-2 6 4c1-6 5-6 6-4s-1 4-6 4z"/></svg></span>
+              <h3>Cấu phần thứ hai</h3>
+              <p>Cách cấu phần này phối hợp với phần trước.</p>
+            </article>
+            <svg class="overview__link" aria-hidden="true" width="40" height="12" viewBox="0 0 40 12"><path d="M0 6h40"/></svg>
+            <article class="overview__card overview__rise" style="--wait:0.24s">
+              <span class="overview__icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H6a5 5 0 0 0 0 10h3M15 7h3a5 5 0 0 1 0 10h-3M8 12h8"/></svg></span>
+              <h3>Cấu phần thứ ba</h3>
+              <p>Mối liên hệ với mục tiêu đã nêu ở trên.</p>
+            </article>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
-  <script>
-    const proposal = window.frameElement && window.parent.CNV_PROPOSAL;
-    if (proposal) {
-      const cta = document.querySelector('[data-unit="hero-cta"]');
-      cta.hidden = !proposal.sections.some(section => section.enabled && section.id === 'mini-app');
-      if (!cta.hidden) {
-        const target = new URL(window.parent.location.href);
-        target.hash = 'mini-app';
-        cta.href = target.href;
-        cta.target = '_parent';
-      }
-    }
-
-    // Ba phần dưới Hero: chờ người xem cuộn tới mới hiện dần.
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const observer = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.remove('is-waiting');
-          observer.unobserve(entry.target);
-        }
-      }, {threshold: .15});
-      for (const item of document.querySelectorAll('.overview__band .overview__rise')) {
-        item.classList.add('is-waiting');
-        observer.observe(item);
-      }
-    }
-  </script>
+  <script src="overview-base.js"></script>
 </body>
 </html>

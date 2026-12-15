@@ -13,6 +13,8 @@ node scripts/new-module.mjs flow birthday-reward --name "Birthday Reward" --type
 
 New Loyalty flows follow `templates/modules/flow/HUONG_DAN_THIET_KE_LUONG.md`, the single self-contained brief. Its 15 import rules are enforced by `proposal-builder/flow-rules.cjs`.
 
+A customer's Overview page follows `templates/modules/overview/HUONG_DAN_THIET_KE_TONG_QUAN.md` in the same way: the frame is locked, the author fills the slots, and `proposal-builder/overview-rules.cjs` enforces the rules on import. Such packages carry `"module": "overview"`; a proposal uses exactly one of them.
+
 Section IDs are lowercase slugs and cannot be reused. A Loyalty flow has no ID: its folder name identifies it and can be any name you choose, accents and spaces included (no `/ # %`). Attach automation tags in the Proposal Builder; the allowed tags are listed in `library/use-cases/automation-tags.md`. The command creates a draft package and never overwrites an existing folder.
 
 Supported flow types are `Static Image`, `Motion`, `Code-based`, and `Mobile Journey`.

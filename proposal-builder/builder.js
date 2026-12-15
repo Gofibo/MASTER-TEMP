@@ -139,7 +139,7 @@
 
       sections: sections.map(({meta, url}) => ({
         id: meta.id,
-        label: meta.name,
+        label: meta.module === 'overview' ? 'Tổng quan' : meta.name,
         enabled: false,
         version: meta.version,
         src: local(meta.html || meta.src, url).href.replace(root.href, ''),
@@ -360,6 +360,17 @@
       check.addEventListener('change', () => {
         section.enabled = check.checked;
 
+        // Mỗi proposal dùng một trang Tổng quan: chọn bản mới thì thay bản cũ, giữ nguyên vị trí tab.
+        const old = check.checked && isOverview(section) &&
+          draft.sections.find((s) => s !== section && s.enabled && isOverview(s));
+
+        if (old) {
+          old.enabled = false;
+          const order = draft.sections.filter((s) => s !== section);
+          order.splice(order.indexOf(old), 0, section);
+          draft.sections = order;
+        }
+
         if (
           !check.checked &&
           section.id === 'loyalty' &&
@@ -377,7 +388,7 @@
       });
 
       const name = button(
-        section.label || record?.meta.name || section.id,
+        (isOverview(section) ? record?.meta.name : section.label) || section.id,
         () => record && previewPackage(record, 'section'),
         'section-name'
       );
@@ -407,6 +418,10 @@
       row.append(check, name, actions);
       host.append(row);
     }
+  }
+
+  function isOverview(section) {
+    return sections.find(({meta}) => meta.id === section.id)?.meta.module === 'overview';
   }
 
   function ensureLoyalty() {
@@ -604,6 +619,10 @@
     }
 
     seen(enabled.map((item) => item.id), 'Section');
+
+    if (enabled.filter(isOverview).length > 1) {
+      error('Chỉ chọn một trang Tổng quan.');
+    }
 
     const checkPath = async (path, base, label) => {
       try {
@@ -990,8 +1009,11 @@
   function syncImportFields() {
     const flow = importField('kind').value === 'flow';
 
+    const section = importField('kind').value === 'section';
+
     $('#import-flow-fields').hidden = !flow;
-    $('#import-print').hidden = flow;
+    $('#import-html').hidden = !section;
+    $('#import-print').hidden = !section;
 
     const customer =
       importField('scope').value === 'customer-specific';
@@ -1035,10 +1057,17 @@
     if (importing) event.preventDefault();
   });
 
-  importField('kind').addEventListener(
-    'change',
-    syncImportFields
-  );
+  // Trang Tổng quan luôn soạn riêng cho một khách.
+  function chooseKind() {
+    if (importField('kind').value === 'overview') {
+      importField('scope').value = 'customer-specific';
+      importField('customer').value ||= draft?.customer.name || '';
+    }
+
+    syncImportFields();
+  }
+
+  importField('kind').addEventListener('change', chooseKind);
 
   importField('scope').addEventListener(
     'change',
@@ -1087,6 +1116,16 @@
         htmls.find(p => p === 'flow.html') ||
         htmls[0] ||
         '';
+    }
+
+    // Nhận ra loại tài nguyên theo file chính trong thư mục.
+    const kind = {'flow.html': 'flow', '01-overview.html': 'overview'}[
+      htmls.find(p => p === 'flow.html' || p === '01-overview.html')
+    ];
+
+    if (kind) {
+      importField('kind').value = kind;
+      chooseKind();
     }
 
     if (!importField('name').value && all.length) {

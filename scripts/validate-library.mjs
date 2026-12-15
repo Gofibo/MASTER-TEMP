@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import automation from '../proposal-builder/automation-tags.cjs';
 import flowRules from '../proposal-builder/flow-rules.cjs';
+import overviewRules from '../proposal-builder/overview-rules.cjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const flowTypes = new Set(['Static Image', 'Motion', 'Code-based', 'Mobile Journey']);
@@ -69,6 +70,18 @@ function checkFlowRules(directory, entryHtml, metadataFile) {
   if (files.get(flowRules.BASE) !== flowBase) error(metadataFile, 'flow-base.css khác bản chuẩn trong templates/modules/flow.');
 }
 
+// Trang Tổng quan: file khung phải đúng bản chuẩn; bản của từng khách phải đạt đủ điều kiện nhập.
+function checkOverviewRules(directory, meta, metadataFile) {
+  const names = fs.readdirSync(directory, { recursive: true }).map((name) => name.split(path.sep).join('/'));
+  const files = new Map(names.filter((name) => /\.(html|css|js)$/i.test(name)).map((name) => [name, fs.readFileSync(path.join(directory, name), 'utf8')]));
+  for (const base of overviewRules.BASES) {
+    if (files.get(base) !== fs.readFileSync(path.join(root, 'templates', 'modules', 'overview', base), 'utf8')) error(metadataFile, `${base} khác bản chuẩn trong templates/modules/overview.`);
+  }
+  if (meta.id === 'overview') return; // Trang mẫu còn nguyên nội dung mẫu.
+  const sample = fs.readFileSync(path.join(root, 'library', 'sections', 'overview', overviewRules.ENTRY), 'utf8');
+  for (const message of overviewRules.checkOverview(files, names, sample)) error(metadataFile, message);
+}
+
 function checkPackage(kind, directory, metadataFile) {
   packageCount += 1;
   const meta = parseMetadata(metadataFile);
@@ -85,6 +98,7 @@ function checkPackage(kind, directory, metadataFile) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(meta.id || '')) error(metadataFile, 'Section ID chỉ dùng chữ thường, số và dấu gạch ngang.');
     checkDocument(directory, entryHtml, metadataFile, 'html/src');
     checkDocument(directory, meta.printSrc, metadataFile, 'printSrc');
+    if (meta.module === 'overview') checkOverviewRules(directory, meta, metadataFile);
   } else {
     if (/[#%?]/.test(path.basename(directory))) error(metadataFile, 'Tên thư mục luồng không dùng được các ký tự # % ?.');
     if (!Array.isArray(meta.automations) || !meta.automations.length) warning(metadataFile, 'Luồng chưa gắn thẻ automation.');

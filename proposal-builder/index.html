@@ -79,7 +79,7 @@
   <dialog id="library-dialog" class="library-dialog" aria-labelledby="library-title">
     <form id="library-form">
       <div class="import-heading"><div><h2 id="library-title">Thêm tài nguyên vào thư viện</h2><p>Import cả thư mục HTML, CSS, JS và assets.</p></div><button id="close-library-import" type="button" aria-label="Đóng">×</button></div>
-      <label>Loại tài nguyên<select name="kind"><option value="flow">Loyalty Flow</option><option value="section">Section</option></select></label>
+      <label>Loại tài nguyên<select name="kind"><option value="flow">Loyalty Flow</option><option value="overview">Tổng quan</option><option value="section">Section khác</option></select></label>
       <label>Thư mục module<input id="library-folder" type="file" webkitdirectory multiple required></label>
       <p id="library-file-summary" class="import-help"></p>
       <label>Tên (luồng Loyalty dùng tên này làm tên thư mục)<input name="name" required maxlength="200"></label>
@@ -87,7 +87,7 @@
       <div class="import-grid"><label>Version<input name="version" value="1.0.0" required pattern="[0-9]+\.[0-9]+\.[0-9]+"></label><label>Phạm vi<select name="scope"><option value="shared">Dùng chung</option><option value="customer-specific">Riêng khách hàng</option></select></label></div>
       <label id="import-customer" hidden>Tên khách hàng<input name="customer"></label>
       <div id="import-flow-fields"><label>Loại Flow<select name="type"><option>Mobile Journey</option><option>Code-based</option><option>Static Image</option><option>Motion</option></select></label><label>Từ khóa tìm kiếm<input name="tags" placeholder="voucher, membership"></label></div>
-      <label>HTML hiển thị<select name="html" required></select></label>
+      <label id="import-html">HTML hiển thị<select name="html" required></select></label>
       <label id="import-print" hidden>HTML bản in<select name="printSrc"></select></label>
       <p class="import-help">Tờ khai được tạo tự động, trạng thái bản nháp. Với luồng Loyalty, cửa sổ gắn thẻ sẽ mở ngay sau khi nhập xong. Chỉ nhập module từ nguồn tin cậy. Không ghi đè module cũ.</p>
       <p id="library-import-status" role="status" aria-live="polite"></p>

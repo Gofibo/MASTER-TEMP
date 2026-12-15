@@ -164,11 +164,6 @@ function buildProposal(draft) {
     if (fs.existsSync(shared)) copyTree(shared, path.join(staging, 'sections', '_shared'), staging);
     const outSections = sectionPlan.map(({item, record}) => {
       copyTree(record.directory, path.join(staging, 'sections', ...record.name.split('/')), staging);
-      if (item.id === 'overview' && !sectionIds.has('mini-app')) {
-        const overview = path.join(staging, 'sections', ...record.name.split('/'), record.meta.html || record.meta.src);
-        const html = fs.readFileSync(overview, 'utf8').replace('href="../mini-app/index.html" data-print-hide', 'href="#" hidden data-print-hide');
-        fs.writeFileSync(overview, html);
-      }
       return {id: item.id, label: item.label, enabled: true, version: item.version,
         src: `sections/${record.name}/${record.meta.html || record.meta.src}`,
         printSrc: `sections/${record.name}/${record.meta.printSrc || record.meta.html || record.meta.src}`};

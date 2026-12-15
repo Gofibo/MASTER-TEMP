@@ -28,6 +28,7 @@ Trạng thái: ⬜ chưa làm · 🟨 đang làm · ✅ xong
 | 17 | Trong khung xem luồng, màn hình điện thoại dùng **ảnh thật** bấm vào thì phóng to. Màn hình vẽ bằng code không cần |
 | 18 | Nút phân loại trong mục Loyalty **tự có theo thẻ của luồng**, gom về 8 nhóm dễ hiểu; khai báo ở `library/use-cases/automation-tags.md`. Bỏ ô "+ Chương trình" trong Builder. Tiêu đề cố định **HÀNH TRÌNH KHÁCH HÀNG**, mô tả cố định "Tham khảo hành trình khách hàng qua các luồng minh họa bên dưới"; bỏ box dẫn có ngôi sao. Trên điện thoại, nút phân loại gọn thành một hàng vuốt ngang |
 | 19 | Trang **Tổng quan** có layout chung gồm 4 phần dàn dọc: **Hero, Hiện trạng, Mục tiêu, Giải pháp đề xuất**. AI soạn nội dung từng phần rồi ghép vào, theo `docs/SECTION_01_OVERVIEW.md`. Giữ nguyên phần hình thức đã duyệt: nền caro, chữ chuyển màu, nút số, đường nét đứt, chuyển động |
+| 20 | **Tổng quan là module riêng `overview`, làm như luồng Loyalty.** AI chỉ cần một file: `templates/modules/overview/HUONG_DAN_THIET_KE_TONG_QUAN.md`. Khung khóa cứng, AI điền nội dung, Builder kiểm tra khi nhập. Mỗi proposal dùng một trang Tổng quan |
 
 ---
 

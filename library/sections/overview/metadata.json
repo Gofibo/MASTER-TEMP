@@ -1,5 +1,6 @@
 {
   "id": "overview",
+  "module": "overview",
   "name": "Tổng quan",
   "version": "1.0.0",
   "status": "draft",
@@ -8,7 +9,11 @@
   "printSrc": "01-overview.html",
   "guideline": "../../../docs/SECTION_01_OVERVIEW.md",
   "dependencies": [
-    "../../../master/tokens.css",
-    "01-overview.html"
+    "../../../master/tokens.css"
+  ],
+  "assets": [
+    "overview-base.css",
+    "overview.css",
+    "overview-base.js"
   ]
 }
