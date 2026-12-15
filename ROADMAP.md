@@ -43,11 +43,11 @@ Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết đ�
 
 ---
 
-## P2 — Đúng thiết kế, một chuẩn ⬜
+## P2 — Đúng thiết kế, một chuẩn 🟨
 
 | # | Việc | Cậu nhận được |
 |---|---|---|
-| 2.1 | Nạp đủ phông, gộp về một bộ token theo `design/` | Cả proposal đúng phông và màu |
+| 2.1 ✅ | Nạp đủ phông, bổ sung bộ token theo `design/` — xong 2026-12-15 | Proposal và Builder đúng phông |
 | 2.2 | Làm lại khung và Section 01–06 theo `design/` | Ảnh so sánh từng section để duyệt |
 | 2.3 | Chuyển thư viện sang `module.json`, cấp ID | 3 luồng PENDING dùng được |
 | 2.4 | Gộp các bản quy tắc module thành `05_LIBRARY_RULES.md` (`MODULE_AUTHORING.md` đang theo chuẩn cũ) | Một tài liệu duy nhất |
