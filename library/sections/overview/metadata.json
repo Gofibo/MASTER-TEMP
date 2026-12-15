@@ -9,7 +9,6 @@
   "guideline": "../../../docs/SECTION_01_OVERVIEW.md",
   "dependencies": [
     "../../../master/tokens.css",
-    "01-overview.html",
-    "assets/moc-home.webp"
+    "01-overview.html"
   ]
 }

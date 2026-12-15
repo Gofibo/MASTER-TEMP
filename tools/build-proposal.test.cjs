@@ -124,3 +124,11 @@ test('The flow brief embeds the exact frame and sample', () => {
   assert.ok(brief.includes(read(...sample, 'flow.css')), 'flow.css mẫu trong file hướng dẫn đã cũ');
   assert.ok(brief.includes(read(...sample, 'flow.html').replace(/.*tokens\.css.*\n/, '')), 'flow.html mẫu trong file hướng dẫn đã cũ');
 });
+
+test('The Overview section matches its approved design', () => {
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+  const design = read('design/s01-overview/S01Overview.dc.html')
+    .replace('../../master/', '../../../master/')
+    .replace('../../library/sections/mini-app/', '../mini-app/');
+  assert.equal(read('library/sections/overview/01-overview.html'), design, 'Trang Tổng quan và bản thiết kế đã lệch nhau');
+});

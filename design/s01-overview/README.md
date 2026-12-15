@@ -1,32 +1,5 @@
-# Section 01 · Tổng quan — design reference
+# Bản thiết kế Section 01 · Tổng quan
 
-This is a design mockup created in a visual design tool, exported as a
-standalone page. Treat it as a REFERENCE MOCKUP, not production code:
-the markup and inline styles carry the design's precise values — colors,
-font sizes, spacing, radii, shadows, layout — which an implementation
-should replicate faithfully in its own components and styling system
-rather than copy wholesale.
+Mở [S01Overview.dc.html](S01Overview.dc.html) trong trình duyệt để xem Hero và ba section xếp dọc. Bản HTML này dùng token và phông chữ từ thư mục `master/` của dự án.
 
-## Contents
-
-- `S01Overview.dc.html` — the artboard (a Design Component: an `<x-dc>`
-  template + a small logic class). The values to replicate live in its
-  inline `style="…"` attributes and the `<helmet><style>` block.
-- `support.js`, `vendor/` — what the page needs to run in a browser; not part
-  of the design.
-
-## Google Fonts
-
-Packed under `vendor/google-fonts/`, with their licenses in `LICENSES.txt` there: Be Vietnam Pro.
-
-## Viewing
-
-Extract the .zip, then double-click `S01Overview.dc.html`. What it links on the web
-loads only while online. Files ending in .jsx need a compiler from the web, so
-parts of the page built from them work only while online.
-
-Opened that way, the page shows the design as it was exported. If part of it
-stays blank, it may load module scripts, a script over 2 MB, or files of its
-own. To see those, or your own edits to these files, open it through a local
-web server: for example, run `python3 -I -m http.server --bind localhost` in
-this folder, open http://localhost:8000 and click `S01Overview.dc.html`.
+Khung nét đứt ở Hero là chỗ đặt ảnh; các thẻ trong ba section là nội dung mẫu để thay theo từng dự án. AI chuẩn bị nội dung theo [hướng dẫn Section 01](../../docs/SECTION_01_OVERVIEW.md).

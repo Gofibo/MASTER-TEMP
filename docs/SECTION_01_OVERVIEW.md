@@ -1,136 +1,69 @@
-# SECTION 01 — TỔNG QUAN
+# Section 01 · Tổng quan
 
-**CNV Master Proposal Template V1.1 (nháp)**
+`library/sections/overview/01-overview.html` là layout chung, hình thức giống hệt bản thiết kế, kèm nội dung mẫu để thay.
 
-> **Thay đổi:** thêm mục 1A (Module ID và thẻ gắn).
+Dùng hướng dẫn này khi AI soạn đề xuất cho một khách hàng hoặc tạo nội dung để ghép vào tab **Tổng quan**. Bản thiết kế minh họa vị trí ghép và cách hiển thị trên máy tính, điện thoại. [Bản thiết kế](../design/s01-overview/S01Overview.dc.html)
 
-## 1. Mục tiêu
+## Cấu trúc trang
 
-Thiết kế section Tổng quan cho Master Website để tái sử dụng trong proposal của nhiều khách hàng. Section áp dụng mô hình **Hybrid Template**: Hero Banner có bố cục cố định, còn dữ liệu Hero và nội dung bên dưới thay đổi theo từng khách hàng.
+Trang gồm **4 phần dàn dọc**: Hero, Hiện trạng, Mục tiêu, Giải pháp đề xuất (duyệt 2026-12-15). Mọi proposal giữ đúng thứ tự và đúng tên các phần này.
 
-Tuân thủ [VISUAL_GUIDELINE.md](VISUAL_GUIDELINE.md). Đây là website đề xuất giải pháp dành cho khách hàng, không phải landing page quảng cáo sản phẩm.
+| Vị trí | Khung dùng chung | Nội dung theo proposal |
+| --- | --- | --- |
+| **Hero** | Nhãn đề xuất, tên khách, H1, mô tả ngắn, vị trí ảnh minh họa và CTA theo điều kiện | AI viết H1, mô tả và tạo ảnh minh họa dựa trên brief khách hàng |
+| **Hiện trạng** | Tiêu đề section và một vùng ghép nội dung | Tình hình hiện tại, điểm nghẽn và ảnh hưởng đã được ghi nhận |
+| **Mục tiêu** | Tiêu đề section và một vùng ghép nội dung | Kết quả khách muốn đạt và chỉ số mục tiêu nếu đã thống nhất |
+| **Giải pháp đề xuất** | Tiêu đề section và một vùng ghép nội dung | Hướng giải quyết, các cấu phần được chọn và mối liên hệ với mục tiêu |
 
-## 1A. Module ID và thẻ gắn
+Ba section xếp dọc ở mọi kích thước. Chiều cao của mỗi section theo nội dung. Thanh điều hướng, logo và chân trang do Master Layout hiển thị. [Quy chuẩn Master Layout](MASTER_LAYOUT_GUIDELINE.md)
 
-Quy ước chung: [MASTER_TEMPLATE_DATA_STRUCTURE.md](MASTER_TEMPLATE_DATA_STRUCTURE.md), mục 3A.
+## Cách AI chuẩn bị nội dung
 
-| Mục | Giá trị |
+1. **Đọc brief và kế hoạch đã duyệt.** Xác định tên khách, bài toán, mục tiêu và các cấu phần giải pháp được chọn. Đánh dấu chỗ thiếu căn cứ là **Cần xác nhận** trong bản bàn giao. Chỉ đưa số liệu, tính năng và cam kết đã xác nhận vào proposal.
+2. **Soạn Hero.** Viết một H1 nêu giải pháp hoặc giá trị chính cho khách, kèm mô tả ngắn. Tạo một ảnh minh họa liên quan trực tiếp đến nội dung. Có thể dùng mockup Zalo Mini App khi nó phù hợp với đề xuất. Xuất ảnh kèm mô tả thay thế bằng tiếng Việt, ưu tiên WebP và giữ tỷ lệ ảnh gốc. Mục tiêu dung lượng **300 KB**.
+3. **Tạo riêng nội dung của ba section.** Chọn định dạng phù hợp cho từng phần: văn bản, hình ảnh, infographic tĩnh, motion graphic, video hoặc khối HTML. Một section có thể kết hợp nhiều định dạng. Với HTML, chuẩn bị đoạn nội dung để ghép và giới hạn CSS, JavaScript trong chính đoạn đó.
+4. **Bàn giao theo vị trí ghép.** Gửi tên khách, tiêu đề, mô tả và tệp ảnh Hero. Gửi ba gói nội dung gắn đúng tên section, kèm tệp sử dụng và chỉ dẫn hiển thị nếu cần. Dùng đường dẫn tương đối khi bàn giao nội dung nhúng và tài nguyên cùng proposal.
+
+## Vị trí ghép trong HTML
+
+| Vị trí | Thuộc tính HTML | Dữ liệu |
+| --- | --- | --- |
+| Tên khách | `data-slot="customer-name"` | Tự điền từ ô **Tên ngắn** hoặc **Tên khách hàng** trong Proposal Builder |
+| Tiêu đề Hero | `data-slot="hero-title"` | Một H1 riêng cho khách |
+| Mô tả Hero | `data-slot="hero-description"` | Mô tả ngắn riêng cho khách |
+| Ảnh Hero | `data-slot="hero-image"` | Một ảnh minh họa và văn bản thay thế |
+| Hiện trạng | `data-slot="current-state"` | Nội dung hoàn chỉnh của phần Hiện trạng |
+| Mục tiêu | `data-slot="goals"` | Nội dung hoàn chỉnh của phần Mục tiêu |
+| Giải pháp | `data-slot="proposed-solution"` | Nội dung hoàn chỉnh của phần Giải pháp |
+
+Giữ thẻ và tiêu đề của từng section. Thay phần bên trong slot tương ứng bằng nội dung đã chuẩn bị. Ba slot nội dung nằm trong `data-slot="blocks"`. Khung nét đứt ở Hero là chỗ đặt ảnh; ba thẻ trong mỗi section là nội dung mẫu, phải thay hết trước khi gửi khách. Dùng lại được các lớp `overview__cards`, `overview__card`, `overview__icon`, `overview__link` và `overview__rise` để giữ cùng phong cách.
+
+## Quy chuẩn hiển thị
+
+- **Hero** dùng 55:45 trên desktop. Cột trái gồm nhãn **ĐỀ XUẤT GIẢI PHÁP DÀNH CHO**, tên khách, H1, mô tả và nút **Trải Nghiệm Giải Pháp** khi proposal có tab **Mô phỏng Zalo Mini App**. Cột phải là ảnh AI tạo. Trên điện thoại, nội dung nằm trên ảnh. Ảnh hiển thị trọn vẹn và tải cùng Hero.
+- **Ba section** dùng cùng lề ngang, cỡ tiêu đề 40/32/28px và khoảng cách trên dưới 96/64/48px (desktop/tablet/mobile) theo Visual Guideline. Đoạn nội dung nhúng tự co theo chiều rộng khả dụng. Với chuyển động, hỗ trợ `prefers-reduced-motion`. Với video, cung cấp ảnh đại diện hoặc hình tĩnh kèm chú thích nếu cần thể hiện nội dung trong bản in.
+- **Nhận diện** dùng font Be Vietnam Pro, màu và khoảng cách từ token chung. [Visual Guideline](VISUAL_GUIDELINE.md)
+
+### Phần hình thức bắt buộc giữ
+
+Project Owner đã duyệt các chi tiết sau. Khi sửa bố cục hoặc thay nội dung, **không được bỏ**.
+
+| Chi tiết | Ở đâu |
 | --- | --- |
-| Module Key | `section:overview`; bất biến, không phụ thuộc tên file hay số thứ tự hiển thị |
-| Manifest | `module.json` cạnh file HTML chính; chỉ module `approved` được chọn vào bản gửi khách |
-| Thẻ gốc | `data-module="section:overview"`, `data-module-version`, DOM id `mod-section-overview` |
-| Tiền tố CSS | `.overview__*` |
-| Slot nhận nội dung | `customer-name`, `hero-title`, `hero-description`, `hero-image`, `blocks` (các khối bên dưới Hero) |
-| Unit gắn `data-unit` | `hero-cta`, `block:<id>` (mỗi khối nội dung dưới Hero) |
-| Phụ thuộc (`requires`) | `shared:tokens`, `shared:base` |
+| Nền lưới caro 56px, quầng sáng hồng và tím | Hero, Giải pháp đề xuất |
+| Cụm từ khóa trong H1 chuyển màu hồng sang tím (đặt trong thẻ `<em>`) | Hero |
+| Hai hình tam giác và nét lượn sóng, nhấp nhô nhẹ | Hero |
+| Nút số tròn 1, 2, 3 màu đỏ chuyển tím | Trên tiêu đề ba section |
+| Nhãn nhỏ chữ hoa màu hồng đậm: **BỐI CẢNH**, **ĐÍCH ĐẾN**, **HƯỚNG ĐI** | Trên tiêu đề Hiện trạng, Mục tiêu, Giải pháp đề xuất |
+| Đường nét đứt chạy liên tục | Nối xuống từng nút số và nối giữa các thẻ |
+| Nội dung hiện dần từ dưới lên khi cuộn tới | Toàn trang |
 
-## 2. Cấu trúc file
+Chuyển động tắt khi thiết bị bật chế độ giảm chuyển động và khi in.
 
-- Toàn bộ section Tổng quan nằm trong một file HTML duy nhất: `01-overview.html`. Tên file và tiền tố `01` chỉ để dễ nhìn; định danh là Module Key `section:overview`.
-- Không tách Hero hoặc các khối nội dung thành file HTML riêng.
-- Không tạo thanh menu, header hay footer trong section. Thanh menu thuộc file mẹ của Master Website.
-- Dùng chung CSS, JavaScript, Design Tokens và component của Master Website.
-- Codex chọn cách tích hợp section vào file mẹ dựa trên kiến trúc hiện có.
+## Kiểm tra trước khi bàn giao
 
-## 3. Hero Banner — phần cố định
+- Hero có nội dung đúng khách, một ảnh tải được và CTA dẫn đúng tab nếu tab đó có mặt.
+- Ba section đúng tên, đúng thứ tự và được điền đủ nội dung theo brief.
+- Xem bản ghép ở **1440 px** và **390 px**. Kiểm tra vùng nội dung co theo màn hình, hình ảnh/video giữ tỷ lệ và chữ tiếng Việt hiển thị đầy đủ.
 
-### 3.1. Bố cục
-
-- Desktop: hai cột tỷ lệ **55:45**. Cột trái chứa nội dung đề xuất, cột phải chứa một ảnh Hero.
-- Chiều rộng nội dung tối đa **1440px** theo Design Token dùng chung; chiều cao thích ứng với nội dung.
-- Mobile: nội dung ở trên, ảnh ở dưới.
-- Không để nội dung tràn ngang ở bất kỳ kích thước màn hình nào.
-
-### 3.2. Nội dung cột trái
-
-Thứ tự hiển thị:
-
-1. Eyebrow: **ĐỀ XUẤT GIẢI PHÁP DÀNH CHO**.
-2. Tên khách hàng.
-3. Tiêu đề chính của giải pháp (H1).
-4. Mô tả ngắn về giải pháp.
-5. Duy nhất một CTA: **Trải Nghiệm Giải Pháp**.
-
-Tên khách hàng, H1 và mô tả thay đổi theo proposal. CTA điều hướng đến section **Mô phỏng Zalo Mini App**. Không thêm các CTA Đặt lịch Demo, Dùng thử miễn phí, Đăng nhập hoặc CTA quảng cáo khác.
-
-### 3.3. Ảnh cột phải
-
-- Chỉ dùng **một ảnh Hero chính**: mockup trang chủ Zalo Mini App của khách hàng.
-- Lấy đường dẫn từ thư mục assets của khách hàng; ưu tiên WebP và dung lượng mục tiêu không quá **300 KB**.
-- Giữ tỷ lệ gốc; không kéo giãn hoặc cắt mất nội dung.
-- Tải ảnh ngay khi mở website; không lazy load ảnh Hero.
-- Không thêm dashboard, mô hình 3D hoặc minh họa phụ trong Hero.
-
-### 3.4. Màu và gradient
-
-| Thành phần | Mã màu |
-| --- | --- |
-| Background Pink | `#FFF3F7` |
-| Background White | `#FFFFFF` |
-| Background Violet | `#F3EFFF` |
-| Heading | `#17192D` |
-| Body Text | `#475569` |
-| CTA | `#C91E50` |
-| Primary Accent | `#E8365D` |
-| Secondary Accent | `#6B5CE7` |
-
-Hero dùng Light Gradient: `linear-gradient(135deg, #FFF3F7 0%, #FFFFFF 50%, #F3EFFF 100%)`.
-
-Có thể dùng Brand Gradient để nhấn từ khóa quan trọng trong H1: `linear-gradient(135deg, #C91E50 0%, #E8365D 50%, #6B5CE7 100%)`.
-
-### 3.5. Họa tiết trang trí
-
-Có thể phối hợp **Concentric Rings**, **Soft Grid**, **Abstract Curves** và **Soft Ambient Glow** theo Visual Guideline. Dựng bằng CSS thuần, pseudo-elements hoặc inline SVG; dùng `linear-gradient`, `radial-gradient`, `repeating-linear-gradient` và `repeating-radial-gradient` khi phù hợp.
-
-Họa tiết phải ở dưới nội dung, không giảm khả năng đọc hay cản trở thao tác. Không dùng image assets, thư viện đồ họa ngoài, Canvas, WebGL hoặc Three.js chỉ để trang trí.
-
-## 4. Dynamic Content — phần linh hoạt
-
-Codex thiết kế nội dung dưới Hero dựa trên **nội dung đề xuất đã được phê duyệt** cho từng khách hàng. Không cố định chủ đề, số khối, thứ tự, số card, bố cục, chiều cao hoặc cách phối hợp mảng sáng tối.
-
-Có thể dùng box, content block, feature card, icon, sơ đồ kết nối đơn giản, timeline, bảng đơn giản, khối kết hợp chữ và ảnh, hoặc component sẵn có. Trình bày ngắn gọn, trực quan, chuyên nghiệp và dễ hiểu.
-
-Section Tổng quan chỉ giới thiệu ở mức khái quát. Nội dung sâu về tính năng và quy trình nghiệp vụ thuộc các section tương ứng. Không tự thêm thông tin, số liệu, tính năng, chính sách hay cam kết chưa được phê duyệt. Không hardcode dữ liệu một khách hàng vào cấu trúc template mẹ.
-
-## 5. Hiệu năng và responsive
-
-- Ưu tiên Semantic HTML5, CSS thuần, Vanilla JavaScript và CSS Custom Properties cho Design Tokens.
-- Dựng họa tiết, icon bằng CSS hoặc inline SVG. Chỉ dùng assets cho logo, mockup sản phẩm và ảnh nghiệp vụ cần thiết.
-- Ưu tiên lazy load ảnh bên dưới Hero. Dùng chung font Be Vietnam Pro theo Visual Guideline.
-- Hạn chế animation phức tạp và hỗ trợ `prefers-reduced-motion`.
-- Không đưa ảnh concept tham chiếu vào production.
-- Bảo đảm hiển thị tốt trên desktop, tablet và mobile.
-
-## 6. Ranh giới cố định và linh hoạt
-
-| Thành phần | Phạm vi |
-| --- | --- |
-| Cấu trúc, bố cục hai cột và quy chuẩn màu của Hero | Cố định |
-| CTA Hero và đích điều hướng | Cố định |
-| Tên khách hàng, tiêu đề, mô tả và đường dẫn ảnh Hero | Linh hoạt |
-| Nội dung, thứ tự và bố cục các khối dưới Hero | Linh hoạt |
-| Thanh menu | Thuộc file mẹ, ngoài phạm vi section |
-
-## 7. Quy trình triển khai
-
-Trước khi lập trình, Codex cần:
-
-1. Đọc `AGENTS.md` và `VISUAL_GUIDELINE.md`.
-2. Kiểm tra kiến trúc Master Website, CSS, Design Tokens và component có thể tái sử dụng.
-3. Đối chiếu ảnh concept được cung cấp và xác định các thay đổi cần làm.
-4. Báo cáo phương án triển khai để Project Owner phê duyệt.
-
-Sau khi được phê duyệt, lập trình section Tổng quan. Không tự ý đổi kiến trúc tổng thể, thanh menu hoặc các section khác.
-
-## 8. Tiêu chí nghiệm thu
-
-- Hero đúng bố cục hai cột, chỉ có một nút **Trải Nghiệm Giải Pháp** và dùng ảnh trang chủ Zalo Mini App từ assets.
-- Họa tiết được tạo bằng code; giao diện có chiều sâu và phối màu hài hòa.
-- Nội dung dưới Hero thay đổi linh hoạt theo proposal.
-- Toàn bộ section nằm trong `01-overview.html`, không có menu riêng.
-- Không lỗi responsive hoặc đường dẫn assets; không ảnh hưởng section khác.
-- Có thể preview trên trình duyệt trước khi deploy.
-
-## 9. Báo cáo sau triển khai
-
-Cung cấp danh sách file tạo hoặc sửa, mô tả thay đổi, ảnh preview desktop và mobile, kết quả kiểm tra responsive và hiệu năng, cùng các vấn đề còn tồn tại. **Không tự động deploy khi chưa được Project Owner phê duyệt.**
+Module sử dụng khóa `section:overview`, tệp HTML `01-overview.html` khi lắp vào proposal và tiền tố CSS `.overview__*`. Thẻ gốc dùng `id="mod-section-overview"`, `data-module` và `data-module-version`. Hero CTA dùng `data-unit="hero-cta"`, ba section dùng `data-unit="block:<id>"`. Ưu tiên các thành phần dùng chung `shared:tokens` và `shared:base`. [Quy ước module](MASTER_TEMPLATE_DATA_STRUCTURE.md)
