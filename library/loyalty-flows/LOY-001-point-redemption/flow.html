@@ -3,77 +3,102 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Đổi điểm lấy một ly trà · Mô phỏng</title>
+  <title>Đổi điểm lấy một ly trà</title>
   <link rel="stylesheet" href="../../../master/tokens.css">
-  <link rel="stylesheet" href="flow.css?v=1.0.1">
+  <link rel="stylesheet" href="flow-base.css">
+  <link rel="stylesheet" href="flow.css">
 </head>
-<body class="lr-document">
-<article class="loy-redemption" data-flow-id="LOY-001" data-flow-version="1.0.1">
-  <header class="lr-header">
-    <p class="lr-label">Mô phỏng · Bản nháp</p>
+<body>
+<article class="cf-flow">
+  <header class="cf-head">
+    <span class="cf-origin">Thiết kế mới · minh họa</span>
     <h1>Đổi điểm lấy một ly trà</h1>
+    <p>Hội viên dùng 100 điểm để đổi một phiếu trà rồi dùng phiếu tại quầy.</p>
   </header>
-  <p class="lr-intro">Theo chân một hội viên dùng 100 điểm để đổi phiếu trà. Số dư, phần thưởng và giao dịch trong ví dụ đều là dữ liệu giả lập.</p>
 
-  <p class="lr-scroll-hint">Vuốt ngang để xem các bước →</p>
-  <ol class="lr-steps" role="list" aria-label="Hành trình đổi điểm" tabindex="0">
-    <li>
-      <h2><span class="lr-step-number" aria-hidden="true">1</span> Chọn quà</h2>
-      <div class="lr-phone" aria-hidden="true">
-        <div class="lr-screen">
-          <p class="lr-screen-heading">Ví điểm</p>
-          <div class="lr-balance"><span>Điểm hiện có</span><strong>250</strong></div>
-          <div class="lr-reward">
-            <svg viewBox="0 0 80 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 28h41v9a18 18 0 0 1-18 18h-5a18 18 0 0 1-18-18zM59 30h5a7 7 0 0 1 0 14h-6M14 55h53M30 22c-3-4 4-7 1-12M40 22c-3-4 4-7 1-12M50 22c-3-4 4-7 1-12"/>
-            </svg>
-            <b>Phiếu trà</b><span>100 điểm</span>
-          </div>
+  <section class="cf-group">
+    <ol class="cf-steps">
+      <li class="cf-step">
+        <span class="cf-num">1</span>
+        <h2 class="cf-name">Chọn quà</h2>
+        <div class="cf-screens">
+          <div class="cf-phone"><div class="cf-screen">
+            <div class="app-top">Ví điểm</div>
+            <div class="app-body">
+              <div class="app-card app-points"><span>Điểm hiện có</span><strong>250</strong></div>
+              <div class="app-card app-center"><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 6c-1-1 1-2 0-3M12 6c-1-1 1-2 0-3"/></svg><b>Phiếu một ly trà</b><span>100 điểm</span></div>
+            </div>
+            <div class="app-button">Đổi quà</div>
+          </div></div>
         </div>
-      </div>
-      <p class="lr-action">Xem quà trong ví điểm</p>
-      <p class="lr-caption">Hội viên có 250 điểm và chọn phiếu cho một ly trà giá 100 điểm.</p>
-    </li>
-    <li>
-      <h2><span class="lr-step-number" aria-hidden="true">2</span> Xác nhận</h2>
-      <div class="lr-phone" aria-hidden="true">
-        <div class="lr-screen">
-          <p class="lr-screen-heading">Chi tiết đổi quà</p>
-          <div class="lr-receipt">
-            <span>Phần thưởng</span><b>01 phiếu trà</b>
-            <div class="lr-cost"><span>Điểm sử dụng</span><strong>100</strong></div>
-            <span>Còn lại sau đổi</span><b>150 điểm</b>
-          </div>
-          <span class="lr-confirm">Xác nhận đổi</span>
+        <p class="cf-action">Xem quà trong ví điểm</p>
+        <p class="cf-desc">Hội viên có 250 điểm và chọn phiếu trà giá 100 điểm.</p>
+      </li>
+      <li class="cf-step">
+        <span class="cf-num">2</span>
+        <h2 class="cf-name">Xác nhận đổi</h2>
+        <p class="cf-swipe">Vuốt ngang để xem tiếp →</p>
+        <div class="cf-screens">
+          <div class="cf-phone"><div class="cf-screen">
+            <div class="app-top">Chi tiết đổi quà</div>
+            <div class="app-body">
+              <div class="app-card"><b>Phiếu một ly trà</b>
+                <div class="app-row"><span>Điểm hiện có</span><b>250</b></div>
+                <div class="app-row"><span>Điểm sử dụng</span><b>100</b></div>
+                <div class="app-row"><span>Còn lại</span><b>150</b></div>
+              </div>
+            </div>
+            <div class="app-button">Xác nhận đổi</div>
+          </div></div>
+          <div class="cf-phone"><div class="cf-screen">
+            <div class="app-top">Kết quả</div>
+            <div class="app-body">
+              <div class="app-card app-center"><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><b>Đổi thành công</b><span>Phiếu đã vào ví quà</span></div>
+              <div class="app-card"><div class="app-row"><span>Điểm còn lại</span><b>150</b></div></div>
+            </div>
+            <div class="app-button">Mở ví quà</div>
+          </div></div>
         </div>
-      </div>
-      <p class="lr-action">Kiểm tra số điểm sẽ dùng</p>
-      <p class="lr-caption">Màn hình báo trước số dư sau đổi là 150 điểm. Hội viên xác nhận dùng 100 điểm.</p>
-    </li>
-    <li>
-      <h2><span class="lr-step-number" aria-hidden="true">3</span> Nhận phiếu</h2>
-      <div class="lr-phone" aria-hidden="true">
-        <div class="lr-screen">
-          <p class="lr-screen-heading">Ví quà</p>
-          <div class="lr-ticket">
-            <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="24" cy="24" r="18"/><path d="m15 24 6 6 12-13"/>
-            </svg>
-            <span>Đổi thành công</span><b>01 phiếu trà</b>
-            <div class="lr-ticket-stub">Phiếu mô phỏng</div>
-          </div>
-          <p class="lr-remaining">Số dư ví điểm <b>150 điểm</b></p>
+        <p class="cf-action">Kiểm tra rồi xác nhận</p>
+        <p class="cf-desc">Màn hình báo trước số điểm còn lại là 150 trước khi trừ.</p>
+      </li>
+      <li class="cf-step">
+        <span class="cf-num">3</span>
+        <h2 class="cf-name">Dùng phiếu</h2>
+        <div class="cf-screens">
+          <div class="cf-phone"><div class="cf-screen">
+            <div class="app-top">Phiếu của tôi</div>
+            <div class="app-body">
+              <div class="app-card app-center"><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 6c-1-1 1-2 0-3M12 6c-1-1 1-2 0-3"/></svg><b>Phiếu một ly trà</b><span>Đưa mã này cho nhân viên</span><span class="app-code">TRA-0001</span></div>
+            </div>
+            <div class="app-button">Dùng tại quầy</div>
+          </div></div>
         </div>
-      </div>
-      <p class="lr-action">Mở phiếu trong ví quà</p>
-      <p class="lr-caption">Ví quà hiển thị một phiếu trà mô phỏng. Số dư ví điểm còn 150 điểm.</p>
-    </li>
-  </ol>
+        <p class="cf-action">Đưa mã tại quầy</p>
+        <p class="cf-desc">Nhân viên xác nhận mã, phiếu chuyển sang đã dùng.</p>
+      </li>
+    </ol>
+  </section>
 
-  <div class="lr-rule">
-    <h2>Điều kiện đổi trong mô phỏng</h2>
-    <p>Hội viên cần có ít nhất 100 điểm để đổi một phiếu. Nếu số dư thấp hơn, ví giữ nguyên số điểm và chưa cấp phiếu.</p>
+  <div class="cf-notes">
+    <section class="cf-note is-pink">
+      <h3>Điều kiện đổi</h3>
+      <ul>
+        <li>Hội viên cần có ít nhất 100 điểm.</li>
+        <li>Không đủ điểm thì số dư giữ nguyên và không cấp phiếu.</li>
+      </ul>
+    </section>
+    <section class="cf-note is-violet">
+      <h3>Tích hợp</h3>
+      <ul class="cf-tags"><li>Zalo Mini App</li><li>CNV Loyalty</li></ul>
+    </section>
+    <section class="cf-note is-empty">
+      <h3>Mục tiêu</h3>
+      <p>Chưa khai báo.</p>
+    </section>
   </div>
+
+  <p class="cf-hint">Màn hình là minh họa, dùng thương hiệu và số liệu mẫu, chưa phải giao diện đã triển khai.</p>
 </article>
 </body>
 </html>

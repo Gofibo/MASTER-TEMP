@@ -1,6 +1,9 @@
 {
-  "id": "PENDING",
   "name": "Gamification Rewards",
+  "automations": [
+    "LOY-automation.minigame_activation",
+    "LOY-automation.minigame_reward"
+  ],
   "type": "Mobile Journey",
   "version": "0.1.0",
   "status": "draft",
@@ -31,5 +34,5 @@
     "assets/game-template-03.webp"
   ],
   "preview": "preview.html",
-  "schemaStatus": "provisional; pending Technical Specification and official Flow ID"
+  "simulation": true
 }

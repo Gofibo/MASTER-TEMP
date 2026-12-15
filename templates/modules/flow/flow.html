@@ -5,14 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>__NAME__</title>
   <link rel="stylesheet" href="../../../master/tokens.css">
+  <link rel="stylesheet" href="flow-base.css">
   <link rel="stylesheet" href="flow.css">
 </head>
-<body class="loyalty-flow loyalty-flow--__SLUG__">
-  <article class="loyalty-flow__screen" aria-label="__NAME__">
-    <p class="loyalty-flow__step">BƯỚC 1</p>
+<body>
+<article class="cf-flow">
+  <header class="cf-head">
+    <span class="cf-origin">Thiết kế mới · minh họa</span>
     <h1>__NAME__</h1>
-    <p>Mô tả hành động của khách hàng ở bước này.</p>
-    <button type="button">Tiếp tục</button>
-  </article>
+    <p>Một câu tóm tắt luồng.</p>
+  </header>
+
+  <section class="cf-group">
+    <ol class="cf-steps">
+      <li class="cf-step">
+        <span class="cf-num">1</span>
+        <h2 class="cf-name">Tên bước</h2>
+        <div class="cf-screens">
+          <div class="cf-phone"><div class="cf-screen">
+            <div class="app-top">Tên màn hình</div>
+            <div class="app-body">Nội dung chính</div>
+            <div class="app-button">Nút chính</div>
+          </div></div>
+        </div>
+        <p class="cf-action">Khách làm gì</p>
+        <p class="cf-desc">Giải thích ngắn.</p>
+      </li>
+    </ol>
+  </section>
+
+  <p class="cf-hint">Màn hình là minh họa, dùng thương hiệu và số liệu mẫu, chưa phải giao diện đã triển khai.</p>
+</article>
 </body>
 </html>

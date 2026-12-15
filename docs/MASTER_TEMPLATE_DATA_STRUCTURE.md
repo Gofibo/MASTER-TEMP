@@ -33,7 +33,7 @@ CNV Proposal/
 │   │   ├── cdp/
 │   │   └── crm/
 │   └── loyalty-flows/            # Nhiều Flow Package, mỗi package có ID/phiên bản
-│       └── LOY-001-point-redemption/
+│       └── An Biên Bảo Hành/
 │           ├── flow.html
 │           ├── module.json
 │           └── assets/
@@ -75,17 +75,17 @@ Mọi thứ trong thư viện mà Master Layout hoặc Builder có thể **gọi
 | `shell` | `shell:header`, `shell:footer`, `shell:tabs`, `shell:mobile-menu`, `shell:pdf-export`, `shell:tracker` | `master/` | Master Layout, luôn nạp, không nằm trong danh sách của proposal |
 | `shared` | `shared:tokens`, `shared:base`, `shared:logo-slot`, `shared:flow-viewer`, `shared:lightbox`, `shared:modal`, `shared:zoom-pan` | `library/shared/` | Module khác khai báo trong `requires`; nạp một lần |
 | `section` | `section:overview`, `section:mini-app`, `section:loyalty`, `section:pos`, `section:cdp`, `section:crm` | `library/sections/` | `proposal.json` |
-| `flow` | `flow:LOY-001` | `library/loyalty-flows/` | `proposal.json`, trong chương trình của Section Loyalty |
+| `flow` | `flow:An Biên Bảo Hành` | `library/loyalty-flows/` | `proposal.json`, trong chương trình của Section Loyalty |
 
 Section Báo giá (`section:quote`) đã có bản mẫu thiết kế nhưng chưa có guideline; khi có sẽ đăng ký theo cùng quy ước. `shared:phone-frame` dự kiến tách ra khi nhiều module cùng dùng khung điện thoại.
 
 ### 3A.2. Quy tắc đặt ID
 
-- **Module Key = `<loại>:<id>`**. `id` của shell, shared, section: chữ thường, số và dấu gạch nối (kebab-case), ngắn, tiếng Anh (`mini-app`, `flow-viewer`). `id` của flow: ba chữ in hoa, gạch nối, ba số (`LOY-001`); tiền tố khác khi có loại flow khác.
+- **Module Key = `<loại>:<id>`**. `id` của shell, shared, section: chữ thường, số và dấu gạch nối (kebab-case), ngắn, tiếng Anh (`mini-app`, `flow-viewer`). `id` của flow: tên thư mục do người dùng đặt.
 - **ID bất biến.** Không đổi sau khi tạo, không dùng tiền tố số thứ tự (`01-`, `05-`) làm ID hay logic sắp xếp, không tái sử dụng ID đã lưu trữ. Muốn đổi tên: tạo module mới, ghi `replaces`, chuyển module cũ sang `archived`.
 - **Nhãn tách khỏi ID.** Tên hiển thị, nhãn Tab, số eyebrow do proposal quyết định; đổi nhãn không đổi ID.
-- **Phiên bản `MAJOR.MINOR.PATCH`:** MAJOR khi đổi cấu trúc, schema hoặc phần giao diện cố định; MINOR khi thêm mà không phá; PATCH khi sửa lỗi. **Mọi proposal ghim phiên bản** của từng module đã dùng (khóa dạng `flow:LOY-001@1.2.0`).
-- **Unit ID:** đơn vị bên trong module cần đo hoặc tham chiếu (một tính năng Mini App, một thẻ flow, một bước, một ảnh phóng to). Dạng `<loại-unit>:<id>`, duy nhất trong module, bất biến: `feature:voucher`, `program:tich-diem`, `flow-card:LOY-001`, `step:3`, `zoom:screenshot-02`.
+- **Phiên bản `MAJOR.MINOR.PATCH`:** MAJOR khi đổi cấu trúc, schema hoặc phần giao diện cố định; MINOR khi thêm mà không phá; PATCH khi sửa lỗi. **Mọi proposal ghim phiên bản** của từng module đã dùng (khóa dạng `flow:An Biên Bảo Hành@1.2.0`).
+- **Unit ID:** đơn vị bên trong module cần đo hoặc tham chiếu (một tính năng Mini App, một thẻ flow, một bước, một ảnh phóng to). Dạng `<loại-unit>:<id>`, duy nhất trong module, bất biến: `feature:voucher`, `program:tich-diem`, `flow-card:An Biên Bảo Hành`, `step:3`, `zoom:screenshot-02`.
 
 ### 3A.3. Thẻ gắn trong HTML
 
@@ -143,7 +143,7 @@ Flow thêm các trường của thẻ tóm tắt (`summary`, `kind`, `screenCoun
     { "module": "section:overview", "version": "1.0.0", "tab": "Tổng quan", "content": "content/overview.json" },
     { "module": "section:mini-app", "version": "1.0.0", "tab": "Mô phỏng Zalo Mini App", "content": "content/mini-app.json" },
     { "module": "section:loyalty", "version": "1.0.0", "tab": "Loyalty", "content": "content/loyalty.json",
-      "children": [ { "module": "flow:LOY-001", "version": "1.2.0", "program": "tich-diem" } ] }
+      "children": [ { "module": "flow:An Biên Bảo Hành", "version": "1.2.0", "program": "tich-diem" } ] }
   ]
 }
 ```
@@ -183,7 +183,7 @@ Mỗi flow là Flow Package theo [LOYALTY_FLOW_GUIDELINE.md](LOYALTY_FLOW_GUIDEL
 
 | Trường | Vai trò |
 | --- | --- |
-| Flow ID / Module Key | Định danh ổn định, ví dụ `LOY-001` (khóa `flow:LOY-001`) |
+| Flow ID / Module Key | Định danh ổn định, ví dụ `An Biên Bảo Hành` (khóa `flow:An Biên Bảo Hành`) |
 | Tên, mô tả ngắn | Hiển thị trong trang chọn |
 | Type | Static Image, Motion, Code-based hoặc Mobile Journey |
 | Version | Chọn chính xác bản dùng trong proposal |
@@ -204,7 +204,7 @@ Khi thư viện có nhiều flow, Builder cần **tìm theo tên/ID, lọc theo 
 - ID/tên proposal và khách hàng; đường dẫn logo khách hàng.
 - Consultant, Zalo và thông tin Footer.
 - Danh sách **module** được bật (khóa + phiên bản ghim, xem 3A.5), **thứ tự**, nhãn Tab và đường dẫn nội dung/assets riêng.
-- Với Loyalty: các chương trình được chọn, tên/thứ tự chương trình và danh sách **khóa flow + phiên bản** (`flow:LOY-001@1.2.0`) trong từng chương trình; thứ tự flow trong gallery.
+- Với Loyalty: các chương trình được chọn, tên/thứ tự chương trình và danh sách **khóa flow + phiên bản** (`flow:An Biên Bảo Hành@1.2.0`) trong từng chương trình; thứ tự flow trong gallery.
 - Cấu hình nội dung tĩnh cần cho PDF và phiên bản của các package đã dùng.
 
 Asset riêng của khách hàng được đặt trong `proposals/<customer-slug>/assets/`. Giá trị `customer.logo` là đường dẫn tương đối với chính file `proposal.json` (ví dụ `assets/customer-logo.png`), không phải đường dẫn tương đối với `index.html` hoặc thư mục `master/`. Không đưa asset khách hàng vào `master/assets/`; thư mục đó dành cho tài nguyên thương hiệu CNV dùng chung. `customer.logoAlt` mô tả logo cho accessibility và có thể ghi rõ khi logo chỉ dùng làm hình minh họa trong demo.

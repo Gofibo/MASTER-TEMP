@@ -1,6 +1,9 @@
 {
-  "id": "LOY-003",
   "name": "Từ mã QR đến voucher chào mừng trên Zalo",
+  "automations": [
+    "LOY-automation.qr_member_signup",
+    "LOY-automation.welcome_new_customer"
+  ],
   "version": "1.0.0",
   "type": "Mobile Journey",
   "status": "draft",

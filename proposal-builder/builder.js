@@ -8,6 +8,7 @@
   const clone = (value) => JSON.parse(JSON.stringify(value));
   let sections = [];
   let flows = [];
+  let automationTags = [];
   let catalogErrors = [];
   let draft = null;
   let activeProgram = 0;
@@ -40,6 +41,9 @@
     }
   }
 
+  const flowId = (path) =>
+    decodeURIComponent(path).split('/').at(-2).normalize('NFC');
+
   async function readCatalog() {
     catalogErrors = [];
     let index;
@@ -56,6 +60,9 @@
           const url = local(path);
           const meta = await json(url);
 
+          // Luồng Loyalty nhận diện bằng tên thư mục.
+          if (kind === 'Flow') meta.id = flowId(path);
+
           if (!meta.id || !meta.version || !(meta.html || meta.src)) {
             throw Error('Thiếu ID, version hoặc HTML');
           }
@@ -69,6 +76,7 @@
       }))).filter(Boolean);
     }
 
+    automationTags = index.tags || [];
     sections = await load(index.sections || [], 'Section');
     flows = await load(index.flows || [], 'Flow');
 
@@ -159,6 +167,11 @@
 
     next.loyaltyPrograms = Array.isArray(next.loyaltyPrograms)
       ? next.loyaltyPrograms : [];
+
+    // Bản nháp cũ ghi mã LOY-001: đổi sang tên thư mục.
+    for (const flow of next.loyaltyPrograms.flatMap((p) => p.flows || [])) {
+      if (flow.metadata) flow.id = flowId(flow.metadata);
+    }
 
     return next;
   }
@@ -524,7 +537,9 @@
       meta.id,
       meta.name,
       meta.description,
-      ...(meta.tags || [])
+      ...(meta.tags || []),
+      ...(meta.automations || []),
+      ...(meta.automations || []).map(tagName)
     ].join(' ').toLocaleLowerCase().includes(search));
 
     for (const record of filtered) {
@@ -537,14 +552,9 @@
         activePackage === `flow:${meta.id}`
       );
 
-      const pending = !meta.id || meta.id === 'PENDING';
-
-      row.classList.toggle('pending', pending);
-
       const check = document.createElement('input');
 
       check.type = 'checkbox';
-      check.disabled = pending;
 
       const program = draft.loyaltyPrograms[activeProgram];
 
@@ -607,15 +617,22 @@
       name.title =
         `${meta.id} · v${meta.version} · ${meta.status || 'draft'}`;
 
-      row.append(check, name);
+      const tags = meta.automations || [];
 
-      if (pending) {
-        row.append(
-          el('span', 'PENDING', 'unavailable')
-        );
-      }
+      const tagButton = button(
+        tags.length ? `Thẻ (${tags.length})` : '+ Thẻ',
+        () => openTags(record),
+        'tag-button'
+      );
 
+      tagButton.setAttribute('aria-label', `Gắn thẻ cho ${meta.name}`);
+
+      row.append(check, name, tagButton);
       host.append(row);
+
+      if (tags.length) {
+        host.append(el('p', tags.map(tagName).join(' · '), 'flow-tags'));
+      }
     }
 
     if (!filtered.length) {
@@ -624,16 +641,6 @@
           'p',
           'Không tìm thấy Loyalty Flow.',
           'empty-list'
-        )
-      );
-    }
-
-    if (filtered.some(({meta}) => meta.id === 'PENDING')) {
-      host.append(
-        el(
-          'p',
-          'Flow PENDING xem trước được; cần ID chính thức để chọn và Build.',
-          'flow-note'
         )
       );
     }
@@ -789,8 +796,8 @@
             meta.version === flow.version
         );
 
-        if (!record || flow.id === 'PENDING') {
-          error(`Flow ${flow.id || '?'}: thiếu ID hoặc phiên bản hợp lệ.`);
+        if (!record) {
+          error(`Luồng ${flow.id || '?'}: không có trong thư viện hoặc sai phiên bản.`);
           continue;
         }
 
@@ -803,6 +810,10 @@
           record.url,
           `Flow ${flow.id}`
         );
+
+        if (!record.meta.automations?.length) {
+          warn(`Luồng ${flow.id} chưa gắn thẻ automation.`);
+        }
 
         if (record.meta.status !== 'approved') {
           const message =
@@ -1085,6 +1096,7 @@
   function importMessage(message, bad = false) {
     importStatus.textContent = message;
     importStatus.classList.toggle('error', bad);
+    if (bad) importStatus.scrollIntoView({block: 'start'});
   }
 
   function syncImportFields() {
@@ -1304,8 +1316,12 @@
 
       importDialog.close();
 
+      const added = payload.kind === 'flow' && flows.find(({meta}) => meta.id === result.id);
+
+      if (added) openTags(added);
+
       notice(
-        `Đã thêm ${result.name} (${result.id}) vào ${result.path}. ${result.warnings?.join(' ') || ''}`
+        `Đã thêm ${result.name} vào ${result.path}. ${result.warnings?.join(' ') || ''}`
       );
 
     } catch (error) {
@@ -1323,6 +1339,98 @@
 
       submit.disabled = false;
       submit.textContent = 'Thêm vào thư viện';
+    }
+  });
+
+  /* ======================================================
+     THẺ AUTOMATION CỦA LUỒNG
+  ====================================================== */
+
+  const tagDialog = $('#tag-dialog');
+  const tagStatus = $('#tag-status');
+  let taggedFlow = null;
+
+  function tagName(tag) {
+    return automationTags.find((item) => item.tag === tag)?.name || tag;
+  }
+
+  function openTags(record) {
+    taggedFlow = record;
+
+    const list = $('#tag-list');
+    let group = '';
+
+    list.replaceChildren();
+
+    for (const item of automationTags) {
+      if (item.group !== group) {
+        group = item.group;
+        list.append(el('h3', group));
+      }
+
+      const label = el('label', null, 'tag-option');
+      const check = document.createElement('input');
+      const text = el('span');
+
+      check.type = 'checkbox';
+      check.value = item.tag;
+      check.checked = (record.meta.automations || []).includes(item.tag);
+
+      text.append(el('strong', item.name), el('code', item.tag));
+      label.append(check, text);
+      list.append(label);
+    }
+
+    $('#tag-flow').textContent = record.meta.name;
+    $('#tag-search').value = '';
+    tagStatus.textContent = automationTags.length
+      ? '' : 'Không đọc được danh mục thẻ. Hãy mở Builder bằng Open-Builder.';
+
+    tagDialog.showModal();
+  }
+
+  $('#tag-search').addEventListener('input', (event) => {
+    const words = event.target.value.trim().toLocaleLowerCase();
+
+    document.querySelectorAll('.tag-option').forEach((option) => {
+      option.hidden = !option.textContent.toLocaleLowerCase().includes(words);
+    });
+
+    document.querySelectorAll('#tag-list h3').forEach((title) => {
+      title.hidden = Boolean(words);
+    });
+  });
+
+  document.querySelectorAll('[data-close-tags]').forEach((node) => {
+    node.addEventListener('click', () => tagDialog.close());
+  });
+
+  $('#tag-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const tags = Array.from(
+      document.querySelectorAll('.tag-option input:checked'),
+      (input) => input.value
+    );
+
+    try {
+      const response = await fetch(new URL('__builder/flow-tags', root), {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({flow: taggedFlow.meta.id, tags})
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) throw Error(result.error || `HTTP ${response.status}`);
+
+      taggedFlow.meta.automations = result.automations;
+      renderFlows();
+      tagDialog.close();
+      notice(`Đã lưu ${tags.length} thẻ cho ${taggedFlow.meta.name}.`);
+
+    } catch (error) {
+      tagStatus.textContent = `Chưa lưu được: ${error.message}`;
     }
   });
 

@@ -1,6 +1,6 @@
 {
-  "id": "__ID__",
   "name": "__NAME__",
+  "automations": [],
   "version": "1.0.0",
   "type": "__TYPE__",
   "status": "draft",
@@ -11,7 +11,7 @@
   "programs": [],
   "tags": [],
   "html": "flow.html",
-  "assets": ["flow.css"],
+  "assets": ["flow-base.css", "flow.css"],
   "dependencies": {
     "sharedStyles": ["../../../master/tokens.css"],
     "scripts": []

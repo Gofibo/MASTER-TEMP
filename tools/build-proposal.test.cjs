@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const {buildProposal, BuildError} = require('../proposal-builder/build-proposal.cjs');
 
 const root = path.resolve(__dirname, '..');
@@ -15,7 +16,7 @@ test('Build exports only selected packages and preserves working references', ()
   const proposal = JSON.parse(JSON.stringify(demo));
   proposal.id = slug;
   proposal.sections = proposal.sections.filter(section => ['overview', 'loyalty'].includes(section.id));
-  proposal.loyaltyPrograms = proposal.loyaltyPrograms.filter(program => program.flows.some(flow => flow.id === 'LOY-001'));
+  proposal.loyaltyPrograms = proposal.loyaltyPrograms.filter(program => program.flows.some(flow => flow.id === 'LOY-001-point-redemption'));
   try {
     const result = buildProposal(proposal);
     assert.equal(result.sections, 2);
@@ -24,10 +25,10 @@ test('Build exports only selected packages and preserves working references', ()
     assert.ok(fs.existsSync(path.join(destination, 'sections', 'overview', '01-overview.html')));
     assert.ok(fs.existsSync(path.join(destination, 'sections', 'loyalty', 'gallery.js')));
     assert.ok(!fs.existsSync(path.join(destination, 'sections', 'crm')));
-    assert.ok(fs.existsSync(path.join(destination, 'loyalty-flows', 'LOY-001-point-redemption', 'flow.html')));
-    assert.ok(!fs.existsSync(path.join(destination, 'loyalty-flows', 'LOY-002-earn-points')));
+    assert.ok(fs.existsSync(path.join(destination, 'loyalty-flows', 'loy-001-point-redemption', 'flow.html')));
+    assert.ok(!fs.existsSync(path.join(destination, 'loyalty-flows', 'loy-002-earn-points')));
     const built = JSON.parse(fs.readFileSync(path.join(destination, 'proposal.json'), 'utf8'));
-    assert.equal(built.loyaltyPrograms[0].flows[0].metadata, 'loyalty-flows/LOY-001-point-redemption/metadata.json');
+    assert.equal(built.loyaltyPrograms[0].flows[0].metadata, 'loyalty-flows/loy-001-point-redemption/metadata.json');
     assert.equal(built.customer.logo, 'assets/customer-logo.png');
     assert.match(fs.readFileSync(path.join(destination, 'sections', 'overview', '01-overview.html'), 'utf8'), /"\.\.\/\.\.\/master\/tokens\.css"/);
     assert.match(fs.readFileSync(path.join(destination, 'index.html'), 'utf8'), /CNV_BUILDER_OUTPUT = true/);
@@ -35,7 +36,7 @@ test('Build exports only selected packages and preserves working references', ()
       assert.ok(fs.existsSync(path.join(destination, 'master', file)), `Thiếu master/${file}`);
     }
     for (const relative of ['index.html', 'sections/overview/01-overview.html', 'sections/loyalty/index.html',
-      'loyalty-flows/LOY-001-point-redemption/flow.html']) {
+      'loyalty-flows/loy-001-point-redemption/flow.html']) {
       const file = path.join(destination, relative);
       const html = fs.readFileSync(file, 'utf8');
       for (const match of html.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
@@ -60,10 +61,58 @@ test('Build rejects draft packages outside simulation mode', () => {
     error => error instanceof BuildError && /chưa được duyệt/.test(error.message));
 });
 
-test('Build rejects flows without a unique published ID', () => {
+test('Build rejects flows that are not in the library', () => {
   const proposal = JSON.parse(JSON.stringify(demo));
-  proposal.id = `pending-test-${process.pid}`;
-  proposal.loyaltyPrograms[0].flows[0].id = 'PENDING';
-  assert.throws(() => buildProposal(proposal),
-    error => error instanceof BuildError && /ID chính thức/.test(error.message));
+  proposal.id = `missing-test-${process.pid}`;
+  proposal.loyaltyPrograms[0].flows[0].id = 'Không có luồng này';
+  assert.throws(() => buildProposal(proposal), BuildError);
+});
+
+test('Imported flow keeps its Vietnamese folder name, takes tags, and builds', () => {
+  const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-library-')));
+  try {
+    for (const folder of ['index.html', 'master', 'library', 'proposals', 'proposal-builder', 'templates']) {
+      fs.cpSync(path.join(root, folder), path.join(temp, folder), {recursive: true});
+    }
+    const builder = file => require(path.join(temp, 'proposal-builder', file));
+    const {importLibrary} = builder('import-library.cjs');
+    const {saveTags} = builder('automation-tags.cjs');
+    const name = 'An Biên Bảo Hành';
+    const sample = path.join(temp, 'library', 'loyalty-flows', 'LOY-001-point-redemption');
+    const file = (as, text) => ({path: as, data: Buffer.from(text).toString('base64')});
+    const read = as => fs.readFileSync(path.join(sample, as), 'utf8');
+    const html = read('flow.html').replace(/.*tokens\.css.*\n/, '');
+    const input = {kind: 'flow', name: name.normalize('NFD'), version: '1.0.0', description: 'Thử', type: 'Mobile Journey',
+      scope: 'shared', html: 'flow.html', files: [file('flow.html', html), file('flow.css', read('flow.css')), file('flow-base.css', '/* bản bị sửa */')]};
+    // Bản sai: có nút toàn màn hình, CSS lan ra ngoài màn hình. Phải báo đủ lỗi trong một lần.
+    const bad = {...input, files: [file('flow.html', html.replace('</article>', '<button>Xem toàn màn hình</button></article>')), file('flow.css', 'h1, .cf-screen b { color: red }')]};
+    assert.throws(() => importLibrary(temp, bad), error => /toàn màn hình/.test(error.message) && /Đang sai: h1/.test(error.message));
+    assert.equal(importLibrary(temp, input).id, name);
+    const saved = as => fs.readFileSync(path.join(temp, 'library', 'loyalty-flows', name, as), 'utf8');
+    assert.match(saved('flow.html'), /master\/tokens\.css/);
+    assert.equal(saved('flow-base.css'), read('flow-base.css'));
+    assert.throws(() => importLibrary(temp, input), error => error.status === 409);
+
+    const tags = ['LOY-automation.warranty_reminder', 'LOY-automation.birthday_reward', 'MES-birthday_gift'];
+    assert.deepEqual(saveTags(temp, {flow: name, tags}).automations.sort(), [...tags].sort());
+    assert.throws(() => saveTags(temp, {flow: name, tags: ['LOY-automation.khong_co']}), /danh mục/);
+    assert.throws(() => saveTags(temp, {flow: '../sections', tags}), error => error.status === 404);
+
+    const proposal = JSON.parse(JSON.stringify(demo));
+    proposal.id = 'an-bien';
+    proposal.loyaltyPrograms[0].flows = [{id: name, version: '1.0.0', metadata: `../../library/loyalty-flows/${name}/metadata.json`}];
+    builder('build-proposal.cjs').buildProposal(proposal);
+    assert.ok(fs.existsSync(path.join(temp, 'output', 'an-bien', 'loyalty-flows', 'an-bien-bao-hanh', 'flow.html')));
+  } finally {
+    fs.rmSync(temp, {recursive: true, force: true});
+  }
+});
+
+test('The flow brief embeds the exact frame and sample', () => {
+  const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8').trim();
+  const brief = read('templates', 'modules', 'flow', 'HUONG_DAN_THIET_KE_LUONG.md');
+  const sample = ['library', 'loyalty-flows', 'LOY-001-point-redemption'];
+  assert.ok(brief.includes(read('templates', 'modules', 'flow', 'flow-base.css')), 'flow-base.css trong file hướng dẫn đã cũ');
+  assert.ok(brief.includes(read(...sample, 'flow.css')), 'flow.css mẫu trong file hướng dẫn đã cũ');
+  assert.ok(brief.includes(read(...sample, 'flow.html').replace(/.*tokens\.css.*\n/, '')), 'flow.html mẫu trong file hướng dẫn đã cũ');
 });

@@ -21,6 +21,10 @@ Trạng thái: ⬜ chưa làm · 🟨 đang làm · ✅ xong
 | 10 | **Master Layout chỉ gồm khung** (đầu trang, tab, chân trang). Tổng quan là một module riêng như mọi section khác, ghép vào tùy khách, và được chuẩn hóa giao diện |
 | 11 | Ô logo khách ở Section 02 dùng **kiểu B**: nền trắng, không viền |
 | 12 | Khung: nền header trắng hơi trong, lề ngang điện thoại 16px, tên biến màu `--cnv-*`. Tài liệu đã sửa theo code |
+| 13 | Luồng Loyalty trên điện thoại **xếp dọc** từng bước; bước có nhiều màn hình thì vuốt ngang riêng |
+| 14 | **Bỏ mã số cho luồng Loyalty.** Luồng nhận diện bằng **tên thư mục** tự đặt (ví dụ `An Biên Bảo Hành`). Tính năng automation là **thẻ** dạng `LOY-automation.warranty_reminder`, một luồng gắn nhiều thẻ, gắn trong Proposal Builder. Danh mục 56 thẻ: `library/use-cases/automation-tags.md`. Thay phần mã LOY-001 → 017 ở quyết định 7 |
+| 15 | 29 mẫu tin ZNS trong knowledge có thẻ dạng `MES-<tên>`, ví dụ `MES-appointment_reminder`. Chung danh mục và chỗ gắn với thẻ automation |
+| 16 | **Luồng Loyalty:** trong proposal chỉ hiện thẻ tóm tắt, bấm "Xem toàn bộ luồng" mới mở cả luồng, co giãn theo màn hình. Luồng không có nút toàn màn hình. Tờ khai và thẻ do Builder lo. AI bên ngoài chỉ cần một file: `templates/modules/flow/HUONG_DAN_THIET_KE_LUONG.md` |
 
 ---
 
@@ -59,7 +63,7 @@ Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết đ�
 | 2.2e ⬜ | Module Kết nối POS (Section 04) | |
 | 2.2f ⬜ | Module CDP (Section 05) | |
 | 2.2g ⬜ | Module CRM (Section 06) | |
-| 2.3 | Chuyển thư viện sang `module.json`, cấp ID | 3 luồng PENDING dùng được |
+| 2.3 | Chuyển thư viện sang `module.json` (mã số luồng đã bỏ, xem quyết định 14) | Thư viện và Builder chạy bằng `module.json` |
 | 2.4 | Gộp các bản quy tắc module thành `05_LIBRARY_RULES.md` (`MODULE_AUTHORING.md` đang theo chuẩn cũ) | Một tài liệu duy nhất |
 | 2.5 | Viết Hợp đồng Mini App | Mini App nào cũng nhúng được vào proposal |
 

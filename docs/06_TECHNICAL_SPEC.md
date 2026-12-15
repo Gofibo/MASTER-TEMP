@@ -25,7 +25,7 @@ Theo `MASTER_TEMPLATE_DATA_STRUCTURE.md` mục 3A. Dạng `product:id` của TS-
 |---|---|---|
 | Section | `section:<id>` | `section:overview-fnb`, `section:pos-webhook` |
 | Khối trong section | `block:<id>` *(bổ sung)* | `block:cdp-customer-360`, `block:cdp-datahub` |
-| Luồng Loyalty | `flow:LOY-<số>` | `flow:LOY-001` |
+| Luồng Loyalty | `flow:<tên thư mục>` | `flow:An Biên Bảo Hành` |
 | Module Mini App | `miniapp:<id>` *(bổ sung)* | `miniapp:flash-sales`, `miniapp:booking` |
 
 - ID đã cấp thì không đổi, không dùng lại. Builder tự cấp số kế tiếp cho flow.
@@ -33,25 +33,27 @@ Theo `MASTER_TEMPLATE_DATA_STRUCTURE.md` mục 3A. Dạng `product:id` của TS-
 - Phân loại bằng trường `industry` và `useCases`, không nhét vào ID.
 - Trạng thái: `draft` → `review` → `approved` → `archived`. Bản gửi khách chỉ nhận `approved`.
 
-### Mã cho các luồng đang có (đã duyệt)
+### Các luồng đang có
 
-| Mã | Luồng | Nguồn |
-|---|---|---|
-| LOY-001, 002, 003 | Đã cấp, giữ nguyên | Thư viện |
-| LOY-004 | Welcome Rewards | Thư viện, Red Wok 02 |
-| LOY-005 | Sudden Drop | Thư viện, Red Wok a02 |
-| LOY-006 | Gamification Rewards | Thư viện, Red Wok a03 |
-| LOY-007 | Membership | Red Wok 01 |
-| LOY-008 | Founding Member | Red Wok 03 |
-| LOY-009 | Point Rewards | Red Wok 04 |
-| LOY-010 | Vouchers | Red Wok 05 |
-| LOY-011 | Point Redemption | Red Wok 06 |
-| LOY-012 | Tier Upgrade | Red Wok 07 |
-| LOY-013 | Birthday | Red Wok 08 |
-| LOY-014 | Comeback | Red Wok 09 |
-| LOY-015 | Referral | Red Wok 10 |
-| LOY-016 | Badge Collection | Red Wok a01 |
-| LOY-017 | Quiz & Survey | Red Wok a04 |
+Luồng không có mã số. Nhận diện bằng tên thư mục trong `library/loyalty-flows/`; tính năng automation ghi bằng thẻ `LOY-automation.<tên>`, mẫu tin ZNS bằng thẻ `MES-<tên>`, danh mục ở `library/use-cases/automation-tags.md` (quyết định 14, 2026-12-15).
+
+| Luồng | Nguồn |
+|---|---|
+| Đổi điểm, Tích điểm, Voucher chào mừng Chewy Chewy | Thư viện |
+| Welcome Rewards | Thư viện, Red Wok 02 |
+| Sudden Drop | Thư viện, Red Wok a02 |
+| Gamification Rewards | Thư viện, Red Wok a03 |
+| Membership | Red Wok 01 |
+| Founding Member | Red Wok 03 |
+| Point Rewards | Red Wok 04 |
+| Vouchers | Red Wok 05 |
+| Point Redemption | Red Wok 06 |
+| Tier Upgrade | Red Wok 07 |
+| Birthday | Red Wok 08 |
+| Comeback | Red Wok 09 |
+| Referral | Red Wok 10 |
+| Badge Collection | Red Wok a01 |
+| Quiz & Survey | Red Wok a04 |
 
 ## 4. Một chuẩn file
 

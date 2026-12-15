@@ -1,6 +1,8 @@
 {
-  "id": "PENDING",
   "name": "Sudden Drop",
+  "automations": [
+    "LOY-automation.birthday_reward"
+  ],
   "type": "Mobile Journey",
   "version": "0.1.0",
   "status": "draft",
@@ -26,5 +28,5 @@
     "assets/step-04-voucher-qr.webp"
   ],
   "preview": "preview.html",
-  "schemaStatus": "provisional; pending Technical Specification and official Flow ID"
+  "simulation": true
 }

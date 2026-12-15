@@ -1,19 +1,33 @@
 {
-  "id": "LOY-001",
   "name": "Đổi điểm lấy một ly trà",
-  "version": "1.0.1",
+  "automations": [
+    "LOY-automation.point_redemption"
+  ],
+  "version": "1.1.0",
   "type": "Mobile Journey",
   "status": "draft",
   "scope": "shared",
   "language": "vi",
   "simulation": true,
-  "description": "Mô phỏng ba bước đổi 100 trong số 250 điểm lấy một phiếu trà. Toàn bộ dữ liệu là giả lập.",
-  "programs": ["Đổi điểm lấy quà"],
-  "tags": ["điểm thưởng", "đổi quà", "phiếu quà tặng"],
+  "description": "Hội viên dùng 100 điểm để đổi một phiếu trà rồi dùng phiếu tại quầy.",
+  "programs": [
+    "Đổi điểm lấy quà"
+  ],
+  "tags": [
+    "điểm thưởng",
+    "đổi quà",
+    "phiếu quà tặng"
+  ],
   "html": "flow.html",
-  "assets": ["flow.css", "preview.webp"],
+  "assets": [
+    "flow-base.css",
+    "flow.css",
+    "preview.webp"
+  ],
   "dependencies": {
-    "sharedStyles": ["../../../master/tokens.css"],
+    "sharedStyles": [
+      "../../../master/tokens.css"
+    ],
     "scripts": []
   },
   "preview": "preview.webp",

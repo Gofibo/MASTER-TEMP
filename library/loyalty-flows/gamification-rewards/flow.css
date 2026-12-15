@@ -12,19 +12,19 @@
 .cnv-gamification-flow .chat-head{ padding:18.4cqw 5.6cqw 4cqw; border-bottom:1px solid rgba(255,255,255,.06); }
 .cnv-gamification-flow .chat-title{ display:flex; justify-content:space-between; align-items:flex-start; gap:4cqw; margin-bottom:4cqw; }
 .cnv-gamification-flow .chat-title b{ display:block; font-size:6.4cqw; line-height:1.15; }
-.cnv-gamification-flow .chat-title span{ display:block; margin-top:1.6cqw; font-size:.44.8cqw; color:#9ea3aa; }
+.cnv-gamification-flow .chat-title span{ display:block; margin-top:1.6cqw; font-size:4.48cqw; color:#9ea3aa; }
 .cnv-gamification-flow .chat-icons{ display:flex; gap:3.2cqw; }
 .cnv-gamification-flow .chat-icons i{ font-style:normal; width:11.2cqw; height:11.2cqw; border-radius:50%; display:grid; place-items:center; background:#26282d; }
-.cnv-gamification-flow .chat-time{ text-align:center; font-size:.44.8cqw; color:#8b9096; }
+.cnv-gamification-flow .chat-time{ text-align:center; font-size:4.48cqw; color:#8b9096; }
 .cnv-gamification-flow .chat-card{ margin:4cqw 4.8cqw 0; background:#121316; border:1px solid rgba(255,255,255,.08); border-radius:6.4cqw; padding:4.8cqw; box-shadow:0 3.2cqw 8cqw rgba(0,0,0,.18); }
 .cnv-gamification-flow .chat-brand{ font-weight:900; margin-bottom:3.2cqw; }
-.cnv-gamification-flow .chat-card h6{ margin:0 0 3.2cqw; font-size:.608cqw; line-height:1.28; }
-.cnv-gamification-flow .chat-card p{ margin:0 0 3.2cqw; font-size:.474cqw; line-height:1.5; color:#d7d7d8; }
+.cnv-gamification-flow .chat-card h6{ margin:0 0 3.2cqw; font-size:6.08cqw; line-height:1.28; }
+.cnv-gamification-flow .chat-card p{ margin:0 0 3.2cqw; font-size:4.74cqw; line-height:1.5; color:#d7d7d8; }
 .cnv-gamification-flow .tag-row{ display:flex; gap:2.4cqw; flex-wrap:wrap; margin:4cqw 0; }
-.cnv-gamification-flow .tag-row span{ padding:2.4cqw 3.6cqw; border-radius:400cqw; background:#24262b; border:1px solid rgba(255,255,255,.08); font-size:.410cqw; font-weight:800; color:#f0f0f0; }
+.cnv-gamification-flow .tag-row span{ padding:2.4cqw 3.6cqw; border-radius:400cqw; background:#24262b; border:1px solid rgba(255,255,255,.08); font-size:4.10cqw; font-weight:800; color:#f0f0f0; }
 .cnv-gamification-flow .tag-row span.red{ background:#3d1d16; border-color:#6f3327; color:#ffb9aa; }
 .cnv-gamification-flow .chat-box{ padding:4cqw; background:#0b0c0d; border-radius:5.6cqw; border:1px solid rgba(255,255,255,.08); display:grid; gap:3.2cqw; }
-.cnv-gamification-flow .chat-box button{ width:100%; border:0; border-radius:400cqw; background:#1c6cff; color:#fff; padding:4cqw 5.6cqw; font-weight:800; font-size:.499cqw; }
+.cnv-gamification-flow .chat-box button{ width:100%; border:0; border-radius:400cqw; background:#1c6cff; color:#fff; padding:4cqw 5.6cqw; font-weight:800; font-size:4.99cqw; }
 .cnv-gamification-flow .chat-box button.red{ background:linear-gradient(135deg,#cf2f26,#ea5230); }
 .cnv-gamification-flow .bill-screen{ background:#f8f4f0; height:100%; display:flex; flex-direction:column; }
 .cnv-gamification-flow .app-top{ display:flex; justify-content:space-between; align-items:center; padding:17.6cqw 5.6cqw 5.6cqw; border-bottom:1px solid #eee; background:#fff; }
@@ -33,20 +33,20 @@
 .cnv-gamification-flow .top-actions{ display:flex; gap:3.2cqw; }
 .cnv-gamification-flow .top-actions span{ width:12cqw; height:12cqw; border-radius:4cqw; background:#f0f1f2; color:#888; display:grid; place-items:center; font-weight:900; }
 .cnv-gamification-flow .bill-title{ padding:4cqw 6.4cqw 0; color:#1d2a3d; font-size:10.9cqw; font-weight:900; line-height:1.05; }
-.cnv-gamification-flow .bill-sub{ padding:1.6cqw 6.4cqw 4.8cqw; color:#7c848e; font-size:.499cqw; border-bottom:1px solid #ededed; }
+.cnv-gamification-flow .bill-sub{ padding:1.6cqw 6.4cqw 4.8cqw; color:#7c848e; font-size:4.99cqw; border-bottom:1px solid #ededed; }
 .cnv-gamification-flow .bill-card{ margin:6.4cqw 5.6cqw 0; background:#fff; border:1px solid #eaded6; border-radius:7.2cqw; padding:6.4cqw; box-shadow:0 4cqw 9.6cqw rgba(70,28,14,.06); }
 .cnv-gamification-flow .bill-brand{ display:flex; justify-content:space-between; align-items:center; margin-bottom:4.8cqw; }
-.cnv-gamification-flow .bill-brand b{ font-size:.608cqw; color:#1f2532; }
-.cnv-gamification-flow .bill-brand span{ font-size:.461cqw; color:#9a6c5d; font-weight:800; }
-.cnv-gamification-flow .bill-kv{ display:grid; grid-template-columns:1fr auto; gap:3.2cqw 4.8cqw; font-size:.525cqw; color:#4b5565; line-height:1.45; }
+.cnv-gamification-flow .bill-brand b{ font-size:6.08cqw; color:#1f2532; }
+.cnv-gamification-flow .bill-brand span{ font-size:4.61cqw; color:#9a6c5d; font-weight:800; }
+.cnv-gamification-flow .bill-kv{ display:grid; grid-template-columns:1fr auto; gap:3.2cqw 4.8cqw; font-size:5.25cqw; color:#4b5565; line-height:1.45; }
 .cnv-gamification-flow .bill-kv strong{ color:#1f2532; }
 .cnv-gamification-flow .bill-divider{ height:1px; background:#ece7e2; margin:4.8cqw 0; }
 .cnv-gamification-flow .bill-total{ display:grid; grid-template-columns:1fr auto; gap:3.2cqw 4.8cqw; align-items:center; }
 .cnv-gamification-flow .bill-total .amt{ font-size:6.72cqw; font-weight:900; color:#1f2532; }
 .cnv-gamification-flow .bill-total .discount{ color:#c62d24; font-weight:800; }
 .cnv-gamification-flow .bill-result{ margin-top:5.6cqw; padding:4.8cqw; border-radius:5.6cqw; background:linear-gradient(135deg,#fff6e8,#ffe7db); border:1px solid #f1d6c7; display:grid; gap:2.4cqw; }
-.cnv-gamification-flow .bill-result small{ font-size:.461cqw; color:#8f5a45; font-weight:800; letter-spacing:.02em; }
+.cnv-gamification-flow .bill-result small{ font-size:4.61cqw; color:#8f5a45; font-weight:800; letter-spacing:.02em; }
 .cnv-gamification-flow .bill-result b{ font-size:6.4cqw; color:#7b2d20; }
-.cnv-gamification-flow .bill-result span{ font-size:.486cqw; color:#7b655b; line-height:1.45; }
-.cnv-gamification-flow .bill-footer{ margin:6.4cqw 5.6cqw 0; padding:0 2px; color:#8b817b; font-size:.486cqw; line-height:1.5; }
+.cnv-gamification-flow .bill-result span{ font-size:4.86cqw; color:#7b655b; line-height:1.45; }
+.cnv-gamification-flow .bill-footer{ margin:6.4cqw 5.6cqw 0; padding:0 2px; color:#8b817b; font-size:4.86cqw; line-height:1.5; }
 .cnv-gamification-flow .chat-box button{cursor:pointer} .cnv-gamification-flow .chat-dark .ly-homebar{background:#ffffff44} .cnv-gamification-flow .ly-phone .chat-card{margin-top:3cqw} .cnv-gamification-flow .ly-display .chat-head{padding-top:13cqw} .cnv-gamification-flow .ly-display .app-top{padding-top:13cqw} .cnv-gamification-flow .ly-display .bill-card{padding:5cqw;margin-top:4cqw} .cnv-gamification-flow .ly-display .bill-footer{margin-top:3cqw}

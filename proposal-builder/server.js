@@ -7,6 +7,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { buildProposal, BuildError } = require('./build-proposal.cjs');
 const { importLibrary, ImportError } = require('./import-library.cjs');
+const { readTags, saveTags } = require('./automation-tags.cjs');
 
 const root = path.resolve(__dirname, '..');
 const library = path.join(root, 'library');
@@ -47,17 +48,20 @@ const server = http.createServer((request, response) => {
     response.writeHead(403).end('Host not allowed');
     return;
   }
-  if (request.url?.split('?')[0] === '/__builder/import-library') {
+  // Ghi vào thư viện: nhập module mới hoặc gắn thẻ cho luồng.
+  const libraryActions = { '/__builder/import-library': importLibrary, '/__builder/flow-tags': saveTags };
+  const libraryAction = libraryActions[request.url?.split('?')[0]];
+  if (libraryAction) {
     const origin = `http://127.0.0.1:${port}`;
     const send = (status, data) => response.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(data));
     if (request.method !== 'POST') return send(405,{error:'Chỉ hỗ trợ POST.'});
-    if (request.headers.origin !== origin || !String(request.headers['content-type'] || '').toLowerCase().startsWith('application/json')) return send(403,{error:'Import request not allowed'});
+    if (request.headers.origin !== origin || !String(request.headers['content-type'] || '').toLowerCase().startsWith('application/json')) return send(403,{error:'Yêu cầu không được phép.'});
     let size = 0, chunks = [], tooLarge = false;
     request.on('data', chunk => { if (tooLarge) return; size += chunk.length; if(size > 60*1024*1024){tooLarge=true;chunks=[];} else chunks.push(chunk); });
     request.on('end', () => {
       if (tooLarge) return send(413,{error:'Package vượt giới hạn upload.'});
-      try { send(201,importLibrary(root,JSON.parse(Buffer.concat(chunks).toString('utf8')))); }
-      catch(error) { const status = error instanceof ImportError ? error.status : error instanceof SyntaxError ? 400 : 500; if(status===500) console.error(error); send(status,{error:status===500?'Import thất bại. Kiểm tra CMD.':error.message}); }
+      try { send(201,libraryAction(root,JSON.parse(Buffer.concat(chunks).toString('utf8')))); }
+      catch(error) { const status = error instanceof ImportError ? error.status : error instanceof SyntaxError ? 400 : 500; if(status===500) console.error(error); send(status,{error:status===500?'Không lưu được. Xem cửa sổ đang chạy Builder.':error.message}); }
     });
     return;
   }
@@ -102,6 +106,7 @@ const server = http.createServer((request, response) => {
       const body = JSON.stringify({
         sections: metadataPaths(path.join(library, 'sections')),
         flows: metadataPaths(path.join(library, 'loyalty-flows'), true),
+        tags: readTags(root),
         source: 'filesystem',
       });
       response.writeHead(200, {

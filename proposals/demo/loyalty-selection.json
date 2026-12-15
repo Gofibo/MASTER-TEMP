@@ -10,14 +10,14 @@
   ],
   "flows": [
     {
-      "id": "LOY-002",
+      "id": "LOY-002-earn-points",
       "version": "1.0.0",
       "metadata": "../../library/loyalty-flows/LOY-002-earn-points/metadata.json",
       "programs": ["earn"]
     },
     {
-      "id": "LOY-001",
-      "version": "1.0.1",
+      "id": "LOY-001-point-redemption",
+      "version": "1.1.0",
       "metadata": "../../library/loyalty-flows/LOY-001-point-redemption/metadata.json",
       "programs": ["redeem"]
     }

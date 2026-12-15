@@ -11,13 +11,15 @@ node scripts/new-module.mjs section customer-360 --name "Customer 360"
 node scripts/new-module.mjs flow birthday-reward --name "Birthday Reward" --type "Mobile Journey"
 ```
 
-Section IDs are lowercase slugs and cannot be reused. Loyalty Flow IDs are assigned sequentially as `LOY-###`; the folder name combines the ID and slug. The command creates a draft package and never overwrites an existing folder.
+New Loyalty flows follow `templates/modules/flow/HUONG_DAN_THIET_KE_LUONG.md`, the single self-contained brief. Its 15 import rules are enforced by `proposal-builder/flow-rules.cjs`.
+
+Section IDs are lowercase slugs and cannot be reused. A Loyalty flow has no ID: its folder name identifies it and can be any name you choose, accents and spaces included (no `/ # %`). Attach automation tags in the Proposal Builder; the allowed tags are listed in `library/use-cases/automation-tags.md`. The command creates a draft package and never overwrites an existing folder.
 
 Supported flow types are `Static Image`, `Motion`, `Code-based`, and `Mobile Journey`.
 
 ## Package shape
 
-Sections live directly under `library/sections/<id>/`. Flows live under `library/loyalty-flows/<flow-id>-<slug>/`.
+Sections live directly under `library/sections/<id>/`. Flows live under `library/loyalty-flows/<folder name>/`.
 
 Each package contains `metadata.json` and a complete HTML document. Sections have a screen entry (`html`) and a print entry (`printSrc`). Flows have an `html` entry with an `<article>` or `<main>` root so the Loyalty gallery can display it. Put package-owned CSS, JavaScript, images, and fonts beside the HTML or in an `assets/` folder, using relative paths.
 
@@ -52,6 +54,6 @@ The metadata contract is:
 node scripts/validate-library.mjs
 ```
 
-The validator checks metadata, unique IDs, required entry files, HTML document structure, flow roots, package asset paths, and supported field values. Existing `PENDING` customer-specific legacy flows are reported as warnings while they await official IDs; newly generated flows always receive a `LOY-###` ID. Warnings are visible but do not hide package errors.
+The validator checks metadata, unique section IDs, required entry files, HTML document structure, flow roots, package asset paths, and supported field values. Flows without automation tags are reported as warnings; tags missing from the list are errors.
 
 The Builder import action remains available for existing authoring workflows. The CLI is the simplest path when starting a package from a clean skeleton.

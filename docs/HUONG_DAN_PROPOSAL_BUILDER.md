@@ -30,6 +30,7 @@ Nếu không tự mở, vào http://127.0.0.1:8765/proposal-builder/
 
 - Tải logo lên: phải chép file vào `proposals/demo/assets/` rồi gõ đường dẫn.
 - Xuất PDF theo lựa chọn.
-- Chọn luồng ghi `PENDING`: chưa có mã.
+- Nhập luồng Loyalty không đạt điều kiện: Builder liệt kê từng lỗi, chép nguyên phần đó gửi lại cho AI đã làm luồng để sửa. Danh sách điều kiện ở mục 3 của `templates/modules/flow/HUONG_DAN_THIET_KE_LUONG.md`.
+- Đổi tên thư mục của luồng đã chọn trong proposal: Builder sẽ báo không tìm thấy luồng, cần chọn lại.
 - Build đè lên mã cũ: đổi mã khác hoặc xóa thư mục cũ trong `output/`.
 - Sửa chữ và ảnh bên trong từng section.

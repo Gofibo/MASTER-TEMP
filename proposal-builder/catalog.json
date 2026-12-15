@@ -9,6 +9,10 @@
   ],
   "flows": [
     "library/loyalty-flows/LOY-001-point-redemption/metadata.json",
-    "library/loyalty-flows/LOY-002-earn-points/metadata.json"
+    "library/loyalty-flows/LOY-002-earn-points/metadata.json",
+    "library/loyalty-flows/LOY-003-chewy-chewy-welcome-voucher/metadata.json",
+    "library/loyalty-flows/gamification-rewards/metadata.json",
+    "library/loyalty-flows/sudden-drop/metadata.json",
+    "library/loyalty-flows/welcome-reward/metadata.json"
   ]
 }

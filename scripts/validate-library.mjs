@@ -2,10 +2,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import automation from '../proposal-builder/automation-tags.cjs';
+import flowRules from '../proposal-builder/flow-rules.cjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const flowTypes = new Set(['Static Image', 'Motion', 'Code-based', 'Mobile Journey']);
 const statuses = new Set(['draft', 'review', 'approved', 'archived']);
+const automationTags = new Set(automation.readTags(root).map((item) => item.tag));
 const errors = [];
 const warnings = [];
 const ids = { section: new Map(), flow: new Map() };
@@ -55,35 +58,46 @@ function checkDocument(directory, value, file, field, isFlow = false) {
   if (isFlow && !/<(?:article|main)\b/i.test(html)) error(file, `${value} cần có article hoặc main làm gốc nội dung flow.`);
 }
 
+// Luồng theo khung chuẩn phải đạt đủ điều kiện như khi nhập vào Builder. Luồng cũ chỉ báo nhắc.
+const flowBase = fs.readFileSync(path.join(root, 'templates', 'modules', 'flow', flowRules.BASE), 'utf8');
+function checkFlowRules(directory, entryHtml, metadataFile) {
+  const entry = path.join(directory, entryHtml || '');
+  if (!fs.existsSync(entry) || !flowRules.isKitFlow(fs.readFileSync(entry, 'utf8'))) { warning(metadataFile, 'Luồng cũ, chưa theo khung chuẩn.'); return; }
+  const names = fs.readdirSync(directory, { recursive: true }).map((name) => name.split(path.sep).join('/'));
+  const files = new Map(names.filter((name) => /\.(html|css)$/i.test(name)).map((name) => [name, fs.readFileSync(path.join(directory, name), 'utf8')]));
+  for (const message of flowRules.checkFlow(files, names)) error(metadataFile, message);
+  if (files.get(flowRules.BASE) !== flowBase) error(metadataFile, 'flow-base.css khác bản chuẩn trong templates/modules/flow.');
+}
+
 function checkPackage(kind, directory, metadataFile) {
   packageCount += 1;
   const meta = parseMetadata(metadataFile);
   if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return;
   const entryHtml = meta.html || meta.src;
-  const required = ['id', 'name', 'version', 'status'];
+  const required = ['name', 'version', 'status', ...(kind === 'section' ? ['id'] : [])];
   for (const key of required) if (typeof meta[key] !== 'string' || !meta[key].trim()) error(metadataFile, `Thiếu trường bắt buộc "${key}".`);
   if (typeof entryHtml !== 'string' || !entryHtml.trim()) error(metadataFile, 'Thiếu trường html (hoặc src trong package legacy).');
   if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(meta.version || '')) error(metadataFile, 'version phải theo MAJOR.MINOR.PATCH.');
   if (!statuses.has(meta.status)) error(metadataFile, `status phải là một trong: ${[...statuses].join(', ')}.`);
-  const legacyPendingFlow = kind === 'flow' && meta.id === 'PENDING';
-  if (typeof meta.simulation !== 'boolean' && !legacyPendingFlow) error(metadataFile, 'simulation phải là boolean.');
+  if (typeof meta.simulation !== 'boolean') error(metadataFile, 'simulation phải là boolean.');
 
   if (kind === 'section') {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(meta.id || '')) error(metadataFile, 'Section ID chỉ dùng chữ thường, số và dấu gạch ngang.');
     checkDocument(directory, entryHtml, metadataFile, 'html/src');
     checkDocument(directory, meta.printSrc, metadataFile, 'printSrc');
   } else {
-    if (meta.id === 'PENDING') warning(metadataFile, 'Flow chưa có ID chính thức; chỉ dùng cho package draft/customer-specific cũ.');
-    else if (!/^LOY-\d{3,}$/.test(meta.id || '')) error(metadataFile, 'Loyalty Flow ID cần dạng LOY-###.');
+    if (/[#%?]/.test(path.basename(directory))) error(metadataFile, 'Tên thư mục luồng không dùng được các ký tự # % ?.');
+    if (!Array.isArray(meta.automations) || !meta.automations.length) warning(metadataFile, 'Luồng chưa gắn thẻ automation.');
+    else for (const tag of meta.automations) if (!automationTags.has(tag)) error(metadataFile, `Thẻ không có trong danh mục: ${tag}`);
     if (!flowTypes.has(meta.type)) error(metadataFile, `type phải là một trong: ${[...flowTypes].join(', ')}.`);
     if (!['shared', 'customer-specific'].includes(meta.scope)) error(metadataFile, 'scope phải là shared hoặc customer-specific.');
     if (meta.scope === 'customer-specific' && (typeof meta.customer !== 'string' || !meta.customer.trim())) error(metadataFile, 'Flow customer-specific cần có customer.');
-    if (legacyPendingFlow) packageFile(directory, entryHtml, metadataFile, 'html');
-    else checkDocument(directory, entryHtml, metadataFile, 'html', true);
+    checkDocument(directory, entryHtml, metadataFile, 'html', true);
+    checkFlowRules(directory, entryHtml, metadataFile);
   }
 
   const seen = ids[kind];
-  if (meta.id && meta.id !== 'PENDING') {
+  if (kind === 'section' && meta.id) {
     const prior = seen.get(meta.id.toLowerCase());
     if (prior) error(metadataFile, `ID trùng với ${rel(prior)}.`);
     else seen.set(meta.id.toLowerCase(), metadataFile);
@@ -99,7 +113,7 @@ function checkPackage(kind, directory, metadataFile) {
 }
 
 walkPackages(path.join(root, 'library', 'sections'), false, (dir, meta) => checkPackage('section', dir, meta));
-walkPackages(path.join(root, 'library', 'loyalty-flows'), true, (dir, meta) => checkPackage('flow', dir, meta));
+walkPackages(path.join(root, 'library', 'loyalty-flows'), false, (dir, meta) => checkPackage('flow', dir, meta));
 
 for (const message of warnings) console.warn(`WARN ${message}`);
 for (const message of errors) console.error(`ERROR ${message}`);

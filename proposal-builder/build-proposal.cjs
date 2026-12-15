@@ -2,6 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { slugify } = require('./import-library.cjs');
 
 const sourceRoot = path.resolve(__dirname, '..');
 const outputRoot = path.join(sourceRoot, 'output');
@@ -108,7 +109,9 @@ function buildProposal(draft) {
   if (!chosenSections.length) throw new BuildError('Cần chọn ít nhất một section.');
   const programs = Array.isArray(draft.loyaltyPrograms) ? draft.loyaltyPrograms : [];
   const sectionRecords = readMetadata('library/sections');
-  const flowRecords = readMetadata('library/loyalty-flows', true);
+  // Luồng nhận diện bằng tên thư mục. Trong bản Build, thư mục đổi thành tên không dấu để link không lỗi.
+  const flowRecords = readMetadata('library/loyalty-flows');
+  for (const record of flowRecords) record.meta.id = record.name.normalize('NFC');
   const sectionIds = new Set();
   const sectionPlan = chosenSections.map(item => {
     if (sectionIds.has(item.id)) throw new BuildError(`Section trùng ID: ${item.id}`);
@@ -130,14 +133,16 @@ function buildProposal(draft) {
     programIds.add(program.id);
     const seen = new Set();
     const selectedFlows = (Array.isArray(program.flows) ? program.flows : []).map(flow => {
-      if (!flow?.id || flow.id === 'PENDING') throw new BuildError('Loyalty Flow cần ID chính thức trước khi Build.');
+      if (!flow?.id) throw new BuildError('Có luồng Loyalty thiếu tên thư mục.');
       const record = selectedRecord(flowRecords, flow.id, flow.version, 'Flow');
       if (seen.has(flow.id)) throw new BuildError(`Flow ${flow.id} bị chọn hai lần trong ${program.id}.`);
       seen.add(flow.id);
       if (!draft.simulation && record.meta.status !== 'approved') throw new BuildError(`Flow ${flow.id} chưa được duyệt.`);
       requireFile(record.directory, record.meta.html, `HTML flow ${flow.id}`);
-      flowPlan.set(record.name, record);
-      return {id: flow.id, version: flow.version, metadata: `loyalty-flows/${record.name}/metadata.json`};
+      const folder = slugify(record.name);
+      if (flowPlan.has(folder) && flowPlan.get(folder) !== record) throw new BuildError(`Hai luồng có tên quá giống nhau: ${record.name} và ${flowPlan.get(folder).name}. Hãy đổi tên một thư mục.`);
+      flowPlan.set(folder, record);
+      return {id: flow.id, version: flow.version, metadata: `loyalty-flows/${folder}/metadata.json`};
     });
     return {id: program.id, name: program.name, flows: selectedFlows};
   });
@@ -168,7 +173,7 @@ function buildProposal(draft) {
         src: `sections/${record.name}/${record.meta.html || record.meta.src}`,
         printSrc: `sections/${record.name}/${record.meta.printSrc || record.meta.html || record.meta.src}`};
     });
-    for (const record of flowPlan.values()) copyTree(record.directory, path.join(staging, 'loyalty-flows', ...record.name.split('/')), staging);
+    for (const [folder, record] of flowPlan) copyTree(record.directory, path.join(staging, 'loyalty-flows', folder), staging);
     const customer = {...draft.customer};
     if (customer.logo) {
       const sourceLogo = requireFile(path.join(sourceRoot, 'proposals', 'demo'), customer.logo, 'Logo khách hàng');

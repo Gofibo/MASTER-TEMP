@@ -84,7 +84,7 @@
       const metaURL = localURL(selection.metadata,record.base);
       metaURL.searchParams.set('v',selection.version);
       const meta = await json(metaURL);
-      if (meta.id !== selection.id || meta.version !== selection.version || !meta.html || !meta.name) throw Error('Sai thông tin phiên bản.');
+      if (meta.version !== selection.version || !meta.html || !meta.name) throw Error('Sai thông tin phiên bản.');
       label.textContent = typeLabels[meta.type] || meta.type;
       const frame = document.createElement('iframe');
       frame.title = meta.name;
