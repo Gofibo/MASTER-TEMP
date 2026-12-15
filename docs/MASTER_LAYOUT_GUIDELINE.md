@@ -40,13 +40,13 @@ Header **sticky** khi cuộn section, không đổi cấu trúc khi chuyển Tab
 
 #### 4.2.1. Phong cách thiết kế
 
-Header theo phong cách **Modern SaaS Navigation**: tối giản, nền trắng, Tab dạng chữ, dùng màu hồng đỏ CNVCDP để làm nổi bật Tab đang chọn. Không dùng gradient, Ambient Glow hoặc họa tiết trang trí trên Header.
+Header theo phong cách **Modern SaaS Navigation**: tối giản, nền trắng hơi trong, Tab dạng chữ, dùng màu hồng đỏ CNVCDP để làm nổi bật Tab đang chọn. Không dùng gradient, Ambient Glow hoặc họa tiết trang trí trên Header.
 
 #### 4.2.2. Thông số Header
 
 | Thuộc tính | Giá trị |
 | --- | --- |
-| Background | `#FFFFFF` |
+| Background | `rgba(255, 255, 255, 0.92)`, làm mờ phía sau `saturate(1.6) blur(14px)` *(duyệt 2026-12-15)* |
 | Border Bottom | `1px solid #E5E7EB` |
 | Border Radius | `0px` |
 | Desktop Height | `72px` |

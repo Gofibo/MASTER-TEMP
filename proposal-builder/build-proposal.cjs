@@ -74,7 +74,7 @@ function copyTree(source, target, exportRoot) {
   if (!stat.isFile()) throw new BuildError('Package chứa loại file không được hỗ trợ.');
   fs.mkdirSync(path.dirname(target), {recursive: true});
   if (path.extname(real).toLowerCase() === '.html') {
-    const tokenPath = path.relative(path.dirname(target), path.join(exportRoot, 'css', 'tokens.css')).split(path.sep).join('/');
+    const tokenPath = path.relative(path.dirname(target), path.join(exportRoot, 'master', 'tokens.css')).split(path.sep).join('/');
     const html = fs.readFileSync(real, 'utf8').replace(/(?:\.\.\/)+master\/tokens\.css/g, tokenPath);
     fs.writeFileSync(target, html);
   } else fs.copyFileSync(real, target);
@@ -147,25 +147,14 @@ function buildProposal(draft) {
   if (!within(sourceRoot, fs.realpathSync(outputRoot))) throw new BuildError('Thư mục output nằm ngoài Master Template.');
   const staging = fs.mkdtempSync(path.join(outputRoot, '.build-'));
   try {
-    fs.mkdirSync(path.join(staging, 'css'));
-    fs.mkdirSync(path.join(staging, 'js'));
-    fs.mkdirSync(path.join(staging, 'assets'));
-    fs.mkdirSync(path.join(staging, 'sections'));
-    fs.mkdirSync(path.join(staging, 'loyalty-flows'));
-    let index = fs.readFileSync(safeSource(path.join(sourceRoot, 'index.html')), 'utf8');
-    index = index.replaceAll('master/assets/', 'assets/').replaceAll('master/tokens.css', 'css/tokens.css')
-      .replaceAll('master/layout.css', 'css/layout.css').replace('master/bootstrap.js', 'js/bootstrap.js')
-      .replace('<script defer src="js/bootstrap.js"></script>',
-        '<script>window.CNV_PROPOSAL_CONFIG_PATH = "proposal.json"; window.CNV_BUILDER_OUTPUT = true;</script>\n  <script defer src="js/bootstrap.js"></script>');
+    for (const folder of ['assets', 'sections', 'loyalty-flows']) fs.mkdirSync(path.join(staging, folder));
+    // Khung: chép nguyên thư mục master/ và index.html, chỉ chèn thêm dòng báo đây là bản Build.
+    for (const part of ['tokens.css', 'visual', 'features', 'assets']) {
+      copyTree(path.join(sourceRoot, 'master', part), path.join(staging, 'master', part), staging);
+    }
+    const index = fs.readFileSync(safeSource(path.join(sourceRoot, 'index.html')), 'utf8').replace('<script type="module"',
+      '<script>window.CNV_PROPOSAL_CONFIG_PATH = "proposal.json"; window.CNV_BUILDER_OUTPUT = true;</script>\n  <script type="module"');
     fs.writeFileSync(path.join(staging, 'index.html'), index);
-    const tokenCss = fs.readFileSync(safeSource(path.join(sourceRoot, 'master', 'tokens.css')), 'utf8').replaceAll("./assets/", "../assets/");
-    fs.writeFileSync(path.join(staging, 'css', 'tokens.css'), tokenCss);
-    fs.copyFileSync(safeSource(path.join(sourceRoot, 'master', 'layout.css')), path.join(staging, 'css', 'layout.css'));
-    const bootstrap = fs.readFileSync(safeSource(path.join(sourceRoot, 'master', 'bootstrap.js')), 'utf8').replace("'master/app.js'", "'js/app.js'");
-    fs.writeFileSync(path.join(staging, 'js', 'bootstrap.js'), bootstrap);
-    const app = fs.readFileSync(safeSource(path.join(sourceRoot, 'master', 'app.js')), 'utf8').replaceAll('master/assets/', 'assets/');
-    fs.writeFileSync(path.join(staging, 'js', 'app.js'), app);
-    copyTree(path.join(sourceRoot, 'master', 'assets'), path.join(staging, 'assets'), staging);
     const shared = path.join(sourceRoot, 'library', 'sections', '_shared');
     if (fs.existsSync(shared)) copyTree(shared, path.join(staging, 'sections', '_shared'), staging);
     const outSections = sectionPlan.map(({item, record}) => {

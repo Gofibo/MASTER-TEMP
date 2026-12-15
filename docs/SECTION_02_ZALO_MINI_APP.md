@@ -40,7 +40,7 @@ Không đổi vị trí ba khu vực khi chuyển tính năng. Không chỉnh t�
 
 Header nằm phía trên ba khu vực, **canh trái**. Cấu trúc cố định gồm eyebrow **MÔ PHỎNG ZALO MINI APP**, tiêu đề chính (mặc định **Trải Nghiệm Zalo Mini App**) và mô tả ngắn hướng dẫn trải nghiệm; nội dung tiêu đề và mô tả thay đổi theo proposal.
 
-**Ô logo khách hàng** (`data-slot="customer-logo"`): đây là section mang nhiều dấu ấn khách hàng nhất, nên Header luôn chừa chỗ cho logo khách. Desktop: ô 240 × 96px ở mép phải, **ngang tầm dòng eyebrow** (mép trên của khối chữ), mép phải thẳng với cột phải bên dưới. Mobile: ô 128 × 56px cùng hàng với eyebrow, bên phải. Khi chưa có logo, hiện ô giữ chỗ viền nét đứt; có logo thì logo nằm trong ô, giữ tỷ lệ gốc (`object-fit: contain`), nền trong suốt. Logo lấy từ `customer.logo` của proposal, không đặt trong thư mục của section. Dùng Be Vietnam Pro và typography trong Visual Guideline; không dùng font Serif hoặc font trang trí khác.
+**Ô logo khách hàng** (`data-slot="customer-logo"`): đây là section mang nhiều dấu ấn khách hàng nhất, nên Header luôn chừa chỗ cho logo khách. Desktop: ô 240 × 96px ở mép phải, **ngang tầm dòng eyebrow** (mép trên của khối chữ), mép phải thẳng với cột phải bên dưới. Mobile: ô 128 × 56px cùng hàng với eyebrow, bên phải. Khi chưa có logo, hiện ô giữ chỗ viền nét đứt; có logo thì ô có **nền trắng, không viền** (kiểu B, duyệt 2026-12-15), logo nằm trong ô, giữ tỷ lệ gốc (`object-fit: contain`). Logo lấy từ `customer.logo` của proposal, không đặt trong thư mục của section. Dùng Be Vietnam Pro và typography trong Visual Guideline; không dùng font Serif hoặc font trang trí khác.
 
 ## 4. Danh sách tính năng — khu vực trái
 

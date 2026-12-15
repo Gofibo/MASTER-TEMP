@@ -29,8 +29,11 @@ test('Build exports only selected packages and preserves working references', ()
     const built = JSON.parse(fs.readFileSync(path.join(destination, 'proposal.json'), 'utf8'));
     assert.equal(built.loyaltyPrograms[0].flows[0].metadata, 'loyalty-flows/LOY-001-point-redemption/metadata.json');
     assert.equal(built.customer.logo, 'assets/customer-logo.png');
-    assert.match(fs.readFileSync(path.join(destination, 'sections', 'overview', '01-overview.html'), 'utf8'), /\.\.\/\.\.\/css\/tokens\.css/);
+    assert.match(fs.readFileSync(path.join(destination, 'sections', 'overview', '01-overview.html'), 'utf8'), /"\.\.\/\.\.\/master\/tokens\.css"/);
     assert.match(fs.readFileSync(path.join(destination, 'index.html'), 'utf8'), /CNV_BUILDER_OUTPUT = true/);
+    for (const file of ['tokens.css', 'visual/fonts.css', 'features/start.js', 'assets/cnv-cdp-logo.png']) {
+      assert.ok(fs.existsSync(path.join(destination, 'master', file)), `Thiếu master/${file}`);
+    }
     for (const relative of ['index.html', 'sections/overview/01-overview.html', 'sections/loyalty/index.html',
       'loyalty-flows/LOY-001-point-redemption/flow.html']) {
       const file = path.join(destination, relative);

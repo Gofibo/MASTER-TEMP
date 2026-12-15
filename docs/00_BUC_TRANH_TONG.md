@@ -71,7 +71,7 @@ Nguồn: `library/use-cases/catalog.md`.
 ```
 E:\PROPOSAL\MASTER-TEMP\                 ← "nhà máy" (repo riêng)
 ├─ docs/                    luật: bức tranh tổng, visual, layout, hợp đồng, kỹ thuật
-├─ master/                  Master Layout: app.js, layout.css, tokens.css, logo CNV
+├─ master/                  Master Layout: tokens.css, visual/, features/, logo CNV
 ├─ library/
 │  ├─ use-cases/            danh mục mã
 │  ├─ knowledge/            kho kiến thức (đã chuyển từ CNV-KNOWLEDGE-BASE, 2026-12-14)

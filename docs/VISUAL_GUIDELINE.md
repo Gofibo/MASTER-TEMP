@@ -96,7 +96,7 @@ Chỉ sử dụng **Be Vietnam Pro** cho toàn bộ giao diện để hỗ trợ
 | Khoảng cách section — tablet | 64px |
 | Khoảng cách section — mobile | 48px |
 | Padding ngang — desktop | 48px |
-| Padding ngang — mobile | 20px |
+| Padding ngang — mobile | 16px |
 | Khoảng cách giữa các card | 24px |
 | Bo góc card | 16px |
 | Bo góc banner | 24px |
@@ -133,6 +133,6 @@ Brief hiện tại mới xác định **bo góc button/card/banner** và **chi�
 
 Toàn bộ giá trị ở các mục trên được hiện thực thành hai module dùng chung: **`shared:tokens`** (file `tokens.css`: biến CSS cho màu, gradient, font, khoảng cách, bo góc, đổ bóng) và **`shared:base`** (reset, container, nút Pill, ô logo, animation vào trang). Mọi section và flow khai báo chúng trong `requires`; không khai báo lại giá trị hoặc viết màu/font cứng trong module.
 
-- Tên biến theo nhóm: `--c-*` (màu), `--g-*` (gradient), `--font`, `--container`, `--pad-x`, `--gap`, `--r-*` (bo góc), `--sh-*` (đổ bóng), `--tap` (vùng bấm tối thiểu 44px).
+- Tên biến theo nhóm: mọi biến của CNV bắt đầu bằng `--cnv-`. Màu: `--cnv-primary`, `--cnv-heading`…; gradient: `--cnv-gradient-*`; bo góc: `--cnv-radius-*`; đổ bóng: `--cnv-shadow-*`; kích thước: `--cnv-max-width`, `--cnv-page-padding`, `--cnv-gap`, `--cnv-tap` (vùng bấm tối thiểu 44px). Danh sách đầy đủ ở `master/tokens.css`.
 - **Chỉ nhóm `--client-*`** (`--client-brand`, `--client-brand-soft`, `--client-screen-bg`) được thay theo từng khách hàng, khai báo trong cấu hình khách; dùng cho Mini App bên trong khung điện thoại và các mockup mang nhận diện khách. Màu của Master Website không đổi theo khách.
 - Đổi giá trị token là thay đổi MAJOR của `shared:tokens`; proposal đã gửi vẫn dùng phiên bản đã ghim. Quy ước phiên bản: [MASTER_TEMPLATE_DATA_STRUCTURE.md](MASTER_TEMPLATE_DATA_STRUCTURE.md), mục 3A.

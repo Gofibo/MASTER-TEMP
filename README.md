@@ -18,7 +18,7 @@ Repo này là "nhà máy". Proposal và Mini App đã giao khách nằm ở repo
 | Thư mục | Chứa gì |
 |---|---|
 | `design/` | **Thiết kế chuẩn** (Claude Design): token, khung, 7 section, 3 mẫu flow. Giao diện engine phải khớp với đây |
-| `master/` | Khung proposal: header, tab, footer, token |
+| `master/` | Khung proposal: header, tab, footer, token. Xem [master/README.md](master/README.md) |
 | `library/sections/` | Các phần của proposal |
 | `library/loyalty-flows/` | Các luồng Loyalty |
 | `library/knowledge/` | Kho kiến thức CNV CDP |
