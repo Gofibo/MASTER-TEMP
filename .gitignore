@@ -1,7 +1,6 @@
 .DS_Store
 node_modules/
-/output/*
-!/output/.gitkeep
+/output/_noi-bo/
 /archive/kit/dist/
 .env
 .env.*

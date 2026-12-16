@@ -72,7 +72,7 @@ Master Layout luôn là mặc định. Tư vấn viên và Zalo là phần chân
 
 ## 6. Thư mục proposal: vừa là bản giao, vừa là bản sửa tiếp
 
-Mỗi khách một thư mục `output/<mã>/`. Builder tự lưu vào đây và mở lại từ đây. Bỏ Lưu nháp, Khôi phục, Tải JSON, Nhập JSON. Thư mục này không đưa vào git vì repo công khai.
+Mỗi khách một thư mục `output/<mã>/`. Builder tự lưu vào đây và mở lại từ đây. Bỏ Lưu nháp, Khôi phục, Tải JSON, Nhập JSON. Thư mục này được đưa vào git (quyết định 33), trừ `output/_noi-bo/` chứa bản sao lần xuất trước.
 
 ```text
 output/<mã>/
