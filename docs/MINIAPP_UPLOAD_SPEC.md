@@ -19,6 +19,8 @@ Nguồn luật gốc: `proposal-builder/mini-app-rules.cjs` + `proposal-builder/
 
 Builder ghép gói khách hàng với khung trung tính ở `templates/modules/mini-app/frame/` và đưa kết quả `render()` vào `.app-content`. Gói tự khai báo header và tab dưới theo từng màn hình nếu cần. Danh sách `features` dùng cho bộ chọn tính năng bên ngoài điện thoại. Builder dựng thân máy và thanh trạng thái thiết bị.
 
+Màn hình thiết kế tham chiếu **393 × 852 CSS px**. Xem [hướng dẫn thiết kế module](../templates/modules/mini-app/HUONG_DAN_THIET_KE_MINI_APP.md#kích-thước-thiết-kế-và-cỡ-chữ) để biết cỡ chữ và cách xem trước. Các giá trị thiết kế này không phải điều kiện từ chối gói khi nạp.
+
 ## Mỗi tính năng (và mục con trong `subs`) phải có
 
 - `id`: chỉ chữ không dấu, số, gạch ngang; không trùng với id khác

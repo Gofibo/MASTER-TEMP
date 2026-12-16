@@ -24,10 +24,11 @@
   flex-direction: column;
   height: 100%;
   min-width: 0;
+  container-type: inline-size;
   overflow: hidden;
   background: var(--bg);
   color: var(--ink);
-  font: 14px/1.4 -apple-system, "Segoe UI", Arial, sans-serif;
+  font: 14px/1.45 Inter, -apple-system, "Segoe UI", Arial, sans-serif;
 }
 .mini .app-content .h2b-demo * { box-sizing: border-box; }
 .mini .app-content .h2b-demo :where(button,input,textarea,select) { font: inherit; }
@@ -39,7 +40,7 @@
 .mini .app-content .h2b-demo .island{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000}
 .mini .app-content .h2b-demo .hrow{height:52px;display:flex;align-items:center;gap:8px;padding:0 12px 0 10px}
 .mini .app-content .h2b-demo .hrow.home{height:62px;padding-left:14px}
-.mini .app-content .h2b-demo .hrow .t{flex:1;min-width:0;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .app-content .h2b-demo .hrow .t{flex:1;min-width:0;font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini .app-content .h2b-demo .hbtn{width:34px;height:34px;flex:none;display:grid;place-items:center;color:#fff;font-size:26px;line-height:1}
 .mini .app-content .h2b-demo .hi{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;color:#fff}
 .mini .app-content .h2b-demo .hi .ava{width:42px;height:42px;flex:none;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-weight:800;font-size:16px;border:2px solid #ffffff40}
@@ -72,7 +73,7 @@
 .mini .app-content .h2b-demo .pimg{width:100%;height:100%;object-fit:contain;display:block}
 .mini .app-content .h2b-demo .gal{overflow:hidden}.mini .app-content .h2b-demo .gal .pimg{transition:transform .2s}
 .mini .app-content .h2b-demo .dimg .dpi{display:block;width:220px;max-width:70%;margin:0 auto;border-radius:10px;mix-blend-mode:multiply}.mini .app-content .h2b-demo .pc .in{padding:9px 10px 11px}
-.mini .app-content .h2b-demo .pc .n{font-size:13px;font-weight:600;line-height:1.3;height:34px;overflow:hidden}.mini .app-content .h2b-demo .pc .sz{font-size:11px;color:var(--mut)}
+.mini .app-content .h2b-demo .pc .n{font-size:14px;font-weight:600;line-height:1.3;height:2.6em;overflow:hidden}.mini .app-content .h2b-demo .pc .sz{font-size:12px;color:var(--mut)}
 .mini .app-content .h2b-demo .price{font-weight:800;color:var(--g);font-size:15px}.mini .app-content .h2b-demo .old{text-decoration:line-through;color:#9a9a9a;font-size:12px;font-weight:400;margin-left:5px}
 .mini .app-content .h2b-demo .tag{display:inline-block;font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px;margin-top:4px}
 .mini .app-content .h2b-demo .t-ag{background:#f6ead0;color:#8a6420}
@@ -421,21 +422,14 @@
 .mini .app-content .h2b-demo .fsr .buy{align-self:flex-end;margin-top:4px;background:#111;color:#fff;font-weight:700;font-size:12px;padding:7px 14px;border-radius:18px}
 .mini .app-content .h2b-demo .t-fs{background:#111;color:#fff}.mini .app-content .h2b-demo .t-fs svg{vertical-align:-2px;margin-right:2px}
 
-/* Keep long labels and controls usable in the Builder's narrow phone. */
+/* Controls added for the Builder interaction contract. */
 .mini .app-content .h2b-demo .basket { display:flex; justify-content:center; align-items:center; gap:2px; font-size:10px; }
 .mini .app-content .h2b-demo .body { min-height:0; }
 .mini .app-content .h2b-demo .mask { width:100%; height:100%; background:#00000073; }
 .mini .app-content .h2b-demo .sheet { overflow:auto; padding-bottom:12px; }
 .mini .app-content .h2b-demo .sec button { font-size:12px; font-weight:600; }
 .mini .app-content .h2b-demo .fsr .n { text-align:left; }
-.mini .app-content .h2b-demo .fsr .th { width:68px; height:80px; }
-.mini .app-content .h2b-demo .gal { height:clamp(160px, 72cqw, 360px); }
-.mini .app-content .h2b-demo .foot.pd { padding:8px; gap:5px; }
-.mini .app-content .h2b-demo .foot.pd button { min-width:0; font-size:11px; padding:6px 4px; }
 .mini .app-content .h2b-demo .otabs { overflow-x:auto; }
-.mini .app-content .h2b-demo .otabs button { padding:10px 6px; font-size:11px; }
-.mini .app-content .h2b-demo .vc .st { width:57px; }
-.mini .app-content .h2b-demo .vc .ft { flex-wrap:wrap; }
 .mini .app-content .h2b-demo .zov .zst { display:none; }
 .mini .app-content .h2b-demo .ztc .kv { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; overflow-wrap:anywhere; }
 
@@ -446,10 +440,7 @@
 .mini .app-content .h2b-demo .pc :is(.in,.n,.sz,.pr) { display:block; }
 .mini .app-content .h2b-demo .pc .tag { margin:0 0 0 9px; font-size:9px; }
 .mini .app-content .h2b-demo .hi > span:last-child { min-width:0; }
-.mini .app-content .h2b-demo .hi b { font-size:13px; white-space:normal; line-height:1.2; }
 .mini .app-content .h2b-demo .shortcuts { grid-template-columns:repeat(4,minmax(0,1fr)); }
-.mini .app-content .h2b-demo .shortcuts .sic { width:36px; height:36px; }
-.mini .app-content .h2b-demo .shortcuts button { font-size:9px; }
 .mini .app-content .h2b-demo button.mask { border-radius:0; }
 .mini .app-content .h2b-demo .zcard { width:min(240px,100%); }
 .mini .app-content .h2b-demo .zin input { min-width:0; }
@@ -458,7 +449,8 @@
   display:grid;
   flex:none;
   grid-template-columns:repeat(5,minmax(0,1fr));
-  padding:0 4px 8px;
+  min-height:76px;
+  padding:8px 6px 20px;
   border-top:1px solid var(--line);
   background:#fff;
 }
@@ -470,11 +462,25 @@
   min-height:48px;
   padding:4px 1px;
   color:var(--mut);
-  font-size:9px;
+  font-size:11px;
   text-align:center;
 }
 .mini .app-content .h2b-demo .h2b-tabs button[aria-current="page"] {
   background:var(--g2);
   color:var(--g);
   font-weight:700;
+}
+
+@container (max-width: 350px) {
+  .mini .app-content .h2b-demo .fsr .th { width:68px; height:80px; }
+  .mini .app-content .h2b-demo .gal { height:72cqw; }
+  .mini .app-content .h2b-demo .foot.pd { padding:8px; gap:5px; }
+  .mini .app-content .h2b-demo .foot.pd button { min-width:0; font-size:11px; padding:6px 4px; }
+  .mini .app-content .h2b-demo .otabs button { padding:10px 6px; font-size:11px; }
+  .mini .app-content .h2b-demo .vc .st { width:57px; }
+  .mini .app-content .h2b-demo .vc .ft { flex-wrap:wrap; }
+  .mini .app-content .h2b-demo .hi b { font-size:13px; white-space:normal; line-height:1.2; }
+  .mini .app-content .h2b-demo .shortcuts .sic { width:36px; height:36px; }
+  .mini .app-content .h2b-demo .shortcuts button { font-size:10px; }
+  .mini .app-content .h2b-demo .h2b-tabs { min-height:56px; padding:0 4px 8px; }
 }

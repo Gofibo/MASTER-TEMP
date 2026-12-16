@@ -73,6 +73,8 @@ Dựng khung bằng HTML/CSS, dùng `aspect-ratio` và tính riêng tỷ lệ th
 
 **Cỡ hiển thị:** trong chế độ xem thường, thân máy dùng kích thước CSS thực và co khi cột hẹp hơn. Màn hình dàn lại theo chiều rộng có sẵn.
 
+Thanh trạng thái cao **50 CSS px**. Ở cỡ chuẩn, Builder dành **393 × 802 CSS px** bên dưới thanh trạng thái cho nội dung gói khách hàng, gồm cả header và tab dưới nếu gói khai báo.
+
 ### 5.2. Giao diện Mini App linh hoạt
 
 Nội dung bên trong điện thoại được xây dựng riêng cho từng khách hàng, theo logo, màu và sản phẩm của họ. Visual Guideline CNV chỉ áp dụng cho Master Website bao quanh điện thoại, không áp dụng cho giao diện Mini App bên trong.
@@ -167,16 +169,19 @@ Hai box sáng trên nền tối: radius **16px**, padding **16px**, shadow nhẹ
 
 Giao diện ngoài Mini App chỉ dùng **Be Vietnam Pro**:
 
-| Thành phần | Desktop | Mobile | Weight |
-| --- | ---: | ---: | ---: |
-| Section Heading | 30px | 24px | 700 |
-| Section Description | 14px | 14px | 400 |
-| Box Heading | 16px | 16px | 700 |
-| Tên tính năng | 13px | 13px | 600 |
-| Tên module | 19px | 19px | 700 |
-| Body Text | 13px | 13px | 400 |
-| Caption | 12px | 12px | 400 |
-| Reset Demo | 14px | 14px | 600 |
+| Thành phần | Desktop | Tablet | Mobile | Weight |
+| --- | ---: | ---: | ---: | ---: |
+| Section Heading | 30px | 28px | 24px | 700 |
+| Section Description | 14px | 14px | 14px | 400 |
+| Box Heading | 16px | 16px | 16px | 700 |
+| Tên tính năng trong danh sách | 13px | — | — | 600 |
+| Tên tính năng trong ô chọn | — | 16px | 16px | 400 |
+| Tên module | 19px | 19px | 19px | 700 |
+| Body Text | 13px | 13px | 13px | 400 |
+| Caption | 12px | 12px | 12px | 400 |
+| Reset Demo | 14px | 14px | 14px | 600 |
+
+Các kích thước trên áp dụng cho phần trình bày bên ngoài điện thoại. Cỡ chữ trong điện thoại xem tại [hướng dẫn thiết kế module](../templates/modules/mini-app/HUONG_DAN_THIET_KE_MINI_APP.md#kích-thước-thiết-kế-và-cỡ-chữ).
 
 Không dùng font Serif trong ảnh concept.
 

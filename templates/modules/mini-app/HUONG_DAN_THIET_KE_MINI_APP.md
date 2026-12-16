@@ -88,6 +88,20 @@ Có thể dùng `.app-header`, `.app-page` và `.app-nav` làm ba phần trực 
 
 Không tải font, ảnh `https://` hay thư viện ngoài. Màu Visual Guideline của CNV (hồng, tím, nền tối) **không** dùng trong `client.css` — màu trong điện thoại là màu thương hiệu khách.
 
+### Kích thước thiết kế và cỡ chữ
+
+Dàn giao diện ở vùng màn hình tham chiếu **393 × 852 CSS px** trong thân máy **413 × 872 CSS px**. Vùng `.app-content` bắt đầu bên dưới thanh trạng thái **50 px**, nên ở cỡ chuẩn có **802 px chiều cao** dành cho header của app, nội dung và tab dưới. Trên khung hẹp, chiều rộng thực giảm theo cột và nội dung tự dàn lại. Hãy kiểm tra ở cả chiều rộng trang 390 px và 320 px. Chế độ xem thường dùng kích thước CSS thực. Toàn màn hình được kiểm tra riêng.
+
+| Thành phần bên trong điện thoại | Cỡ chữ tham chiếu |
+|---|---:|
+| Tiêu đề màn hình | 18–20 px |
+| Tiêu đề nhóm, tên sản phẩm | 14–16 px |
+| Nội dung chính và nút thao tác chính | 14 px |
+| Mô tả phụ, trạng thái | 12–13 px |
+| Nhãn tab dưới | 11–12 px |
+
+Dùng chiều cao dòng **1.4–1.5** cho nội dung chính và giữ vùng bấm tối thiểu **44 × 44 CSS px**. Gói có thể chỉnh các giá trị này theo nhận diện và đặc tả riêng của khách. Font và cỡ chữ của cột tính năng, cột mô tả và tiêu đề proposal theo [Section 02, mục 9.3](../../../docs/SECTION_02_ZALO_MINI_APP.md#93-box-và-typography).
+
 ## 5. Trạng thái con (accordion) — duyệt 2026-12-15
 
 Một tính năng có nhiều màn hình/kịch bản phụ (ví dụ "Tích điểm" có thêm "Lịch sử tích điểm", "Đổi quà từ điểm") thì khai `subs` thay vì tách thành nhiều tính năng cấp 1:
