@@ -28,7 +28,7 @@ Repo này là "nhà máy". Proposal và Mini App đã giao khách nằm ở repo
 | `mini-app-builder/` | **Mini App Builder**: tạo Mini App mô phỏng theo khách |
 | `customers/` | Gói Mini App do Mini App Builder tạo ra |
 | `proposals/demo/` | Proposal mẫu Tiệm Mộc |
-| `output/` | Mỗi khách một thư mục: vừa bản giao, vừa bản sửa tiếp (có lưu vào git, trừ `output/_noi-bo/`) |
+| `output/` | Mỗi khách một thư mục: vừa bản giao, vừa bản sửa tiếp (có lưu vào git) |
 | `templates/` | Mẫu Kế hoạch (`plan.md`) và khung module trống |
 | `docs/` | Quy chuẩn V1.3, spec, hướng dẫn |
 | `archive/` | Bản cũ để tham khảo. **Không phát triển tiếp** |

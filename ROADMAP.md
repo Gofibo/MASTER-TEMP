@@ -48,7 +48,7 @@ Chi tiết: `docs/specs/proposal-builder-v2.md`.
 | 30 | POS và Tiến độ là section tùy chọn, nhập vào thư viện sau. Báo giá: khung cố định, tích hạng mục, giá lấy từ thư viện giá |
 | 31 | **Dạng mã module:** `SEC-<LOẠI>-<số>` cho section, `ELE-FLOW-<số>` cho luồng, ví dụ `SEC-CRM-001`, `ELE-FLOW-007`. Số chạy riêng từng loại. Mã không liên quan đến thẻ; tiền tố `LOY-` chỉ còn dùng cho thẻ. Quy tắc đầy đủ: mục 2 của `docs/specs/proposal-builder-v2.md` |
 | 32 | Được dùng nhiều section cùng loại, riêng Tổng quan và Loyalty chỉ có một. Module chưa duyệt xem trước được, không xuất được. Bỏ ô "Nội dung mô phỏng", ghi chú hình minh họa luôn hiện. Mỗi lần xuất lại giữ một bản sao của lần trước |
-| 33 | Đưa `output/` lên GitHub, hiện chưa lo vấn đề bảo mật dù repo công khai. Trừ `output/_noi-bo/` |
+| 33 | Đưa toàn bộ `output/` lên GitHub, gồm cả `output/_noi-bo/`. Repo `Gofibo/MASTER-TEMP` đang riêng tư (kiểm tra 2026-12-16) |
 
 ---
 
