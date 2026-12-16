@@ -91,7 +91,7 @@ function deviceView(title, ...extra) {
 async function sampleData(module) {
   const data = { customer: 'Tên khách', number: 1 };
   if (module.type !== 'LOYALTY') return JSON.stringify(data);
-  data.flows = await Promise.all(state.modules.filter((item) => item.type === 'FLOW' && !item.archived).map(async (item) => ({
+  data.flows = await Promise.all(state.modules.filter((item) => item.type === 'FLOW').map(async (item) => ({
     name: item.name, description: item.description, type: item.flowType, programs: groupsOf(item), url: `${location.origin}/${item.folder}/${item.html}`, html: await (await fetch(`/${item.folder}/${item.html}`)).text(),
   })));
   data.programs = state.groups.filter((group) => data.flows.some((flow) => flow.programs.includes(group.id)));
@@ -314,7 +314,7 @@ markView();
 const openPicker = attempt(async (type) => {
   await refresh();
   const has = (id) => current.sections.some((item) => item.module === id || item.flows?.some((flow) => flow.module === id));
-  const list = state.modules.filter((item) => !item.archived && (type ? item.type === type && !has(item.id) : !['FLOW', 'OVERVIEW'].includes(item.type) && !(item.type === 'LOYALTY' && has(item.id))));
+  const list = state.modules.filter((item) => (type ? item.type === type && !has(item.id) : !['FLOW', 'OVERVIEW'].includes(item.type) && !(item.type === 'LOYALTY' && has(item.id))));
   const pick = (module) => async () => { const done = await change('add', { module: module.id }); if (done) $('picker').close(); };
   const title = { FLOW: 'Thêm luồng Loyalty', OVERVIEW: 'Chọn trang Tổng quan' }[type] || 'Thêm phần vào proposal';
   openSheet($('picker'), title, h('div', { class: 'sheet__scroll' }, h('div', { class: 'cards' },
@@ -322,7 +322,7 @@ const openPicker = attempt(async (type) => {
 });
 
 /* ---------- THƯ VIỆN ---------- */
-const filter = { shelf: 'section', kind: '', tag: '', text: '', archived: false };
+const filter = { shelf: 'section', kind: '', tag: '', text: '' };
 function card(module, actions) {
   const thumb = h('button', { type: 'button', class: 'thumb', 'aria-label': `Xem trước ${module.name}`, onclick: () => openViewer(module) });
   // Chỉ dựng ảnh nhỏ khi thẻ hiện ra trên màn hình.
@@ -334,8 +334,8 @@ function card(module, actions) {
     thumb.append(frame);
   }).observe(thumb);
   const tags = module.type === 'FLOW' ? state.flowTags : state.sectionTags;
-  return h('article', { class: `card${module.archived ? ' is-off' : ''}` }, thumb, h('div', { class: 'card__body' },
-    h('div', { class: 'tagline' }, `${module.id} · ${module.version}`, statusBadge(module.status === 'approved'), module.archived && badge('Đã lưu trữ', '')),
+  return h('article', { class: 'card' }, thumb, h('div', { class: 'card__body' },
+    h('div', { class: 'tagline' }, `${module.id} · ${module.version}`, statusBadge(module.status === 'approved')),
     h('h3', {}, module.name), module.description && h('p', { title: module.description }, module.description),
     h('div', { class: 'tagline' }, module.tags.map((tag) => h('span', { class: 'badge' }, tags.find((item) => item.tag === tag)?.name || tag))),
     h('div', { class: 'tagline' }, module.usedBy.length ? `Đang dùng: ${module.usedBy.join(', ')}` : 'Chưa proposal nào dùng'),
@@ -344,7 +344,7 @@ function card(module, actions) {
 function renderLibrary() {
   const flow = filter.shelf === 'element';
   for (const item of $('shelf').children) item.setAttribute('aria-pressed', String(item.dataset.shelf === filter.shelf));
-  const shelf = state.modules.filter((item) => (item.type === 'FLOW') === flow && (filter.archived || !item.archived));
+  const shelf = state.modules.filter((item) => (item.type === 'FLOW') === flow);
   const kinds = flow ? state.groups.map((group) => [group.id, group.name]) : Object.entries(state.types).filter(([type]) => shelf.some((item) => item.type === type)).map(([type, item]) => [type, item.name]);
   const inKind = (module, kind) => !kind || (flow ? groupsOf(module).includes(kind) : module.type === kind);
   $('kinds').replaceChildren(...[['', 'Tất cả'], ...kinds].map(([id, name]) => button(`${name} (${shelf.filter((item) => inKind(item, id)).length})`, () => { filter.kind = id; renderLibrary(); }, '', { 'aria-pressed': String(filter.kind === id) })));
@@ -356,19 +356,17 @@ function renderLibrary() {
   const found = shelf.filter((item) => inKind(item, filter.kind) && (!filter.tag || item.tags.includes(filter.tag)) && words.every((word) => plain([item.id, item.name, item.description, ...(item.keywords || [])].join(' ')).includes(word)));
   const after = (action) => attempt(async () => { await action(); await refresh(); renderLibrary(); });
   $('cards').replaceChildren(...found.map((module) => card(module, [
-    !module.archived && button('Thêm vào proposal', () => addFromLibrary(module), 'btn btn--small'),
-    !module.archived && module.status !== 'approved' && button('Duyệt', after(() => api('approve', { id: module.id, version: module.version })), 'btn btn--main btn--small'),
+    button('Thêm vào proposal', () => addFromLibrary(module), 'btn btn--small'),
+    module.status !== 'approved' && button('Duyệt', after(() => api('approve', { id: module.id, version: module.version })), 'btn btn--main btn--small'),
     button('Xem trước', () => openViewer(module), 'link'),
-    !module.archived && state.types[module.type].upload && !(module.frame && module.type === 'OVERVIEW') && button('Cập nhật bản mới', () => openImport(module), 'link'),
+    state.types[module.type].upload && !(module.frame && module.type === 'OVERVIEW') && button('Cập nhật bản mới', () => openImport(module), 'link'),
     button('Sửa thông tin', () => openDetails(module), 'link'),
-    !module.frame && button(module.archived ? 'Dùng lại' : 'Lưu trữ', after(() => api('module', { id: module.id, archived: !module.archived })), 'link'),
   ])));
   if (!found.length) $('cards').append(h('p', { class: 'empty' }, 'Không tìm thấy mục nào.'));
 }
 for (const item of $('shelf').children) item.addEventListener('click', () => { Object.assign(filter, { shelf: item.dataset.shelf, kind: '', tag: '' }); renderLibrary(); });
 $('search').addEventListener('input', (event) => { filter.text = event.target.value; renderLibrary(); });
 $('tag').addEventListener('change', (event) => { filter.tag = event.target.value; renderLibrary(); });
-$('archived').addEventListener('change', (event) => { filter.archived = event.target.checked; renderLibrary(); });
 $('open-import').addEventListener('click', () => openImport(null));
 
 async function addFromLibrary(module) {

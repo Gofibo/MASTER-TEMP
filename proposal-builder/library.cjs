@@ -1,5 +1,5 @@
 'use strict';
-// THƯ VIỆN: đọc module, cấp mã, duyệt, lưu trữ và đọc danh mục thẻ.
+// THƯ VIỆN: đọc module, cấp mã, duyệt và đọc danh mục thẻ.
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -14,11 +14,12 @@ const TYPES = {
   POS: { name: 'POS', label: 'Kết nối POS', dir: 'pos', upload: true },
   CDP: { name: 'CDP', label: 'Nền tảng quản trị CDP', dir: 'cdp', upload: true },
   CRM: { name: 'CRM', label: 'CRM', dir: 'crm', upload: true },
-  QUOTE: { name: 'Báo giá', label: 'Báo giá', dir: 'bao-gia' },
-  PROGRESS: { name: 'Tiến độ', label: 'Tiến độ', dir: 'tien-do' },
+  // Tiến độ & Báo giá là trang tự do (quyết định 2026-12-16, xem ROADMAP quyết định 35 và docs/specs/proposal-builder-v2.md mục 1):
+  // AI soạn sẵn HTML/CSS bên ngoài (tiến độ và giá viết tay lúc soạn), nhập qua "Nhập module" giống CRM/CDP/POS.
+  QUOTE: { name: 'Tiến độ & Báo giá', label: 'Tiến độ & Báo giá', dir: 'tien-do-bao-gia', upload: true },
   FLOW: { name: 'Luồng Loyalty', label: '', dir: 'luong', upload: true },
 };
-const ID = /^(?:SEC-(OVERVIEW|MINIAPP|LOYALTY|POS|CDP|CRM|QUOTE|PROGRESS)|ELE-(FLOW))-(\d{3,})$/;
+const ID = /^(?:SEC-(OVERVIEW|MINIAPP|LOYALTY|POS|CDP|CRM|QUOTE)|ELE-(FLOW))-(\d{3,})$/;
 const typeOf = (id) => { const match = ID.exec(id || ''); return match ? match[1] || match[2] : null; };
 const prefixOf = (type) => (type === 'FLOW' ? 'ELE-FLOW' : `SEC-${type}`);
 const baseOf = (root, type) => path.join(root, 'library', type === 'FLOW' ? 'loyalty-flows' : 'sections');
@@ -83,16 +84,12 @@ function checkDetails(root, type, { name, description, tags }) {
   if (!Array.isArray(tags) || tags.some((tag) => !known.includes(tag))) fail('Có thẻ không nằm trong danh mục.');
   return { ...clean, tags: known.filter((tag) => tags.includes(tag)) };
 }
-// Sửa tên, mô tả, thẻ hoặc lưu trữ. Mã và phiên bản giữ nguyên.
+// Sửa tên, mô tả hoặc thẻ. Mã và phiên bản giữ nguyên.
 function updateModule(root, input) {
   const module = findModule(root, input.id);
   const file = path.join(module.directory, 'module.json');
   const meta = readJson(file);
   if ('name' in input) Object.assign(meta, checkDetails(root, module.type, input));
-  if (typeof input.archived === 'boolean') {
-    if (module.frame && input.archived) fail('Đây là khung chuẩn, không lưu trữ được.');
-    if (input.archived) meta.archived = true; else delete meta.archived;
-  }
   writeJson(file, meta);
   return { id: module.id };
 }

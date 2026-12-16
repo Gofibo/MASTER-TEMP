@@ -15,7 +15,7 @@ const root = path.resolve(__dirname, '..');
 // Mỗi test chạy trên một bản sao của repo, không đụng tới thư viện và output thật.
 function sandbox(t) {
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-builder-')));
-  for (const item of ['index.html', 'master', 'templates', 'proposal-builder', 'proposals', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/module-codes.json']) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
+  for (const item of ['index.html', 'master', 'templates', 'proposal-builder', 'proposals', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json']) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
   return temp;
 }
@@ -183,20 +183,16 @@ test('Nhập luồng, Mini App, section: kiểm tra không ghi gì, lỗi báo �
   assert.equal(library.nextId(temp, 'FLOW'), 'ELE-FLOW-008');
 });
 
-test('Nhập trang Tổng quan: so khung, thay file khung chuẩn, thay trang đang dùng', (t) => {
+test('Nhập trang Tổng quan: trang tự do như CRM/CDP/POS, khung chuẩn hệ thống vẫn được giữ', (t) => {
   const temp = sandbox(t);
-  const sample = fs.readFileSync(path.join(temp, 'library', 'sections', 'overview', '01-overview.html'), 'utf8').replace(/.*tokens\.css.*\n/, '');
-  const slot = (html, name, content) => html.replace(new RegExp(`(<(\\w+)[^>]*data-slot="${name}"[^>]*>)[\\s\\S]*?(</\\2>${name.startsWith('hero') ? '' : '\\s*</div>\\s*</section>'})`), (_, open, tag, close) => open + content + close);
-  let good = slot(sample, 'hero-title', 'Giữ khách quay lại bằng <em>thẻ hội viên</em>');
-  good = slot(good, 'hero-description', 'Một thẻ dùng chung cho mọi cửa hàng.');
-  good = slot(good, 'hero-image', '<img src="assets/hero.svg" alt="Thẻ hội viên">');
-  for (const name of ['current-state', 'goals', 'proposed-solution']) good = slot(good, name, `<div><h3>Ý chính ${name}</h3><p>Nội dung của khách.</p></div>`);
-  const check = (html, css = '.overview__content .box { color: red }') => checkPackage(temp, { type: 'OVERVIEW', files: pack({ '01-overview.html': html, 'overview.css': css, 'overview-base.css': '/* bị sửa */', 'overview-base.js': '', 'assets/hero.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>' }) });
-  assert.match(check(sample).errors.join('\n'), /Còn nội dung mẫu chưa thay/);
-  assert.match(check(good.replace('BỐI CẢNH', 'TÌNH HÌNH'), 'h3 { color: red }').errors.join('\n'), /Phần khung ngoài các slot[\s\S]*Đang sai: h3/);
-  const { id: module } = saveModule(temp, check(good), { name: 'Tổng quan An Biên', tags: [] });
+  const page = fs.readFileSync(path.join(temp, 'library', 'sections', 'crm', 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(temp, 'library', 'sections', 'crm', 'crm.css'), 'utf8');
+  const check = (html) => checkPackage(temp, { type: 'OVERVIEW', files: pack({ 'index.html': html, 'crm.css': css }) });
+  assert.match(check(page.replace('</body>', '<script type="module">fetch("x")</script></body>')).errors.join('\n'), /type="module"[\s\S]*fetch/);
+  const good = check(page);
+  assert.deepEqual(good.errors, []);
+  const { id: module } = saveModule(temp, good, { name: 'Tổng quan An Biên', tags: [] });
   assert.equal(module, 'SEC-OVERVIEW-002');
-  assert.equal(fs.readFileSync(path.join(temp, 'library/sections', module, 'overview-base.css'), 'utf8'), fs.readFileSync(path.join(root, 'templates/modules/overview/overview-base.css'), 'utf8'));
   const { id } = proposals.create(temp, { name: 'An Biên' });
   proposals.add(temp, { id, module });
   assert.deepEqual(proposals.load(temp, id).sections.map((item) => item.module), [module]);
@@ -234,16 +230,12 @@ test('File hướng dẫn luồng khớp khung và bản mẫu', () => {
   assert.ok(brief.includes(read(...sample, 'flow.html').replace(/.*tokens\.css.*\n/, '')), 'flow.html mẫu trong file hướng dẫn đã cũ');
 });
 
-test('Tổng quan: hướng dẫn, khung, bản mẫu và thiết kế khớp nhau', () => {
+test('Tổng quan: khung mặc định (khung chuẩn hệ thống) vẫn khớp thư viện và bản thiết kế', () => {
   const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8');
   const sample = read('library', 'sections', 'overview', '01-overview.html');
-  const brief = read('templates', 'modules', 'overview', 'HUONG_DAN_THIET_KE_TONG_QUAN.md');
   for (const base of ['overview-base.css', 'overview-base.js']) {
-    const text = read('templates', 'modules', 'overview', base);
-    assert.equal(read('library', 'sections', 'overview', base), text, `${base} trong thư viện khác bản chuẩn`);
-    assert.ok(brief.includes(text.trim()), `${base} trong file hướng dẫn đã cũ`);
+    assert.equal(read('library', 'sections', 'overview', base), read('templates', 'modules', 'overview', base), `${base} trong thư viện khác bản chuẩn`);
   }
-  assert.ok(brief.includes(sample.replace(/.*tokens\.css.*\n/, '').trim()), 'Trang mẫu trong file hướng dẫn đã cũ');
   const design = read('design', 's01-overview', 'S01Overview.dc.html')
     .replace('../../master/', '../../../master/').replaceAll('../../library/sections/overview/', '');
   assert.equal(sample, design, 'Trang Tổng quan và bản thiết kế đã lệch nhau');

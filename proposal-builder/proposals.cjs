@@ -93,9 +93,7 @@ function freeName(base, taken) {
   for (let n = 1; ; n += 1) { const name = n === 1 ? base : `${base}-${n}`; if (!taken(name)) return name; }
 }
 function usable(root, id) {
-  const module = findModule(root, id);
-  if (module.archived) fail(`“${module.name}” đã lưu trữ, không thêm được.`);
-  return module;
+  return findModule(root, id);
 }
 function newSection(root, proposal, module) {
   const dir = freeName(TYPES[module.type].dir, (name) => proposal.sections.some((item) => item.dir === name) || fs.existsSync(liveDir(root, proposal.id, name)) || fs.existsSync(parkedDir(root, proposal.id, name)));
@@ -115,7 +113,7 @@ function create(root, { name }) {
   const clean = String(name || '').trim().slice(0, 120);
   const slug = slugify(clean);
   if (!slug) fail('Hãy điền tên khách hàng.');
-  const overview = listModules(root).find((item) => item.type === 'OVERVIEW' && !item.archived) || fail('Thư viện chưa có trang Tổng quan.');
+  const overview = listModules(root).find((item) => item.type === 'OVERVIEW') || fail('Thư viện chưa có trang Tổng quan.');
   fs.mkdirSync(path.join(root, 'output'), { recursive: true });
   const id = freeName(slug, (value) => fs.existsSync(folderOf(root, value)) || fs.existsSync(innerOf(root, value)));
   const proposal = { id, customer: { name: clean, logo: '' }, sections: [] };
@@ -160,7 +158,7 @@ function add(root, { id, module: moduleId, confirm }) {
   if (module.type === 'FLOW') {
     section = proposal.sections.find((item) => item.type === 'LOYALTY');
     if (!section) {
-      const frame = listModules(root).find((item) => item.type === 'LOYALTY' && !item.archived) || fail('Thư viện chưa có khung Loyalty.');
+      const frame = listModules(root).find((item) => item.type === 'LOYALTY') || fail('Thư viện chưa có khung Loyalty.');
       section = { ...newSection(root, proposal, frame), label: TYPES.LOYALTY.label, enabled: true, flows: [] };
       proposal.sections.push(section);
     }
@@ -170,7 +168,8 @@ function add(root, { id, module: moduleId, confirm }) {
     const same = proposal.sections.find((item) => item.type === module.type);
     if (module.type === 'LOYALTY' && same) fail('Mỗi proposal chỉ có một phần Loyalty.');
     if (module.type === 'OVERVIEW' && same) return replace(root, { id, dir: same.dir, module: moduleId, confirm });
-    section = { ...newSection(root, proposal, module), label: TYPES[module.type].label, enabled: true, ...(module.type === 'LOYALTY' ? { flows: [] } : {}) };
+    section = { ...newSection(root, proposal, module), label: TYPES[module.type].label, enabled: true,
+      ...(module.type === 'LOYALTY' ? { flows: [] } : {}) };
     proposal.sections.push(section);
   }
   store(root, proposal);
@@ -305,17 +304,18 @@ function describe(root, id) {
 function renderIndex(root, proposal) {
   const { customer } = proposal;
   const display = new Map(readTags(root).map((item) => [item.tag, item.display]));
-  const sections = proposal.sections.filter((item) => item.enabled).map((section) => {
-    const entry = { id: section.dir, kind: section.type, label: section.label || TYPES[section.type].label, src: `sections/${section.dir}/${section.html}` };
-    if (section.type !== 'LOYALTY') return entry;
-    const flows = section.flows.flatMap((flow) => {
-      const file = path.join(flowDir(root, proposal.id, section, flow), flow.html);
-      if (!fs.existsSync(file)) return [];
-      return [{ name: flow.name, description: flow.description, type: flow.type, url: `sections/${section.dir}/flows/${flow.dir}/${flow.html}`,
-        programs: [...new Set((flow.tags || []).map((tag) => display.get(tag)).filter(Boolean))], html: fs.readFileSync(file, 'utf8') }];
+  const sections = proposal.sections.filter((item) => item.enabled)
+    .map((section) => {
+      const entry = { id: section.dir, kind: section.type, label: section.label || TYPES[section.type].label, src: `sections/${section.dir}/${section.html}` };
+      if (section.type !== 'LOYALTY') return entry;
+      const flows = section.flows.flatMap((flow) => {
+        const file = path.join(flowDir(root, proposal.id, section, flow), flow.html);
+        if (!fs.existsSync(file)) return [];
+        return [{ name: flow.name, description: flow.description, type: flow.type, url: `sections/${section.dir}/flows/${flow.dir}/${flow.html}`,
+          programs: [...new Set((flow.tags || []).map((tag) => display.get(tag)).filter(Boolean))], html: fs.readFileSync(file, 'utf8') }];
+      });
+      return { ...entry, flows, programs: readGroups(root).filter((group) => flows.some((flow) => flow.programs.includes(group.id))) };
     });
-    return { ...entry, flows, programs: readGroups(root).filter((group) => flows.some((flow) => flow.programs.includes(group.id))) };
-  });
   const title = `CNVCDP — Đề xuất giải pháp${customer.name ? ` | ${customer.name}` : ''}`;
   const data = JSON.stringify({ title, customer, sections }).replace(/</g, '\\u003c');
   const safeTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;');

@@ -4,7 +4,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { fail, TYPES, baseOf, oldFolder, readJson, writeJson, findModule, nextId, checkDetails } = require('./library.cjs');
 const { BASE, checkFlow } = require('./flow-rules.cjs');
-const { ENTRY, BASES, checkOverview } = require('./overview-rules.cjs');
 const { checkMiniApp, wrapMiniApp } = require('./mini-app-rules.cjs');
 
 const MAX_BYTES = 40 * 1024 * 1024;
@@ -83,7 +82,7 @@ function checkPackage(root, { type, id, files: list }) {
   if (!TYPES[kind]?.upload) fail('Hãy chọn loại module.');
   const errors = [];
   const files = readFiles(list, errors, kind);
-  if (['CRM', 'CDP', 'POS'].includes(kind)) { // Bản in không còn dùng.
+  if (['CRM', 'CDP', 'POS', 'QUOTE'].includes(kind)) { // Bản in không còn dùng.
     const main = files.get('index.html')?.toString('utf8') || '';
     for (const name of ['print.html', 'print.css']) if (!main.includes(name)) files.delete(name);
   }
@@ -96,10 +95,6 @@ function checkPackage(root, { type, id, files: list }) {
     html = 'flow.html';
     errors.push(...checkFlow(readText(), names));
     files.set(BASE, standard('templates/modules/flow', BASE));
-  } else if (kind === 'OVERVIEW') {
-    html = ENTRY;
-    errors.push(...checkOverview(readText(), names, standard('library/sections/overview', ENTRY).toString('utf8')));
-    for (const name of BASES) files.set(name, standard('templates/modules/overview', name));
   } else if (kind === 'MINIAPP') {
     errors.push(...checkMiniApp(readText(), names));
     wrapMiniApp(files, (name) => standard('templates/modules/mini-app/frame', name));
