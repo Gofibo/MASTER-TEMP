@@ -1,8 +1,8 @@
 {
   "id": "SEC-CDP-001",
-  "name": "Nền tảng quản trị CDP",
+  "name": "Nền tảng quản trị CDP mẫu",
   "version": "1.0.0",
-  "status": "draft",
+  "status": "approved",
   "description": "Mô phỏng hồ sơ thành viên, nguồn dữ liệu và điều kiện đối chiếu giao dịch.",
   "tags": [],
   "html": "index.html",

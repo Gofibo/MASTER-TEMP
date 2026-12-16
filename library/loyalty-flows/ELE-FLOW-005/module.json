@@ -1,8 +1,8 @@
 {
   "id": "ELE-FLOW-005",
-  "name": "Sudden Drop",
+  "name": "REDWOK Sudden Drop",
   "version": "0.1.0",
-  "status": "draft",
+  "status": "approved",
   "description": "Ưu đãi nóng BiaCraft ngày 23/12/2026 — khách hạng Bạc sinh nhật tháng 12.",
   "tags": [
     "LOY-automation.birthday_reward"
