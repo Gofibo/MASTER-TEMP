@@ -45,6 +45,7 @@ render, chống nhấp nháy, co giãn mobile, OA chat, mẫu tin nhắn... đã
 | `references/architecture.md` | Trước khi sửa code: cấu trúc file, state, render, cách thêm màn / popup / overlay, các điểm dễ hỏng |
 | `references/screens.md` | Danh mục module và màn hình có sẵn trong template, việc bật/tắt theo ngành |
 | `references/verification.md` | Trước khi báo xong: cách tự kiểm tra bằng Edge headless (script trong `scripts/`) |
+| `references/module-upload-spec.md` | Khi đóng gói một tính năng thành **module** để nạp vào thư viện Proposal Builder: định dạng `demo.js`/`client.css`/`assets/`, những thứ bị cấm, cách tách từ template có sẵn |
 
 ## Nguyên tắc bắt buộc
 
