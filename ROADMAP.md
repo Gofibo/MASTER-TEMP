@@ -29,6 +29,25 @@ Trạng thái: ⬜ chưa làm · 🟨 đang làm · ✅ xong
 | 18 | Nút phân loại trong mục Loyalty **tự có theo thẻ của luồng**, gom về 8 nhóm dễ hiểu; khai báo ở `library/use-cases/automation-tags.md`. Bỏ ô "+ Chương trình" trong Builder. Tiêu đề cố định **HÀNH TRÌNH KHÁCH HÀNG**, mô tả cố định "Tham khảo hành trình khách hàng qua các luồng minh họa bên dưới"; bỏ box dẫn có ngôi sao. Trên điện thoại, nút phân loại gọn thành một hàng vuốt ngang |
 | 19 | Trang **Tổng quan** có layout chung gồm 4 phần dàn dọc: **Hero, Hiện trạng, Mục tiêu, Giải pháp đề xuất**. AI soạn nội dung từng phần rồi ghép vào, theo `docs/SECTION_01_OVERVIEW.md`. Giữ nguyên phần hình thức đã duyệt: nền caro, chữ chuyển màu, nút số, đường nét đứt, chuyển động |
 | 20 | **Tổng quan là module riêng `overview`, làm như luồng Loyalty.** AI chỉ cần một file: `templates/modules/overview/HUONG_DAN_THIET_KE_TONG_QUAN.md`. Khung khóa cứng, AI điền nội dung, Builder kiểm tra khi nhập. Mỗi proposal dùng một trang Tổng quan |
+| 21 | **Claude làm chính** trong repo này. Codex chỉ dùng để brainstorm, bản nháp của Codex không phải chuẩn |
+
+## Quyết định ngày 2026-12-16 — luồng Proposal Builder
+
+Chi tiết: `docs/specs/proposal-builder-v2.md`.
+
+| # | Quyết định |
+|---|---|
+| 22 | Hai loại module: **section** và **element** (luồng Loyalty). Loyalty là khung có sẵn, chỉ nhập luồng |
+| 23 | **Mọi module có mã mới do máy tự cấp**, gồm cả luồng. Thay phần "bỏ mã số cho luồng, nhận diện bằng tên thư mục" ở quyết định 14. Thẻ `LOY-`, `MES-` giữ nguyên |
+| 24 | Nhập module: kiểm tra → xem trước → khai báo → lưu thư viện → duyệt. Cập nhật được bản mới cho module đang có. Kiểm tra là tính năng chạy ngầm, không phải nút bấm |
+| 25 | Không phân biệt module dùng chung hay riêng khách |
+| 26 | **Chỉ Tổng quan bắt buộc.** Section khác bật tắt tùy khách, không giới hạn số lượng, sắp xếp được. Tên tab không cần giống tên module |
+| 27 | Tự lưu theo khách. Thư mục xuất sửa tiếp được, sửa riêng HTML từng section. Bỏ Lưu nháp, Khôi phục, Tải/Nhập JSON |
+| 28 | Nhấp đúp `index.html` trong thư mục xuất là mở xem được |
+| 29 | Bỏ tính năng PDF hiện tại, phát triển sau. Tư vấn viên là phần chân trang mặc định của Master Layout |
+| 30 | POS và Tiến độ là section tùy chọn, nhập vào thư viện sau. Báo giá: khung cố định, tích hạng mục, giá lấy từ thư viện giá |
+| 31 | **Dạng mã module:** `SEC-<LOẠI>-<số>` cho section, `ELE-FLOW-<số>` cho luồng, ví dụ `SEC-CRM-001`, `ELE-FLOW-007`. Số chạy riêng từng loại. Mã không liên quan đến thẻ; tiền tố `LOY-` chỉ còn dùng cho thẻ. Quy tắc đầy đủ: mục 2 của `docs/specs/proposal-builder-v2.md` |
+| 32 | Được dùng nhiều section cùng loại, riêng Tổng quan và Loyalty chỉ có một. Module chưa duyệt xem trước được, không xuất được. Bỏ ô "Nội dung mô phỏng", ghi chú hình minh họa luôn hiện. Mỗi lần xuất lại giữ một bản sao của lần trước |
 
 ---
 
@@ -61,9 +80,9 @@ Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết đ�
 | 2.1 ✅ | Nạp đủ phông, bổ sung bộ token theo `design/` — xong 2026-12-15 | Proposal và Builder đúng phông |
 | 2.2 🟨 | **Chuẩn hóa giao diện theo `design/`**, từng phần một, duyệt riêng từng phần: | Ảnh so sánh 1440px và 390px của từng phần |
 | 2.2a ✅ | Master Layout: đầu trang, tab, chân trang | Duyệt ảnh 2026-12-15. Code tách thành `master/visual/` và `master/features/`, xem `master/README.md` |
-| 2.2b ✅ | Module Tổng quan (Section 01) | Làm lại theo layout 4 phần (quyết định 19), duyệt ảnh 2026-12-15 |
+| 2.2b ✅ | Module Tổng quan (Section 01) | Duyệt ảnh 2026-12-15, layout 4 phần. Đã thành module riêng có file hướng dẫn cho AI và luật nhập (quyết định 19, 20). Chưa thử với brief khách thật |
 | 2.2c ✅ | Module Mô phỏng Zalo Mini App (Section 02) | Duyệt ảnh 2026-12-15, ô logo kiểu B |
-| 2.2d 🟨 | Module Loyalty (Section 03) | Thẻ tóm tắt, khung xem và khung chuẩn luồng đã dựng 2026-12-15, chờ duyệt ảnh. Còn 5 luồng cũ chưa theo khung chuẩn |
+| 2.2d ✅ | Module Loyalty (Section 03) | Xong 2026-12-15: thẻ tóm tắt, khung xem, nút phân loại, file hướng dẫn cho AI và luật nhập (quyết định 13–18). 5 luồng cũ chưa theo khung chuẩn, cậu tự làm lại sau |
 | 2.2e ⬜ | Module Kết nối POS (Section 04) | |
 | 2.2f ⬜ | Module CDP (Section 05) | |
 | 2.2g ⬜ | Module CRM (Section 06) | |
@@ -71,26 +90,28 @@ Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết đ�
 | 2.4 | Gộp các bản quy tắc module thành `05_LIBRARY_RULES.md` (`MODULE_AUTHORING.md` đang theo chuẩn cũ) | Một tài liệu duy nhất |
 | 2.5 | Viết Hợp đồng Mini App | Mini App nào cũng nhúng được vào proposal |
 
-**Xong khi:** Master Layout và 6 section đạt ở 1440px và 390px, cậu duyệt từng ảnh. Giao diện Báo giá (Section 07) và Tiến độ làm ở P3, mục 3.4 và 3.4b.
+**Xong khi:** Master Layout và 6 section đạt ở 1440px và 390px, cậu duyệt từng ảnh. Giao diện Báo giá (Section 07) và Tiến độ làm ở P3, mục 3.6 và 3.7.
 
 ---
 
-## P3 — Proposal Builder v2 ⬜ *(thread riêng)*
+## P3 — Proposal Builder v2 🟨 *(agent con, bắt đầu 2026-12-16)*
 
-Đề bài: `docs/specs/proposal-builder-v2.md`.
+Đề bài: `docs/specs/proposal-builder-v2.md`. Luồng tính năng chốt 2026-12-16.
 
 | # | Việc |
 |---|---|
-| 3.1 | Duyệt ảnh giao diện mẫu. *Làm được ngay, không cần chờ P2* |
-| 3.2 | Khách hàng, chọn section, chọn luồng, tải logo, lưu theo khách |
-| 3.3 | Tab Thư viện: thêm, cấp mã, duyệt module |
-| 3.4 | Section Báo giá: giá từ thư viện, ưu đãi theo tháng báo giá |
-| 3.4b | Module Tiến độ: người dùng tự cập nhật hạng mục và trạng thái theo khách |
-| 3.5 | PDF đúng lựa chọn |
-| 3.6 | Đọc file Kế hoạch để điền sẵn |
-| 3.7 | Bản tiếng Anh ở `/en/`, báo khi thiếu chữ |
+| 3.1 | Nhấp đúp `index.html` là mở được; bỏ nút PDF — xong phần code 2026-12-16; đã thử trên Chrome ở 1440px và 390px, **chưa thử Edge và Safari** |
+| 3.2 | Cấp mã cho mọi module, chuyển sang `module.json` (gộp việc 2.3) ✅ 2026-12-16 |
+| 3.3 | Thư mục proposal sửa tiếp được, tự lưu theo khách ✅ 2026-12-16 |
+| 3.4 | Giao diện làm proposal: tên, logo, bật tắt và sắp xếp section, chọn luồng, xuất. Duyệt ảnh — xong phần code 2026-12-16, **chờ duyệt ảnh** (`output/duyet-p3/`) |
+| 3.5 | Nhập module, xem trước, khai báo, thư viện, duyệt, cập nhật. Duyệt ảnh — xong phần code 2026-12-16, **chờ duyệt ảnh** (`output/duyet-p3/`) |
+| 3.6 | Section Báo giá: giá từ thư viện, ưu đãi theo tháng báo giá |
+| 3.7 | Section Tiến độ: người dùng tự cập nhật |
+| 3.8 | Đọc file Kế hoạch để điền sẵn |
+| 3.9 | Bản tiếng Anh ở `/en/`, báo khi thiếu chữ |
+| Để sau | Xuất PDF |
 
-**Xong khi:** cậu tự làm một proposal khách thật từ đầu đến PDF, không cần nhờ sửa code.
+**Xong khi:** cậu tự làm một proposal khách thật đến thư mục xuất, nhấp đúp là xem được, không cần nhờ sửa code.
 
 ---
 

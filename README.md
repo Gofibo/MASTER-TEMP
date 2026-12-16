@@ -24,11 +24,11 @@ Repo này là "nhà máy". Proposal và Mini App đã giao khách nằm ở repo
 | `library/knowledge/` | Kho kiến thức CNV CDP |
 | `library/use-cases/` | Danh mục mã use case |
 | `library/pricing/` | File giá gốc xlsx và thư viện giá |
-| `proposal-builder/` | **Proposal Builder**: chọn, xem trước, Build |
+| `proposal-builder/` | **Proposal Builder**: thư viện, lắp ghép, xem trước, xuất |
 | `mini-app-builder/` | **Mini App Builder**: tạo Mini App mô phỏng theo khách |
 | `customers/` | Gói Mini App do Mini App Builder tạo ra |
 | `proposals/demo/` | Proposal mẫu Tiệm Mộc |
-| `output/` | Kết quả Build (không lưu vào git) |
+| `output/` | Mỗi khách một thư mục: vừa bản giao, vừa bản sửa tiếp (không lưu vào git) |
 | `templates/` | Mẫu Kế hoạch (`plan.md`) và khung module trống |
 | `docs/` | Quy chuẩn V1.3, spec, hướng dẫn |
 | `archive/` | Bản cũ để tham khảo. **Không phát triển tiếp** |
@@ -45,5 +45,4 @@ Repo này là "nhà máy". Proposal và Mini App đã giao khách nằm ở repo
 ```sh
 node --test tools/
 node scripts/validate-library.mjs
-node mini-app-builder/verify-import.cjs
 ```

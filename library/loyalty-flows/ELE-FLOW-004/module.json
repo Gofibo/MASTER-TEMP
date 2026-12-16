@@ -1,0 +1,18 @@
+{
+  "id": "ELE-FLOW-004",
+  "name": "Gamification Rewards",
+  "version": "0.1.0",
+  "status": "draft",
+  "description": "Christmas Game 2026 — 02 lượt chơi miễn phí, voucher 20%, dữ liệu minh họa RedWok.",
+  "tags": [
+    "LOY-automation.minigame_activation",
+    "LOY-automation.minigame_reward"
+  ],
+  "keywords": [
+    "gamification",
+    "voucher",
+    "christmas"
+  ],
+  "type": "Mobile Journey",
+  "html": "flow.html"
+}

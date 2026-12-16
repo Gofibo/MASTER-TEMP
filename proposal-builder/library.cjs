@@ -1,0 +1,127 @@
+'use strict';
+// THƯ VIỆN: đọc module, cấp mã, duyệt, lưu trữ và đọc danh mục thẻ.
+const fs = require('node:fs');
+const path = require('node:path');
+
+class UserError extends Error { constructor(message, status = 400, extra = {}) { super(message); this.status = status; this.extra = extra; } }
+const fail = (message, status, extra) => { throw new UserError(message, status, extra); };
+
+// Loại module: tên hiển thị, tên tab mặc định, tên thư mục trong proposal. upload: nhập được bằng thư mục.
+const TYPES = {
+  OVERVIEW: { name: 'Tổng quan', label: 'Tổng quan', dir: 'overview', upload: true },
+  MINIAPP: { name: 'Mini App', label: 'Mô phỏng Zalo Mini App', dir: 'mini-app', upload: true },
+  LOYALTY: { name: 'Loyalty', label: 'Loyalty', dir: 'loyalty' },
+  POS: { name: 'POS', label: 'Kết nối POS', dir: 'pos', upload: true },
+  CDP: { name: 'CDP', label: 'Nền tảng quản trị CDP', dir: 'cdp', upload: true },
+  CRM: { name: 'CRM', label: 'CRM', dir: 'crm', upload: true },
+  QUOTE: { name: 'Báo giá', label: 'Báo giá', dir: 'bao-gia' },
+  PROGRESS: { name: 'Tiến độ', label: 'Tiến độ', dir: 'tien-do' },
+  FLOW: { name: 'Luồng Loyalty', label: '', dir: 'luong', upload: true },
+};
+const ID = /^(?:SEC-(OVERVIEW|MINIAPP|LOYALTY|POS|CDP|CRM|QUOTE|PROGRESS)|ELE-(FLOW))-(\d{3,})$/;
+const typeOf = (id) => { const match = ID.exec(id || ''); return match ? match[1] || match[2] : null; };
+const prefixOf = (type) => (type === 'FLOW' ? 'ELE-FLOW' : `SEC-${type}`);
+const baseOf = (root, type) => path.join(root, 'library', type === 'FLOW' ? 'loyalty-flows' : 'sections');
+const oldFolder = (root, id, version) => path.join(root, 'library', 'old-versions', `${id}@${version}`);
+
+const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+// Ghi qua file tạm để không bao giờ để lại file dở dang.
+function writeJson(file, data) {
+  const temp = `${file}.tmp`;
+  fs.writeFileSync(temp, JSON.stringify(data, null, 2) + '\n');
+  fs.renameSync(temp, file);
+}
+
+function listModules(root) {
+  const found = [];
+  for (const folder of ['sections', 'loyalty-flows']) {
+    const base = path.join(root, 'library', folder);
+    for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
+      const file = path.join(base, entry.name, 'module.json');
+      if (!entry.isDirectory() || /^[._]/.test(entry.name) || !fs.existsSync(file)) continue;
+      const meta = readJson(file);
+      found.push({ ...meta, type: typeOf(meta.id), flowType: meta.type, folder: `library/${folder}/${entry.name}`, directory: path.join(base, entry.name) });
+    }
+  }
+  return found.sort((a, b) => a.id.localeCompare(b.id));
+}
+const findModule = (root, id) => listModules(root).find((item) => item.id === id) || fail(`Không tìm thấy ${id} trong thư viện.`, 404);
+
+// Mã kế tiếp: số lớn nhất từng cấp, ghi ở library/module-codes.json, nên mã của module đã xóa không bị dùng lại.
+function nextId(root, type, commit = false) {
+  const file = path.join(root, 'library', 'module-codes.json');
+  const codes = fs.existsSync(file) ? readJson(file) : {};
+  const prefix = prefixOf(type);
+  const used = listModules(root).filter((item) => item.type === type).map((item) => Number(ID.exec(item.id)[3]));
+  const number = Math.max(codes[prefix] || 0, ...used) + 1;
+  if (commit) writeJson(file, { ...codes, [prefix]: number });
+  return `${prefix}-${String(number).padStart(3, '0')}`;
+}
+
+// Trạng thái của đúng phiên bản đang dùng trong proposal, kể cả khi thư viện đã có bản mới hơn.
+function versionFile(root, id, version) {
+  const current = listModules(root).find((item) => item.id === id);
+  if (current?.version === version) return path.join(current.directory, 'module.json');
+  const old = path.join(oldFolder(root, id, version), 'module.json');
+  return fs.existsSync(old) ? old : null;
+}
+function isApproved(root, id, version) {
+  const file = versionFile(root, id, version);
+  return Boolean(file) && readJson(file).status === 'approved';
+}
+function approve(root, { id, version }) {
+  const file = typeOf(id) && /^\d+\.\d+\.\d+$/.test(version || '') && versionFile(root, id, version);
+  if (!file) fail('Không tìm thấy phiên bản này trong thư viện.', 404);
+  writeJson(file, { ...readJson(file), status: 'approved' });
+  return { id, version };
+}
+
+function checkDetails(root, type, { name, description, tags }) {
+  const clean = { name: String(name || '').trim().slice(0, 200), description: String(description || '').trim().slice(0, 2000) };
+  if (!clean.name) fail('Hãy điền tên.');
+  const known = (type === 'FLOW' ? readTags(root) : readUseCases(root)).map((item) => item.tag);
+  if (!Array.isArray(tags) || tags.some((tag) => !known.includes(tag))) fail('Có thẻ không nằm trong danh mục.');
+  return { ...clean, tags: known.filter((tag) => tags.includes(tag)) };
+}
+// Sửa tên, mô tả, thẻ hoặc lưu trữ. Mã và phiên bản giữ nguyên.
+function updateModule(root, input) {
+  const module = findModule(root, input.id);
+  const file = path.join(module.directory, 'module.json');
+  const meta = readJson(file);
+  if ('name' in input) Object.assign(meta, checkDetails(root, module.type, input));
+  if (typeof input.archived === 'boolean') {
+    if (module.frame && input.archived) fail('Đây là khung chuẩn, không lưu trữ được.');
+    if (input.archived) meta.archived = true; else delete meta.archived;
+  }
+  writeJson(file, meta);
+  return { id: module.id };
+}
+
+/* DANH MỤC THẺ: luồng dùng automation-tags.md, section dùng catalog.md. */
+const readLines = (root, file) => fs.readFileSync(path.join(root, 'library', 'use-cases', file), 'utf8').split(/\r?\n/);
+
+// Nhóm hiển thị: tên các nút phân loại trong mục Loyalty, theo thứ tự trong bảng.
+function readGroups(root) {
+  return readLines(root, 'automation-tags.md')
+    .map((line) => /^\| `(nhom-[a-z-]+)` \| (.+?) \|/.exec(line))
+    .filter(Boolean)
+    .map((row) => ({ id: row[1], name: row[2] }));
+}
+function readTags(root) {
+  const tags = [];
+  let group = '';
+  for (const line of readLines(root, 'automation-tags.md')) {
+    if (line.startsWith('### ')) group = line.slice(4).replace(/ \(\d+\)$/, '');
+    const row = /^\| `((?:LOY-automation\.|MES-)[a-z0-9_]+)` \| (.+?) \|/.exec(line);
+    if (row) tags.push({ tag: row[1], name: row[2], group, display: /`(nhom-[a-z-]+)` \|\s*$/.exec(line)?.[1] });
+  }
+  return tags;
+}
+function readUseCases(root) {
+  const lines = readLines(root, 'catalog.md');
+  const groups = new Map(lines.map((line) => /^\| `([a-z]+)` \| (.+?) \|/.exec(line)).filter(Boolean).map((row) => [row[1], row[2].split(/[(,]/)[0].trim()]));
+  return lines.map((line) => /^\| `(([a-z]+)\.[a-z0-9_]+)` \| (.+?) \|/.exec(line)).filter(Boolean)
+    .map((row) => ({ tag: row[1], name: row[3], group: groups.get(row[2]) || row[2] }));
+}
+
+module.exports = { UserError, fail, TYPES, ID, typeOf, prefixOf, baseOf, oldFolder, readJson, writeJson, listModules, findModule, nextId, isApproved, approve, checkDetails, updateModule, readGroups, readTags, readUseCases };

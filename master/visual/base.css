@@ -15,5 +15,5 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .nav-tab, .pdf-button { transition: none; }
+  .nav-tab { transition: none; }
 }

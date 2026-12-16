@@ -1,0 +1,11 @@
+{
+  "id": "SEC-OVERVIEW-001",
+  "name": "Tổng quan",
+  "version": "1.0.0",
+  "status": "draft",
+  "frame": true,
+  "description": "",
+  "tags": [],
+  "html": "01-overview.html",
+  "guideline": "../../../docs/SECTION_01_OVERVIEW.md"
+}

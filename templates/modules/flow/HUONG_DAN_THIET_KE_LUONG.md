@@ -16,7 +16,7 @@ Tên luồng/
 
 Khung, màu, mũi tên, cỡ điện thoại và cách co giãn trên mọi màn hình đã có sẵn trong `flow-base.css`. Việc của bạn là **nội dung**: chia bước, viết chữ, vẽ từng màn hình.
 
-Không làm những việc sau, vì hệ thống tự làm: tờ khai (`metadata.json`, `module.json`), gắn thẻ, thẻ tóm tắt, nút xem toàn màn hình, số thứ tự luồng.
+Không làm những việc sau, vì hệ thống tự làm: tờ khai (`module.json`), gắn thẻ, thẻ tóm tắt, nút xem toàn màn hình, số thứ tự luồng.
 
 **Cách làm:**
 1. Đọc hết file này.

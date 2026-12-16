@@ -1,0 +1,17 @@
+{
+  "id": "ELE-FLOW-001",
+  "name": "Đổi điểm lấy một ly trà",
+  "version": "1.1.0",
+  "status": "draft",
+  "description": "Hội viên dùng 100 điểm để đổi một phiếu trà rồi dùng phiếu tại quầy.",
+  "tags": [
+    "LOY-automation.point_redemption"
+  ],
+  "keywords": [
+    "điểm thưởng",
+    "đổi quà",
+    "phiếu quà tặng"
+  ],
+  "type": "Mobile Journey",
+  "html": "flow.html"
+}

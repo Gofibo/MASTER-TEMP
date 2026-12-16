@@ -9,21 +9,21 @@
 1. Yêu cầu mới nhất của người dùng: tính năng, nhóm mục tiêu, nội dung và ảnh cần dùng.
 2. Bản thiết kế: `design/s05-cdp/cdp-proposal-layout.html`, `cdp-proposal-layout.css`, thư mục `assets/` bên cạnh. Đây là nguồn bố cục và tương tác của bản này; ảnh `preview-*.png` dùng đối chiếu, không dùng làm nền trang.
 3. Token: `master/tokens.css`; nguồn visual là `design/tokens/Tokens.dc.html`. `docs/SECTION_05_CDP.md` quy định nội dung và phạm vi section.
-4. Hợp đồng chạy thực tế: `proposal-builder/import-library.cjs`, `build-proposal.cjs`, `master/features/sections.js`, `section-slots.js`, `pdf.js`, `library/sections/_shared/dialog.js`.
+4. Hợp đồng chạy thực tế: `proposal-builder/import-library.cjs` (luật nhập), `master/section.js` (điền số, tên, logo; chiều cao; phóng to).
 
 Nếu AI làm ngoài repo, gửi kèm hướng dẫn này, HTML/CSS thiết kế, assets và `master/tokens.css`. Để tích hợp/phóng to ảnh còn cần quyền truy cập repo hoặc bản sao helper `dialog.js` để đọc hợp đồng. Thiếu file tham chiếu thì nêu rõ phần chưa đối chiếu được; không tuyên bố khớp chính xác chỉ từ mô tả chữ.
 
 **Trạng thái hiện tại:** bản trong `design/` là mockup xem duyệt, chưa được nhập thành section mới. Code mẫu có CSS toàn cục, số 05 viết sẵn, đường token `../../master/`, script inline và `showModal()` trực tiếp; cần chuyển theo mục 4–7 trước khi nhập Builder. Không chép nguyên file thiết kế sang thư viện rồi báo đã tích hợp.
 
-Builder hiện nhận `metadata.json`. TS-0.2 dự kiến chuyển sang `module.json`, nhưng importer/engine chưa thực hiện. Khi code thay đổi, đọc lại hợp đồng thực tế và cập nhật hướng dẫn này cùng thay đổi đó.
+Tờ khai `module.json` do Builder tạo khi nhập, AI không viết.
 
 ## 2. Quy trình thực hiện
 
 1. Xác định đầu ra: chỉ sửa bản thiết kế hay giao gói Section. Với yêu cầu “dùng trong Builder”, thực hiện đủ gói ở mục 4.
 2. Liệt kê nội dung/ảnh được giữ, thay hoặc thêm. Nếu người dùng chỉ yêu cầu tái tạo mẫu, giữ nguyên phạm vi và bố cục ở mục 3; không cần hỏi lại những gì mẫu đã có.
-3. Viết HTML/CSS/JS độc lập, dùng token chung và tài nguyên cục bộ; bản in viết sẵn nội dung.
+3. Viết HTML/CSS/JS độc lập, dùng token chung và tài nguyên cục bộ.
 4. Kiểm tra visual và tương tác ở 1440, 820, 390px. Xong khi không tràn ngang, chữ đọc được, mọi ảnh/phóng to/tab hoạt động và ảnh chụp đã được xem lại.
-5. Kiểm tra import → Preview → Build theo mục 8. Chỉ ghi “tương thích Builder” sau khi đã thử đường đi này; nếu chỉ so code, ghi “đã đối chiếu hợp đồng, chưa thử import/Build”.
+5. Kiểm tra nhập → xem trước → xuất theo mục 8. Chỉ ghi “tương thích Builder” sau khi đã thử đường đi này; nếu chỉ so code, ghi “đã đối chiếu hợp đồng, chưa thử nhập và xuất”.
 
 ## 3. Bố cục và nội dung của mẫu
 
@@ -54,16 +54,14 @@ cdp-ten-goi/
 ├── index.html       HTML hoàn chỉnh cho màn hình
 ├── cdp.css          CSS riêng, có scope
 ├── cdp.js           JavaScript tương tác
-├── print.html       HTML hoàn chỉnh, nội dung tĩnh
-├── print.css        CSS riêng bản in, có scope
 └── assets/
     ├── sources.json URL nguồn và ghi chú cho từng ảnh
     └── ...          toàn bộ ảnh được HTML hoặc JavaScript sử dụng
 ```
 
-Nhập qua giao diện Builder thì **Builder tạo `metadata.json`**; không cần AI tự tạo manifest. File ảnh và tên file nên dùng chữ thường không dấu, số, dấu gạch ngang. Tối đa 2.000 file và 40 MB theo importer hiện tại. Không giao `node_modules`, cache, symlink, file font/vendor hay ảnh preview không được dùng.
+Nhập qua giao diện Builder thì **Builder tạo tờ khai**; không cần AI tự tạo. File ảnh và tên file nên dùng chữ thường không dấu, số, dấu gạch ngang. Tối đa 2.000 file và 40 MB theo importer hiện tại. Không giao `node_modules`, cache, symlink, file font/vendor hay ảnh preview không được dùng.
 
-Nếu cập nhật trực tiếp package `library/sections/cdp/` theo yêu cầu, giữ ID `cdp`, điều chỉnh version/entry/assets theo nội dung mới và để `draft` hoặc `review` đến khi người dùng duyệt. Không tạo package thứ hai trùng ID. Import hiện tại chỉ tạo mới, tên đã tồn tại sẽ bị từ chối; không coi đây là cơ chế cập nhật version.
+Bản mới của module đã có thì giao đủ thư mục như trên; người dùng bấm **Cập nhật bản mới** trong Builder, mã giữ nguyên.
 
 ### HTML chính
 
@@ -99,9 +97,9 @@ Nếu cập nhật trực tiếp package `library/sections/cdp/` theo yêu cầu
 
 Đây là **khung cấu trúc**, chưa phải section hoàn chỉnh. Builder điền thứ tự vào `data-section-number`; không ghi số 05 cố định. Nếu cần tên/logo khách, dùng `data-slot="customer-name"` và `data-slot="customer-logo"`. Header/menu/footer proposal do Master quản lý; sidebar trong mockup chỉ là nội dung minh họa CDP.
 
-Đường `../../../master/tokens.css` đúng khi package ở `library/sections/<slug>/`. Engine tự viết lại đường này trong HTML khi Build; **không đặt `@import` token trong CSS**. Dùng `../_shared/dialog.js` từ thư mục shared có thật. CSS/JS/ảnh còn lại đều tương đối bên trong package; không dùng đường máy cá nhân, localhost, `/assets/...` hoặc liên kết tới `design/`.
+Đường `../../../master/tokens.css` đúng khi package ở `library/sections/<slug>/`. Engine tự viết lại đường này trong HTML khi thêm vào proposal; **không đặt `@import` token trong CSS**. Dùng `../_shared/dialog.js` từ thư mục shared có thật. CSS/JS/ảnh còn lại đều tương đối bên trong package; không dùng đường máy cá nhân, localhost, `/assets/...` hoặc liên kết tới `design/`.
 
-Importer chỉ cảnh báo tài nguyên HTTP(S), không bảo đảm nội dung vẫn chạy offline. Hợp đồng giao ở đây yêu cầu tải toàn bộ ảnh về package. Link nguồn dạng `<a>` được phép; tài nguyên hiển thị không phụ thuộc mạng. Importer chưa kiểm được đường ảnh nằm trong chuỗi JS; phải mở từng tab để thử.
+Importer từ chối gói còn tải tài nguyên từ mạng hoặc thiếu file, kể cả đường dẫn `assets/...` viết trong JS. Link nguồn dạng `<a>` được phép. Vẫn phải mở từng tab để thử.
 
 ## 5. Visual phải giữ
 
@@ -141,11 +139,11 @@ Automation là **tính năng được minh họa**, animation là **chuyển đ�
 ## 6. Quy tắc code và phóng to ảnh
 
 - HTML5, CSS, Vanilla JavaScript; gói này không cần React, build step, `<x-dc>`, `support.js` hay vendor của file export thiết kế.
-- Dùng `.cdp` làm root, class `.cdp__*`, ID `cdp-*`, keyframe `cdp-rise`, `cdp-flow`… Scope cả selector sau dấu phẩy, selector trong `@media`, SVG và dialog. Reset chỉ tác động root/dialog; tránh `*`, `body`, `svg`, `h1` toàn cục vì bản in có thể ghép vào trang cha.
+- Dùng `.cdp` làm root, class `.cdp__*`, ID `cdp-*`, keyframe `cdp-rise`, `cdp-flow`… Scope cả selector sau dấu phẩy, selector trong `@media`, SVG và dialog. Reset chỉ tác động root/dialog; tránh `*`, `body`, `svg`, `h1` toàn cục.
 - Khai báo token dùng chung ở Master; trong module chỉ tiêu thụ bằng `var(...)`. Phần tùy khách, nếu có, chỉ đổi nhóm `--client-*` ở mockup khách, không đổi nhận diện CNV.
 - JS đặt trong IIFE, truy vấn từ root hoặc dialog riêng, dùng `addEventListener`, kiểm tra phần tử trước khi khởi tạo. Nội dung người dùng đưa vào dùng `textContent` hoặc escape trước khi tạo HTML.
 - Tabs có `tablist/tab/tabpanel`, ID/`aria-controls`/`aria-labelledby` khớp; cập nhật `aria-selected` và roving `tabindex`; hỗ trợ phím mũi tên, Home, End. Màn nhỏ xếp/co nhãn, không thu chữ xuống dưới 12px để ép vừa.
-- Ảnh có alt tiếng Việt, kích thước hoặc aspect ratio để tránh nhảy bố cục, `object-fit:contain`, không cắt mất nội dung. Ảnh dưới màn đầu được lazy-load; ảnh bản in tải ngay. Nút phóng to là button có nhãn.
+- Ảnh có alt tiếng Việt, kích thước hoặc aspect ratio để tránh nhảy bố cục, `object-fit:contain`, không cắt mất nội dung. Ảnh dưới màn đầu được lazy-load. Nút phóng to là button có nhãn.
 
 **Phóng to trong Builder:** section chạy trong iframe tự tăng chiều cao. `dialog.showModal()` trực tiếp của mockup không đủ để bảo đảm overlay khớp màn hình thật. Dùng helper chung:
 
@@ -159,7 +157,7 @@ window.cnvOpenSectionDialog(dialog, trigger, () => {
 
 Helper quản lý focus, khóa cuộn, vị trí iframe và đóng khi đổi section. Dialog có nút đóng 44px, `aria-labelledby`, giới hạn theo `dvh` và padding safe area. Thử cả mở HTML riêng và mở trong proposal; không tự tạo fullscreen của toàn section. Gói không gọi API production, ghi dữ liệu thật hoặc tự triển khai website.
 
-## 7. Ảnh nguồn và bản in
+## 7. Ảnh nguồn
 
 Nguồn ảnh có sẵn tại `design/s05-cdp/assets/sources.json`; chép ảnh được dùng sang assets của package. Bốn ảnh chi tiết là:
 
@@ -172,28 +170,25 @@ Nguồn ảnh có sẵn tại `design/s05-cdp/assets/sources.json`; chép ảnh 
 
 Ảnh `cnv-loyalty-care.png` là kịch bản ưu đãi/Follow OA, không phải Customer 360. Giữ tên mô tả đúng. Kiểm tra dữ liệu trên file media trước khi giao, ưu tiên ảnh demo đã công khai; thông tin cần ẩn phải xử lý trực tiếp trên file, không che bằng CSS. Ghi URL ảnh, URL trang nguồn, chức năng và ngày tải trong `sources.json`; link nguồn ở chú thích.
 
-`print.html` chứa HTML tĩnh cho cả ba mục tiêu và bốn tính năng, đọc được khi JavaScript tắt. Dùng token và `print.css` scoped. Không phụ thuộc tab đang chọn hoặc nội dung được `innerHTML` dựng lúc chạy. Không có dialog/nút tương tác, reveal chờ, ảnh lazy-load hoặc chiều cao cố định cắt nội dung. Dùng `break-inside:avoid` cho khối ngắn; khối dài cho phép phân trang.
-
-**Giới hạn hiện tại:** nút PDF trong Preview/output của Builder đang bị vô hiệu hóa bởi `master/features/pdf.js`. Vì vậy phân biệt “bản in tĩnh đã kiểm tra” với “xuất PDF qua Builder đã hỗ trợ”; không hứa chức năng thứ hai. Vẫn giao `print.html` hợp lệ vì engine yêu cầu `printSrc`.
-
 ## 8. Kiểm tra và nhập Builder
 
 Thực hiện khi được yêu cầu tích hợp:
 
-1. Mở **Thư viện → Import**, chọn **Section**, chọn toàn thư mục; HTML chính `index.html`, HTML bản in `print.html`. Chọn `shared` cho mẫu dùng chung hoặc `customer-specific` và tên khách cho bản riêng. Dùng tên chưa trùng khi tạo package mới.
-2. Đọc warning; đặc biệt kiểm tra tất cả ảnh nạp từ JS. Nhập xong ở trạng thái `draft`, chưa phải nội dung đã duyệt.
-3. Chọn section trong một proposal mô phỏng, mở Preview và Build ra một mã thử riêng. Chạy kiểm tra dưới đây trong **bản output**, không chỉ trong `design/`.
-4. Khi package đã nằm trong thư viện, chạy `node scripts/validate-library.mjs`. Ghi rõ lỗi liên quan thay đổi và lỗi đã có từ trước nếu gặp; không coi validator xanh là đã kiểm tra visual.
+1. Mở Proposal Builder, màn **Thư viện**, bấm **+ Nhập module**, chọn loại **CDP**, chọn thư mục. Không cần chọn file HTML hay phạm vi khách.
+2. Builder tự kiểm tra: đủ file, không tải gì từ mạng, không `fetch`, không `type="module"`, không đọc trang cha (`parent`, `frameElement`). Proposal mở bằng cách nhấp đúp từ ổ đĩa nên những thứ này sẽ không chạy. Có lỗi thì Builder liệt kê để sửa, chưa lưu gì.
+3. Xem trước ở cỡ máy tính và điện thoại, khai báo tên, mô tả, thẻ rồi lưu. Builder tự cấp mã `SEC-CDP-<số>`, trạng thái Nháp. Người dùng bấm Duyệt thì mới dùng để xuất được.
+4. Sửa module đã có: bấm **Cập nhật bản mới** ở đúng module đó. Mã giữ nguyên, phiên bản tăng, proposal đang dùng không đổi.
+5. Thêm vào một proposal thử, xuất ra rồi **nhấp đúp `index.html`** trong thư mục xuất. Chạy kiểm tra dưới đây trong bản xuất, không chỉ trong `design/`.
+6. Khi package đã nằm trong thư viện, chạy `node scripts/validate-library.mjs`. Ghi rõ lỗi liên quan thay đổi và lỗi đã có từ trước nếu gặp; không coi validator xanh là đã kiểm tra visual.
 
 Điều kiện hoàn thành:
 
-- [ ] HTML/CSS/JS/ảnh tải thành công, không lỗi console; đường token/shared helper vẫn đúng sau Build.
+- [ ] HTML/CSS/JS/ảnh tải thành công, không lỗi console; đường token/shared helper vẫn đúng sau khi xuất.
 - [ ] Font Be Vietnam Pro thật sự tải, kiểm tra computed style 40/16/12px ở desktop; mobile tiêu đề 28px và body 16px.
 - [ ] 1440, 820, 390px không tràn ngang trang; ảnh nguyên tỷ lệ, chữ ngoài ảnh rõ, vùng bấm ≥44px.
 - [ ] Cả ba tab đổi đúng ảnh/nội dung bằng chuột, cảm ứng và bàn phím; chuyển tab proposal rồi quay lại vẫn dùng được.
 - [ ] Bốn ảnh tính năng đều mở/đóng phóng to; Escape hoạt động; focus và vị trí cuộn trở về đúng; overlay không kẹt trong iframe.
 - [ ] Reveal không làm mất nội dung phía dưới iframe; giảm chuyển động có 0 animation chạy và không phần nào bị ẩn.
-- [ ] `print.html` đủ nội dung khi tắt JS; không phụ thuộc trạng thái tab và không ảnh lỗi.
 - [ ] Chụp và xem lại ảnh 1440px, 390px cạnh mẫu; ghi phần khác mẫu và lý do. Ảnh review đặt trong `design/s05-cdp/`, không đưa vào gói giao nếu không dùng hiển thị.
 
-Khi bàn giao, đưa đường dẫn thư mục, link Preview/output nếu có, ảnh kiểm tra, phần đã thử/chưa thử và dữ liệu tự giả định. Chỉ chuyển sang `approved` khi người dùng đã duyệt; chỉ commit/push/deploy khi được yêu cầu.
+Khi bàn giao, đưa đường dẫn thư mục, thư mục xuất nếu có, ảnh kiểm tra, phần đã thử/chưa thử và dữ liệu tự giả định. Chỉ chuyển sang `approved` khi người dùng đã duyệt; chỉ commit/push/deploy khi được yêu cầu.

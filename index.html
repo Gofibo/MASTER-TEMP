@@ -14,10 +14,8 @@
   <link rel="stylesheet" href="master/visual/menu.css">
   <link rel="stylesheet" href="master/visual/content.css">
   <link rel="stylesheet" href="master/visual/footer.css">
-  <link rel="stylesheet" href="master/visual/print.css">
 
-  <!-- Tính năng. Không chạy được (ví dụ mở file bằng cách nhấp đúp) thì hiện khung báo lỗi. -->
-  <script type="module" src="master/features/start.js" onerror="document.getElementById('section-empty').hidden = false"></script>
+  <!-- DỮ LIỆU PROPOSAL -->
 </head>
 <body>
   <div class="site-shell">
@@ -28,20 +26,13 @@
           <img class="brand-logo" src="master/assets/cnv-cdp-logo.png" alt="CNVCDP" width="160" height="40">
         </a>
 
-        <!-- Thanh tab: features/menu.js tự tạo theo section đang bật -->
+        <!-- Thanh tab: master.js tự tạo theo section đang bật -->
         <nav class="desktop-nav" aria-label="Các phần của proposal">
           <div class="desktop-nav__list" id="desktop-tabs" role="tablist"></div>
         </nav>
 
         <div class="header-actions">
-          <button class="pdf-button pdf-button--desktop" type="button" data-export-pdf aria-label="Xuất toàn bộ proposal thành PDF">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 20h14"/></svg><span>Xuất PDF</span>
-          </button>
-          <span class="header-divider" aria-hidden="true"></span>
           <div class="customer-brand" id="customer-brand"></div>
-          <button class="pdf-button pdf-button--compact" type="button" data-export-pdf aria-label="Xuất toàn bộ proposal thành PDF" title="Xuất PDF">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 20h14"/></svg>
-          </button>
           <button class="menu-button" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Mở menu">
             <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             <svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
@@ -77,8 +68,6 @@
     </footer>
   </div>
 
-  <!-- Bản in PDF và thông báo -->
-  <div id="print-document" aria-hidden="true"></div>
-  <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+  <script src="master/master.js"></script>
 </body>
 </html>

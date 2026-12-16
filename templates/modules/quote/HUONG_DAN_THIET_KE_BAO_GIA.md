@@ -1,5 +1,7 @@
 # Hướng dẫn dựng Báo giá S07 cho Proposal Builder
 
+> **Cập nhật 2026-12-16:** Báo giá là **khung cố định, không nhập bằng thư mục**, làm ở bước 6 của `docs/specs/proposal-builder-v2.md`. Đã bỏ bản in, `metadata.json`, `printSrc`, `simulation`, Lưu nháp và `master/features/`. Phần nào bên dưới còn nhắc tới những thứ này thì theo đề bài đó.
+
 Dùng khi tái tạo `design/s07-quote/`, làm báo giá theo khách hoặc tích hợp bước Báo giá vào Proposal Builder. Mục tiêu: giữ hình thức của S07, lấy giá từ thư viện và dùng cùng dữ liệu cho Preview, Build và bản in.
 
 Tài liệu này mô tả việc cần triển khai; chưa phải section hay tính năng báo giá đã chạy. Ngày đối chiếu code: **15/12/2026**. Section 07 thuộc P3, mục 3.4 của ROADMAP.
@@ -13,8 +15,8 @@ Tài liệu này mô tả việc cần triển khai; chưa phải section hay t�
 | `ROADMAP.md`, `docs/06_TECHNICAL_SPEC.md` mục 6 | Quy tắc báo giá và ưu đãi tháng đã duyệt |
 | `library/pricing/README.md`, `price-library.md` và xlsx trong cùng thư mục | Giá, cấp gói, chu kỳ phí, điều kiện và nguồn đối chiếu |
 | `templates/plan.md` mục 8 | Phạm vi ngân sách, ngày báo giá, hiệu lực và đơn vị tiền |
-| `proposal-builder/import-library.cjs`, `build-proposal.cjs`, `builder.js`, `server.js` | Hợp đồng nhập, lưu nháp, Preview và Build thực tế |
-| `master/features/sections.js`, `section-slots.js`, `pdf.js` | Iframe, số section, tên khách và cách ghép bản in |
+| `proposal-builder/proposals.cjs`, `builder.js`, `server.js` | Tự lưu, xem trước và xuất thực tế |
+| `master/master.js`, `master/section.js` | Khung, số section, tên và logo khách |
 
 Đọc các đường dẫn trên từ gốc repo. Nếu dựng ngoài repo, gửi kèm HTML thiết kế, token, nguồn giá và hướng dẫn này. Thiếu nguồn thì ghi rõ phần chưa đối chiếu được.
 

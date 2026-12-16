@@ -1,11 +1,8 @@
-# Loyalty gallery integration
+# Khung Loyalty
 
-Serve `index.html` over HTTP on the same origin as the proposal. Set `?selection=../../../proposals/demo/loyalty-selection.json` to load the demo. The selection URL is relative to the section document. Omitting it loads the four-type standalone sample in `selection.json`.
+Khung cố định, không nhập lại. Nội dung là các luồng trong `library/loyalty-flows/`, chọn trong Proposal Builder.
 
-Provide ordered `programs` with an `id`, `name` and nested `flows`. Each flow has an `id`, pinned `version` and `metadata` URL relative to the selection file. A flow selected by multiple programs appears once in first-seen order. For explicit gallery ordering, provide a top-level `flows` array with a list of program IDs on each flow, as in the standalone sample. The title "HÀNH TRÌNH KHÁCH HÀNG" and the line below it are fixed in `index.html`. Inside a proposal the programs are the tag groups of `library/use-cases/automation-tags.md`, derived by the Builder. The section derives its eyebrow number from the master's enabled section order.
-
-Each selected package provides `metadata.json` with `id`, `name`, `version`, `type`, `status`, `scope`, `description`, `html`, and `assets`. Declare shared styles or scripts in `dependencies`. Supported types are `Static Image`, `Motion`, `Code-based`, and `Mobile Journey`. The gallery checks the configured ID and version, then loads the metadata-relative HTML in its own same-origin iframe. Keep the document body at its natural content height with zero margin and wrap the whole flow in an article or main. Package assets resolve against the package document.
-
-The gallery shows one summary card per flow: name and description from the metadata, step count, screen count, origin label and up to five small screens read from `flow.html`. The button (or a click anywhere on the card) opens the whole flow in one shared full-screen viewer with previous/next, arrow keys and Escape. The flow runs in an iframe as wide as the screen, so it responds to desktop, tablet and mobile widths. A flow must not draw its own full-screen button.
-
-The demo's `printSrc` is `library/sections/loyalty/print.html`, containing the selected `LOY-001-point-redemption` and `LOY-002-earn-points` versions. The standalone sample adds three draft packages under `samples/` with independent simulation balances. Its matching `printSrc` is `library/sections/loyalty/sample-print.html`. Provide a matching static edition when changing selections.
+- Danh sách luồng và nhóm do khung proposal truyền vào (`window.CNV_SECTION`, xem `master/section.js`): mỗi luồng có `name`, `description`, `type`, `programs`, `url` và `html`.
+- Mỗi luồng là một thẻ tóm tắt; số bước, số màn hình, nhãn nguồn gốc và ảnh nhỏ đọc từ `flow.html`. Bấm vào thẻ mở cả luồng trong khung xem toàn màn hình, có nút trước/sau, phím mũi tên và Escape.
+- Nhóm hiển thị sinh từ thẻ của luồng theo `library/use-cases/automation-tags.md`.
+- Mở riêng `index.html` sẽ không có luồng nào. Xem thử bằng Proposal Builder.

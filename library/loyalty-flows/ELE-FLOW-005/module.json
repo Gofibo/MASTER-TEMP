@@ -1,0 +1,17 @@
+{
+  "id": "ELE-FLOW-005",
+  "name": "Sudden Drop",
+  "version": "0.1.0",
+  "status": "draft",
+  "description": "Ưu đãi nóng BiaCraft ngày 23/12/2026 — khách hạng Bạc sinh nhật tháng 12.",
+  "tags": [
+    "LOY-automation.birthday_reward"
+  ],
+  "keywords": [
+    "sudden-drop",
+    "birthday",
+    "voucher"
+  ],
+  "type": "Mobile Journey",
+  "html": "flow.html"
+}

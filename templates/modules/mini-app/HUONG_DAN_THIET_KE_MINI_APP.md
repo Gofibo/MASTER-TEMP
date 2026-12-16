@@ -16,7 +16,7 @@ Mini App Tên khách/
 Không làm những việc sau, vì khung đã có sẵn và do Proposal Builder quản lý:
 - `index.html`, `mini-app.css`, `mini-app.js` trong `library/sections/mini-app/` — **không sửa**. Đây là khung chuẩn dùng chung cho mọi khách hàng.
 - Bố cục ba khu vực, Section Header, ô logo khách, khung iPhone 16, nút Reset Demo, nút Fullscreen, đồng bộ ba khu vực, responsive desktop/tablet/mobile.
-- Tờ khai `metadata.json`/`module.json`, gắn module vào proposal.
+- Tờ khai `module.json`, gắn module vào proposal.
 
 **Cách làm:**
 1. Đọc hết file này. Không cần mở thêm tài liệu nào khác để viết `demo.js`/`client.css`.
@@ -40,7 +40,7 @@ Không làm những việc sau, vì khung đã có sẵn và do Proposal Builder
 
 ## 3. Hợp đồng dữ liệu `demo.js`
 
-`demo.js` nạp sau `mini-app.js`... **phải nạp trước** `mini-app.js` trong `index.html` của khách (giữ đúng thứ tự: `tokens.css` → `section.css` → `mini-app.css` → `client.css`, rồi `dialog.js` → `demo.js` → `mini-app.js`). Toàn bộ nội dung đặt trong một IIFE, gán vào `window.cnvMiniDemo`:
+Builder tự ghép `demo.js` và `client.css` vào khung; `demo.js` **nạp trước** `mini-app.js` (giữ đúng thứ tự: `tokens.css` → `section.css` → `mini-app.css` → `client.css`, rồi `dialog.js` → `demo.js` → `mini-app.js`). Toàn bộ nội dung đặt trong một IIFE, gán vào `window.cnvMiniDemo`:
 
 ```js
 (() => {
@@ -106,11 +106,11 @@ Một tính năng có nhiều màn hình/kịch bản phụ (ví dụ "Tích đi
 
 ## 6. ĐIỀU KIỆN BẮT BUỘC ĐỂ GHÉP ĐƯỢC VÀO BUILDER
 
-1. Có đúng `demo.js` và (nếu cần đổi màu/thêm khối riêng) `client.css` ở ngoài cùng thư mục. Không có file HTML, CSS hay JS nào khác thay thế khung.
+1. Có đúng `demo.js` và (nếu cần đổi màu/thêm khối riêng) `client.css` ở ngoài cùng thư mục. Không có file HTML, CSS hay JS nào khác. Builder kiểm tra các dòng 1–6 khi nhập và từ chối nếu sai.
 2. `demo.js` gán đúng một đối tượng `window.cnvMiniDemo` với đủ 5 khoá `features, icon, initial, render, act`.
 3. Mọi `id` trong `features` và trong `subs` là duy nhất trong toàn bộ file.
 4. `render` trả về chuỗi HTML hợp lệ cho **mọi** `id` tính năng cấp 1 và **mọi** `id` trong `subs`; không bỏ sót case nào.
-5. Không tự thêm `<script>` khác, không `onclick`, không gọi API bên ngoài, không lưu/gửi dữ liệu thật.
+5. `demo.js` chỉ chuẩn bị dữ liệu khi nạp: không đụng tới `document` ở ngoài hàm. Không tự thêm `<script>` khác, không `onclick`, không gọi API bên ngoài, không lưu/gửi dữ liệu thật.
 6. `client.css` không đổi khung ngoài điện thoại, không dùng màu Visual Guideline CNV, không `@import`, không tải mạng.
 7. Vùng bấm bên trong màn hình tối thiểu 44×44 CSS px (thừa hưởng `.app-action`, `.app-row`, `.app-nav button` đã đúng chuẩn; nút tự thêm phải giữ mức này).
 8. Không bịa số liệu, giá, kết quả kinh doanh. Thiếu thì dùng số mẫu hợp lý và ghi "Cần xác nhận" khi giao.

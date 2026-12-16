@@ -16,10 +16,9 @@ Gói khách hàng được tạo tại `customers/<mã-khách-hàng>/` với `in
 
 ```powershell
 node mini-app-builder/build.cjs mini-app-builder/sample.json
-node mini-app-builder/verify-import.cjs
 ```
 
-Lệnh thứ hai kiểm tra gói `customers/demo-shop/` qua importer Section `customer-specific` thật của Proposal Builder. Gói không cần máy chủ sau khi xuất: có thể mở qua web server tĩnh hoặc đưa cả thư mục vào Proposal Builder.
+Gói mở được qua máy chủ web tĩnh. **Từ 2026-12-16 gói này không nhập vào Proposal Builder được**: Builder v2 nhận Mini App dạng `demo.js` + `client.css`, xem `templates/modules/mini-app/HUONG_DAN_THIET_KE_MINI_APP.md`.
 
 ## Trình diễn luồng
 

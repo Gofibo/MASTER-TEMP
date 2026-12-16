@@ -17,7 +17,7 @@ Tổng quan Tên khách/
 
 Bố cục 4 phần, nền caro, nút số, đường nét đứt, chuyển động và cách co giãn **đã có sẵn trong khung và bị khóa**. Builder so khung với bản chuẩn, sửa một chữ ngoài vị trí ghép là bị từ chối. Việc của bạn là **nội dung**: viết chữ, làm ảnh, chọn cách trình bày.
 
-Không làm những việc sau, vì hệ thống tự làm: thanh menu, logo, chân trang, tờ khai (`metadata.json`, `module.json`), điền tên khách, bản in.
+Không làm những việc sau, vì hệ thống tự làm: thanh menu, logo, chân trang, tờ khai (`module.json`), điền tên khách.
 
 **Cách làm:**
 1. Đọc hết file này.
@@ -278,21 +278,8 @@ body:has(> .overview) { margin: 0; }
 ## 8. `overview-base.js`: chép nguyên văn
 
 ```js
-// KHUNG CHUẨN TỔNG QUAN: nút Trải Nghiệm Giải Pháp và hiệu ứng hiện dần.
+// KHUNG CHUẨN TỔNG QUAN: hiệu ứng hiện dần.
 // Không sửa. Builder luôn thay bằng bản chuẩn khi nhập.
-// Nút mở tab Mini App, tự ẩn khi proposal không có tab này.
-const proposal = window.frameElement && window.parent.CNV_PROPOSAL;
-if (proposal) {
-  const cta = document.querySelector('[data-unit="hero-cta"]');
-  cta.hidden = !proposal.sections.some(section => section.enabled && section.id === 'mini-app');
-  if (!cta.hidden) {
-    const target = new URL(window.parent.location.href);
-    target.hash = 'mini-app';
-    cta.href = target.href;
-    cta.target = '_parent';
-  }
-}
-
 // Ba phần dưới Hero: chờ người xem cuộn tới mới hiện dần.
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const observer = new IntersectionObserver(entries => {

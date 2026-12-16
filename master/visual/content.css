@@ -1,6 +1,8 @@
-/* VÙNG NỘI DUNG: nơi đặt section đang xem, khung báo trống và thông báo góc màn hình. */
+/* VÙNG NỘI DUNG: nơi đặt section đang xem, khung báo trống. */
 .section-host { flex: 1 0 auto; width: 100%; }
 .section-panel iframe { display: block; width: 100%; min-height: 480px; border: 0; }
+/* Section đang phóng to toàn màn hình */
+.section-panel iframe.is-immersive { position: fixed; inset: 0; z-index: 1000; height: 100dvh !important; }
 
 /* Báo khi chưa có nội dung */
 .section-empty {
@@ -14,21 +16,6 @@
   text-align: center;
 }
 .section-empty strong { display: block; margin-bottom: 8px; color: var(--cnv-heading); font-size: 20px; }
-
-/* Thông báo ngắn */
-.notice {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 300;
-  max-width: min(400px, calc(100vw - 40px));
-  padding: 14px 18px;
-  color: var(--cnv-white);
-  background: var(--cnv-navy);
-  border-radius: 12px;
-  box-shadow: var(--cnv-shadow-notice);
-  font-size: 14px;
-}
 
 /* Điện thoại */
 @media (max-width: 767px) {

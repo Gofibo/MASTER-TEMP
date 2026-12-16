@@ -2,6 +2,8 @@
 
 **Ngày:** 2026-12-15 · **Trạng thái:** đã duyệt 2026-12-15 · Thay TS-0.1 (`docs/archive/`). Tiến độ theo dõi ở `ROADMAP.md`.
 
+> **Cập nhật 2026-12-16:** mục 3 (mã module), mục 4 (thư mục kết quả), phần lưu dữ liệu ở mục 6A và mốc P3 ở mục 8 được thay bằng `docs/specs/proposal-builder-v2.md`. Chỗ nào khác nhau thì theo file đó.
+
 ## 1. Phạm vi
 
 Giai đoạn P1–P3: một nhà máy, một chuẩn, một Proposal Builder làm được proposal thật. P4–P6 chưa code.
@@ -12,7 +14,7 @@ Giai đoạn P1–P3: một nhà máy, một chuẩn, một Proposal Builder là
 |---|---|---|
 | **Proposal Builder** | Nhập thông tin khách, chọn module, xem trước, Build. Có tab **Thư viện** để thêm, xem, duyệt module | Không vẽ giao diện Mini App |
 | **Mini App Builder** | Tạo Mini App mô phỏng theo khách | Không ghép proposal |
-| **Engine** (`build-proposal.cjs` + `master/`) | Ghép module đã chọn thành trang web và bản in | Không chứa nội dung khách |
+| **Engine** (`proposals.cjs` + `master/`) | Ghép module đã chọn thành trang web và bản in | Không chứa nội dung khách |
 | **Thư viện** | Module có ID và phiên bản | Không chứa dữ liệu khách |
 
 Quản lý module **nằm trong Proposal Builder**, không tách thành công cụ riêng: hai bên dùng chung thư viện, màn hình xem trước và bước kiểm tra.
@@ -105,6 +107,6 @@ Không đọc được giá hoặc mã thì để trống và đánh dấu "Cầ
 |---|---|
 | **P1** Gom về một nơi | Proposal mẫu Build được từ repo này; mọi kiểm tra chạy xanh; không còn phát triển ở nơi cũ |
 | **P2** Đúng chuẩn | 6 section đang có khớp `design/` ở 1440px và 390px, cậu duyệt từng ảnh; mọi module có ID; chỉ còn một chuẩn file |
-| **P3** Proposal Builder | Cậu tự tạo một proposal cho khách thật, có logo, báo giá đúng tháng, PDF đúng lựa chọn, **không cần nhờ sửa code** |
+| **P3** Proposal Builder | Cậu tự tạo một proposal cho khách thật, có logo, báo giá đúng tháng, xuất thành thư mục nhấp đúp là xem được, **không cần nhờ sửa code** |
 
 Báo giá (Section 07) nghiệm thu ở P3, không còn nằm trong mốc engine như TS-0.1.

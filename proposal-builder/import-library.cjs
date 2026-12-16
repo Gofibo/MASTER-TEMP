@@ -1,129 +1,156 @@
 'use strict';
+// NHẬP MODULE: kiểm tra gói (không ghi gì), rồi lưu vào thư viện khi người dùng đã xem trước và khai báo.
 const fs = require('node:fs');
 const path = require('node:path');
-const MAX_BYTES = 40 * 1024 * 1024;
-const TYPES = ['Static Image', 'Motion', 'Code-based', 'Mobile Journey'];
-const EXT = new Set(['.html','.css','.js','.mjs','.json','.svg','.png','.jpg','.jpeg','.webp','.avif','.gif','.ico','.woff','.woff2','.ttf','.otf','.mp4','.webm','.ogg','.mp3','.wav','.vtt','.txt','.md']);
-class ImportError extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
+const { fail, TYPES, baseOf, oldFolder, readJson, writeJson, findModule, nextId, checkDetails } = require('./library.cjs');
 const { BASE, checkFlow } = require('./flow-rules.cjs');
 const { ENTRY, BASES, checkOverview } = require('./overview-rules.cjs');
+const { checkMiniApp, wrapMiniApp } = require('./mini-app-rules.cjs');
 
-const fail = (message, status) => { throw new ImportError(message, status); };
-const text = (v, max = 200) => typeof v === 'string' ? v.trim().slice(0,max) : '';
-const slugify = v => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'');
-function safePath(v) {
-  if (typeof v !== 'string' || !v || v.length > 240 || v.includes('\\') || v.split('/').some(p => !p || p.startsWith('.') || /[<>:"|?*\x00-\x1f]/.test(p) || /[. ]$/.test(p) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(p))) fail('Đường dẫn file không hợp lệ: ' + v);
-  return v;
+const MAX_BYTES = 40 * 1024 * 1024;
+const EXT = new Set(['.html','.css','.js','.json','.svg','.png','.jpg','.jpeg','.webp','.avif','.gif','.ico','.woff','.woff2','.ttf','.otf','.mp4','.webm','.ogg','.mp3','.wav','.vtt','.txt','.md']);
+const TOKENS = '../../../master/tokens.css';
+
+const unsafePath = (value) => typeof value !== 'string' || !value || value.length > 240 || value.includes('\\')
+  || value.split('/').some((part) => !part || part.startsWith('.') || /[<>:"|?*\x00-\x1f]/.test(part) || /[. ]$/.test(part) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part));
+
+function readFiles(list, errors) {
+  if (!Array.isArray(list) || !list.length || list.length > 2000) fail('Thư mục cần có từ 1 đến 2000 file.');
+  const files = new Map(), lower = new Set();
+  let bytes = 0;
+  for (const { path: name, data } of list) {
+    if (unsafePath(name)) { errors.push(`Tên file không dùng được: ${String(name).slice(0, 120)}`); continue; }
+    if (/(^|\/)(module|metadata)\.json$/i.test(name)) continue; // Tờ khai do Builder tự tạo.
+    if (!EXT.has(path.extname(name).toLowerCase())) { errors.push(`Loại file chưa hỗ trợ: ${name}`); continue; }
+    if (lower.has(name.toLowerCase())) { errors.push(`Trùng tên file: ${name}`); continue; }
+    if (typeof data !== 'string' || data.length % 4 || !/^[A-Za-z0-9+/]*={0,2}$/.test(data)) fail(`Không đọc được file: ${name}`);
+    const content = Buffer.from(data, 'base64');
+    bytes += content.length;
+    if (bytes > MAX_BYTES) fail('Thư mục vượt 40 MB.', 413);
+    lower.add(name.toLowerCase());
+    files.set(name, content);
+  }
+  return files;
 }
-// Luồng Loyalty nhận diện bằng tên thư mục do người dùng đặt, giữ nguyên dấu và khoảng trắng.
-function flowFolder(v) {
-  const folder = text(v,100).normalize('NFC');
-  if (!slugify(folder) || /[/#%]/.test(folder)) fail('Tên luồng không dùng được các ký tự / # % và không để trống.');
-  return safePath(folder);
+
+// Trang section tự do (CRM, CDP, POS): một trang index.html chạy được khi mở từ ổ đĩa.
+function checkSection(text, names) {
+  const errors = [];
+  const html = text.get('index.html');
+  if (!html) return ['Thiếu file index.html ở ngoài cùng thư mục.'];
+  if (!/<!doctype html>/i.test(html) || !/<html\b/i.test(html) || !/<body\b/i.test(html)) errors.push('index.html phải là trang HTML đầy đủ, bắt đầu bằng <!doctype html>.');
+  const extra = names.filter((name) => /\.html?$/i.test(name) && name !== 'index.html');
+  if (extra.length) errors.push(`Chỉ dùng một trang index.html. Bỏ: ${extra.join(', ')}.`);
+  if (!/data-section-number/.test(html) && !/\beyebrow\b/.test(html)) errors.push('index.html thiếu chỗ điền số thứ tự: thêm <span data-section-number></span> vào dòng nhãn nhỏ đầu trang.');
+  const code = [...text].filter(([name]) => /\.(html|js)$/i.test(name)).map(([, value]) => value).join('\n');
+  if (/<script\b[^>]*type\s*=\s*["']module|^\s*(?:import|export)\s/im.test(code)) errors.push('Không dùng script kiểu module (type="module", import, export), vì mở từ ổ đĩa sẽ không chạy. Dùng script thường.');
+  if (/\bfetch\s*\(|XMLHttpRequest/.test(code)) errors.push('Không dùng fetch hay XMLHttpRequest, vì mở từ ổ đĩa sẽ không chạy. Viết sẵn nội dung trong trang.');
+  if (/\b(?:window\.)?(?:parent|top)\.(?:document|CNV|location)|frameElement/.test(code)) errors.push('Không đọc trang bên ngoài (parent, frameElement). Mở hộp phóng to bằng cnvOpenSectionDialog trong ../_shared/dialog.js.');
+  return errors;
 }
-function importLibrary(root, input) {
-  if (!input || !['section','flow','overview'].includes(input.kind)) fail('Chọn Loyalty Flow, Tổng quan hoặc Section.');
-  const isFlow = input.kind === 'flow', isOverview = input.kind === 'overview';
-  const name = text(input.name), slug = slugify(name);
-  if (!name || !slug) fail('Tên module không hợp lệ.');
-  const version = text(input.version) || '1.0.0';
-  if (!/^\d+\.\d+\.\d+$/.test(version)) fail('Version cần dạng 1.0.0.');
-  const scope = input.scope === 'customer-specific' ? 'customer-specific' : 'shared';
-  const customer = text(input.customer);
-  if (scope === 'customer-specific' && !customer) fail('Nhập tên khách hàng.');
-  if (isFlow && !TYPES.includes(input.type)) fail('Loại Loyalty Flow không hợp lệ.');
-  const base = path.join(root,'library',isFlow?'loyalty-flows':'sections');
-  if (!fs.existsSync(base) || fs.realpathSync(base) !== base) fail('Thư mục Library không hợp lệ.');
-  const ids = new Set();
-  function scan(dir) {
-    for (const e of fs.readdirSync(dir,{withFileTypes:true})) {
-      if (!e.isDirectory() || e.name.startsWith('.')) continue;
-      const child = path.join(dir,e.name), m = path.join(child,'metadata.json');
-      if (fs.existsSync(m)) { try { ids.add(JSON.parse(fs.readFileSync(m,'utf8')).id.toLowerCase()); } catch { fail('Metadata hiện có không hợp lệ: '+e.name); } }
-    }
-  }
-  if (!isFlow) scan(base);
-  let id = slug;
-  if (isFlow) id = flowFolder(name);
-  else if (ids.has(id)) fail('Section đã tồn tại: '+id,409);
-  const folder = id;
-  const dest = path.join(base,folder);
-  if (fs.readdirSync(base).some(n=>n.normalize('NFC').toLowerCase()===folder.toLowerCase())) fail('Thư mục đã tồn tại.',409);
-  if (!Array.isArray(input.files) || !input.files.length || input.files.length > 2000) fail('Chọn từ 1 đến 2000 file.');
-  const files = new Map(), lower = new Set(); let bytes = 0;
-  for (const item of input.files) {
-    const rel = safePath(item.path);
-    if (rel.toLowerCase() === 'metadata.json') continue;
-    if (rel.split('/').some(p=>p.toLowerCase()==='metadata.json')) fail('Không hỗ trợ package lồng metadata.');
-    if (!EXT.has(path.extname(rel).toLowerCase())) fail('Định dạng chưa hỗ trợ: '+rel);
-    if (lower.has(rel.toLowerCase())) fail('Trùng tên file: '+rel);
-    if (typeof item.data !== 'string' || (item.data.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(item.data))) fail('Dữ liệu file không hợp lệ: '+rel);
-    const data = Buffer.from(item.data,'base64'); bytes += data.length;
-    if (bytes > MAX_BYTES) fail('Package vượt 40 MB.',413);
-    lower.add(rel.toLowerCase()); files.set(rel,data);
-  }
-  // Luồng Loyalty: thay khung bằng bản chuẩn, tự nối bảng màu, rồi kiểm điều kiện bắt buộc.
-  if (isFlow) {
-    const source = new Map([...files].filter(([rel])=>/\.(html|css)$/i.test(rel)).map(([rel,data])=>[rel,data.toString('utf8')]));
-    const errors = checkFlow(source,[...files.keys()]);
-    if (errors.length) fail('Luồng chưa đạt điều kiện nhập. Chép phần dưới đây gửi lại cho AI để sửa:\n'+errors.map((e,i)=>`${i+1}. ${e}`).join('\n'));
-    files.set(BASE,fs.readFileSync(path.join(root,'templates','modules','flow',BASE)));
-    const html = source.get('flow.html');
-    if (!html.includes('../../../master/tokens.css')) files.set('flow.html',Buffer.from(html.replace(/([ \t]*)<link\b[^>]*flow-base\.css/i,'$1<link rel="stylesheet" href="../../../master/tokens.css">\n$&')));
-  }
-  // Tổng quan: so khung với trang mẫu, thay file khung bằng bản chuẩn, tự nối bảng màu.
-  if (isOverview) {
-    const source = new Map([...files].filter(([rel])=>/\.(html|css)$/i.test(rel)).map(([rel,data])=>[rel,data.toString('utf8')]));
-    const sample = fs.readFileSync(path.join(base,'overview',ENTRY),'utf8');
-    const errors = checkOverview(source,[...files.keys()],sample);
-    if (errors.length) fail('Trang Tổng quan chưa đạt điều kiện nhập. Chép phần dưới đây gửi lại cho AI để sửa:\n'+errors.map((e,i)=>`${i+1}. ${e}`).join('\n'));
-    for (const file of BASES) files.set(file,fs.readFileSync(path.join(root,'templates','modules','overview',file)));
-    const html = source.get(ENTRY);
-    if (!html.includes('../../../master/tokens.css')) files.set(ENTRY,Buffer.from(html.replace(/([ \t]*)<link\b[^>]*overview-base\.css/i,'$1<link rel="stylesheet" href="../../../master/tokens.css">\n$&')));
-  }
-  const entry = isFlow ? 'flow.html' : isOverview ? ENTRY : safePath(input.html);
-  const print = isFlow || isOverview ? entry : safePath(input.printSrc || entry);
-  for (const f of [entry,print]) {
-    if (!/\.html$/i.test(f) || !files.has(f)) fail('Không tìm thấy HTML: '+f);
-    const html = files.get(f).toString('utf8');
-    if (!/<html\b/i.test(html) || !/<body\b/i.test(html)) fail('HTML cần là tài liệu hoàn chỉnh, không phải fragment: '+f);
-    if (isFlow && !/<(?:article|main)\b/i.test(html)) fail('Loyalty Flow cần có thẻ article hoặc main để Gallery hiển thị.');
-  }
-  // Source-relative dependencies. Build Engine rewrites master/tokens.css in HTML only.
-  const deps = new Set();
-  const warnings = new Set();
+
+// Mọi file được nhắc tới trong HTML, CSS, JS phải có trong gói; không tải gì từ mạng.
+function checkReferences(root, type, text, files) {
+  const errors = new Set();
+  const base = baseOf(root, type);
   function reference(raw, from) {
-    const ref = raw.trim().split(/[?#]/)[0];
-    if (!ref || /^(data:|blob:|mailto:|tel:|javascript:)/i.test(ref)) return;
-    if (/^(https?:|\/\/)/i.test(ref)) { warnings.add('Tài nguyên ngoài package: '+ref); return; }
-    if (ref.startsWith('/')) fail('Dùng đường dẫn tương đối thay cho: '+ref);
-    let decoded; try { decoded = decodeURIComponent(ref); } catch { fail('URL không hợp lệ: '+ref); }
-    const relative = path.posix.normalize(path.posix.join(path.posix.dirname(from),decoded));
-    if (files.has(relative)) return;
-    if (relative === '../../../master/tokens.css' && /\.html$/i.test(from) && fs.existsSync(path.join(dest,relative))) { deps.add(relative); return; }
-    if (!isFlow && relative.startsWith('../_shared/') && fs.existsSync(path.join(dest,relative))) { deps.add(relative); return; }
-    fail(`Thiếu tài nguyên hoặc dependency chưa được Build hỗ trợ: ${from} → ${raw}`);
-  }
-  for (const [rel,data] of files) {
-    if (!/\.(html|css)$/i.test(rel)) continue;
-    const source = data.toString('utf8');
-    if (/\.html$/i.test(rel)) {
-      for (const m of source.matchAll(/<(?:script|img|source|video|audio|iframe|link)\b[^>]*?\b(?:src|href|poster)\s*=\s*(["'])(.*?)\1/gi)) reference(m[2],rel);
+    const link = raw.trim().split(/[?#]/)[0];
+    if (!link || /^(data:|blob:|mailto:|tel:|javascript:)/i.test(link)) return;
+    if (/^(https?:|\/\/)/i.test(link)) { errors.add(`Không tải gì từ mạng: ${link} (trong ${from}).`); return; }
+    let decoded = link;
+    try { decoded = decodeURIComponent(link); } catch { /* Giữ nguyên, sẽ báo thiếu file ở dưới. */ }
+    const target = path.posix.normalize(path.posix.join(path.posix.dirname(from), decoded));
+    if (files.has(target)) return;
+    if ((target === TOKENS && /\.html$/i.test(from)) || (type !== 'FLOW' && target.startsWith('../_shared/'))) {
+      if (fs.existsSync(path.join(base, 'x', target))) return;
     }
-    for (const m of source.matchAll(/url\(\s*(?:["']([^"']*)["']|([^)'"\s]+))\s*\)/gi)) reference(m[1] ?? m[2],rel);
+    errors.add(`Thiếu file ${link} (được dùng trong ${from}).`);
   }
-  if (!isOverview && [...files.keys()].some(p=>/\.(js|mjs)$/i.test(p))) warnings.add('Kiểm tra thêm tài nguyên được JavaScript nạp động trong Preview và bản Build.');
-  const list = v=>text(v,2000).split(',').map(s=>s.trim()).filter(Boolean);
-  const meta = {...(isFlow?{}:{id}),...(isOverview?{module:'overview'}:{}),name,version,status:'draft',simulation:true,language:'vi',scope,...(scope==='customer-specific'?{customer}:{}),description:text(input.description,2000),html:entry,assets:[...files.keys()].filter(p=>p!==entry&&p!==print),dependencies:[...deps]};
-  if (isFlow) Object.assign(meta,{automations:[],type:input.type,tags:list(input.tags)});
-  else meta.printSrc = print;
-  const staging = fs.mkdtempSync(path.join(base,'.import-'));
-  try {
-    for (const [rel,data] of files) { const out=path.join(staging,...rel.split('/')); fs.mkdirSync(path.dirname(out),{recursive:true}); fs.writeFileSync(out,data,{flag:'wx'}); }
-    fs.writeFileSync(path.join(staging,'metadata.json'),JSON.stringify(meta,null,2)+'\n',{flag:'wx'});
-    if (fs.existsSync(dest)) fail('Thư mục đã tồn tại.',409);
-    fs.renameSync(staging,dest);
-  } catch(e) { fs.rmSync(staging,{recursive:true,force:true}); throw e; }
-  return {id,name,version,path:path.relative(root,dest).split(path.sep).join('/'),warnings:[...warnings]};
+  for (const [name, source] of text) {
+    if (/\.html$/i.test(name)) for (const match of source.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<(?:script|img|source|video|audio|iframe|link)\b[^>]*?\b(?:src|href|poster)\s*=\s*(["'])(.*?)\1/gi)) reference(match[2], name);
+    if (/\.(html|css)$/i.test(name)) for (const match of source.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/url\(\s*(?:["']([^"']*)["']|([^)'"\s]+))\s*\)/gi)) reference(match[1] ?? match[2], name);
+    if (/\.js$/i.test(name)) for (const match of source.matchAll(/["'`=](assets\/[\w./-]+\.\w+)/g)) if (!files.has(match[1])) errors.add(`Thiếu file ${match[1]} (được dùng trong ${name}).`);
+  }
+  return [...errors];
 }
-module.exports={importLibrary,ImportError,flowFolder,slugify};
+
+// Bước 1: kiểm tra. Không ghi gì xuống ổ đĩa; trả về danh sách lỗi hoặc gói đã ghép khung để xem trước.
+function checkPackage(root, { type, id, files: list }) {
+  const updating = id ? findModule(root, id) : null;
+  if (updating?.type === 'LOYALTY' || (updating?.type === 'OVERVIEW' && updating.frame)) fail('Đây là khung chuẩn của hệ thống. Hãy nhập thành module mới.');
+  const kind = updating ? updating.type : type;
+  if (!TYPES[kind]?.upload) fail('Hãy chọn loại module.');
+  const errors = [];
+  const files = readFiles(list, errors);
+  if (['CRM', 'CDP', 'POS'].includes(kind)) { // Bản in không còn dùng.
+    const main = files.get('index.html')?.toString('utf8') || '';
+    for (const name of ['print.html', 'print.css']) if (!main.includes(name)) files.delete(name);
+  }
+  const readText = () => new Map([...files].filter(([name]) => /\.(html|css|js)$/i.test(name)).map(([name, data]) => [name, data.toString('utf8')]));
+  const names = [...files.keys()];
+  const standard = (folder, name) => fs.readFileSync(path.join(root, ...folder.split('/'), name));
+  let html = 'index.html', anchor = /([ \t]*)(<link\b[^>]*stylesheet|<\/head>)/i;
+
+  if (kind === 'FLOW') {
+    html = 'flow.html';
+    errors.push(...checkFlow(readText(), names));
+    files.set(BASE, standard('templates/modules/flow', BASE));
+  } else if (kind === 'OVERVIEW') {
+    html = ENTRY;
+    errors.push(...checkOverview(readText(), names, standard('library/sections/overview', ENTRY).toString('utf8')));
+    for (const name of BASES) files.set(name, standard('templates/modules/overview', name));
+  } else if (kind === 'MINIAPP') {
+    errors.push(...checkMiniApp(readText(), names));
+    wrapMiniApp(files, (name) => standard('library/sections/mini-app', name));
+  } else errors.push(...checkSection(readText(), names));
+
+  // Tự nối bảng màu chung nếu gói chưa có.
+  const page = files.get(html)?.toString('utf8');
+  if (page && !page.includes(TOKENS)) files.set(html, Buffer.from(page.replace(anchor, `$1<link rel="stylesheet" href="${TOKENS}">\n$&`)));
+  for (const error of checkReferences(root, kind, readText(), files)) if (!errors.includes(error)) errors.push(error);
+  return { type: kind, id: updating?.id, html, files, errors };
+}
+
+function nextVersion(root, module) {
+  let [major, minor] = module.version.split('.').map(Number);
+  do minor += 1; while (fs.existsSync(oldFolder(root, module.id, `${major}.${minor}.0`)));
+  return `${major}.${minor}.0`;
+}
+
+// Bước 2: lưu. Module mới được cấp mã; module đang có giữ mã, tăng phiên bản, về Nháp và cất bản cũ.
+function saveModule(root, checked, details) {
+  if (checked.errors.length) fail('Gói này còn lỗi, chưa lưu được.');
+  const updating = checked.id ? findModule(root, checked.id) : null;
+  const clean = checkDetails(root, checked.type, details);
+  const base = baseOf(root, checked.type);
+  const previous = updating ? readJson(path.join(updating.directory, 'module.json')) : {};
+  const staging = fs.mkdtempSync(path.join(base, '.import-'));
+  try {
+    for (const [name, data] of checked.files) {
+      const target = path.join(staging, ...name.split('/'));
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, data, { flag: 'wx' });
+    }
+    const id = updating ? updating.id : nextId(root, checked.type, true);
+    const version = updating ? nextVersion(root, updating) : '1.0.0';
+    const { archived, ...kept } = previous;
+    const meta = { ...kept, id, ...clean, version, status: 'draft', html: checked.html, ...(checked.type === 'FLOW' ? { type: previous.type || 'Mobile Journey' } : {}) };
+    writeJson(path.join(staging, 'module.json'), meta);
+    const target = updating ? updating.directory : path.join(base, id);
+    if (updating) {
+      const old = oldFolder(root, id, updating.version);
+      fs.mkdirSync(path.dirname(old), { recursive: true });
+      fs.renameSync(target, old);
+      try { fs.renameSync(staging, target); } catch (error) { fs.renameSync(old, target); throw error; }
+    } else {
+      if (fs.existsSync(target)) fail('Thư mục đã tồn tại.', 409);
+      fs.renameSync(staging, target);
+    }
+    return { id, version, name: clean.name };
+  } catch (error) {
+    fs.rmSync(staging, { recursive: true, force: true });
+    throw error;
+  }
+}
+
+module.exports = { checkPackage, saveModule };

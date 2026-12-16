@@ -1,44 +1,48 @@
-# Hướng dẫn dùng Proposal Builder (bản hiện tại)
-
-Bản này chạy được nhưng giao diện sẽ làm lại, xem [specs/proposal-builder-v2.md](specs/proposal-builder-v2.md). Các bước dưới đã chạy thử ngày 2026-12-15.
+# Hướng dẫn dùng Proposal Builder
 
 ## Mở
 
 Mac: nhấp đúp `Open-Builder.command`. Windows: nhấp đúp `Open-Builder.cmd`. Trình duyệt tự mở. Giữ cửa sổ lệnh trong lúc dùng.
 Nếu không tự mở, vào http://127.0.0.1:8765/proposal-builder/
 
-## Thử nhanh
+## Làm một proposal
 
-1. Bấm **Nạp mẫu**. Builder điền sẵn 6 section và 2 luồng.
-2. Đổi **Tên khách hàng** và **Mã proposal** (chữ thường, không dấu, nối bằng gạch ngang, ví dụ `abc-coffee`).
-3. Tên khách dài thì mở **Thông tin bổ sung**, điền **Tên ngắn**.
-4. Bấm **Preview toàn bộ** để xem ở khung bên phải.
-5. Bấm **Build dự án**, rồi **Mở dự án vừa build**. Kết quả nằm ở `output/<mã proposal>/`.
+1. Màn **Proposal**: điền tên khách, bấm **Tạo proposal**. Trang Tổng quan có sẵn.
+2. Kéo thả logo khách vào ô logo.
+3. Bấm **+ Thêm phần** để thêm Mini App, Loyalty, CRM… Được thêm nhiều phần cùng loại, riêng Tổng quan và Loyalty chỉ có một. **Đổi trang khác** để dùng trang Tổng quan của khách.
+4. Trong Loyalty bấm **+ Thêm luồng**.
+5. Sửa tên tab ngay trên dòng. Kéo tay nắm hoặc bấm ↑ ↓ để đổi thứ tự. Nút gạt để bật, tắt.
+6. Xem trước ở bên phải, đổi được máy tính và điện thoại.
+7. Bấm **Xuất proposal**, rồi **Mở thư mục**. Gửi cả thư mục cho khách, nhấp đúp `index.html` là xem được.
 
-## Các nút
+Mọi thay đổi **tự lưu**. Mở lại ở danh sách Proposal là làm tiếp được.
 
-| Nút | Dùng để |
+**Chưa xuất được** thì mục cần xử lý hiện màu đỏ ngay tại chỗ: thiếu tên khách, Loyalty chưa có luồng, thiếu file, hoặc nội dung chưa duyệt (có nút **Duyệt** tại đó).
+
+## Sửa riêng một phần cho khách
+
+Bấm **Mở file** ở phần đó, sửa rồi lưu, khung xem trước tự cập nhật. Phần đã sửa có nhãn **Đã sửa tay** và được giữ nguyên khi xuất lại, đổi thứ tự, bật tắt hay đổi logo. Builder luôn hỏi trước khi thay bằng bản thư viện.
+
+Sửa file của **luồng Loyalty** hoặc đổi thứ tự, tên tab, logo thì cần bấm **Xuất proposal** lần nữa để vào bản giao.
+
+## Thêm nội dung vào thư viện
+
+1. Đưa AI file hướng dẫn của loại cần làm trong `templates/modules/`, kèm brief. AI giao lại một thư mục.
+2. Màn **Thư viện** → **+ Nhập module** → chọn loại → chọn thư mục. Builder tự kiểm tra.
+3. Có lỗi: bấm **Chép danh sách để gửi lại AI**. Đạt: xem trước, điền tên, mô tả, thẻ, rồi **Lưu vào thư viện**. Mã tự có.
+4. Bấm **Duyệt** khi nội dung đã đúng.
+
+**Có bản sửa** của mục đang có: bấm **Cập nhật bản mới** ở mục đó. Mã giữ nguyên, bản cũ được giữ, proposal đang dùng không đổi. Trong proposal hiện nhãn "Thư viện có bản…", bấm **Lấy bản mới** nếu muốn dùng.
+
+## Các thư mục
+
+| Thư mục | Chứa gì |
 |---|---|
-| Tạo mới | Bắt đầu proposal trống |
-| Nạp mẫu | Mở proposal mẫu Tiệm Mộc |
-| Lưu nháp / Khôi phục | Lưu tạm trong trình duyệt. Xóa dữ liệu trình duyệt là mất |
-| Tải JSON / Nhập JSON | Lưu proposal thành file, mở lại sau. **Nên dùng cách này để giữ bản thật** |
-| + Import Library | Thêm luồng Loyalty, trang Tổng quan hoặc section khác vào thư viện |
-| Kiểm tra | Xem còn thiếu gì trước khi Build |
+| `output/<mã>/` | Proposal của khách. Gửi cả thư mục này |
+| `output/_noi-bo/<mã>/` | Bản của lần xuất trước và các phần đang tắt. **Không gửi khách**. Nút **Bản lần trước** mở chỗ này |
 
-## Làm trang Tổng quan cho khách
+Cả hai chỉ nằm trên máy, không đưa lên GitHub. Nhớ sao lưu.
 
-1. Đưa AI file `templates/modules/overview/HUONG_DAN_THIET_KE_TONG_QUAN.md` kèm brief của khách. AI giao lại một thư mục.
-2. Bấm **+ Import Library**, chọn thư mục đó, kiểm tra tên khách, bấm **Thêm vào thư viện**.
-3. Đánh dấu trang mới ở mục Sections. Trang Tổng quan cũ tự bỏ chọn.
+## Chưa có
 
-Không đạt điều kiện thì Builder liệt kê từng lỗi. Chép nguyên phần đó gửi lại cho AI để sửa. Nhập bản sửa của trang đã có trong thư viện thì đặt tên khác, ví dụ thêm "v2".
-
-## Chưa làm được
-
-- Tải logo lên: phải chép file vào `proposals/demo/assets/` rồi gõ đường dẫn.
-- Xuất PDF theo lựa chọn.
-- Nhập luồng Loyalty không đạt điều kiện: Builder liệt kê từng lỗi, chép nguyên phần đó gửi lại cho AI đã làm luồng để sửa. Danh sách điều kiện ở mục 3 của `templates/modules/flow/HUONG_DAN_THIET_KE_LUONG.md`.
-- Đổi tên thư mục của luồng đã chọn trong proposal: Builder sẽ báo không tìm thấy luồng, cần chọn lại.
-- Build đè lên mã cũ: đổi mã khác hoặc xóa thư mục cũ trong `output/`.
-- Sửa chữ và ảnh bên trong từng section.
+Báo giá, Tiến độ, xuất PDF, bản tiếng Anh.

@@ -9,8 +9,6 @@ crm-cdp-ten-khach/
 ├── index.html          trang tương tác, tài liệu HTML hoàn chỉnh
 ├── crm.css             CSS riêng, mọi selector được giới hạn trong section
 ├── crm.js              chỉ khi có tương tác
-├── print.html          bản in tĩnh, đủ mọi nhóm tính năng
-├── print.css           CSS riêng cho bản in
 └── assets/
     ├── marketing.webp
     ├── sales-crm.webp
@@ -25,11 +23,11 @@ Thực hiện theo thứ tự:
 
 1. Đọc brief; xác định tính năng, khách hàng và nội dung đã được xác nhận. Thiếu dữ liệu thì ghi phần chưa rõ trong bàn giao, không tự tạo cam kết hoặc số liệu.
 2. Chọn ảnh đúng chức năng, xác định rõ ảnh thật hay minh họa của website. Hoàn tất khi mỗi ảnh có nguồn và chú thích phù hợp.
-3. Viết nội dung HTML tĩnh cho cả bản xem và bản in. Hoàn tất khi tắt JavaScript vẫn đọc được toàn bộ thông tin chính.
+3. Viết nội dung HTML tĩnh . Hoàn tất khi tắt JavaScript vẫn đọc được toàn bộ thông tin chính.
 4. Áp dụng token, kiểu chữ và responsive ở mục 4–6. Sau đó mới thêm tab và phóng to ảnh.
 5. Kiểm tra riêng và sau khi ghép Builder theo mục 10. Chỉ báo hoàn tất những bước đã có bằng chứng.
 
-Builder quản lý tên, ID, phiên bản, phạm vi khách hàng và trạng thái duyệt. AI thiết kế không tự tạo `proposal.json`, registry, `metadata.json` hoặc `module.json` trong package nhập bằng giao diện; không tự sửa Builder, thư viện CRM đang dùng hoặc bộ token chung.
+Builder quản lý tên, ID, phiên bản, phạm vi khách hàng và trạng thái duyệt. AI thiết kế không tự tạo `proposal.json`, registry hoặc `module.json` trong package nhập bằng giao diện; không tự sửa Builder, thư viện CRM đang dùng hoặc bộ token chung.
 
 ## 2. Nội dung và lựa chọn tính năng
 
@@ -51,7 +49,7 @@ Với giải pháp CDP × Work, có thể tổ chức theo bốn mục tiêu sau
 
 ## 3. Cấu trúc HTML để ghép
 
-`index.html` và `print.html` đều có `<!doctype html>`, `<html lang="vi">`, charset, viewport và `<body>`. Master Website chịu trách nhiệm menu toàn proposal, logo đầu trang, footer và nút xuất PDF. Section có header nội dung của riêng nó.
+`index.html` có `<!doctype html>`, `<html lang="vi">`, charset, viewport và `<body>`. Master Website chịu trách nhiệm menu toàn proposal, logo đầu trang và footer. Section có header nội dung của riêng nó.
 
 Khung bắt đầu của `index.html`:
 
@@ -87,7 +85,7 @@ Khung bắt đầu của `index.html`:
 
 Nếu không có tương tác, bỏ hai thẻ script. `data-module-version` phản ánh phiên bản nội dung; Builder vẫn là bên cấp và quản lý phiên bản package. Không thay các thẻ đánh dấu bằng một schema manifest tự nghĩ ra.
 
-Header giữ thứ tự **eyebrow → heading → description**, căn giữa; nội dung dưới header linh hoạt. Có một H1 cho section; tiêu đề nhóm dùng H2, tiêu đề tính năng nằm trong nhóm dùng H3. Chữ “06” không viết cứng: để rỗng `data-section-number`, Master điền theo thứ tự đang bật. Bản in cũng dùng marker này. Nếu cần tên khách, dùng `<span data-slot="customer-name">Tên khách</span>`.
+Header giữ thứ tự **eyebrow → heading → description**, căn giữa; nội dung dưới header linh hoạt. Có một H1 cho section; tiêu đề nhóm dùng H2, tiêu đề tính năng nằm trong nhóm dùng H3. Chữ “06” không viết cứng: để rỗng `data-section-number`, Master điền theo thứ tự đang bật. Nếu cần tên khách, dùng `<span data-slot="customer-name">Tên khách</span>`.
 
 Mỗi khối có khóa riêng như `data-unit="block:crm-marketing"`; nút phóng to dùng `data-unit="zoom:crm-marketing"`. Các khóa giúp định danh, không phải bằng chứng hệ thống đã bật đo lường.
 
@@ -227,30 +225,18 @@ Nội dung mặc định có thể đọc; không đặt `opacity:0` rồi phụ
 
 `data-crm-zoom="assets/sales-crm.webp"` phải trỏ tới file có thật. Helper được nạp bằng `../_shared/dialog.js` trước `crm.js`; không sao chép hay sửa helper. Nếu target Builder không có dependency này, báo thiếu tích hợp và giao ảnh inline, không tự phát minh một API thay thế. Có thể bổ sung click ngoài ảnh để đóng; kiểm tra tương tác cảm ứng, Escape, focus và sự kiện ẩn section.
 
-## 8. Bản in là HTML tĩnh
+## 8. Bản in
 
-`print.html` nạp cùng đường dẫn token và `print.css`, có một root `.crm__root.crm__root--print`, ID riêng như `mod-section-crm-print`, marker số section. Giữ đủ cả bốn nhóm và ảnh/diễn giải cần thiết, không chỉ nhóm đang được chọn trên màn hình.
+Bỏ từ 2026-12-16. Không giao `print.html` và `print.css`.
 
-**Quan trọng:** bộ PDF đọc HTML, lấy stylesheet và body, rồi loại script. Vì vậy không tạo nội dung bản in bằng `innerHTML`, fetch hoặc JavaScript. Dùng `<img src="assets/...">` trong HTML; CSS background-image nếu có phải được kiểm tra đường dẫn riêng sau ghép.
+## 9. Nhập Builder
 
-- Mọi selector `print.css` bắt đầu `.crm__root.crm__root--print` để không đổi giao diện section khác.
-- Nội dung dàn dọc; ảnh có chiều cao tự nhiên; tiêu đề đi cùng nội dung tiếp theo. Chỉ dùng `break-inside:avoid` cho khối đủ nhỏ, không ép cả section dài nằm trên một trang.
-- Không nút tab, dialog, carousel, nội dung ẩn, animation hoặc vùng cuộn ngang trong bản in.
-- Font bản in có thể quy đổi pt: tiêu đề khoảng 23–24pt, khối 15–16pt, nội dung 10.5–11pt, chú thích 9pt. Màu vẫn dùng token.
+1. Mở Proposal Builder, màn **Thư viện**, bấm **+ Nhập module**, chọn loại **CRM**, chọn thư mục. Không cần chọn file HTML hay phạm vi khách.
+2. Builder tự kiểm tra: đủ file, không tải gì từ mạng, không `fetch`, không `type="module"`, không đọc trang cha (`parent`, `frameElement`). Proposal mở bằng cách nhấp đúp từ ổ đĩa nên những thứ này sẽ không chạy. Có lỗi thì Builder liệt kê để sửa, chưa lưu gì.
+3. Xem trước ở cỡ máy tính và điện thoại, khai báo tên, mô tả, thẻ rồi lưu. Builder tự cấp mã `SEC-CRM-<số>`, trạng thái Nháp. Người dùng bấm Duyệt thì mới dùng để xuất được.
+4. Sửa module đã có: bấm **Cập nhật bản mới** ở đúng module đó. Mã giữ nguyên, phiên bản tăng, proposal đang dùng không đổi.
 
-## 9. Nhập Builder: phân biệt quy chuẩn và code hiện tại
-
-Quy chuẩn dự án hướng đến `module.json` và registry. **Tại thời điểm soạn 15/12/2026, luồng nhập generic Section vẫn tự tạo `metadata.json`.** Đây là việc chuyển đổi của Builder, không phải yêu cầu AI thiết kế tạo hai manifest hay sửa hệ thống.
-
-Khi nhập bằng giao diện hiện tại:
-
-1. Chọn **Section**, chọn thư mục package, nhập tên phân biệt như “CRM CDP Tên khách”.
-2. Chọn `index.html` làm HTML chính, `print.html` làm bản in; chọn shared hoặc customer-specific và tên khách tương ứng.
-3. Builder sinh ID từ tên; import hiện tại không cập nhật đè ID đã có. Bản sửa cần tên/ID mới theo quy trình người quản lý thư viện; chỉ đổi version với cùng tên chưa đủ.
-4. Package tối đa 2.000 file, tổng tối đa 40 MB. Builder kiểm tài nguyên HTML/CSS nhưng không phát hiện hết đường dẫn nạp động từ JS.
-5. Bản nhập là `draft` và `simulation:true`; kiểm tra trước khi duyệt. Build giao khách thật yêu cầu package `approved`; trạng thái do quy trình thư viện quản lý, không tự đặt chỉ để vượt kiểm tra.
-
-Generic Section chưa có bộ kiểm visual/schema chặt như Tổng quan. Import thành công chỉ chứng minh package qua bước nhập, không chứng minh đúng visual, đúng nội dung hoặc đúng bản in. Khi Builder đã đổi hợp đồng, đối chiếu importer mới; không giữ cơ chế cũ bằng cách thêm hệ thống song song.
+Thư mục tối đa 2.000 file, 40 MB. Nhập được chỉ chứng minh gói qua bước kiểm tra, không chứng minh đúng hình thức hay nội dung.
 
 ## 10. Nghiệm thu và bàn giao
 
@@ -262,7 +248,7 @@ Generic Section chưa có bộ kiểm visual/schema chặt như Tổng quan. Imp
 | Motion | Rise đúng 18px/0.7s; nội dung không bị giấu; reduced-motion và bản in tắt chuyển động |
 | Ảnh | Đủ file, giữ tỷ lệ, đọc được khi zoom, có alt/nguồn/loại minh họa |
 | CSS/JS | Scoped, không tác động section khác, không lỗi console; JS không phải điều kiện để đọc nội dung |
-| Builder | Nhập bằng luồng thật hoặc kiểm trong thư mục tạm; chọn đúng HTML/bản in; Preview hoạt động |
+| Builder | Nhập bằng luồng thật hoặc kiểm trong thư mục tạm; xem trước và bản xuất mở từ ổ đĩa đều chạy |
 | Build | Mở output qua HTTP; đổi thứ tự section để kiểm số tự điền; đổi tab và zoom ảnh không làm sai chiều cao/scroll |
 | PDF | Tất cả nhóm còn đủ sau bỏ script; ảnh, font và đường dẫn còn đúng; không cắt chữ/ảnh quan trọng |
 
@@ -270,7 +256,7 @@ Trong repo: có thể chạy `node scripts/validate-library.mjs` sau khi package
 
 Lưu ảnh kiểm 1440px và 390px cạnh bản thiết kế tham chiếu hoặc trong thư mục review được chỉ định. So với visual gốc và token board; không dùng ảnh cũ trước chỉnh làm bằng chứng.
 
-Bàn giao ngắn gọn: đường dẫn/thư mục đầy đủ; tính năng đã chọn; phần giả định/cần xác nhận; kết quả kiểm thật ở các kích thước và trong Builder/PDF. Không tự commit, push, deploy hoặc đánh dấu module đã được duyệt.
+Bàn giao ngắn gọn: đường dẫn/thư mục đầy đủ; tính năng đã chọn; phần giả định/cần xác nhận; kết quả kiểm thật ở các kích thước và trong Builder. Không tự commit, push, deploy hoặc đánh dấu module đã được duyệt.
 
 ## 11. Chuyển bản CRM × CDP hiện tại thành package
 
@@ -280,7 +266,7 @@ Bàn giao ngắn gọn: đường dẫn/thư mục đầy đủ; tính năng đ�
 2. Thay bản nhúng token/font bằng link shared ở mục 3. Bỏ link Google Fonts nếu còn.
 3. Đổi class CSS chung (`.wrap`, `.tab`, `.screen`, `header`, `body`…) sang `.crm__*`, scope dưới root; tách CSS và JS.
 4. Thay số “06” bằng marker rỗng. Render bốn nhóm trong HTML; JS chỉ chuyển nhóm, không tạo toàn bộ nội dung.
-5. Thay dialog tự mở bằng helper iframe chung; làm `print.html` tĩnh chứa đủ bốn nhóm.
+5. Thay dialog tự mở bằng helper iframe chung.
 6. Chỉ đưa file phục vụ hiển thị vào package; script crawl/sync, ảnh kiểm thử và bản nghiên cứu nằm ngoài package nhập.
 7. Thử đủ đường đi nhập → Preview → Build → PDF; không suy luận tương thích chỉ từ việc mở HTML riêng.
 
@@ -288,5 +274,5 @@ Bàn giao ngắn gọn: đường dẫn/thư mục đầy đủ; tính năng đ�
 
 - Visual: `master/tokens.css`, `master/visual/fonts.css`, `design/tokens/Tokens.dc.html`, `design/s06-crm/S06Crm.dc.html`.
 - Định hướng section: `docs/VISUAL_GUIDELINE.md`, `docs/SECTION_06_CRM.md`; kỹ thuật/tiến độ: `docs/06_TECHNICAL_SPEC.md`, `ROADMAP.md`.
-- Hợp đồng chạy thực tế: `proposal-builder/import-library.cjs`, `proposal-builder/build-proposal.cjs`, `master/features/section-slots.js`, `master/features/sections.js`, `master/features/pdf.js`, `library/sections/_shared/dialog.js`.
+- Hợp đồng chạy thực tế: `proposal-builder/import-library.cjs`, `master/section.js`, `library/sections/_shared/dialog.js`.
 - Tính năng: <https://cnvwork.com/products>; tích hợp: <https://cnvwork.com/integrations>. Chỉ mở rộng phạm vi theo brief hoặc bằng chứng nguồn mới.

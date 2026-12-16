@@ -9,8 +9,8 @@
 - **Cú pháp:** `LOY-automation.<tên>`, ví dụ `LOY-automation.warranty_reminder`. Không có số thứ tự.
 - **Mẫu tin ZNS:** `MES-<tên>`, ví dụ `MES-appointment_reminder`. Mỗi mẫu tin trong [thư viện CNV](../knowledge/raw/case-studies/chien-dich-kich-ban-mau.md) có một thẻ riêng. Gắn khi luồng có minh họa tin đó; gắn chung được với thẻ automation.
 - Thẻ cho biết luồng minh họa tính năng automation nào. **Một luồng gắn được nhiều thẻ**, nhiều luồng dùng chung được một thẻ.
-- Gắn thẻ trong Proposal Builder, nút **Thẻ** cạnh tên luồng. Thẻ lưu ở trường `automations` trong tờ khai của luồng.
-- Thẻ không phải tên luồng. Luồng nhận diện bằng **tên thư mục** do người dùng đặt, ví dụ `An Biên Bảo Hành`.
+- Gắn thẻ trong Proposal Builder: lúc nhập, hoặc nút **Sửa thông tin** ở màn Thư viện. Thẻ lưu ở trường `tags` của `module.json`.
+- Thẻ không phải mã luồng. Luồng có mã riêng do máy cấp, dạng `ELE-FLOW-001`.
 - `<tên>` lấy theo mã playbook trong knowledge nếu có, chưa có thì đặt theo mẫu gốc của CNV.
 
 ## Nhóm hiển thị

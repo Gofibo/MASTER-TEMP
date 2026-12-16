@@ -1,40 +1,24 @@
 #!/usr/bin/env node
+// KIỂM TRA THƯ VIỆN: mọi module trong library/ có tờ khai module.json đúng, đủ file và đạt luật của loại đó.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import automation from '../proposal-builder/automation-tags.cjs';
+import library from '../proposal-builder/library.cjs';
 import flowRules from '../proposal-builder/flow-rules.cjs';
 import overviewRules from '../proposal-builder/overview-rules.cjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const flowTypes = new Set(['Static Image', 'Motion', 'Code-based', 'Mobile Journey']);
-const statuses = new Set(['draft', 'review', 'approved', 'archived']);
-const automationTags = new Set(automation.readTags(root).map((item) => item.tag));
+const tagsOf = { flow: new Set(library.readTags(root).map((item) => item.tag)), section: new Set(library.readUseCases(root).map((item) => item.tag)) };
+const codes = library.readJson(path.join(root, 'library', 'module-codes.json'));
 const errors = [];
 const warnings = [];
-const ids = { section: new Map(), flow: new Map() };
+const seen = new Map();
 let packageCount = 0;
 
 const rel = (file) => path.relative(root, file).split(path.sep).join('/');
 const error = (file, message) => errors.push(`${rel(file)}: ${message}`);
 const warning = (file, message) => warnings.push(`${rel(file)}: ${message}`);
-
-function walkPackages(base, recursive, visit) {
-  if (!fs.existsSync(base)) return;
-  for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name.startsWith('_')) continue;
-    const directory = path.join(base, entry.name);
-    const metadata = path.join(directory, 'metadata.json');
-    if (fs.existsSync(metadata)) visit(directory, metadata);
-    else if (!recursive) error(directory, 'Thiếu metadata.json.');
-    if (recursive) walkPackages(directory, true, visit);
-  }
-}
-
-function parseMetadata(file) {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
-  catch (cause) { error(file, `JSON không hợp lệ (${cause.message}).`); return null; }
-}
 
 function packageFile(directory, value, file, field) {
   if (typeof value !== 'string' || !value.trim()) { error(file, `Thiếu đường dẫn ${field}.`); return; }
@@ -77,57 +61,44 @@ function checkOverviewRules(directory, meta, metadataFile) {
   for (const base of overviewRules.BASES) {
     if (files.get(base) !== fs.readFileSync(path.join(root, 'templates', 'modules', 'overview', base), 'utf8')) error(metadataFile, `${base} khác bản chuẩn trong templates/modules/overview.`);
   }
-  if (meta.id === 'overview') return; // Trang mẫu còn nguyên nội dung mẫu.
+  if (meta.frame) return; // Trang mẫu còn nguyên nội dung mẫu.
   const sample = fs.readFileSync(path.join(root, 'library', 'sections', 'overview', overviewRules.ENTRY), 'utf8');
   for (const message of overviewRules.checkOverview(files, names, sample)) error(metadataFile, message);
 }
 
-function checkPackage(kind, directory, metadataFile) {
+function checkPackage(kind, directory) {
+  const file = path.join(directory, 'module.json');
+  if (fs.existsSync(path.join(directory, 'metadata.json'))) error(directory, 'Còn metadata.json của chuẩn cũ.');
+  if (!fs.existsSync(file)) { error(directory, 'Thiếu module.json.'); return; }
   packageCount += 1;
-  const meta = parseMetadata(metadataFile);
-  if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return;
-  const entryHtml = meta.html || meta.src;
-  const required = ['name', 'version', 'status', ...(kind === 'section' ? ['id'] : [])];
-  for (const key of required) if (typeof meta[key] !== 'string' || !meta[key].trim()) error(metadataFile, `Thiếu trường bắt buộc "${key}".`);
-  if (typeof entryHtml !== 'string' || !entryHtml.trim()) error(metadataFile, 'Thiếu trường html (hoặc src trong package legacy).');
-  if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(meta.version || '')) error(metadataFile, 'version phải theo MAJOR.MINOR.PATCH.');
-  if (!statuses.has(meta.status)) error(metadataFile, `status phải là một trong: ${[...statuses].join(', ')}.`);
-  if (typeof meta.simulation !== 'boolean') error(metadataFile, 'simulation phải là boolean.');
-
-  if (kind === 'section') {
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(meta.id || '')) error(metadataFile, 'Section ID chỉ dùng chữ thường, số và dấu gạch ngang.');
-    checkDocument(directory, entryHtml, metadataFile, 'html/src');
-    checkDocument(directory, meta.printSrc, metadataFile, 'printSrc');
-    if (meta.module === 'overview') checkOverviewRules(directory, meta, metadataFile);
-  } else {
-    if (/[#%?]/.test(path.basename(directory))) error(metadataFile, 'Tên thư mục luồng không dùng được các ký tự # % ?.');
-    if (!Array.isArray(meta.automations) || !meta.automations.length) warning(metadataFile, 'Luồng chưa gắn thẻ automation.');
-    else for (const tag of meta.automations) if (!automationTags.has(tag)) error(metadataFile, `Thẻ không có trong danh mục: ${tag}`);
-    if (!flowTypes.has(meta.type)) error(metadataFile, `type phải là một trong: ${[...flowTypes].join(', ')}.`);
-    if (!['shared', 'customer-specific'].includes(meta.scope)) error(metadataFile, 'scope phải là shared hoặc customer-specific.');
-    if (meta.scope === 'customer-specific' && (typeof meta.customer !== 'string' || !meta.customer.trim())) error(metadataFile, 'Flow customer-specific cần có customer.');
-    checkDocument(directory, entryHtml, metadataFile, 'html', true);
-    checkFlowRules(directory, entryHtml, metadataFile);
+  let meta;
+  try { meta = library.readJson(file); } catch (cause) { error(file, `JSON không hợp lệ (${cause.message}).`); return; }
+  const type = library.typeOf(meta.id);
+  if (!type || (type === 'FLOW') !== (kind === 'flow')) { error(file, `Mã module không đúng dạng: ${meta.id}`); return; }
+  if (seen.has(meta.id)) error(file, `Mã trùng với ${rel(seen.get(meta.id))}.`);
+  seen.set(meta.id, file);
+  if (Number(meta.id.split('-').pop()) > (codes[library.prefixOf(type)] || 0)) error(file, 'Mã lớn hơn số cuối đã cấp trong library/module-codes.json.');
+  if (typeof meta.name !== 'string' || !meta.name.trim()) error(file, 'Thiếu tên.');
+  if (!/^\d+\.\d+\.\d+$/.test(meta.version || '')) error(file, 'version phải có dạng 1.0.0.');
+  if (!['draft', 'approved'].includes(meta.status)) error(file, 'status phải là draft hoặc approved.');
+  for (const field of ['scope', 'customer', 'printSrc', 'automations']) if (field in meta) error(file, `Trường "${field}" đã bỏ.`);
+  if (!Array.isArray(meta.tags)) error(file, 'Thiếu danh sách thẻ.');
+  else {
+    for (const tag of meta.tags) if (!tagsOf[kind].has(tag)) error(file, `Thẻ không có trong danh mục: ${tag}`);
+    if (!meta.tags.length) warning(file, 'Chưa gắn thẻ.');
   }
-
-  const seen = ids[kind];
-  if (kind === 'section' && meta.id) {
-    const prior = seen.get(meta.id.toLowerCase());
-    if (prior) error(metadataFile, `ID trùng với ${rel(prior)}.`);
-    else seen.set(meta.id.toLowerCase(), metadataFile);
-  }
-  if (meta.assets !== undefined) {
-    if (!Array.isArray(meta.assets)) error(metadataFile, 'assets phải là danh sách đường dẫn tương đối.');
-    else for (const asset of meta.assets) packageFile(directory, asset, metadataFile, 'assets');
-  }
-  if (meta.guideline) {
-    const guide = path.resolve(directory, meta.guideline);
-    if (!fs.existsSync(guide) || !fs.statSync(guide).isFile()) error(metadataFile, `Không tìm thấy guideline: ${meta.guideline}`);
-  }
+  checkDocument(directory, meta.html, file, 'html', kind === 'flow');
+  if (kind === 'flow') {
+    if (!flowTypes.has(meta.type)) error(file, `type phải là một trong: ${[...flowTypes].join(', ')}.`);
+    checkFlowRules(directory, meta.html, file);
+  } else if (type === 'OVERVIEW') checkOverviewRules(directory, meta, file);
+  if (meta.guideline && !fs.existsSync(path.resolve(directory, meta.guideline))) error(file, `Không tìm thấy guideline: ${meta.guideline}`);
 }
 
-walkPackages(path.join(root, 'library', 'sections'), false, (dir, meta) => checkPackage('section', dir, meta));
-walkPackages(path.join(root, 'library', 'loyalty-flows'), false, (dir, meta) => checkPackage('flow', dir, meta));
+for (const [folder, kind] of [['sections', 'section'], ['loyalty-flows', 'flow']]) {
+  const base = path.join(root, 'library', folder);
+  for (const entry of fs.readdirSync(base, { withFileTypes: true })) if (entry.isDirectory() && !/^[._]/.test(entry.name)) checkPackage(kind, path.join(base, entry.name));
+}
 
 for (const message of warnings) console.warn(`WARN ${message}`);
 for (const message of errors) console.error(`ERROR ${message}`);

@@ -1,4 +1,4 @@
-/* HEADER: logo CNV bên trái, nút Xuất PDF và logo khách bên phải.
+/* HEADER: logo CNV bên trái, logo khách bên phải.
    Thanh tab ở giữa và menu điện thoại nằm trong menu.css. */
 .master-header {
   position: sticky;
@@ -36,31 +36,8 @@
 
 /* Cụm bên phải */
 .header-actions { display: flex; align-items: center; flex: none; gap: 16px; }
-.header-divider { width: 1px; height: 28px; background: var(--cnv-border); }
 
-/* Nút Xuất PDF */
-.pdf-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: var(--cnv-tap);
-  padding: 0 16px;
-  color: var(--cnv-primary-dark);
-  background: var(--cnv-soft-pink);
-  border: 1px solid var(--cnv-primary);
-  border-radius: var(--cnv-radius-pill);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background 150ms, color 150ms, border-color 150ms;
-}
-.pdf-button:hover {
-  color: var(--cnv-white);
-  background: var(--cnv-primary-dark);
-  border-color: var(--cnv-primary-dark);
-}
-.pdf-button svg, .menu-button svg {
+.menu-button svg {
   width: 18px;
   height: 18px;
   fill: none;
@@ -69,7 +46,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pdf-button--compact { display: none; }
 
 /* Logo khách. Chưa có logo thì hiện tên khách. */
 .customer-brand { display: flex; align-items: center; justify-content: center; width: 120px; height: 40px; }
@@ -81,12 +57,10 @@
   .master-header__inner { gap: 16px; }
 }
 
-/* Máy tính bảng và điện thoại: thu gọn, nút PDF chỉ còn biểu tượng */
+/* Máy tính bảng và điện thoại: thu gọn */
 @media (max-width: 1199px) {
   .master-header__inner, .header-actions { gap: 8px; }
   .brand-link { margin-right: auto; }
   .brand-logo { width: 120px; height: 32px; }
   .customer-brand { width: 80px; height: 32px; }
-  .pdf-button--desktop, .header-divider { display: none; }
-  .pdf-button--compact { display: inline-flex; width: var(--cnv-tap); padding: 0; }
 }

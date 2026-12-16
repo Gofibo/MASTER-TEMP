@@ -124,7 +124,7 @@ Không yêu cầu mỗi chương trình có đủ bốn loại và không giới
 
 Với flow loại **Mobile Journey**, trên mobile các bước **xếp dọc**; chỉ bước hoặc nhánh có nhiều màn hình mới có dải vuốt ngang riêng (mục 7A.6 của Loyalty Flow Guideline, duyệt 2026-12-15). Không để cuộn ngang lan ra gallery hoặc toàn trang. Chi tiết flow tuân thủ [LOYALTY_FLOW_GUIDELINE.md](LOYALTY_FLOW_GUIDELINE.md).
 
-Fixture demo hiện chọn hai luồng bản nháp: `LOY-002-earn-points` (Tích điểm sau lượt mua) và `LOY-001-point-redemption` (Đổi điểm lấy một ly trà), cùng thuộc nhóm Tích điểm & đổi quà. Đây là nội dung mô phỏng, không phải chính sách Loyalty đã xác nhận.
+Fixture demo hiện chọn hai luồng bản nháp: `ELE-FLOW-002` (Tích điểm sau lượt mua) và `ELE-FLOW-001` (Đổi điểm lấy một ly trà), cùng thuộc nhóm Tích điểm & đổi quà. Đây là nội dung mô phỏng, không phải chính sách Loyalty đã xác nhận.
 
 Visual Design và cấu trúc trong từng box tuân thủ `LOYALTY_FLOW_GUIDELINE.md` khi tài liệu đó được cung cấp. Không áp dụng bố cục cố định minh họa một bên, diễn giải một bên cho nội dung luồng.
 

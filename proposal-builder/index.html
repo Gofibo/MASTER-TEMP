@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f9fb">
   <title>CNVCDP · Proposal Builder</title>
   <link rel="icon" href="../master/assets/cnv-favicon.png">
   <link rel="stylesheet" href="../master/tokens.css">
@@ -11,97 +10,69 @@
   <script defer src="builder.js"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="../index.html"><strong>CNVCDP</strong><span>Proposal Builder</span></a>
-      <div class="top-actions">
-        <button id="open-library-import" type="button">+ Import Library</button>
-        <button id="new" type="button">Tạo mới</button>
-        <button id="load-demo" type="button">Nạp mẫu</button>
-        <label class="file-button">Nhập JSON<input id="import" type="file" accept=".json,application/json"></label>
-        <button id="save" type="button">Lưu nháp</button>
-        <button id="restore" type="button">Khôi phục</button>
-        <button id="export" type="button">Tải JSON</button>
-        <button id="preview" type="button" class="primary">Preview toàn bộ ↗</button>
-        <button id="build" type="button" class="build-button">Build dự án</button>
-      </div>
-    </header>
-    <div class="workspace">
-      <aside class="config-panel">
-        <div class="intro"><p class="eyebrow">CONFIGURATION</p><h1>Tạo proposal</h1><p>Chọn nội dung trình bày cho khách hàng.</p></div>
-        <section class="config-group">
-          <h2>01 Khách hàng</h2>
-          <div class="two-fields">
-            <label>Tên khách hàng<input data-field="customer.name" placeholder="Tên khách hàng"></label>
-            <label>Mã proposal<input data-field="id" placeholder="vi-du: redwok"></label>
+  <header class="bar">
+    <a class="bar__brand" href="#"><img src="../master/assets/cnv-cdp-logo.png" alt="CNVCDP" width="112" height="28"><span>Proposal Builder</span></a>
+    <nav class="bar__nav" aria-label="Màn hình">
+      <button type="button" data-screen="proposal">Proposal</button>
+      <button type="button" data-screen="library">Thư viện</button>
+    </nav>
+  </header>
+
+  <!-- DANH SÁCH PROPOSAL -->
+  <main class="home" id="home" hidden>
+    <section class="home__new">
+      <h1>Proposal mới</h1>
+      <p>Điền tên khách để bắt đầu. Trang Tổng quan có sẵn, các phần khác thêm sau.</p>
+      <form id="create"><input name="name" required maxlength="120" placeholder="Tên khách hàng" aria-label="Tên khách hàng"><button class="btn btn--main">Tạo proposal</button></form>
+    </section>
+    <section><h2>Đang có</h2><div class="home__list" id="proposals"></div></section>
+  </main>
+
+  <!-- LÀM PROPOSAL -->
+  <main class="work" id="work" data-view="edit" hidden>
+    <div class="work__switch segment" role="group" aria-label="Chọn phần hiển thị"><button type="button" data-view="edit">Lắp ghép</button><button type="button" data-view="preview">Xem trước</button></div>
+    <div class="panel">
+      <div class="panel__scroll">
+        <section class="block">
+          <div class="block__head"><h2>Khách hàng</h2><a class="link" href="#">Danh sách proposal</a></div>
+          <div class="client">
+            <label class="logo" id="logo"><input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><span id="logo-view"></span></label>
+            <div class="client__name"><label class="field">Tên khách hàng<input id="client-name" maxlength="120" data-key="client-name"></label><button type="button" class="link" id="logo-remove">Bỏ logo</button></div>
           </div>
-          <label>Tiêu đề<input data-field="title" placeholder="Giải pháp dành cho khách hàng"></label>
-          <details class="extra-details"><summary>Thông tin bổ sung</summary>
-            <label>Tên ngắn<input data-field="customer.shortName" placeholder="Để trống: dùng tên khách hàng"></label>
-            <label>Ngôn ngữ<input data-field="language"></label>
-            <label>Đường dẫn logo<input data-field="customer.logo" placeholder="assets/logo.png"></label>
-            <label>Mô tả logo<input data-field="customer.logoAlt"></label>
-            <label>Tư vấn viên<input data-field="consultant.name"></label>
-            <label>Zalo<input data-field="consultant.zalo"></label>
-            <label class="simulation-row"><input id="simulation" type="checkbox" checked> Nội dung mô phỏng</label>
-          </details>
+          <div id="client-issues"></div>
         </section>
-        <section class="config-group">
-          <div class="group-head"><h2>02 Sections</h2><span id="section-count" class="count">0</span></div>
-          <p class="group-hint">Bấm tên để xem riêng, đánh dấu để đưa vào proposal.</p>
-          <div id="sections" class="section-list"></div>
+        <section class="block">
+          <div class="block__head"><h2>Các phần trong proposal</h2><button type="button" class="btn" id="add-section">+ Thêm phần</button></div>
+          <div id="sections-issues"></div>
+          <ol class="rows" id="sections"></ol>
         </section>
-        <section class="config-group loyalty-group">
-          <div class="group-head"><h2>03 Loyalty</h2></div>
-          <p class="group-hint">Đánh dấu luồng cần đưa vào. Nút phân loại trong proposal tự có theo thẻ của luồng.</p>
-          <label class="search-wrap"><span class="sr-only">Tìm Loyalty Flow</span><input id="flow-search" type="search" placeholder="Tìm Loyalty Flow..."></label>
-          <div id="flows" class="flow-list"></div>
-          <p id="library-source" class="library-source">Đang đọc thư viện…</p>
-          <button id="refresh-library" type="button" class="text-button">↻ Quét lại thư viện</button>
-          <span id="flow-count" class="sr-only">0</span>
-        </section>
-        <section class="config-group check-group">
-          <div class="group-head"><h2>04 Kiểm tra</h2><button id="validate" type="button" class="small-button">Kiểm tra</button></div>
-          <ul id="issues" aria-live="polite"></ul>
-        </section>
-      </aside>
-      <main class="preview-panel">
-        <div class="preview-heading"><div><h2 id="preview-title">Preview</h2><p id="preview-subtitle">Master Layout thực tế</p></div><span id="preview-state">Bản nháp</span></div>
-        <p id="notice" class="notice" role="status" aria-live="polite"></p>
-        <div id="preview-stage" class="preview-stage">
-          <div id="preview-empty" class="preview-empty"><div class="monitor-icon" aria-hidden="true"><span></span></div><strong>Proposal của cậu sẽ xuất hiện ở đây</strong><p>Chọn Section và Loyalty Flow, sau đó nhấn Preview toàn bộ.</p></div>
-          <iframe id="preview-frame" title="Xem trước nội dung" hidden></iframe>
-        </div>
-        <div class="preview-footer"><span id="selection-summary">Chưa chọn nội dung</span><a id="built-link" href="#" target="_blank" rel="noopener" hidden>Mở dự án vừa build ↗</a></div>
-      </main>
+      </div>
+      <footer class="panel__foot" id="foot"></footer>
     </div>
-  </div>
-  <dialog id="library-dialog" class="library-dialog" aria-labelledby="library-title">
-    <form id="library-form">
-      <div class="import-heading"><div><h2 id="library-title">Thêm tài nguyên vào thư viện</h2><p>Import cả thư mục HTML, CSS, JS và assets.</p></div><button id="close-library-import" type="button" aria-label="Đóng">×</button></div>
-      <label>Loại tài nguyên<select name="kind"><option value="flow">Loyalty Flow</option><option value="overview">Tổng quan</option><option value="section">Section khác</option></select></label>
-      <label>Thư mục module<input id="library-folder" type="file" webkitdirectory multiple required></label>
-      <p id="library-file-summary" class="import-help"></p>
-      <label>Tên (luồng Loyalty dùng tên này làm tên thư mục)<input name="name" required maxlength="200"></label>
-      <label>Mô tả<textarea name="description" rows="2"></textarea></label>
-      <div class="import-grid"><label>Version<input name="version" value="1.0.0" required pattern="[0-9]+\.[0-9]+\.[0-9]+"></label><label>Phạm vi<select name="scope"><option value="shared">Dùng chung</option><option value="customer-specific">Riêng khách hàng</option></select></label></div>
-      <label id="import-customer" hidden>Tên khách hàng<input name="customer"></label>
-      <div id="import-flow-fields"><label>Loại Flow<select name="type"><option>Mobile Journey</option><option>Code-based</option><option>Static Image</option><option>Motion</option></select></label><label>Từ khóa tìm kiếm<input name="tags" placeholder="voucher, membership"></label></div>
-      <label id="import-html">HTML hiển thị<select name="html" required></select></label>
-      <label id="import-print" hidden>HTML bản in<select name="printSrc"></select></label>
-      <p class="import-help">Tờ khai được tạo tự động, trạng thái bản nháp. Với luồng Loyalty, cửa sổ gắn thẻ sẽ mở ngay sau khi nhập xong. Chỉ nhập module từ nguồn tin cậy. Không ghi đè module cũ.</p>
-      <p id="library-import-status" role="status" aria-live="polite"></p>
-      <div class="import-actions"><button id="cancel-library-import" type="button">Hủy</button><button id="submit-library-import" type="submit">Thêm vào thư viện</button></div>
-    </form>
-  </dialog>
-  <dialog id="tag-dialog" class="library-dialog" aria-labelledby="tag-title">
-    <form id="tag-form">
-      <div class="import-heading"><div><h2 id="tag-title">Gắn thẻ automation và tin ZNS</h2><p id="tag-flow"></p></div><button type="button" data-close-tags aria-label="Đóng">×</button></div>
-      <input id="tag-search" type="search" placeholder="Tìm thẻ: bảo hành, sinh nhật, voucher…" aria-label="Tìm thẻ">
-      <div id="tag-list" class="tag-list"></div>
-      <p id="tag-status" class="tag-status" role="status" aria-live="polite"></p>
-      <div class="import-actions"><button type="button" data-close-tags>Hủy</button><button type="submit" class="save-tags">Lưu thẻ</button></div>
-    </form>
-  </dialog>
+    <div class="stage" id="stage"></div>
+  </main>
+
+  <!-- THƯ VIỆN -->
+  <main class="library" id="library" hidden>
+    <div class="library__head">
+      <div><h1>Thư viện</h1><p>Các phần và luồng dùng để lắp proposal.</p></div>
+      <button type="button" class="btn btn--main" id="open-import">+ Nhập module</button>
+    </div>
+    <div class="library__tools">
+      <div class="segment" id="shelf" role="group" aria-label="Ngăn thư viện"><button type="button" data-shelf="section">Section</button><button type="button" data-shelf="element">Element</button></div>
+      <input type="search" id="search" placeholder="Tìm theo tên, mã, mô tả" aria-label="Tìm trong thư viện">
+      <select id="tag" aria-label="Lọc theo thẻ"></select>
+      <label class="check"><input type="checkbox" id="archived"> Hiện mục đã lưu trữ</label>
+    </div>
+    <div class="chips" id="kinds" role="group" aria-label="Lọc theo loại"></div>
+    <div class="cards" id="cards"></div>
+  </main>
+
+  <dialog class="sheet" id="picker"></dialog>
+  <dialog class="sheet" id="import"></dialog>
+  <dialog class="sheet" id="viewer"></dialog>
+  <dialog class="box" id="details"></dialog>
+  <dialog class="box" id="ask"></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
 </body>
 </html>

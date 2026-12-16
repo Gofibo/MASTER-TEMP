@@ -1,10 +1,10 @@
-
 {
-  "name": "cnv-master-builder",
-  "version": "0.0.1",
+  "name": "cnv-proposal-builder",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "start": "node server.js",
+    "test": "node --test ../tools/builder.test.cjs",
     "validate:library": "node ../scripts/validate-library.mjs",
     "new:module": "node ../scripts/new-module.mjs"
   },

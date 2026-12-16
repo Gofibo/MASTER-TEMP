@@ -4,13 +4,13 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
-const { buildProposal, BuildError } = require('./build-proposal.cjs');
-const { importLibrary, ImportError } = require('./import-library.cjs');
-const { readGroups, readTags, saveTags } = require('./automation-tags.cjs');
+const library = require('./library.cjs');
+const proposals = require('./proposals.cjs');
+const { checkPackage, saveModule } = require('./import-library.cjs');
 
 const root = path.resolve(__dirname, '..');
-const library = path.join(root, 'library');
 const port = Number(process.env.CNV_BUILDER_PORT || 8765);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('CNV_BUILDER_PORT phải là cổng từ 1 đến 65535.');
 const mime = {
@@ -29,18 +29,95 @@ const mime = {
   '.mp4': 'video/mp4',
   '.gif': 'image/gif', '.webm': 'video/webm', '.mjs': 'text/javascript; charset=utf-8', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.vtt': 'text/vtt',
 };
+const MAX_BODY = 60 * 1024 * 1024;
+// Khung xem trước chạy cách ly như khi mở từ ổ đĩa, nên phông chữ cần được cho phép riêng.
+const fontAccess = (type) => (/^\.(woff2?|ttf|otf)$/.test(type) ? { 'Access-Control-Allow-Origin': '*' } : {});
 
-function metadataPaths(folder, recursive = false) {
-  if (!fs.existsSync(folder)) return [];
-  const found = [];
-  for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
-    const directory = path.join(folder, entry.name);
-    const metadata = path.join(directory, 'metadata.json');
-    if (fs.existsSync(metadata)) found.push(path.relative(root, metadata).split(path.sep).join('/'));
-    if (recursive) found.push(...metadataPaths(directory, true));
-  }
-  return found.sort((a, b) => a.localeCompare(b));
+/* MỞ FILE, THƯ MỤC: đường dẫn do proposals.resolveOpen suy ra, chạy thẳng chương trình, không qua shell. */
+function openOnComputer(target, isFile) {
+  if (process.env.CNV_BUILDER_NO_OPEN === '1') return;
+  let command, args = [target];
+  if (process.platform === 'win32') {
+    const code = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Microsoft VS Code', 'Code.exe');
+    command = !isFile ? 'explorer.exe' : fs.existsSync(code) ? code : 'notepad.exe';
+  } else if (process.platform === 'darwin') {
+    // Ưu tiên phần mềm sửa code; TextEdit mở HTML theo kiểu văn bản có thể làm hỏng file.
+    const editor = isFile && ['Visual Studio Code', 'Cursor', 'Sublime Text', 'Zed'].find((name) => fs.existsSync(`/Applications/${name}.app`));
+    command = 'open';
+    args = !isFile ? [target] : editor ? ['-a', editor, target] : ['-t', target];
+  } else command = 'xdg-open';
+  const child = spawn(command, args, { detached: true, stdio: 'ignore' });
+  child.on('error', () => process.stderr.write(`Khong mo duoc ${target}\n`));
+  child.unref();
+}
+
+/* GÓI ĐANG NHẬP: chỉ nằm trong bộ nhớ tới khi bấm Lưu vào thư viện. Mỗi lần chỉ giữ một gói. */
+let pending = null;
+function check(input) {
+  pending = null;
+  const result = checkPackage(root, input || {});
+  if (result.errors.length) return { errors: result.errors };
+  const token = crypto.randomBytes(12).toString('hex');
+  pending = { token, result };
+  const folder = result.type === 'FLOW' ? 'loyalty-flows' : 'sections';
+  return { errors: [], token, id: result.id || library.nextId(root, result.type), preview: `/nhap/${token}/library/${folder}/moi/${result.html}` };
+}
+function importPending(input) {
+  if (!pending || pending.token !== input?.token) library.fail('Gói này không còn trong bộ nhớ. Hãy chọn lại thư mục.', 409);
+  const saved = saveModule(root, pending.result, input);
+  pending = null;
+  return saved;
+}
+
+function readState() {
+  const list = proposals.listProposals(root);
+  return {
+    types: library.TYPES, groups: library.readGroups(root), flowTags: library.readTags(root), sectionTags: library.readUseCases(root), proposals: list,
+    modules: library.listModules(root).map(({ directory, guideline, ...item }) => ({ ...item, usedBy: list.filter((entry) => entry.modules.includes(item.id)).map((entry) => entry.name) })),
+  };
+}
+
+const reads = {
+  state: () => readState(),
+  proposal: (query) => proposals.describe(root, query.get('id')),
+  stamp: (query) => proposals.stamp(root, query.get('id')),
+};
+const writes = {
+  create: (input) => proposals.create(root, input),
+  save: (input) => proposals.save(root, input),
+  add: (input) => proposals.add(root, input),
+  replace: (input) => proposals.replace(root, input),
+  remove: (input) => proposals.remove(root, input),
+  logo: (input) => proposals.setLogo(root, input),
+  export: (input) => proposals.exportProposal(root, input),
+  open: (input) => { openOnComputer(proposals.resolveOpen(root, input), input.what === 'file'); return {}; },
+  check, import: importPending,
+  approve: (input) => library.approve(root, input),
+  module: (input) => library.updateModule(root, input),
+};
+
+function handleApi(request, response, url) {
+  const send = (status, data) => response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }).end(JSON.stringify(data));
+  const run = (action, input) => {
+    try { send(200, action(input)); } catch (error) {
+      if (error instanceof library.UserError) return send(error.status, { error: error.message, ...error.extra });
+      console.error(error);
+      send(500, { error: 'Không làm được việc này. Xem cửa sổ đang chạy Builder để biết chi tiết.' });
+    }
+  };
+  const name = url.pathname.slice('/api/'.length);
+  if (request.method === 'GET' && Object.hasOwn(reads, name)) return run(reads[name], url.searchParams);
+  if (request.method !== 'POST' || !Object.hasOwn(writes, name)) return send(404, { error: 'Không có chức năng này.' });
+  if (request.headers.origin !== `http://127.0.0.1:${port}` || !String(request.headers['content-type'] || '').toLowerCase().startsWith('application/json')) return send(403, { error: 'Yêu cầu không được phép.' });
+  let size = 0, chunks = [];
+  request.on('data', (chunk) => { size += chunk.length; if (size > MAX_BODY) chunks = []; else chunks.push(chunk); });
+  request.on('end', () => {
+    if (size > MAX_BODY) return send(413, { error: 'Thư mục vượt 40 MB.' });
+    let input;
+    try { input = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return send(400, { error: 'Dữ liệu gửi lên bị lỗi.' }); }
+    if (!input || typeof input !== 'object') return send(400, { error: 'Dữ liệu gửi lên bị lỗi.' });
+    run(writes[name], input);
+  });
 }
 
 const server = http.createServer((request, response) => {
@@ -48,84 +125,22 @@ const server = http.createServer((request, response) => {
     response.writeHead(403).end('Host not allowed');
     return;
   }
-  // Ghi vào thư viện: nhập module mới hoặc gắn thẻ cho luồng.
-  const libraryActions = { '/__builder/import-library': importLibrary, '/__builder/flow-tags': saveTags };
-  const libraryAction = libraryActions[request.url?.split('?')[0]];
-  if (libraryAction) {
-    const origin = `http://127.0.0.1:${port}`;
-    const send = (status, data) => response.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(data));
-    if (request.method !== 'POST') return send(405,{error:'Chỉ hỗ trợ POST.'});
-    if (request.headers.origin !== origin || !String(request.headers['content-type'] || '').toLowerCase().startsWith('application/json')) return send(403,{error:'Yêu cầu không được phép.'});
-    let size = 0, chunks = [], tooLarge = false;
-    request.on('data', chunk => { if (tooLarge) return; size += chunk.length; if(size > 60*1024*1024){tooLarge=true;chunks=[];} else chunks.push(chunk); });
-    request.on('end', () => {
-      if (tooLarge) return send(413,{error:'Package vượt giới hạn upload.'});
-      try { send(201,libraryAction(root,JSON.parse(Buffer.concat(chunks).toString('utf8')))); }
-      catch(error) { const status = error instanceof ImportError ? error.status : error instanceof SyntaxError ? 400 : 500; if(status===500) console.error(error); send(status,{error:status===500?'Không lưu được. Xem cửa sổ đang chạy Builder.':error.message}); }
-    });
-    return;
-  }
-
-  if (request.url?.split('?')[0] === '/__builder/build') {
-    const origin = `http://127.0.0.1:${port}`;
-    if (request.method !== 'POST') return response.writeHead(405, {Allow: 'POST'}).end();
-    if ((request.headers.origin && request.headers.origin !== origin) ||
-        !String(request.headers['content-type'] || '').toLowerCase().startsWith('application/json')) {
-      return response.writeHead(403).end('Build request not allowed');
-    }
-    let body = '';
-    let tooLarge = false;
-    request.setEncoding('utf8');
-    request.on('data', chunk => {
-      if (tooLarge) return;
-      body += chunk;
-      if (body.length > 1024 * 1024) { tooLarge = true; body = ''; }
-    });
-    request.on('end', () => {
-      if (tooLarge) return response.writeHead(413).end('Build request too large');
-      try {
-        const result = buildProposal(JSON.parse(body));
-        response.writeHead(201, {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'});
-        response.end(JSON.stringify(result));
-      } catch (error) {
-        const status = error instanceof BuildError ? error.status : error instanceof SyntaxError ? 400 : 500;
-        response.writeHead(status, {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'});
-        response.end(JSON.stringify({error: status === 500 ? 'Build thất bại. Kiểm tra source và thử lại.' : error.message}));
-        if (status === 500) process.stderr.write(`Build failed: ${error.stack}\n`);
-      }
-    });
-    return;
-  }
+  let url;
+  try { url = new URL(request.url, `http://127.0.0.1:${port}`); } catch { response.writeHead(400).end(); return; }
+  if (url.pathname.startsWith('/api/')) return handleApi(request, response, url);
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end();
     return;
   }
-
-  if (request.url?.split('?')[0] === '/__builder/catalog') {
-    try {
-      const body = JSON.stringify({
-        sections: metadataPaths(path.join(library, 'sections')),
-        flows: metadataPaths(path.join(library, 'loyalty-flows'), true),
-        tags: readTags(root),
-        groups: readGroups(root),
-        source: 'filesystem',
-      });
-      response.writeHead(200, {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Content-Length': Buffer.byteLength(body),
-        'Cache-Control': 'no-store',
-        'X-Content-Type-Options': 'nosniff',
-      });
-      response.end(request.method === 'HEAD' ? undefined : body);
-    } catch (error) {
-      response.writeHead(500).end(`Library scan failed: ${error.message}`);
-    }
-    return;
-  }
+  const sendContent = (name, content) => {
+    const type = path.extname(name).toLowerCase();
+    response.writeHead(200, { 'Content-Type': mime[type] || 'application/octet-stream', 'Content-Length': Buffer.byteLength(content), 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...fontAccess(type) });
+    response.end(request.method === 'HEAD' ? undefined : content);
+  };
 
   let relative;
   try {
-    relative = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname).replace(/^\/+/, '');
+    relative = decodeURIComponent(url.pathname).replace(/^\/+/, '');
   } catch {
     response.writeHead(400).end();
     return;
@@ -134,6 +149,28 @@ const server = http.createServer((request, response) => {
   if (segments.some((segment) => segment === '..' || segment.startsWith('.') || segment.includes('\\') || segment.includes('\0'))) {
     response.writeHead(403).end();
     return;
+  }
+  // Gói đang nhập: file của gói lấy từ bộ nhớ, phần dùng chung (master, _shared) lấy từ thư viện.
+  if (segments[0] === 'nhap') {
+    if (!pending || pending.token !== segments[1]) { response.writeHead(404).end('Not found'); return; }
+    segments.splice(0, 2);
+    if (/^library\/(sections|loyalty-flows)\/moi\//.test(segments.join('/'))) {
+      const name = segments.slice(3).join('/');
+      const content = pending.result.files.get(name);
+      if (!content) { response.writeHead(404).end('Not found'); return; }
+      sendContent(name, segments[1] === 'sections' && name === pending.result.html ? proposals.attachBridge(content.toString('utf8'), '/master') : content);
+      return;
+    }
+  }
+  // Xem trước proposal đang làm: trang chính dựng tại chỗ, khung lấy bản mới nhất.
+  if (segments[0] === 'xem') {
+    try {
+      const proposal = proposals.load(root, segments[1]);
+      if (!segments[2]) { sendContent('index.html', proposals.renderIndex(root, proposal)); return; }
+    } catch (error) { response.writeHead(error.status || 500).end('Not found'); return; }
+    const rest = segments.slice(2);
+    const real = rest[0] !== 'master' ? ['output', segments[1], ...rest] : rest[1] === 'shared' ? ['library', 'sections', '_shared', ...rest.slice(2)] : rest;
+    segments.splice(0, segments.length, ...real);
   }
   const file = path.join(root, ...segments, relative.endsWith('/') ? 'index.html' : '');
   const resolved = path.resolve(file || path.join(root, 'index.html'));
@@ -154,7 +191,13 @@ const server = http.createServer((request, response) => {
         response.writeHead(403).end('Forbidden');
         return;
       }
+      // Xem riêng một section trong thư viện: gắn cầu nối giống như khi nằm trong proposal.
+      if (/^library\/sections\/[^_][^/]*\/[^/]+\.html$/.test(segments.join('/'))) {
+        sendContent(target, proposals.attachBridge(fs.readFileSync(target, 'utf8'), '/master'));
+        return;
+      }
       response.writeHead(200, {
+        ...fontAccess(path.extname(target).toLowerCase()),
         'Content-Type': mime[path.extname(target).toLowerCase()] || 'application/octet-stream',
         'Content-Length': targetStat.size,
         'Cache-Control': 'no-store',

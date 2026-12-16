@@ -1,0 +1,10 @@
+{
+  "id": "SEC-POS-001",
+  "name": "Kết nối POS",
+  "version": "1.0.0",
+  "status": "draft",
+  "description": "Minh họa luồng đối soát một hóa đơn mẫu từ POS đến CNVCDP và các điều kiện cần xác minh với nhà cung cấp POS.",
+  "tags": [],
+  "html": "index.html",
+  "guideline": "../../../docs/SECTION_04_POS_INTEGRATION.md"
+}

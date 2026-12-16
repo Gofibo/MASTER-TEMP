@@ -1,0 +1,17 @@
+{
+  "id": "ELE-FLOW-006",
+  "name": "Welcome Gift / Welcome Rewards",
+  "version": "0.1.0",
+  "status": "draft",
+  "description": "Ưu đãi chi tiêu lần đầu tại Wrap&Roll; dữ liệu minh họa theo HTML nguồn.",
+  "tags": [
+    "LOY-automation.welcome_new_customer"
+  ],
+  "keywords": [
+    "welcome-rewards",
+    "voucher",
+    "member-onboarding"
+  ],
+  "type": "Mobile Journey",
+  "html": "flow.html"
+}

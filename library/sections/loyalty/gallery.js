@@ -44,23 +44,12 @@
     node.append(label);
     return node;
   }
-  function localURL(path, base) {
-    const url = new URL(path,base);
-    if (url.origin !== location.origin || !['http:','https:'].includes(url.protocol)) throw Error('Đường dẫn package không hợp lệ.');
-    return url;
-  }
-  async function read(url) {
-    const response = await fetch(url);
-    if (!response.ok) throw Error('Không đọc được dữ liệu.');
-    return response;
-  }
-  const json = async (url) => (await read(url)).json();
   const visible = () => records.filter(record => !record.card.hidden && record.flowURL);
 
   function update() {
     let count = 0;
     for (const record of records) {
-      const show = !program || record.selection.programs.includes(program);
+      const show = !program || record.flow.programs.includes(program);
       record.card.hidden = !show;
       if (!show) continue;
       count++;
@@ -75,24 +64,19 @@
   }
 
   /* THẺ TÓM TẮT: tên, mô tả lấy từ tờ khai; số bước, nhãn và ảnh nhỏ lấy thẳng từ luồng. */
-  async function fill(record) {
+  function fill(record) {
     record.started = true;
-    const {selection, card} = record;
+    const {flow, card} = record;
     try {
-      const metaURL = localURL(selection.metadata,record.base);
-      metaURL.searchParams.set('v',selection.version);
-      const meta = await json(metaURL);
-      if (meta.version !== selection.version || !meta.html || !meta.name) throw Error('Sai thông tin phiên bản.');
-      const flowURL = localURL(meta.html, metaURL);
-      flowURL.searchParams.set('v',meta.version);
-      const doc = new DOMParser().parseFromString(await (await read(flowURL)).text(),'text/html');
+      const flowURL = flow.url;
+      const doc = new DOMParser().parseFromString(flow.html,'text/html');
       const phones = [...doc.querySelectorAll(PHONES)];
       const steps = doc.querySelectorAll('.cf-step').length;
-      record.name = meta.name;
+      record.name = flow.name;
       record.flowURL = flowURL;
 
       const title = el('div','flow-title');
-      title.append(el('h2','',meta.name), el('p','',[typeLabels[meta.type] || meta.type, steps && steps+' bước'].filter(Boolean).join(' · ')));
+      title.append(el('h2','',flow.name), el('p','',[typeLabels[flow.type] || flow.type, steps && steps+' bước'].filter(Boolean).join(' · ')));
       record.head.append(title);
 
       const labels = el('div','flow-labels');
@@ -102,10 +86,10 @@
       if (phones.length) labels.append(el('span','',phones.length+' màn hình'));
       card.append(labels);
       if (phones.length) card.append(preview(doc, phones, flowURL));
-      if (meta.description) card.append(el('p','flow-summary',meta.description));
+      if (flow.description) card.append(el('p','flow-summary',flow.description));
 
       const control = button('Xem toàn bộ luồng','expand','pill-brand');
-      control.setAttribute('aria-label','Xem toàn bộ luồng · '+meta.name);
+      control.setAttribute('aria-label','Xem toàn bộ luồng · '+flow.name);
       control.addEventListener('click', () => open(record));
       record.control = control;
       card.append(control);
@@ -175,7 +159,9 @@
     viewer.setAttribute('aria-label',record.name);
     const frame = el('iframe');
     frame.title = record.name;
-    frame.src = record.flowURL.href;
+    // Chép nội dung luồng vào khung thay vì mở bằng địa chỉ, để đo chiều cao và phóng to ảnh được cả khi mở từ ổ đĩa.
+    const base = `<base href="${record.flowURL.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">`;
+    frame.srcdoc = record.flow.html.replace(/<head[^>]*>/i,head => head+base);
     frame.addEventListener('load', () => {
       const doc = frame.contentDocument;
       if (!doc?.querySelector('article,main')) return;
@@ -259,49 +245,25 @@
   }
 
   function showError(record) {
-    record.card.append(el('p','flow-error','Không tải được luồng '+record.selection.id+' · '+record.selection.version+'.'));
+    record.card.append(el('p','flow-error','Không hiển thị được luồng '+record.flow.name+'.'));
   }
-  function addCard(selection,index,base) {
-    const card = el('article','flow-card');
-    const head = el('header','flow-head');
-    head.append(el('span','flow-number',index+1));
-    card.append(head);
-    grid.append(card);
-    records.push({card, head, selection, base});
-  }
-  function selectedFlows(data) {
-    if (Array.isArray(data.flows)) return data.flows;
-    const flows = new Map();
-    for (const entry of data.programs) {
-      for (const flow of entry.flows || []) {
-        const key = JSON.stringify([flow.id, flow.version]);
-        if (!flows.has(key)) flows.set(key,{...flow,programs:[]});
-        const memberships = flows.get(key).programs;
-        if (!memberships.includes(entry.id)) memberships.push(entry.id);
-      }
-    }
-    return [...flows.values()];
-  }
-  async function start() {
-    const builderPreview = window.frameElement && window.parent.CNV_BUILDER_PREVIEW === true;
-    const builtProposal = window.frameElement && window.parent.CNV_BUILDER_OUTPUT === true;
-    const selection = new URLSearchParams(location.search).get('selection') || 'selection.json';
-    const base = builderPreview || builtProposal ? localURL(window.parent.CNV_PROPOSAL_URL, document.baseURI) : localURL(selection,document.baseURI);
-    const data = builderPreview || builtProposal ? {
-      programs: window.parent.CNV_PROPOSAL.loyaltyPrograms || []
-    } : await json(base);
-    if (window.frameElement) {
-      const sections = window.parent.CNV_PROPOSAL?.sections?.filter(section => section.enabled) || [];
-      const index = sections.findIndex(section => section.id === 'loyalty');
-      if (index >= 0) document.querySelector('#sequence').textContent = String(index+1).padStart(2,'0')+' — LOYALTY';
-    }
-    for (const entry of [{id:'',name:'Tất cả',icon:'all'}, ...data.programs]) {
-      const item = button(entry.name,entry.icon || entry.id,'pill-light');
+  // Danh sách luồng do khung proposal truyền vào, xem master/section.js.
+  function start() {
+    const {programs = [], flows = []} = window.CNV_SECTION || {};
+    for (const entry of [{id:'',name:'Tất cả'}, ...programs]) {
+      const item = button(entry.name,entry.id || 'all','pill-light');
       item.dataset.id = entry.id;
       item.addEventListener('click', () => { program = entry.id; update(); });
       nav.append(item);
     }
-    selectedFlows(data).forEach((flow,index) => addCard(flow,index,base));
+    flows.forEach((flow,index) => {
+      const card = el('article','flow-card');
+      const head = el('header','flow-head');
+      head.append(el('span','flow-number',index+1));
+      card.append(head);
+      grid.append(card);
+      records.push({card, head, flow});
+    });
     update();
   }
   document.querySelector('#close-viewer').addEventListener('click', () => viewer.close());
@@ -321,5 +283,5 @@
     const distance = event.changedTouches[0].clientX - swipeX;
     if (Math.abs(distance) > 50) showShot(shot+(distance < 0 ? 1 : -1));
   });
-  start().catch(() => { status.hidden = false; status.textContent = 'Không tải được danh sách chương trình. Vui lòng mở lại bản mô phỏng qua máy chủ HTTP.'; });
+  start();
 })();
