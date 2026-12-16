@@ -1,0 +1,20 @@
+{
+  "id": "redwok-2",
+  "customer": {
+    "name": "REDWOK",
+    "logo": ""
+  },
+  "sections": [
+    {
+      "dir": "overview",
+      "type": "OVERVIEW",
+      "module": "SEC-OVERVIEW-001",
+      "version": "1.0.0",
+      "html": "01-overview.html",
+      "hash": "ceb4b056b03c892fef6362f9750d54f14e21d504",
+      "label": "Tổng quan",
+      "enabled": true
+    }
+  ],
+  "updatedAt": "2026-12-16T10:05:14.862Z"
+}

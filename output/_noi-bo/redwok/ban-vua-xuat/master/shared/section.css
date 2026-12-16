@@ -1,0 +1,40 @@
+.cnv-section, .cnv-print { margin: 0; line-height: 1.6; color: var(--cnv-heading); }
+.cnv-section *, .cnv-print * { box-sizing: border-box; }
+.cnv-section :is(h1,h2,h3,h4,p,figure), .cnv-print :is(h1,h2,h3,h4,p,figure) { margin: 0; }
+.cnv-section :is(button,select,input) { font: inherit; }
+.cnv-section button { cursor: pointer; }
+.cnv-section button:disabled { cursor: default; }
+.cnv-section :focus-visible { outline: 3px solid var(--cnv-secondary); outline-offset: 3px; }
+.cnv-section [hidden] { display: none !important; }
+.cnv-section .section-inner { width: 100%; max-width: var(--cnv-max-width); margin-inline: auto; padding: 96px var(--cnv-page-padding); }
+.cnv-section .section-heading { max-width: 780px; margin: 0 auto 40px; text-align: center; }
+.cnv-section .eyebrow, .cnv-print .eyebrow { color: var(--cnv-primary-dark); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.cnv-section .section-heading h1 { margin: 10px 0 12px; font-size: 40px; line-height: 1.2; letter-spacing: -.04em; }
+.cnv-section .section-heading p:last-child { color: #cbd5e1; }
+.cnv-section .section-heading .eyebrow { color: #ff9dbb; }
+.cnv-section .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cnv-section .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 999px; padding: 10px 20px; min-height: 44px; font-size: 14px; font-weight: 700; }
+.cnv-section .pill-light { color: white; background: #ffffff12; border-color: #ffffff52; }
+.cnv-section .pill-light:hover { background: #ffffff22; }
+.cnv-section .pill-brand { color: var(--cnv-white); background: var(--cnv-primary-dark); }
+.cnv-section .pill-brand:hover { background: #aa1943; }
+.cnv-section .dark-section { color: white; background: radial-gradient(ellipse at 88% 12%,#64345645,transparent 34%), linear-gradient(135deg,var(--cnv-navy),#1b1d35 60%,#352152); }
+.cnv-section .immersive { width: 100%; max-width: none; height: 100%; height: 100dvh; max-height: none; margin: 0; border: 0; padding: max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); color: white; background: var(--cnv-navy); overflow: auto; overscroll-behavior: contain; }
+.cnv-section .immersive::backdrop { background: var(--cnv-navy); }
+@media (max-width:1199px) {
+  .cnv-section .section-inner { padding-block: 64px; }
+  .cnv-section .section-heading h1 { font-size: 32px; }
+}
+@media (max-width:767px) {
+  .cnv-section .section-inner { padding-block: 48px; }
+  .cnv-section .section-heading { margin-bottom: 24px; }
+  .cnv-section .section-heading h1 { font-size: 28px; }
+}
+.cnv-print { max-width: 180mm; padding: 12px 0; margin-inline: auto; color: var(--cnv-heading); background: white; font: 400 11pt/1.48 'Be Vietnam Pro',Arial,sans-serif; }
+.cnv-print h1 { font-size: 24pt; line-height: 1.18; margin: 4mm 0; }
+.cnv-print h2 { font-size: 16pt; margin: 4mm 0 2mm; }
+.cnv-print h3 { font-size: 12pt; margin-bottom: 1mm; }
+.cnv-print :is(h1,h2,h3) { break-after: avoid; }
+.cnv-print .print-block { padding: 4mm 0; border-top: 1px solid var(--cnv-border); break-inside: avoid; }
+.cnv-print img { max-width: 100%; height: auto; }
+@media print { .cnv-print { padding: 0; max-width: none; } }

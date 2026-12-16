@@ -1,0 +1,45 @@
+{
+  "id": "redwok",
+  "customer": {
+    "name": "REDWOK",
+<<<<<<< Updated upstream
+    "logo": ""
+=======
+    "logo": "assets/logo.webp"
+>>>>>>> Stashed changes
+  },
+  "sections": [
+    {
+      "dir": "overview",
+      "type": "OVERVIEW",
+      "module": "SEC-OVERVIEW-001",
+      "version": "1.0.0",
+      "html": "01-overview.html",
+      "hash": "ceb4b056b03c892fef6362f9750d54f14e21d504",
+      "label": "Tổng quan",
+      "enabled": true
+    },
+    {
+      "dir": "mini-app",
+      "type": "MINIAPP",
+      "module": "SEC-MINIAPP-002",
+<<<<<<< Updated upstream
+      "version": "1.2.0",
+      "html": "index.html",
+      "hash": "b0bc1c9dd7162711ce7589b90d2027c3309e5e19",
+=======
+      "version": "1.0.0",
+      "html": "index.html",
+      "hash": "d02e1f8897f3a0e9a850cfe2e94ebf0b8a52a43e",
+>>>>>>> Stashed changes
+      "label": "Mô phỏng Zalo Mini App",
+      "enabled": true
+    }
+  ],
+<<<<<<< Updated upstream
+  "updatedAt": "2026-12-16T09:22:21.842Z"
+=======
+  "updatedAt": "2026-12-16T09:12:03.015Z",
+  "exportedAt": "2026-12-16T09:12:03.015Z"
+>>>>>>> Stashed changes
+}

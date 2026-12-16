@@ -1,11 +1,12 @@
 {
   "id": "ELE-FLOW-006",
-  "name": "Welcome Gift / Welcome Rewards",
+  "name": "REDWOK Welcome Gift",
   "version": "0.1.0",
-  "status": "draft",
+  "status": "approved",
   "description": "Ưu đãi chi tiêu lần đầu tại Wrap&Roll; dữ liệu minh họa theo HTML nguồn.",
   "tags": [
-    "LOY-automation.welcome_new_customer"
+    "LOY-automation.welcome_new_customer",
+    "MES-member_welcome"
   ],
   "keywords": [
     "welcome-rewards",
