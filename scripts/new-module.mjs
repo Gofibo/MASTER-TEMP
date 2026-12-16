@@ -13,7 +13,7 @@ if (!allowed.includes(type) || flag !== '--name' || !name?.trim()) {
   console.error(`Cách dùng: node scripts/new-module.mjs <${allowed.join('|')}> --name "Tên module"`);
   process.exitCode = 2;
 } else {
-  const template = path.join(root, 'templates', 'modules', type === 'FLOW' ? 'flow' : 'section');
+  const template = path.join(root, 'proposal-builder', 'templates', 'modules', type === 'FLOW' ? 'flow' : 'section');
   const id = library.nextId(root, type, true);
   const destination = path.join(library.baseOf(root, type), id);
   fs.mkdirSync(destination);

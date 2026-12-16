@@ -133,7 +133,7 @@ Người dùng tự làm một proposal khách thật từ nhập module đến 
 | 1 | Người dùng duyệt giao diện bước 4, 5 | Ảnh ở `output/duyet-p3/`. **Chưa duyệt**, có góp ý thì sửa trước |
 | 2 | Sửa 2 lỗi ở cỡ điện thoại | Tên tab dài bị cắt trong ô nhập của Builder; chữ ở ô chọn tính năng Mini App lệch lên trên |
 | 3 | Thử các phần chưa thử | Safari, Edge, Windows; nút Mở file và Mở thư mục có bật đúng phần mềm không; kéo thả logo bằng chuột |
-| 4 | Tiến độ & Báo giá (ROADMAP 3.6, gộp 3.7) ✅ 2026-12-16, **đổi hướng cùng ngày** (ROADMAP quyết định 35) | Thử khung cố định (điền tay trong Builder, giá tự tính) trước, phát hiện lỗ hổng (không nhập được hạng mục báo riêng ngoài thư viện giá) nên dừng, chuyển `SEC-QUOTE` thành **trang tự do** giống CRM/CDP/POS — xem mục 1 và `templates/modules/quote/HUONG_DAN_THIET_KE_BAO_GIA.md`. Code khung cố định đã chuyển sang `archive/proposal-builder-quote-khung-co-dinh-2026-12-16/`, lịch sử đầy đủ ở `docs/specs/bao-gia-tien-do-phuong-an-khung-co-dinh-2026-12-16.md`. `library/pricing/price-items.json` vẫn là nguồn giá tham khảo khi soạn trang tay, có đánh dấu "Cần xác nhận" cho mức giá chưa rõ |
+| 4 | Tiến độ & Báo giá (ROADMAP 3.6, gộp 3.7) ✅ 2026-12-16, **đổi hướng cùng ngày** (ROADMAP quyết định 35) | Thử khung cố định (điền tay trong Builder, giá tự tính) trước, phát hiện lỗ hổng (không nhập được hạng mục báo riêng ngoài thư viện giá) nên dừng, chuyển `SEC-QUOTE` thành **trang tự do** giống CRM/CDP/POS — xem mục 1 và `docs/SECTION_07_QUOTE.md`. Code khung cố định đã chuyển sang `archive/proposal-builder-quote-khung-co-dinh-2026-12-16/`, lịch sử đầy đủ ở `docs/specs/bao-gia-tien-do-phuong-an-khung-co-dinh-2026-12-16.md`. `library/pricing/price-items.json` vẫn là nguồn giá tham khảo khi soạn trang tay, có đánh dấu "Cần xác nhận" cho mức giá chưa rõ |
 
 ### Cần biết trước khi làm
 
@@ -141,7 +141,7 @@ Người dùng tự làm một proposal khách thật từ nhập module đến 
 - Cổng 8765 đang bị Builder cũ (`CNV-PROPOSAL/PUBLIC/MASTER-TEMP`) và một trang thử RedWok chiếm. Không tự tắt. Chạy thử ở cổng khác: `CNV_BUILDER_PORT=8791 node proposal-builder/server.js`.
 - HTML của section chỉ chép một lần khi thêm vào proposal. Không bước nào được ghi đè sau đó. `index.html` chỉ ghi khi Xuất, nên sửa luồng Loyalty, thứ tự, tên tab hay logo phải Xuất lại.
 - Khung Loyalty và trang Tổng quan chuẩn không có nút cập nhật bản mới.
-- Gói của Mini App Builder cũ (`customers/`) không nhập được. Dùng `templates/modules/mini-app/HUONG_DAN_THIET_KE_MINI_APP.md`.
+- Gói của Mini App Builder cũ (`customers/`) không nhập được. Dùng `docs/SECTION_02_ZALO_MINI_APP.md`, mục 16.
 - 7 section chưa gắn thẻ (gồm cả `quote` mới); 5 luồng `ELE-FLOW-002` đến `006` chưa theo khung chuẩn, người dùng tự làm lại sau.
 - Ba file trong `design/` chưa commit (một file bị xóa ở `s01-overview`, hai ảnh `s06-crm/preview-cdp-*`) là của người dùng. Không đụng tới, không gộp vào commit.
 

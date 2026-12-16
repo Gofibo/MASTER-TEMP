@@ -75,36 +75,36 @@ Không dùng gradient dày đặc trên mọi thành phần. Bảo đảm chữ 
 
 Chỉ sử dụng **Be Vietnam Pro** cho toàn bộ giao diện để hỗ trợ tiếng Việt và giảm số lượng font cần tải. Giữ hệ phân cấp chữ nhất quán giữa các proposal.
 
-| Thành phần | Desktop | Tablet | Mobile | Font weight |
-| --- | ---: | ---: | ---: | ---: |
-| H1 — Hero Heading | 64px | 48px | 36px | 800 |
-| H2 — Section Heading | 40px | 32px | 28px | 700 |
-| H3 — Component Heading | 24px | 22px | 20px | 700 |
-| H4 | 20px | 18px | 18px | Chưa quy định |
-| Body | 16px | 16px | 16px | 400 |
-| Caption | 13px | 13px | 12px | Chưa quy định |
+| Thành phần | Desktop | Tablet | Mobile | Weight | Line-height | Letter-spacing | Biến trong `master/tokens.css` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| H1 — Hero Heading | 64px | 48px | 36px | 800 | 1.15 | -0.02em | `--cnv-text-hero`, `--cnv-lh-hero`, `--cnv-ls-hero` |
+| H2 — Section Heading | 40px | 32px | 28px | 700 | 1.20 | -0.015em | `--cnv-text-section`, `--cnv-lh-section`, `--cnv-ls-section` |
+| H3 — Component Heading | 24px | 22px | 20px | 700 | 1.30 | -0.01em | `--cnv-text-component`, `--cnv-lh-component`, `--cnv-ls-component` |
+| H4 — Card / Feature Title | 20px | 18px | 18px | 600 | 1.40 | 0em | `--cnv-text-h4`, `--cnv-lh-h4`, `--cnv-ls-h4` |
+| Body — Nội dung chính | 16px | 16px | 16px | 400 | 1.60 | 0em | `--cnv-text-body`, `--cnv-lh-body`, `--cnv-ls-body` |
+| Caption — Chú thích / Nhãn | 13px | 13px | 12px | 500 | 1.45 | 0.01em | `--cnv-text-caption`, `--cnv-lh-caption`, `--cnv-ls-caption` |
+| Eyebrow — Nhãn dẫn mục | 12px | 12px | 12px | 600 | 1.30 | 0.08em | `--cnv-text-eyebrow`, `--cnv-lh-eyebrow`, `--cnv-ls-eyebrow` |
 
-**Eyebrow** trong ảnh tham chiếu: 12px, weight 600, chữ hoa; dùng làm nhãn dẫn vào một section hoặc chủ đề. Ví dụ tham chiếu cho H1 nhấn một phần câu bằng màu Primary; chỉ nhấn các từ mang thông điệp chính.
+Weight lấy từ `--cnv-fw-regular` (400) đến `--cnv-fw-extrabold` (800), khai trong `master/tokens.css`.
+
+**Eyebrow** dùng chữ in hoa (`uppercase`) làm nhãn dẫn vào một section hoặc chủ đề. **Highlight**: chỉ đổi màu chữ sang `--cnv-highlight` (`#E8365D`) cho từ mang thông điệp chính, không tách riêng size/weight — ăn theo cấp chữ của khối chứa nó (H1, Body...).
 
 ## 5. Bố cục và khoảng cách
 
-| Thuộc tính | Quy chuẩn |
-| --- | ---: |
-| Chiều rộng nội dung tối đa | 1440px |
-| Hệ thống lưới | 12 columns |
-| Khoảng cách section — desktop | 96px |
-| Khoảng cách section — tablet | 64px |
-| Khoảng cách section — mobile | 48px |
-| Padding ngang — desktop | 48px |
-| Padding ngang — mobile | 16px |
-| Khoảng cách giữa các card | 24px |
-| Bo góc card | 16px |
-| Bo góc banner | 24px |
-| Bo góc button | 999px |
-| Chiều cao header — desktop | 72px |
-| Chiều cao header — mobile | 64px |
+| Thuộc tính | Desktop | Tablet | Mobile |
+| --- | ---: | ---: | ---: |
+| Breakpoint | `> 1199px` | `768–1199px` | `< 768px` |
+| Hệ thống lưới | 12 columns | 8 columns | 4 columns |
+| Gutter lưới | 24px | 20px | 16px |
+| Khoảng cách section | 96px | 64px | 48px |
+| Padding ngang | 48px | 24px | 16px |
+| Chiều cao header | 72px | 64px | 64px |
 
-Hệ khoảng cách dùng bội số của 4px: `4, 8, 12, 16, 24, 32, 48, 64, 96px`. Các giá trị cho breakpoint, padding ngang tablet và chiều cao header tablet chưa được xác định trong brief này.
+Chiều rộng nội dung tối đa: **1440px** (`--cnv-max-width`), container co theo viewport, không hardcode trong từng section. Khoảng cách giữa các card: 24px (`--cnv-gap`). Bo góc: card 16px, banner 24px, button 999px (dạng viên thuốc).
+
+Hệ khoảng cách dùng bội số của 4px: `4, 8, 12, 16, 24, 32, 48, 64, 96px`.
+
+**Breakpoint chốt:** `1199px`/`767px`, khớp `master/tokens.css` và `master/visual/*.css` hiện tại. Mốc `1024px`/`768px` ở một bản brief tham khảo khác không được dùng.
 
 **Container dùng chung:** 1440px là giới hạn chiều rộng nội dung của toàn bộ Master Website. Khai báo giá trị này thành Design Token dùng chung; container co theo viewport và không hardcode chiều rộng riêng trong từng section. Nền section và họa tiết có thể phủ toàn bộ chiều rộng màn hình.
 
@@ -123,11 +123,44 @@ Mọi họa tiết trang trí phải dựng được bằng **CSS hoặc SVG**, 
 
 Họa tiết là lớp nền phụ: đặt sau nội dung, dùng độ tương phản thấp và kiểm tra khả năng đọc tại cả desktop lẫn mobile. Với các họa tiết có chuyển động, cần giữ nội dung ổn định và hỗ trợ chế độ giảm chuyển động.
 
-## 7. Visual Design Board và phạm vi áp dụng
+## 7. Quy chuẩn thành phần UI
 
-Visual Design Board là tài liệu tham chiếu thị giác cho Codex khi triển khai master template. Board cần thể hiện cùng một hệ màu, typography, button, card, họa tiết, thanh menu và cách phối hợp mảng sáng tối. Các thông số đã có trong tài liệu này là nguồn chuẩn để dựng board và các proposal.
+### 7.1 Nút bấm (Button)
 
-Brief hiện tại mới xác định **bo góc button/card/banner** và **chiều cao header**. Các trạng thái, kích thước, đường viền, đổ bóng và cấu trúc chi tiết của button, card, menu chưa được chốt; không tự xem hình minh họa là thông số kỹ thuật cho những phần này. Quy chuẩn cho từng section sẽ được bổ sung trong tài liệu Section Design.
+- Vùng chạm tối thiểu: 44px (`--cnv-tap`), áp dụng cho thiết bị cảm ứng.
+- **Large** (Hero/CTA chính): cao `--cnv-btn-height-lg` (48px), padding ngang `--cnv-btn-padding-x-lg` (28px), chữ `--cnv-btn-text-lg` (16px, weight 600), bo góc `--cnv-radius-pill`.
+- **Medium** (Header/Card CTA): cao `--cnv-btn-height-md` (40px), padding ngang `--cnv-btn-padding-x-md` (20px), chữ `--cnv-btn-text-md` (14px, weight 600), bo góc `--cnv-radius-pill`.
+- **Primary**: nền `--cnv-primary`, chữ trắng, hover `--cnv-primary-dark`.
+- **Secondary (nền sáng)**: nền trắng, chữ `--cnv-heading`, viền `--cnv-border`, hover nền `--cnv-soft-grey`.
+- **Secondary (nền tối)**: nền `--cnv-surface-glass`, chữ trắng, viền `--cnv-border-glass`, hover nền `--cnv-surface-glass-hover`.
+
+### 7.2 Thẻ nội dung (Card)
+
+- **Trên nền sáng** (`--cnv-white`/`--cnv-soft-grey`): nền trắng, padding 24px (mobile) – 32px (desktop), viền `--cnv-border`, bo góc `--cnv-radius-card`.
+- **Trên nền tối** (`--cnv-navy`): nền `--cnv-surface-dark`, padding 24–32px, viền `--cnv-border-dark`.
+
+### 7.3 Đổ bóng (Elevation)
+
+Hai hệ shadow cùng tồn tại, dùng đúng mục đích của từng cái, không trộn lẫn:
+
+| Biến | Giá trị | Dùng cho |
+| --- | --- | --- |
+| `--cnv-shadow-header` | có sẵn | Thanh header |
+| `--cnv-shadow-menu` | có sẵn | Menu, dropdown |
+| `--cnv-shadow-notice` | có sẵn | Thông báo, toast |
+| `--cnv-shadow-card` | có sẵn | Card trong khung master hiện tại |
+| `--cnv-shadow-sm` | mới | Card tĩnh, badge |
+| `--cnv-shadow-md` | mới | Trạng thái hover của card, dropdown |
+| `--cnv-shadow-lg` | mới | Khung UI mockup, modal |
+| `--cnv-shadow-glow` | mới | Điểm nhấn nút Primary, khối công nghệ |
+
+### 7.4 Biểu tượng (Icon)
+
+Thư viện chuẩn: **Lucide Icons**. Độ dày nét: `--cnv-icon-stroke` (1.75px) cho icon 20–24px, `--cnv-icon-stroke-sm` (2px) cho icon 16px.
+
+### 7.5 Visual Design Board
+
+Visual Design Board là tài liệu tham chiếu thị giác khi triển khai master template, thể hiện cùng một hệ màu, typography, button, card, họa tiết, thanh menu và cách phối hợp mảng sáng tối theo đúng thông số ở tài liệu này. Quy chuẩn bố cục chi tiết cho từng section được bổ sung trong tài liệu Section Design (`docs/SECTION_0X_*.md`).
 
 ## 8. Design Tokens như một module
 

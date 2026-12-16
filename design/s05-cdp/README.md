@@ -1,6 +1,6 @@
 # Section 05 · Nền tảng quản trị CDP — design reference
 
-AI cần tái tạo/chỉnh bản CDP này hoặc đóng gói thành Section cho Proposal Builder: đọc [Hướng dẫn thiết kế CDP](../../templates/modules/cdp/HUONG_DAN_THIET_KE_CDP.md). Tài liệu phân biệt mẫu xem duyệt với gói import, quy định visual, shared dialog và bản in tĩnh.
+AI cần tái tạo/chỉnh bản CDP này hoặc đóng gói thành Section cho Proposal Builder: đọc [docs/SECTION_05_CDP.md](../../docs/SECTION_05_CDP.md), mục 13. Tài liệu phân biệt mẫu xem duyệt với gói import, quy định visual, shared dialog và bản in tĩnh.
 
 ## Bản minh họa theo mục tiêu sử dụng · 2026-12-15
 
@@ -19,13 +19,6 @@ AI cần tái tạo/chỉnh bản CDP này hoặc đóng gói thành Section cho
 - Lưới 56px, quầng hồng/tím, chữ nhấn gradient, card 16px, khoảng cách box 24px, lề ngang 48/24/16px.
 - Hiện dần 18px trong 0.7s, cubic-bezier(.22,.61,.36,1), trễ 0.08s; đường dữ liệu 1.6s, hình nổi 6s, hover nâng 4px trong 150ms. Hiện dần khi phần tử vào màn hình; tắt animation/transition khi giảm chuyển động.
 - Kiểm tra trình duyệt tại 1440px và 390px: font tải thành công, không tràn ngang, tab cao tối thiểu 44px. Chế độ giảm chuyển động: 0 animation đang chạy, không nội dung bị ẩn.
-
-This is a design mockup created in a visual design tool, exported as a
-standalone page. Treat it as a REFERENCE MOCKUP, not production code:
-the markup and inline styles carry the design's precise values — colors,
-font sizes, spacing, radii, shadows, layout — which an implementation
-should replicate faithfully in its own components and styling system
-rather than copy wholesale.
 
 ## Contents
 

@@ -18,7 +18,7 @@ Gói khách hàng được tạo tại `customers/<mã-khách-hàng>/` với `in
 node mini-app-builder/build.cjs mini-app-builder/sample.json
 ```
 
-Gói mở được qua máy chủ web tĩnh. **Từ 2026-12-16 gói này không nhập vào Proposal Builder được**: Builder v2 nhận Mini App dạng `demo.js` + `client.css`, xem `templates/modules/mini-app/HUONG_DAN_THIET_KE_MINI_APP.md`.
+Gói mở được qua máy chủ web tĩnh. **Từ 2026-12-16 gói này không nhập vào Proposal Builder được**: Builder v2 nhận Mini App dạng `demo.js` + `client.css`, xem `docs/SECTION_02_ZALO_MINI_APP.md`, mục 16.
 
 ## Trình diễn luồng
 

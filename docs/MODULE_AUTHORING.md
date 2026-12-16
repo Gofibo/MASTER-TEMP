@@ -1,6 +1,6 @@
 # Quy tắc module trong thư viện
 
-Cách thường dùng: đưa AI file hướng dẫn trong `templates/modules/<loại>/`, nhận về một thư mục, nhập bằng Proposal Builder. File này ghi phần kỹ thuật phía sau. Đề bài gốc: [specs/proposal-builder-v2.md](specs/proposal-builder-v2.md).
+Cách thường dùng: đưa AI file guideline của loại module trong `docs/` (xem mục Visual và bảng dưới), nhận về một thư mục, nhập bằng Proposal Builder. File này ghi phần kỹ thuật phía sau. Đề bài gốc: [specs/proposal-builder-v2.md](specs/proposal-builder-v2.md).
 
 ## Mã và chỗ nằm
 
@@ -33,10 +33,14 @@ Cách thường dùng: đưa AI file hướng dẫn trong `templates/modules/<lo
 |---|---|
 | Luồng | `proposal-builder/flow-rules.cjs` |
 | Tổng quan | `proposal-builder/overview-rules.cjs` |
-| Mini App | `proposal-builder/mini-app-rules.cjs`, ghép vào khung `templates/modules/mini-app/frame/` |
+| Mini App | `proposal-builder/mini-app-rules.cjs`, ghép vào khung `proposal-builder/templates/modules/mini-app/frame/` |
 | CRM, CDP, POS | `checkSection` trong `proposal-builder/import-library.cjs` |
 
 Proposal mở bằng nhấp đúp từ ổ đĩa, nên section không dùng `fetch`, `type="module"`, không đọc trang cha và không tải gì từ mạng.
+
+## Visual
+
+Mọi module đều phải theo `docs/VISUAL_GUIDELINE.md` (màu, chữ, khoảng cách, phong cách "CNV Interactive Storytelling") — tài liệu nền cho mọi loại, không riêng mục nào. `master/tokens.css` chỉ là bản mã hóa các mã màu của guideline này, không thay thế được việc đọc quy tắc dùng. Ngoài ra, đối chiếu hình thức cụ thể với file `.dc.html` tương ứng trong `design/` (và `design/master-layout/`), cùng `guideline` khai trong `module.json` nếu loại đó có.
 
 ## Tạo và kiểm tra bằng dòng lệnh
 

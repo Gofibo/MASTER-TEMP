@@ -158,7 +158,7 @@ test('Nhập luồng, Mini App, section: kiểm tra không ghi gì, lỗi báo �
   assert.throws(() => saveModule(temp, goodFlow, { name: 'Luồng', tags: ['LOY-automation.khong_co'] }), refuses(/danh mục/));
   const saved = saveModule(temp, goodFlow, { name: 'An Biên Bảo Hành', description: '', tags: [tag] });
   assert.deepEqual(saved, { id: 'ELE-FLOW-007', version: '1.0.0', name: 'An Biên Bảo Hành' });
-  assert.equal(read('loyalty-flows/ELE-FLOW-007/flow-base.css'), fs.readFileSync(path.join(temp, 'templates/modules/flow/flow-base.css'), 'utf8'));
+  assert.equal(read('loyalty-flows/ELE-FLOW-007/flow-base.css'), fs.readFileSync(path.join(temp, 'proposal-builder/templates/modules/flow/flow-base.css'), 'utf8'));
   const nextMiniId = library.nextId(temp, 'MINIAPP');
   assert.equal(saveModule(temp, goodMini, { name: 'Mini App', tags: [] }).id, nextMiniId);
   assert.match(read(`sections/${nextMiniId}/index.html`), /mini-app\.css"><link rel="stylesheet" href="client\.css">/);
@@ -223,9 +223,9 @@ test('Mỗi thẻ luồng thuộc một nhóm hiển thị', () => {
 
 test('File hướng dẫn luồng khớp khung và bản mẫu', () => {
   const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8').trim();
-  const brief = read('templates', 'modules', 'flow', 'HUONG_DAN_THIET_KE_LUONG.md');
+  const brief = read('docs', 'LOYALTY_FLOW_GUIDELINE.md');
   const sample = ['library', 'loyalty-flows', 'ELE-FLOW-001'];
-  assert.ok(brief.includes(read('templates', 'modules', 'flow', 'flow-base.css')), 'flow-base.css trong file hướng dẫn đã cũ');
+  assert.ok(brief.includes(read('proposal-builder', 'templates', 'modules', 'flow', 'flow-base.css')), 'flow-base.css trong file hướng dẫn đã cũ');
   assert.ok(brief.includes(read(...sample, 'flow.css')), 'flow.css mẫu trong file hướng dẫn đã cũ');
   assert.ok(brief.includes(read(...sample, 'flow.html').replace(/.*tokens\.css.*\n/, '')), 'flow.html mẫu trong file hướng dẫn đã cũ');
 });
@@ -234,7 +234,7 @@ test('Tổng quan: khung mặc định (khung chuẩn hệ thống) vẫn khớp
   const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8');
   const sample = read('library', 'sections', 'overview', '01-overview.html');
   for (const base of ['overview-base.css', 'overview-base.js']) {
-    assert.equal(read('library', 'sections', 'overview', base), read('templates', 'modules', 'overview', base), `${base} trong thư viện khác bản chuẩn`);
+    assert.equal(read('library', 'sections', 'overview', base), read('proposal-builder', 'templates', 'modules', 'overview', base), `${base} trong thư viện khác bản chuẩn`);
   }
   const design = read('design', 's01-overview', 'S01Overview.dc.html')
     .replace('../../master/', '../../../master/').replaceAll('../../library/sections/overview/', '');

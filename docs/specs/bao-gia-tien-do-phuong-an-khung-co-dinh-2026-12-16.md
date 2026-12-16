@@ -2,7 +2,7 @@
 
 > **Đây là tài liệu lịch sử, không phải việc đang làm.** Ghi lại một phương án đã code xong, test xanh, rồi bị dừng trong cùng ngày vì phát hiện lỗ hổng. Không xóa code — xem mục 4 (nơi cất). Không phát triển tiếp tài liệu hay code này trừ khi người dùng chốt lại và dời nó về luồng đang chạy.
 >
-> Luồng đang chạy hiện nay: section `SEC-QUOTE-001` ("Tiến độ & Báo giá") là **trang tự do**, nhập qua "Nhập module" giống CRM/CDP/POS — xem `docs/specs/proposal-builder-v2.md` mục 1, 2, 11, quyết định 35 trong `ROADMAP.md`, và `templates/modules/quote/HUONG_DAN_THIET_KE_BAO_GIA.md`.
+> Luồng đang chạy hiện nay: section `SEC-QUOTE-001` ("Tiến độ & Báo giá") là **trang tự do**, nhập qua "Nhập module" giống CRM/CDP/POS — xem `docs/specs/proposal-builder-v2.md` mục 1, 2, 11, quyết định 35 trong `ROADMAP.md`, và `docs/SECTION_07_QUOTE.md`.
 
 ## 1. Bối cảnh
 

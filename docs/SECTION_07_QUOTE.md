@@ -1,10 +1,12 @@
-# Hướng dẫn AI thiết kế section Tiến độ & Báo giá (`SEC-QUOTE`) cho Proposal Builder · bản 2.0
+# SECTION 07 — TIẾN ĐỘ & BÁO GIÁ (`SEC-QUOTE`)
 
-> **Đổi hướng 2026-12-16 (ROADMAP quyết định 35).** Bản 1.0 của tài liệu này mô tả một **khung cố định** (một bản HTML/CSS/JS dùng chung cho mọi khách, dữ liệu điền tay trong giao diện Builder, giá tự tính từ `library/pricing/price-items.json`). Phương án đó đã code xong rồi bị dừng trong cùng ngày vì phát hiện lỗ hổng: không có chỗ nhập một "hạng mục báo riêng" (giá đàm phán ngoài bảng giá chuẩn) — mỗi dòng bắt buộc phải trỏ tới một mục có sẵn trong thư viện giá. Toàn bộ chi tiết, code cũ (đã chuyển sang `archive/`) và hướng sửa nếu muốn quay lại: `docs/specs/bao-gia-tien-do-phuong-an-khung-co-dinh-2026-12-16.md`.
+**Trạng thái:** module này **chưa có `module.json`/section thật trong `library/sections/`**. Bản khung cố định cũ đã code xong rồi bị dừng, code cũ nằm trong `archive/proposal-builder-quote-khung-co-dinh-2026-12-16/`. File này là guideline chờ sẵn, dùng ngay khi cần soạn Tiến độ & Báo giá cho một khách, và sẽ là nguồn `guideline` khai trong `module.json` một khi module được đưa vào thư viện chính thức.
+
+> **Đổi hướng 2026-12-16 (ROADMAP quyết định 35).** Bản 1.0 mô tả một **khung cố định** (một bản HTML/CSS/JS dùng chung cho mọi khách, dữ liệu điền tay trong giao diện Builder, giá tự tính từ `library/pricing/price-items.json`). Phương án đó bị dừng vì lỗ hổng: không có chỗ nhập một "hạng mục báo riêng" (giá đàm phán ngoài bảng giá chuẩn) — mỗi dòng bắt buộc phải trỏ tới một mục có sẵn trong thư viện giá. Toàn bộ chi tiết, code cũ và hướng sửa nếu muốn quay lại: `docs/specs/bao-gia-tien-do-phuong-an-khung-co-dinh-2026-12-16.md`.
 >
 > **Từ bản 2.0, `SEC-QUOTE` là trang tự do**, nhập qua "Nhập module" giống **CRM, CDP, POS** — không còn là khung chuẩn kiểu Loyalty/Tổng quan. AI (hoặc người soạn) viết một trang HTML/CSS hoàn chỉnh, **điền cứng tiến độ và báo giá của đúng khách đó ngay lúc soạn**, không có công thức tính hay ô nhập trong Builder. Muốn sửa số liệu sau này thì sửa lại trang (sửa tay trong Builder hoặc nhập bản mới qua "Cập nhật bản mới"), không phải gõ vào một form.
 
-Dùng khi làm Tiến độ & Báo giá cho một khách cụ thể trong Proposal Builder. Đầu ra là một thư mục nhập được qua "Nhập module". Tài liệu này đủ để AI bên ngoài tạo package mà không cần xem source repo; các đường dẫn source cuối tài liệu dành cho AI đang làm trong repo.
+Dùng khi làm Tiến độ & Báo giá cho một khách cụ thể trong Proposal Builder. Đầu ra là một thư mục nhập được qua "Nhập module". File này đủ để AI bên ngoài tạo package mà không cần xem source repo; các đường dẫn source ở mục cuối dành cho AI đang làm trong repo.
 
 ## 1. Kết quả cần giao và trình tự làm
 
