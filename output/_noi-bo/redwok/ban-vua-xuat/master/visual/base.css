@@ -1,0 +1,19 @@
+/* NỀN CHUNG: quy tắc cơ bản và khung xếp dọc Header, nội dung, Footer. */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 320px;
+  font: 400 16px/1.6 'Be Vietnam Pro', Arial, sans-serif;
+}
+button { font: inherit; cursor: pointer; }
+button, a { -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--cnv-secondary); outline-offset: 3px; }
+
+.site-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .nav-tab { transition: none; }
+}

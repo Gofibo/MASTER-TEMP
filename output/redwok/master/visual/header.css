@@ -1,0 +1,66 @@
+/* HEADER: logo CNV bên trái, logo khách bên phải.
+   Thanh tab ở giữa và menu điện thoại nằm trong menu.css. */
+.master-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  height: var(--cnv-header-height);
+  background: var(--cnv-header-bg);
+  border-bottom: 1px solid var(--cnv-border);
+}
+/* Lớp làm mờ tách riêng để không ảnh hưởng menu điện thoại nằm bên trong. */
+.master-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  backdrop-filter: saturate(1.6) blur(14px);
+}
+.master-header.is-scrolled { box-shadow: var(--cnv-shadow-header); }
+.master-header__inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: var(--cnv-max-width);
+  height: 100%;
+  margin-inline: auto;
+  padding-inline: var(--cnv-page-padding);
+}
+
+/* Logo CNV */
+.brand-link { display: inline-flex; align-items: center; flex: none; }
+.brand-logo { display: block; width: 160px; height: 40px; object-fit: contain; }
+
+/* Cụm bên phải */
+.header-actions { display: flex; align-items: center; flex: none; gap: 16px; }
+
+.menu-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Logo khách. Chưa có logo thì hiện tên khách. */
+.customer-brand { display: flex; align-items: center; justify-content: center; width: 120px; height: 40px; }
+.customer-brand img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.customer-brand strong { font-size: 12px; line-height: 1.2; text-align: center; }
+
+/* Laptop nhỏ */
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .master-header__inner { gap: 16px; }
+}
+
+/* Máy tính bảng và điện thoại: thu gọn */
+@media (max-width: 1199px) {
+  .master-header__inner, .header-actions { gap: 8px; }
+  .brand-link { margin-right: auto; }
+  .brand-logo { width: 120px; height: 32px; }
+  .customer-brand { width: 80px; height: 32px; }
+}

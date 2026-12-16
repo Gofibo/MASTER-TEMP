@@ -3,7 +3,12 @@
   "name": "H2B Global · Mini App",
   "description": "Mô phỏng Mini App bán lẻ H2B Global với 5 tab, Flash Sales, ưu đãi, đặt hàng và tư vấn Zalo OA.",
   "tags": [],
+<<<<<<< Updated upstream
   "version": "1.2.0",
   "status": "draft",
+=======
+  "version": "1.0.0",
+  "status": "approved",
+>>>>>>> Stashed changes
   "html": "index.html"
 }
