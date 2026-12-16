@@ -1,0 +1,11 @@
+{
+  "id": "SEC-QUOTE-001",
+  "name": "Tiến độ & Báo giá",
+  "version": "1.0.0",
+  "status": "draft",
+  "frame": true,
+  "description": "",
+  "tags": [],
+  "html": "index.html",
+  "guideline": "../../../templates/modules/quote/HUONG_DAN_THIET_KE_BAO_GIA.md"
+}

@@ -41,7 +41,7 @@ Sửa file của **luồng Loyalty** hoặc đổi thứ tự, tên tab, logo th
 | `output/<mã>/` | Proposal của khách. Gửi cả thư mục này |
 | `output/_noi-bo/<mã>/` | Bản của lần xuất trước và các phần đang tắt. **Không gửi khách**. Nút **Bản lần trước** mở chỗ này |
 
-Cả hai chỉ nằm trên máy, không đưa lên GitHub. Nhớ sao lưu.
+Cả hai được lưu lên GitHub (repo riêng tư) mỗi khi cậu bảo Claude push, không tự động.
 
 ## Chưa có
 

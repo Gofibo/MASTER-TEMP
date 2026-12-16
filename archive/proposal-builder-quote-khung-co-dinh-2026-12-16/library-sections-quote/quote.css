@@ -1,0 +1,63 @@
+/* TIẾN ĐỘ & BÁO GIÁ — khung cố định, 2 tab bật/tắt độc lập. Chỉ dùng var(--cnv-*) từ master/tokens.css. */
+.quote { position: relative; overflow: hidden; isolation: isolate; font-family: var(--cnv-font-family); color: var(--cnv-heading); line-height: 1.6; background: var(--cnv-gradient-light); }
+.quote__inner { max-width: var(--cnv-max-width); margin: 0 auto; padding: var(--cnv-section-space) var(--cnv-page-padding); box-sizing: border-box; }
+
+.quote__head { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; margin-bottom: 48px; }
+.quote .eyebrow { margin: 0; font-size: var(--cnv-text-eyebrow); font-weight: 600; letter-spacing: .12em; color: var(--cnv-primary-dark); }
+.quote__head h1 { margin: 0; max-width: 760px; font-size: var(--cnv-text-section); line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+
+/* Tab: cùng kiểu "segment" đã dùng trong Builder, dựng lại bằng token để section tự chạy độc lập. */
+.quote__tabs { display: inline-flex; gap: 2px; margin: 0 auto 32px; padding: 4px; border-radius: var(--cnv-radius-pill); background: var(--cnv-soft-grey); }
+.quote__tabs[hidden] { display: none; }
+.quote__tab { min-height: var(--cnv-tap); padding: 8px 24px; border: 0; border-radius: var(--cnv-radius-pill); background: none; font: inherit; font-weight: 600; font-size: var(--cnv-text-body); color: var(--cnv-body); cursor: pointer; }
+.quote__tab[aria-selected=true] { background: var(--cnv-white); color: var(--cnv-primary-dark); box-shadow: 0 1px 3px rgba(16,19,34,.15); }
+.quote__tab[hidden] { display: none; }
+
+.quote__panel[hidden] { display: none; }
+.quote__meta, .quote__info { margin-bottom: 16px; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--cnv-muted); }
+.quote__empty { max-width: 560px; margin: 0 auto; text-align: center; color: var(--cnv-body); }
+
+.quote__table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip; border: 1px solid var(--cnv-border); border-radius: var(--cnv-radius-card); background: var(--cnv-white); font-size: var(--cnv-text-body); line-height: 1.5; }
+.quote__caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.quote__table th, .quote__table td { padding: 16px 20px; border-bottom: 1px solid var(--cnv-border); text-align: left; }
+.quote__table thead th { background: var(--cnv-soft-grey); font-size: var(--cnv-text-caption); font-weight: 600; letter-spacing: .06em; color: var(--cnv-body); }
+.quote__table tbody tr:last-child td, .quote__table tbody tr:last-child th { border-bottom: 0; }
+.quote__cell--right { text-align: right; }
+.quote__cell--name { font-weight: 600; }
+.quote__cell--strong { font-weight: 600; }
+.quote__table tbody th[scope=row] { font-weight: 600; }
+
+.quote__status { display: inline-block; padding: 3px 12px; border-radius: var(--cnv-radius-pill); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.quote__status--todo { background: var(--cnv-soft-grey); color: var(--cnv-muted); }
+.quote__status--doing { background: color-mix(in srgb, var(--cnv-info) 14%, white); color: var(--cnv-info); }
+.quote__status--waiting { background: color-mix(in srgb, var(--cnv-warning) 16%, white); color: var(--cnv-warning); }
+.quote__status--done { background: color-mix(in srgb, var(--cnv-success) 16%, white); color: var(--cnv-success); }
+
+.quote__table tfoot th, .quote__table tfoot td { background: var(--cnv-soft-pink); border-bottom: 0; }
+.quote__total-label { padding: 20px; font-size: 16px; font-weight: 700; color: var(--cnv-primary-dark); }
+.quote__total-value { padding: 20px; text-align: right; font-size: 18px; font-weight: 700; color: var(--cnv-primary-dark); }
+
+.quote__gift { margin-top: var(--cnv-gap); padding: 20px 24px; border-radius: var(--cnv-radius-card); background: var(--cnv-white); border: 1px solid var(--cnv-border); }
+.quote__gift-title { display: block; margin-bottom: 8px; color: var(--cnv-primary-dark); font-size: 15px; }
+.quote__gift-list { margin: 0; padding-left: 20px; font-size: var(--cnv-text-body); color: var(--cnv-body); }
+.quote__gift-list li + li { margin-top: 4px; }
+.quote__gift-list em { font-style: normal; color: var(--cnv-muted); }
+
+.quote__terms { margin-top: var(--cnv-gap); padding: 20px 24px; border-radius: var(--cnv-radius-card); background: var(--cnv-soft-violet); border: 1px solid var(--cnv-border); font-size: var(--cnv-text-body); color: var(--cnv-body); white-space: pre-line; }
+
+@media (max-width: 1199px) { .quote__head h1 { font-size: 32px; } }
+
+/* Điện thoại: bảng cuộn ngang riêng, không tràn trang; tab vuốt gọn một hàng. */
+@media (max-width: 767px) {
+  .quote__head { margin-bottom: 32px; }
+  .quote__head h1 { font-size: 28px; }
+  .quote__tabs { display: flex; width: 100%; }
+  .quote__tab { flex: 1; padding: 8px 12px; }
+  .quote__table-scroll { overflow-x: auto; }
+  .quote__table { min-width: 560px; }
+  .quote__total-label, .quote__total-value { padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .quote * { animation: none !important; transition: none !important; }
+}

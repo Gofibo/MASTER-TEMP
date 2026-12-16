@@ -79,11 +79,15 @@ Chuyển đổi làm một lần bằng script, kèm kiểm tra: số module tr�
 
 ## 6. Báo giá
 
+> **Cập nhật 2026-12-16:** Báo giá đã gộp cùng Tiến độ thành một section `SEC-QUOTE` "Tiến độ & Báo giá". Thử nghiệm đầu "khung cố định, giá tự tính từ `library/pricing/`" đã dừng trong cùng ngày vì không nhập được hạng mục báo riêng ngoài thư viện giá (ROADMAP quyết định 35) — `SEC-QUOTE` nay là **trang tự do**, nhập qua thư viện giống CRM/CDP/POS, giá và tiến độ viết tay vào trang lúc soạn (vẫn đối chiếu `library/pricing/price-items.json` tại thời điểm soạn, không bịa). Xem `docs/specs/proposal-builder-v2.md` mục 1 và lịch sử ở `docs/specs/bao-gia-tien-do-phuong-an-khung-co-dinh-2026-12-16.md`.
+
 - Giá lấy từ `library/pricing/`, không gõ tay.
 - **Ưu đãi tháng** là gói quà mặc định, có trong mọi báo giá. Tiêu đề ghi theo tháng của **ngày báo giá**, ví dụ báo giá 15/12/2026 ghi "Chương trình ưu đãi tháng 12/2026". Không dùng lại chữ "2025" trong file gốc.
 - Mở lại báo giá cũ thì giữ tháng cũ, chỉ đổi khi sửa ngày báo giá.
 
 ## 6A. Tiến độ dự án
+
+> **Cập nhật 2026-12-16:** Tiến độ không còn là module riêng. Đã gộp vào section Báo giá (mục 6) thành một section `SEC-QUOTE` duy nhất "Tiến độ & Báo giá". Khóa `section:progress` và đường dẫn `proposals/<mã>/content/progress.json` bên dưới không còn đúng. Sau một thử nghiệm "khung cố định, điền tay trong Builder" bị dừng trong cùng ngày (ROADMAP quyết định 35), tiến độ nay viết tay vào trang `SEC-QUOTE` lúc soạn (như một trang tự do, giống CRM/CDP/POS), không có công thức hay ô nhập riêng trong Builder — xem `docs/specs/proposal-builder-v2.md` mục 1, 11 và `docs/specs/bao-gia-tien-do-phuong-an-khung-co-dinh-2026-12-16.md`. Nội dung gốc dưới đây giữ lại để biết các trường dữ liệu cần có (tên mốc, trạng thái, ngày dự kiến/xong, ghi chú), nay là nội dung trang tĩnh thay vì dữ liệu Builder quản lý.
 
 - Khóa `section:progress`. Khung hiển thị dùng chung, **dữ liệu riêng từng khách** nằm ở `proposals/<mã>/content/progress.json`.
 - Mỗi hạng mục có: tên, trạng thái (Chưa làm / Đang làm / Chờ khách / Xong), ngày dự kiến, ngày xong, ghi chú. Trang ghi ngày cập nhật gần nhất.

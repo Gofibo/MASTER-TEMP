@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tiến độ &amp; Báo giá · CNV CDP</title>
+  <link rel="stylesheet" href="../../../master/tokens.css">
+  <link rel="stylesheet" href="quote.css">
+</head>
+<body>
+  <main class="quote" id="mod-section-quote" data-module="section:quote" data-module-version="1.0.0" aria-label="Tiến độ và báo giá">
+    <div class="quote__inner">
+      <header class="quote__head">
+        <p class="eyebrow"><span data-section-number></span>TIẾN ĐỘ &amp; BÁO GIÁ</p>
+        <h1>Tiến độ &amp; báo giá cho <span data-slot="customer-name">[TÊN KHÁCH HÀNG]</span></h1>
+      </header>
+
+      <div class="quote__tabs" id="quote-tabs" role="tablist" aria-label="Chọn nội dung hiển thị">
+        <button type="button" class="quote__tab" data-tab="progress" role="tab" aria-selected="true">Tiến độ</button>
+        <button type="button" class="quote__tab" data-tab="quote" role="tab" aria-selected="false">Báo giá</button>
+      </div>
+
+      <div class="quote__panel" id="quote-panel-progress" role="tabpanel" aria-label="Tiến độ"></div>
+      <div class="quote__panel" id="quote-panel-quote" role="tabpanel" aria-label="Báo giá" hidden></div>
+      <p class="quote__empty" id="quote-empty" hidden>Chưa có nội dung Tiến độ hay Báo giá nào được bật cho khách này. Hãy bật ít nhất một tab trong Proposal Builder.</p>
+    </div>
+  </main>
+  <script src="quote.js"></script>
+</body>
+</html>

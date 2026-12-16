@@ -49,6 +49,8 @@ Chi tiết: `docs/specs/proposal-builder-v2.md`.
 | 31 | **Dạng mã module:** `SEC-<LOẠI>-<số>` cho section, `ELE-FLOW-<số>` cho luồng, ví dụ `SEC-CRM-001`, `ELE-FLOW-007`. Số chạy riêng từng loại. Mã không liên quan đến thẻ; tiền tố `LOY-` chỉ còn dùng cho thẻ. Quy tắc đầy đủ: mục 2 của `docs/specs/proposal-builder-v2.md` |
 | 32 | Được dùng nhiều section cùng loại, riêng Tổng quan và Loyalty chỉ có một. Module chưa duyệt xem trước được, không xuất được. Bỏ ô "Nội dung mô phỏng", ghi chú hình minh họa luôn hiện. Mỗi lần xuất lại giữ một bản sao của lần trước |
 | 33 | Đưa toàn bộ `output/` lên GitHub, gồm cả `output/_noi-bo/`. Repo `Gofibo/MASTER-TEMP` đang riêng tư (kiểm tra 2026-12-16) |
+| 34 | **Gộp Báo giá và Tiến độ thành một section** `SEC-QUOTE` (đổi tên "Tiến độ & Báo giá"). Thay phần tách riêng hai section ở quyết định 31. Phần "khung cố định, 2 tab điền tay trong Builder" của quyết định này bị thay bởi quyết định 35 ngay trong ngày — xem quyết định 35 |
+| 35 | **`SEC-QUOTE` là trang tự do, không phải khung cố định** (đổi ý ngay trong ngày 2026-12-16, sau quyết định 34). Lý do: khung cố định vừa code xong không có chỗ nhập "hạng mục báo riêng" — giá đàm phán ngoài bảng giá chuẩn — vì mỗi dòng bắt buộc trỏ tới một mục có sẵn trong `library/pricing/`. Từ nay `SEC-QUOTE` nhập qua "Nhập module" giống CRM/CDP/POS: AI soạn sẵn trang HTML/CSS bên ngoài, **tiến độ và báo giá viết tay vào trang lúc soạn** (giá đối chiếu `library/pricing/` tại thời điểm soạn, không bịa; tiến độ theo thực tế dự án), không còn ô nhập hay công thức tính tự động trong Builder. Vẫn giữ nguyên là **một section duy nhất** `SEC-QUOTE`, không tách lại thành hai loại. Code của khung cố định không bị xóa, chuyển sang `archive/proposal-builder-quote-khung-co-dinh-2026-12-16/`; lịch sử đầy đủ và hướng khôi phục nếu cần: `docs/specs/bao-gia-tien-do-phuong-an-khung-co-dinh-2026-12-16.md`. Chi tiết luồng mới: `docs/specs/proposal-builder-v2.md` mục 1, 2, 11; hướng dẫn soạn trang: `templates/modules/quote/HUONG_DAN_THIET_KE_BAO_GIA.md` |
 
 ---
 
@@ -91,7 +93,7 @@ Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết đ�
 | 2.4 | Gộp các bản quy tắc module thành `05_LIBRARY_RULES.md` (`MODULE_AUTHORING.md` đang theo chuẩn cũ) | Một tài liệu duy nhất |
 | 2.5 | Viết Hợp đồng Mini App | Mini App nào cũng nhúng được vào proposal |
 
-**Xong khi:** Master Layout và 6 section đạt ở 1440px và 390px, cậu duyệt từng ảnh. Giao diện Báo giá (Section 07) và Tiến độ làm ở P3, mục 3.6 và 3.7.
+**Xong khi:** Master Layout và 6 section đạt ở 1440px và 390px, cậu duyệt từng ảnh. Giao diện Tiến độ & Báo giá (Section 07, gộp) làm ở P3, mục 3.6.
 
 ---
 
@@ -106,8 +108,7 @@ Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết đ�
 | 3.3 | Thư mục proposal sửa tiếp được, tự lưu theo khách ✅ 2026-12-16 |
 | 3.4 | Giao diện làm proposal: tên, logo, bật tắt và sắp xếp section, chọn luồng, xuất. Duyệt ảnh — xong phần code 2026-12-16, **chờ duyệt ảnh** (`output/duyet-p3/`) |
 | 3.5 | Nhập module, xem trước, khai báo, thư viện, duyệt, cập nhật. Duyệt ảnh — xong phần code 2026-12-16, **chờ duyệt ảnh** (`output/duyet-p3/`) |
-| 3.6 | Section Báo giá: giá từ thư viện, ưu đãi theo tháng báo giá |
-| 3.7 | Section Tiến độ: người dùng tự cập nhật |
+| 3.6 | Section Tiến độ & Báo giá (gộp 3.6+3.7 theo quyết định 34), sau đổi sang trang tự do (quyết định 35) ✅ 2026-12-16: `SEC-QUOTE` nhập qua "Nhập module" giống CRM/CDP/POS, tiến độ và giá viết tay vào trang lúc soạn. Còn vài mức giá "Cần xác nhận" trong `library/pricing/price-items.json` để đối chiếu khi soạn trang |
 | 3.8 | Đọc file Kế hoạch để điền sẵn |
 | 3.9 | Bản tiếng Anh ở `/en/`, báo khi thiếu chữ |
 | Để sau | Xuất PDF |
