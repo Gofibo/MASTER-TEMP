@@ -647,16 +647,17 @@ function render(id,state) {
   S.pendingAction=null;
   if(!previous)selectScreen(id);
   const view=V[S.screen]();
+  const isHome=S.screen==='home';
   const canBack=S.stack.length>0;
   const basket=`<button class="hbtn basket" data-action="cartOpen" aria-label="Giỏ hàng (${count()} sản phẩm)">${svgIcon('cart',19)}${count()||''}</button>`;
-  const heading=S.screen==='home'||(S.screen==='account'&&!canBack)?
-    (S.screen==='home'?homeHeader(basket):accHeader(basket)):
+  const heading=isHome?homeHeader(basket):S.screen==='account'&&!canBack?accHeader(basket):
     `<div class="hrow">${canBack?'<button class="hbtn" data-action="back" aria-label="Quay lại">‹</button>':'<button class="hbtn" data-go="home" aria-label="Trang chủ">'+svgIcon('home')+'</button>'}
     ${view.hmid||`<span class="t">${view.title}</span>`}${basket}</div>`;
+  const header=`<div class="top">${heading}</div>`;
   const number=++renderNumber;
   mount(number,S,previous);
   return `<div class="h2b-demo" data-h2b-view="${number}">
-    <div class="top">${heading}</div><div class="body">${view.body}</div>
+    ${isHome?'':header}<div class="body">${isHome?header:''}${view.body}</div>
     ${view.footer?`<div class="foot ${view.fcls||''}">${view.footer}</div>`:''}${view.float||''}
     ${renderBottomTabs()}
     ${S.sheet?`<div class="lay ${S.sheet===previous?.sheet?'still':''}"><button class="mask" data-action="sclose" aria-label="Đóng"></button>${SH[S.sheet]()}</div>`:''}

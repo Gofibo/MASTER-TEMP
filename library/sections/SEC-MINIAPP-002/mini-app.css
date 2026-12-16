@@ -84,35 +84,35 @@
 .mini .phone { --client-brand:#202124; --client-brand-soft:#efeff0; --client-screen-bg:#fafafa; }
 .mini .glass { position:relative; display:flex; flex-direction:column; width:100%; height:100%; overflow:hidden; border-radius:clamp(28px,5vw,44px); background:var(--client-screen-bg); color:var(--client-brand); }
 .mini .status-line { display:flex; flex:none; align-items:center; justify-content:space-between; height:50px; padding:6px 26px 0; font-size:12px; line-height:1; }
-.mini .app-content { flex:1; min-height:0; overflow:auto; padding:12px; scrollbar-width:thin; }
+.mini .app-content { flex:1; min-height:0; overflow:auto; padding:12px; scrollbar-width:thin; font-size:14px; line-height:1.45; }
 /* Bố cục tùy chọn cho gói tự vẽ header và tab. */
 .mini .app-content:has(> .app-page) { display:flex; flex-direction:column; overflow:hidden; padding:0; }
 .mini .app-content > .app-page { flex:1; min-height:0; overflow:auto; padding:12px; scrollbar-width:thin; }
 .mini .app-content .app-header { display:flex; flex:none; align-items:center; gap:9px; margin:8px 14px 2px; }
-.mini .app-content .app-header b { font-size:23px; line-height:1; letter-spacing:-.08em; }
-.mini .app-content .app-header small { display:block; font-size:10px; }
+.mini .app-content .app-header b { font-size:20px; line-height:1.2; }
+.mini .app-content .app-header small { display:block; font-size:12px; }
 .mini .app-content .shop-mark { display:grid; place-items:center; width:36px; height:36px; border-radius:13px; background:var(--client-brand); color:#fff; }
 .mini .app-content h3 { font-size:20px; letter-spacing:-.04em; line-height:1.25; margin-bottom:10px; }
 .mini .app-content h4 { margin:16px 0 6px; font-size:14px; }
-.mini .app-content p { font-size:12px; line-height:1.5; }
+.mini .app-content p { line-height:1.5; }
 .mini .member-card { position:relative; isolation:isolate; overflow:hidden; border-radius:15px; background:var(--client-brand); color:#f2f4e7; padding:16px; min-height:122px; display:flex; flex-direction:column; align-items:start; justify-content:space-between; }
 .mini .member-card::after { content:''; position:absolute; z-index:-1; right:-22%; top:-55%; width:84%; height:230%; transform:rotate(34deg); border-radius:50%; background:repeating-radial-gradient(ellipse,transparent 0 8px,#d2da9636 9px 10px); }
-.mini .member-card small { font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+.mini .member-card small { font-size:12px; letter-spacing:.1em; text-transform:uppercase; }
 .mini .member-card strong { font-size:28px; line-height:1.25; }
 .mini .member-card strong span { font-size:13px; font-weight:400; }
-.mini .app-action { display:flex; width:100%; min-height:44px; align-items:center; justify-content:center; gap:8px; border:0; border-radius:10px; background:var(--client-brand); color:white; font-size:13px; font-weight:700; padding:8px; margin-top:8px; }
+.mini .app-action { display:flex; width:100%; min-height:44px; align-items:center; justify-content:center; gap:8px; border:0; border-radius:10px; background:var(--client-brand); color:white; font-size:14px; font-weight:700; padding:8px; margin-top:8px; }
 .mini .app-action.alt { background:var(--client-brand-soft); color:var(--client-brand); }
 .mini .app-action:disabled { color:#677364; background:#e5e6df; }
-.mini .app-row { width:100%; display:flex; align-items:center; gap:9px; text-align:left; min-height:48px; padding:8px; margin:6px 0; border:1px solid #d9dfd1; background:white; border-radius:12px; color:var(--client-brand); font-size:13px; font-weight:700; }
+.mini .app-row { width:100%; display:flex; align-items:center; gap:9px; text-align:left; min-height:48px; padding:8px; margin:6px 0; border:1px solid #d9dfd1; background:white; border-radius:12px; color:var(--client-brand); font-size:14px; font-weight:700; }
 .mini .app-row::after { content:'›'; margin-left:auto; }
 .mini .ticket { padding:14px; border-radius:12px; border:1px dashed #9aa78e; background:var(--client-brand-soft); margin-bottom:10px; }
 .mini .ticket b { display:block; font-size:15px; margin:4px 0; }
-.mini .ticket small { font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+.mini .ticket small { font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
 .mini .app-feedback { margin-top:10px; color:var(--client-brand); }
 .mini .app-content > .app-feedback:empty { display:none; }
 .mini .app-content:has(> .app-page) > .app-feedback { flex:none; margin:0; padding:6px 12px; }
 .mini .app-content > .app-nav { display:flex; flex:none; order:1; overflow-x:auto; gap:2px; border-top:1px solid #dde1d7; padding:3px 4px 6px; background:#fff; }
-.mini .app-content > .app-nav > button { flex:1 0 44px; display:grid; justify-items:center; align-content:center; gap:2px; min-height:44px; min-width:44px; border:0; background:transparent; color:#58675b; font-size:9px; }
+.mini .app-content > .app-nav > button { flex:1 0 44px; display:grid; justify-items:center; align-content:center; gap:2px; min-height:44px; min-width:44px; border:0; background:transparent; color:#58675b; font-size:11px; }
 .mini .app-content > .app-nav > button[aria-current="page"] { color:var(--client-brand); font-weight:700; background:var(--client-brand-soft); border-radius:9px; }
 .mini .app-content > .app-nav svg { width:17px; height:17px; }
 /* ---- Tablet ---- */
@@ -125,7 +125,7 @@
  .mini .workspace { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
  .mini .compact-nav { grid-column:1/-1; display:flex; align-items:center; gap:24px; }
  .mini .picker { position:relative; z-index:5; flex:1; min-width:0; }
- .mini .picker-toggle { min-height:52px; padding-inline:16px; border-radius:14px; }
+ .mini .picker-toggle { align-items:center; min-height:52px; padding-inline:16px; border-radius:14px; }
  .mini .picker-list { position:absolute; top:60px; left:0; right:0; display:flex; flex-direction:column; gap:4px; padding:8px; border-radius:14px; background:var(--cnv-white); box-shadow:0 24px 48px -12px rgba(0,0,0,.6); }
  .mini .picker-list .feature { border-color:transparent; border-radius:10px; }
  .mini .picker-list .chevron { display:none; }
