@@ -2,8 +2,10 @@
   "id": "SEC-MINIAPP-002",
   "name": "H2B Global · Mini App",
   "description": "Mô phỏng Mini App bán lẻ H2B Global với 5 tab, Flash Sales, ưu đãi, đặt hàng và tư vấn Zalo OA.",
-  "tags": [],
-  "version": "1.1.0",
-  "status": "draft",
+  "tags": [
+    "frame.case_studies"
+  ],
+  "version": "1.2.0",
+  "status": "approved",
   "html": "index.html"
 }

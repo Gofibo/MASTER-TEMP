@@ -1,0 +1,30 @@
+{
+  "id": "redwok",
+  "customer": {
+    "name": "REDWOK",
+    "logo": ""
+  },
+  "sections": [
+    {
+      "dir": "overview",
+      "type": "OVERVIEW",
+      "module": "SEC-OVERVIEW-001",
+      "version": "1.0.0",
+      "html": "01-overview.html",
+      "hash": "ceb4b056b03c892fef6362f9750d54f14e21d504",
+      "label": "Tổng quan",
+      "enabled": true
+    },
+    {
+      "dir": "mini-app",
+      "type": "MINIAPP",
+      "module": "SEC-MINIAPP-002",
+      "version": "1.2.0",
+      "html": "index.html",
+      "hash": "b0bc1c9dd7162711ce7589b90d2027c3309e5e19",
+      "label": "Mô phỏng Zalo Mini App",
+      "enabled": true
+    }
+  ],
+  "updatedAt": "2026-12-16T09:22:21.842Z"
+}
