@@ -10,7 +10,7 @@ Cách thường dùng: đưa AI file hướng dẫn trong `templates/modules/<lo
 | Luồng Loyalty | `ELE-FLOW-001` | `library/loyalty-flows/<mã>/` |
 | Bản cũ sau khi cập nhật | giữ nguyên mã | `library/old-versions/<mã>@<phiên bản>/` |
 
-- Sáu section đầu tiên giữ tên thư mục cũ (`overview`, `mini-app`…) vì `design/` đang trỏ tới. Nhận diện bằng mã trong `module.json`, không bằng tên thư mục.
+- Các section có sẵn giữ tên thư mục cũ (`overview`, `loyalty`…). Builder nhận diện module bằng mã trong `module.json`.
 - `library/module-codes.json` nhớ số cuối đã cấp. Không sửa lùi: mã của module đã xóa không được dùng lại.
 
 ## `module.json`
@@ -33,7 +33,7 @@ Cách thường dùng: đưa AI file hướng dẫn trong `templates/modules/<lo
 |---|---|
 | Luồng | `proposal-builder/flow-rules.cjs` |
 | Tổng quan | `proposal-builder/overview-rules.cjs` |
-| Mini App | `proposal-builder/mini-app-rules.cjs`, ghép vào khung `library/sections/mini-app/` |
+| Mini App | `proposal-builder/mini-app-rules.cjs`, ghép vào khung `templates/modules/mini-app/frame/` |
 | CRM, CDP, POS | `checkSection` trong `proposal-builder/import-library.cjs` |
 
 Proposal mở bằng nhấp đúp từ ổ đĩa, nên section không dùng `fetch`, `type="module"`, không đọc trang cha và không tải gì từ mạng.

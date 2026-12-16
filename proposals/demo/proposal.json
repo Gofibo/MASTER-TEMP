@@ -2,7 +2,6 @@
   "customer": { "name": "Tiệm Mộc", "logo": "assets/coca-cola-logo.png" },
   "sections": [
     { "module": "SEC-OVERVIEW-001" },
-    { "module": "SEC-MINIAPP-001" },
     { "module": "SEC-LOYALTY-001", "flows": ["ELE-FLOW-002", "ELE-FLOW-001"] },
     { "module": "SEC-POS-001" },
     { "module": "SEC-CDP-001" },

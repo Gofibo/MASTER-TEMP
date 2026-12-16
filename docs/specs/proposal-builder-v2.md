@@ -26,7 +26,7 @@ Dạng mã: `<SEC hoặc ELE>-<LOẠI>-<số thứ tự 3 chữ số>` (quyết 
 | Module | Mã đầu tiên |
 |---|---|
 | Tổng quan | `SEC-OVERVIEW-001` |
-| Mini App | `SEC-MINIAPP-001` |
+| Mini App | `SEC-MINIAPP-001` (bản mẫu đã gỡ); H2B Global dùng `SEC-MINIAPP-002` |
 | Loyalty (khung) | `SEC-LOYALTY-001` |
 | POS | `SEC-POS-001` |
 | CDP | `SEC-CDP-001` |

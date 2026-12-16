@@ -2,11 +2,11 @@
   const demo = window.cnvMiniDemo;
   const {features} = demo;
   const el = id => document.getElementById(id);
+  const screen = el('screen');
   let state = demo.initial();
   let current = 0;
   let currentSub = null;
   const sidebarRows = []; // {main, subButtons:[{id,button}]}
-  const appButtons = [];
   const pickerButtons = [];
   // Danh sách tính năng (sidebar): tính năng có `subs` được bọc sổ ra khi bấm mũi tên; không có subs thì không có mũi tên.
   const makeSidebarRow = (feature, index) => {
@@ -85,25 +85,17 @@
     option.addEventListener('click', () => { select(index); togglePicker(false); el('picker-toggle').focus({preventScroll:true}); });
     el('picker-list').append(option);
     pickerButtons.push(option);
-    const appButton = document.createElement('button');
-    appButton.type = 'button';
-    appButton.innerHTML = demo.icon(feature.icon);
-    appButton.append(feature.short);
-    appButton.setAttribute('aria-label', feature.name);
-    appButton.addEventListener('click', () => select(index));
-    appButtons.push(appButton);
-    el('app-nav').append(appButton);
   }
   function draw() {
     const feature = features[current];
     const sub = currentSub && feature.subs ? feature.subs.find(item => item.id === currentSub) : null;
     const content = sub || feature;
-    el('screen').innerHTML = demo.render(sub ? sub.id : feature.id,state);
+    screen.innerHTML = demo.render(sub ? sub.id : feature.id,state);
     const feedback = document.createElement('p');
     feedback.className = 'app-feedback';
     feedback.setAttribute('role','status');
     feedback.textContent = state.message;
-    el('screen').append(feedback);
+    screen.append(feedback);
     el('position').textContent = 'Tính năng '+(current+1)+' / '+features.length;
     el('picker-number').textContent = current+1;
     el('picker-name').textContent = feature.name;
@@ -123,7 +115,6 @@
       button.classList.toggle('is-active',i === current);
       button.setAttribute('aria-pressed',String(i === current));
     });
-    appButtons.forEach((button,i) => { if (i === current) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current'); });
   }
   function select(index,subId) {
     if (!features[index]) return;
@@ -131,21 +122,22 @@
     currentSub = subId || null;
     state.message = '';
     draw();
-    el('screen').scrollTop = 0;
+    screen.scrollTop = 0;
   }
-  el('screen').addEventListener('click', event => {
+  screen.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
-    if (button.dataset.go) {
-      select(features.findIndex(feature => feature.id === button.dataset.go));
-      appButtons[current].focus({preventScroll:true});
+    const { go, action, use, value } = button.dataset;
+    if (go) {
+      select(features.findIndex(feature => feature.id === go));
     } else {
-      const action = button.dataset.action;
       demo.act(button,state);
       draw();
-      const target = action ? el('screen').querySelector('[data-action]:not(:disabled)') : null;
-      (target || appButtons[current]).focus({preventScroll:true});
     }
+    const target = [...screen.querySelectorAll('button:not(:disabled)')].find(candidate =>
+      candidate.dataset.go === go && candidate.dataset.action === action &&
+      candidate.dataset.use === use && candidate.dataset.value === value);
+    (target || screen).focus({preventScroll:true});
   });
   el('picker-toggle').addEventListener('click', () => togglePicker(el('picker-list').hidden));
   document.addEventListener('click', event => { if (!el('picker').contains(event.target)) togglePicker(false); });
@@ -155,11 +147,11 @@
   el('reset').addEventListener('click', () => {
     state = demo.initial();
     select(0);
-    el('screen').querySelector('[role="status"]').textContent = 'Đã khôi phục dữ liệu mẫu.';
+    screen.querySelector(':scope > .app-feedback').textContent = 'Đã khôi phục dữ liệu mẫu.';
   });
   const dialog = el('fullscreen');
   // Khung điện thoại phóng lớn hết chỗ trống, giữ đúng tỷ lệ 280 x 577.
-  const fitPhone = () => el('full-slot').style.setProperty('--phone-scale',
+  const fitPhone = () => el('full-slot').style.setProperty('--fullscreen-phone-scale',
     Math.max(.5,Math.min((window.innerHeight-150)/577,window.innerWidth*.75/280)).toFixed(3));
   el('expand').addEventListener('click', () => {
     el('full-slot').append(el('demo'));

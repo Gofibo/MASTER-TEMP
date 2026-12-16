@@ -23,6 +23,14 @@ const approveAll = (temp) => { for (const { id, version } of library.listModules
 const pack = (files) => Object.entries(files).map(([name, text]) => ({ path: name, data: Buffer.from(text).toString('base64') }));
 const listFiles = (folder) => fs.readdirSync(folder, { recursive: true }).map(String).sort();
 const refuses = (pattern, status) => (error) => error instanceof library.UserError && pattern.test(error.message) && (!status || error.status === status);
+const miniDemo = `
+window.cnvMiniDemo = {
+  features: [{ id:'home', name:'Màn hình thử', short:'Thử', icon:'dot', intro:'Giới thiệu', purpose:'Mục đích', steps:'Thao tác' }],
+  icon: () => '<svg viewBox="0 0 2 2"><circle cx="1" cy="1" r="1"/></svg>',
+  initial: () => ({}),
+  render: id => id === 'home' ? '<h3>Màn hình thử</h3>' : '',
+  act: () => {}
+};`;
 
 // Dựng proposal mẫu từ proposals/demo, thêm một CRM thứ hai.
 function sampleProposal(temp) {
@@ -40,10 +48,13 @@ function sampleProposal(temp) {
 test('Bản xuất đủ file, không cần máy chủ, không lộ tờ khai nội bộ', (t) => {
   const temp = sandbox(t);
   const id = sampleProposal(temp);
+  const mini = checkPackage(temp, { type: 'MINIAPP', files: pack({ 'demo.js': miniDemo }) });
+  const savedMini = saveModule(temp, mini, { name: 'Mini App kiểm thử', tags: [] });
+  proposals.add(temp, { id, module: savedMini.id });
   approveAll(temp);
   const home = proposals.exportProposal(temp, { id }).path;
   const files = listFiles(home);
-  assert.deepEqual(library.readJson(path.join(home, 'proposal.json')).sections.map((item) => item.dir), ['overview', 'mini-app', 'loyalty', 'pos', 'cdp', 'crm', 'crm-2']);
+  assert.deepEqual(library.readJson(path.join(home, 'proposal.json')).sections.map((item) => item.dir), ['overview', 'loyalty', 'pos', 'cdp', 'crm', 'crm-2', 'mini-app']);
   assert.deepEqual(files.filter((name) => /module\.json|metadata\.json|\.md$|\.tmp$/.test(name)), []);
   for (const name of files.filter((item) => /\.(html|js)$/.test(item))) {
     const source = fs.readFileSync(path.join(home, name), 'utf8');
@@ -73,7 +84,7 @@ test('Sửa tay không mất khi tự lưu, đổi thứ tự, bật tắt, thay
   proposals.exportProposal(temp, { id });
   const saved = proposals.describe(temp, id);
   assert.match(fs.readFileSync(page, 'utf8'), /sửa tay/);
-  assert.deepEqual(saved.sections.map((item) => item.dir).slice(0, 4), ['overview', 'crm', 'loyalty', 'mini-app']);
+  assert.deepEqual(saved.sections.map((item) => item.dir).slice(0, 4), ['overview', 'crm', 'loyalty', 'pos']);
   assert.equal(saved.sections[0].enabled, true, 'Tổng quan không tắt được');
   assert.deepEqual(saved.sections[2].flows.map((flow) => flow.module), ['ELE-FLOW-001', 'ELE-FLOW-002']);
   assert.ok(saved.sections[1].edited && !saved.sections[2].edited);
@@ -124,9 +135,9 @@ test('Nhập luồng, Mini App, section: kiểm tra không ghi gì, lỗi báo �
   assert.match(badFlow.errors.join('\n'), /toàn màn hình[\s\S]*Đang sai: h1/);
   assert.throws(() => saveModule(temp, badFlow, { name: 'Lỗi', tags: [] }), library.UserError);
 
-  const demo = read('sections/mini-app/demo.js');
-  const badMini = checkPackage(temp, { type: 'MINIAPP', files: pack({ 'demo.js': demo.replace("case 'wallet':", "case 'vi':"), 'client.css': '.phone { width: 1px }', 'index.html': '<p>' }) }).errors.join('\n');
-  assert.match(badMini, /Bỏ: index\.html[\s\S]*"wallet"[\s\S]*Đang sai: \.phone/);
+  assert.equal(library.listModules(temp).some(({ id }) => id === 'SEC-MINIAPP-001'), false);
+  const badMini = checkPackage(temp, { type: 'MINIAPP', files: pack({ 'demo.js': miniDemo.replace("id === 'home'", "id === 'other'"), 'client.css': '.phone { width: 1px }', 'extra.html': '<p>' }) }).errors.join('\n');
+  assert.match(badMini, /Bỏ: extra\.html[\s\S]*"home"[\s\S]*Đang sai: \.phone/);
   assert.match(checkPackage(temp, { type: 'MINIAPP', files: pack({ 'demo.js': 'while (true) {}' }) }).errors.join('\n'), /không chạy được/);
   assert.match(checkPackage(temp, { type: 'MINIAPP', files: pack({ 'demo.js': 'this.constructor.constructor("return process")()' }) }).errors.join('\n'), /không chạy được/);
   const page = read('sections/crm/index.html');
@@ -134,7 +145,11 @@ test('Nhập luồng, Mini App, section: kiểm tra không ghi gì, lỗi báo �
   assert.match(badCrm, /type="module"[\s\S]*fetch[\s\S]*crm\.css[\s\S]*Không tải gì từ mạng/);
 
   const goodFlow = checkPackage(temp, { type: 'FLOW', files: pack(flow) });
-  const goodMini = checkPackage(temp, { type: 'MINIAPP', files: pack({ 'demo.js': demo, 'client.css': '.mini .phone { --client-brand: #123456; }' }) });
+  const goodMini = checkPackage(temp, { type: 'MINIAPP', files: pack({ 'demo.js': miniDemo, 'client.css': '.mini .phone { --client-brand: #123456; }', 'index.html': '<p>Standalone preview</p>' }) });
+  assert.equal(goodMini.files.get('demo.js').toString('utf8'), miniDemo);
+  const miniFrame = goodMini.files.get('index.html').toString('utf8');
+  assert.match(miniFrame, /id="screen"/);
+  assert.doesNotMatch(miniFrame, /Standalone preview|app-header|app-nav|Tiệm thành viên/);
   const goodCrm = checkPackage(temp, { type: 'CRM', files: pack({ 'index.html': page, 'crm.css': read('sections/crm/crm.css'), 'print.html': 'bỏ' }) });
   for (const checked of [goodFlow, goodMini, goodCrm]) assert.deepEqual(checked.errors, []);
   assert.deepEqual(listFiles(path.join(temp, 'library')), before, 'kiểm tra và xem trước không để lại gì');
@@ -144,8 +159,9 @@ test('Nhập luồng, Mini App, section: kiểm tra không ghi gì, lỗi báo �
   const saved = saveModule(temp, goodFlow, { name: 'An Biên Bảo Hành', description: '', tags: [tag] });
   assert.deepEqual(saved, { id: 'ELE-FLOW-007', version: '1.0.0', name: 'An Biên Bảo Hành' });
   assert.equal(read('loyalty-flows/ELE-FLOW-007/flow-base.css'), fs.readFileSync(path.join(temp, 'templates/modules/flow/flow-base.css'), 'utf8'));
-  assert.equal(saveModule(temp, goodMini, { name: 'Mini App', tags: [] }).id, 'SEC-MINIAPP-002');
-  assert.match(read('sections/SEC-MINIAPP-002/index.html'), /mini-app\.css"><link rel="stylesheet" href="client\.css">/);
+  const nextMiniId = library.nextId(temp, 'MINIAPP');
+  assert.equal(saveModule(temp, goodMini, { name: 'Mini App', tags: [] }).id, nextMiniId);
+  assert.match(read(`sections/${nextMiniId}/index.html`), /mini-app\.css"><link rel="stylesheet" href="client\.css">/);
   assert.equal(saveModule(temp, goodCrm, { name: 'CRM', tags: [] }).id, 'SEC-CRM-002');
 
   // Cập nhật: giữ mã, tăng phiên bản, về Nháp, giữ bản cũ; proposal đang dùng không đổi và vẫn tính là đã duyệt.

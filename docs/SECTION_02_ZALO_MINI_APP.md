@@ -2,7 +2,7 @@
 
 **CNV Master Proposal Template — V1.2 (nháp)**
 
-> **Thay đổi so với V1.1:** thêm mục 1A (Module ID và thẻ gắn); tỷ lệ ba cột **22:36:42** (trước đây 25:35:40); khung điện thoại hiển thị lớn hơn (~1,2×); Section Header canh trái, có **ô logo khách hàng** ngang dòng eyebrow; breakpoint desktop 1100px và hành vi tablet theo bản dựng mẫu (đã dựng HTML/CSS, cần Project Owner duyệt); tiêu đề mặc định "Trải Nghiệm Zalo Mini App".
+> **Thay đổi so với V1.1:** thêm mục 1A (Module ID và thẻ gắn); điều chỉnh tỷ lệ ba cột theo mục 2; Section Header canh trái, có **ô logo khách hàng** ngang dòng eyebrow; breakpoint desktop 1100px và hành vi tablet theo bản dựng mẫu (đã dựng HTML/CSS, cần Project Owner duyệt); tiêu đề mặc định "Trải Nghiệm Zalo Mini App".
 
 ## 1. Mục tiêu và phạm vi
 
@@ -38,7 +38,7 @@ Section gồm Header và ba khu vực căn mép trên. Chiều rộng nội dung
 
 Không đổi vị trí ba khu vực khi chuyển tính năng. Không chỉnh tỷ lệ điện thoại để ép vừa bố cục. Bố cục đáp ứng desktop, tablet và mobile theo mục 10.
 
-**Chiều cao hai box sáng (duyệt 2026-12-15):** box **Danh sách tính năng** và box **Mô tả** (khu vực trái và phải) cao tối đa bằng chiều cao khung iPhone 16 đang hiển thị (`577px × --phone-scale`), chỉ áp dụng khi hai box đứng cùng hàng với điện thoại (desktop ≥1100px cho cả hai box; tablet 768–1099px chỉ áp dụng cho box mô tả vì box danh sách đã ẩn). Dưới 768px ba khu vực xếp dọc, bỏ giới hạn này. Danh sách tính năng dài hơn chiều cao box thì **cuộn bên trong danh sách**, không đẩy giãn box hay điện thoại.
+**Chiều cao hai box sáng (duyệt 2026-12-15):** box **Danh sách tính năng** và box **Mô tả** cao tối đa bằng chiều cao khung iPhone 16 đang hiển thị khi đứng cùng hàng với điện thoại. Quy tắc áp dụng cho cả hai box trên desktop từ 1100px và chỉ áp dụng cho box mô tả trên tablet 768–1099px. Dưới 768px, ba khu vực xếp dọc và bỏ giới hạn chiều cao. Danh sách tính năng cuộn trong box khi nội dung dài hơn chiều cao khả dụng.
 
 ## 3. Section Header
 
@@ -72,7 +72,7 @@ Khi chọn tính năng, phải đồng thời (1) cập nhật active, (2) chuy�
 
 Dựng khung bằng HTML/CSS, dùng `aspect-ratio` và tính riêng tỷ lệ thân máy với vùng màn hình. Không dùng ảnh raster làm khung, không kéo giãn, thu ngắn hoặc biến dạng màn hình. Chiều cao thiết bị không tăng theo nội dung Mini App; nội dung cuộn trong vùng màn hình. Khi thu nhỏ phải giữ tỷ lệ toàn bộ thiết bị. **Thông số bằng văn bản có ưu tiên cao hơn tỷ lệ thể hiện trong ảnh concept.**
 
-**Cỡ hiển thị:** viewport mô phỏng 393 × 852 CSS px được dựng ở cỡ cơ sở 280 × 577px (thân máy) rồi **phóng đều ~1,2×** trên desktop và tablet (thân máy hiển thị khoảng 336 × 692px), ~1,14× trên mobile (khoảng 320 × 659px), 1× khi màn hình dưới 360px. Phóng đều bằng `transform: scale()` để mọi chi tiết bên trong tăng theo; không đổi tỷ lệ.
+**Cỡ hiển thị:** trong chế độ xem thường, khung điện thoại vừa với vùng bố cục khả dụng và giữ đúng tỷ lệ thân máy và vùng màn hình.
 
 ### 5.2. Giao diện Mini App linh hoạt
 

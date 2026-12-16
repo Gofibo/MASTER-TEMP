@@ -14,13 +14,14 @@ const TOKENS = '../../../master/tokens.css';
 const unsafePath = (value) => typeof value !== 'string' || !value || value.length > 240 || value.includes('\\')
   || value.split('/').some((part) => !part || part.startsWith('.') || /[<>:"|?*\x00-\x1f]/.test(part) || /[. ]$/.test(part) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part));
 
-function readFiles(list, errors) {
+function readFiles(list, errors, kind) {
   if (!Array.isArray(list) || !list.length || list.length > 2000) fail('Thư mục cần có từ 1 đến 2000 file.');
   const files = new Map(), lower = new Set();
   let bytes = 0;
   for (const { path: name, data } of list) {
     if (unsafePath(name)) { errors.push(`Tên file không dùng được: ${String(name).slice(0, 120)}`); continue; }
     if (/(^|\/)(module|metadata)\.json$/i.test(name)) continue; // Tờ khai do Builder tự tạo.
+    if (kind === 'MINIAPP' && name === 'index.html') continue; // Chỉ để xem trước, Builder không dùng.
     if (!EXT.has(path.extname(name).toLowerCase())) { errors.push(`Loại file chưa hỗ trợ: ${name}`); continue; }
     if (lower.has(name.toLowerCase())) { errors.push(`Trùng tên file: ${name}`); continue; }
     if (typeof data !== 'string' || data.length % 4 || !/^[A-Za-z0-9+/]*={0,2}$/.test(data)) fail(`Không đọc được file: ${name}`);
@@ -81,7 +82,7 @@ function checkPackage(root, { type, id, files: list }) {
   const kind = updating ? updating.type : type;
   if (!TYPES[kind]?.upload) fail('Hãy chọn loại module.');
   const errors = [];
-  const files = readFiles(list, errors);
+  const files = readFiles(list, errors, kind);
   if (['CRM', 'CDP', 'POS'].includes(kind)) { // Bản in không còn dùng.
     const main = files.get('index.html')?.toString('utf8') || '';
     for (const name of ['print.html', 'print.css']) if (!main.includes(name)) files.delete(name);
@@ -101,7 +102,7 @@ function checkPackage(root, { type, id, files: list }) {
     for (const name of BASES) files.set(name, standard('templates/modules/overview', name));
   } else if (kind === 'MINIAPP') {
     errors.push(...checkMiniApp(readText(), names));
-    wrapMiniApp(files, (name) => standard('library/sections/mini-app', name));
+    wrapMiniApp(files, (name) => standard('templates/modules/mini-app/frame', name));
   } else errors.push(...checkSection(readText(), names));
 
   // Tự nối bảng màu chung nếu gói chưa có.

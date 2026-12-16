@@ -1,6 +1,6 @@
 # HƯỚNG DẪN THIẾT KẾ MÔ PHỎNG ZALO MINI APP CNV · bản 1.0
 
-File này là nguồn duy nhất để dựng nội dung Mini App cho một khách hàng, ghép vào module `section:mini-app` đã có sẵn trong Proposal Builder. Khung, bố cục, màu ngoài điện thoại, cơ chế Reset/Fullscreen **đã dựng sẵn và bị khóa** trong `library/sections/mini-app/` (`index.html`, `mini-app.css`, `mini-app.js`). Việc của bạn là **nội dung bên trong điện thoại**: dữ liệu tính năng, màn hình, hành vi nghiệp vụ, theo đúng nhận diện khách hàng.
+File này hướng dẫn dựng nội dung Mini App cho từng khách hàng. Proposal Builder ghép gói khách hàng với khung ở `templates/modules/mini-app/frame/` khi nhập. Khung quản lý bố cục, màu ngoài điện thoại, Reset và Fullscreen. Gói cung cấp dữ liệu tính năng, màn hình và hành vi bên trong điện thoại theo nhận diện khách hàng.
 
 ## 1. Việc của bạn (dành cho AI)
 
@@ -14,7 +14,7 @@ Mini App Tên khách/
 ```
 
 Không làm những việc sau, vì khung đã có sẵn và do Proposal Builder quản lý:
-- `index.html`, `mini-app.css`, `mini-app.js` trong `library/sections/mini-app/` — **không sửa**. Đây là khung chuẩn dùng chung cho mọi khách hàng.
+- `index.html`, `mini-app.css`, `mini-app.js` trong `templates/modules/mini-app/frame/` là khung dùng chung do Builder quản lý.
 - Bố cục ba khu vực, Section Header, ô logo khách, khung iPhone 16, nút Reset Demo, nút Fullscreen, đồng bộ ba khu vực, responsive desktop/tablet/mobile.
 - Tờ khai `module.json`, gắn module vào proposal.
 
@@ -47,7 +47,7 @@ Builder tự ghép `demo.js` và `client.css` vào khung; `demo.js` **nạp trư
   const features = [ /* mảng tính năng, xem bên dưới */ ];
   const icon = (name) => '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">'+paths[name]+'</svg>';
   const initial = () => ({ /* dữ liệu thử ban đầu, Reset Demo gọi lại hàm này */ });
-  function render(id, state) { /* trả về chuỗi HTML cho #screen, theo id tính năng hoặc id trạng thái con */ }
+  function render(id, state) { /* trả về toàn bộ giao diện trong #screen, gồm header và tab dưới nếu màn hình cần */ }
   function act(button, state) { /* đổi state khi bấm nút có data-action/data-use trong màn hình, không trả về gì */ }
   window.cnvMiniDemo = { features, icon, initial, render, act };
 })();
@@ -60,7 +60,7 @@ Builder tự ghép `demo.js` và `client.css` vào khung; `demo.js` **nạp trư
 | `id` | Có | Khoá bất biến, dùng trong `data-unit`, `render(id,...)`. Không dấu, không khoảng trắng |
 | `icon` | Có | Tên icon, khớp khoá trong bảng `paths` nội bộ `demo.js` |
 | `name` | Có | Tên hiển thị trong Danh sách tính năng và box mô tả |
-| `short` | Có | Nhãn ngắn dưới icon ở thanh điều hướng đáy điện thoại, tối đa 6 ký tự |
+| `short` | Có | Nhãn ngắn của tính năng. Gói có thể dùng nhãn này khi tự vẽ một tab |
 | `intro` | Có | Mô tả tổng quan trong box bên phải |
 | `purpose` | Có | Nội dung khối "Mục đích" |
 | `steps` | Có | Nội dung khối "Cách sử dụng" |
@@ -69,13 +69,17 @@ Builder tự ghép `demo.js` và `client.css` vào khung; `demo.js` **nạp trư
 
 `render(id, state)` nhận `id` của tính năng đang chọn, **hoặc id của trạng thái con đang chọn** khi người dùng mở một mục trong `subs` — xử lý bằng `switch (id)` gồm cả id tính năng cha và id từng `sub`.
 
+Header và thanh tab trong điện thoại thuộc `render()`. Mỗi màn hình có thể hiển thị hoặc bỏ các phần này. Khai báo `features` cho bộ chọn bên ngoài điện thoại và khai báo các tab theo ứng dụng của khách. Dùng nút `data-go` khi tab cần đồng bộ với bộ chọn của Builder, hoặc `data-action` cho điều hướng nội bộ do gói xử lý.
+
 `act(button, state)` đọc `button.dataset.action` hoặc `button.dataset.use` (tự đặt tên theo nghiệp vụ) để đổi `state`, có thể set `state.message` để hiện một dòng trạng thái nhỏ dưới màn hình. Nút chuyển sang tính năng khác trong cùng màn hình dùng `data-go="<id tính năng đích>"`, không tự viết `onclick`.
 
 ## 4. `client.css`: giao diện bên trong điện thoại
 
 Chỉ được chứa:
 1. Khai báo lại ba biến màu trên `.mini .phone`: `--client-brand`, `--client-brand-soft`, `--client-screen-bg`.
-2. Lớp phủ thêm trong `.app-content` cho nội dung riêng của khách (banner, thẻ sản phẩm…), mọi bộ chọn phải nằm trong `.mini .app-content ...` hoặc gắn thêm trên các class khung đã có (`.member-card`, `.ticket`, `.app-row`…) — không đổi kích thước, bo góc, hay vị trí của khung ngoài máy, status bar, thanh điều hướng đáy máy.
+2. Kiểu trong `.app-content` cho giao diện của khách, gồm header, nội dung và tab dưới. Mọi bộ chọn phải nằm trong `.mini .app-content ...` hoặc gắn thêm trên các class khung đã có (`.member-card`, `.ticket`, `.app-row`…). Kích thước, bo góc, vị trí thân máy và thanh trạng thái thiết bị do Builder quản lý.
+
+Có thể dùng `.app-header`, `.app-page` và `.app-nav` làm ba phần trực tiếp trong `.app-content` để cuộn nội dung giữa header và thanh tab. Gói khách hàng có thể tự bố trí và đặt class riêng.
 
 ```css
 .mini .phone { --client-brand:#123456; --client-brand-soft:#eef2ff; --client-screen-bg:#fafafa; }
@@ -102,23 +106,23 @@ Một tính năng có nhiều màn hình/kịch bản phụ (ví dụ "Tích đi
 - Bấm vào tên tính năng cha: chọn màn hình chính của tính năng (`render('points', state)`) và tự mở danh sách con.
 - Bấm một mục con: chọn màn hình của mục con (`render('points-history', state)`), box mô tả dùng `intro/purpose/steps` của mục con nếu có khai, thiếu thì rơi về của tính năng cha.
 - **Chỉ tính năng có `subs` mới hiện mũi tên sổ ra ở cuối hàng; tính năng không có `subs` thì không có mũi tên nào** — khung đã tự xử lý, bạn chỉ cần khai `subs` đúng hay không khai.
-- Mục con không có icon riêng, không xuất hiện ở thanh điều hướng đáy máy hay bộ chọn tablet — các nơi đó vẫn chỉ liệt kê tính năng cấp 1.
+- Bộ chọn tablet chỉ liệt kê tính năng cấp 1. Điều hướng bên trong điện thoại do gói thiết kế theo luồng của ứng dụng.
 
 ## 6. ĐIỀU KIỆN BẮT BUỘC ĐỂ GHÉP ĐƯỢC VÀO BUILDER
 
-1. Có đúng `demo.js` và (nếu cần đổi màu/thêm khối riêng) `client.css` ở ngoài cùng thư mục. Không có file HTML, CSS hay JS nào khác. Builder kiểm tra các dòng 1–6 khi nhập và từ chối nếu sai.
+1. Đặt `demo.js` và `client.css` (nếu dùng) ở ngoài cùng thư mục. Có thể kèm `index.html` để xem trước tại máy. Builder bỏ qua file xem trước và từ chối các file HTML, CSS hoặc JS khác.
 2. `demo.js` gán đúng một đối tượng `window.cnvMiniDemo` với đủ 5 khoá `features, icon, initial, render, act`.
 3. Mọi `id` trong `features` và trong `subs` là duy nhất trong toàn bộ file.
 4. `render` trả về chuỗi HTML hợp lệ cho **mọi** `id` tính năng cấp 1 và **mọi** `id` trong `subs`; không bỏ sót case nào.
 5. `demo.js` chỉ chuẩn bị dữ liệu khi nạp: không đụng tới `document` ở ngoài hàm. Không tự thêm `<script>` khác, không `onclick`, không gọi API bên ngoài, không lưu/gửi dữ liệu thật.
 6. `client.css` không đổi khung ngoài điện thoại, không dùng màu Visual Guideline CNV, không `@import`, không tải mạng.
-7. Vùng bấm bên trong màn hình tối thiểu 44×44 CSS px (thừa hưởng `.app-action`, `.app-row`, `.app-nav button` đã đúng chuẩn; nút tự thêm phải giữ mức này).
+7. Vùng bấm bên trong màn hình tối thiểu 44×44 CSS px. Các nút mẫu `.app-action`, `.app-row` và tab mẫu trong `.app-nav` có sẵn kích thước này.
 8. Không bịa số liệu, giá, kết quả kinh doanh. Thiếu thì dùng số mẫu hợp lý và ghi "Cần xác nhận" khi giao.
-9. Chạy thử trong `library/sections/mini-app/index.html` (thay `demo.js` bằng bản của bạn, thêm `client.css` nếu có) để kiểm tra không lỗi console, mọi tính năng chọn được, Reset khôi phục đúng `initial()`.
+9. Mở bản xem trước khi nhập gói bằng Builder. Kiểm tra lỗi console, thử từng tính năng và kiểm tra Reset có khôi phục đúng `initial()`.
 
-## 7. Mẫu `demo.js` đạt chuẩn
+## 7. Dữ liệu khi nhập
 
-Tham khảo `library/sections/mini-app/demo.js` — đây là bản mẫu đã đạt chuẩn (thương hiệu "Mộc", 4 tính năng, chưa dùng `subs`). Khi tính năng của bạn cần trạng thái con, thêm `subs` như mục 5 và bổ sung `case` tương ứng trong `render`.
+Builder lấy `demo.js` từ gói được nhập. Khi tính năng cần trạng thái con, thêm `subs` như mục 5 và bổ sung màn hình tương ứng.
 
 ## 8. Khi giao
 

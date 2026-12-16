@@ -17,6 +17,8 @@ Nguồn luật gốc: `proposal-builder/mini-app-rules.cjs` + `proposal-builder/
 | `render` | Hàm vẽ màn hình, không được lỗi, không được rỗng |
 | `act` | Hàm xử lý thao tác |
 
+Builder ghép gói khách hàng với khung trung tính ở `templates/modules/mini-app/frame/` và đưa kết quả `render()` vào `.app-content`. Gói tự khai báo header và tab dưới theo từng màn hình nếu cần. Danh sách `features` dùng cho bộ chọn tính năng bên ngoài điện thoại. Builder dựng thân máy và thanh trạng thái thiết bị.
+
 ## Mỗi tính năng (và mục con trong `subs`) phải có
 
 - `id`: chỉ chữ không dấu, số, gạch ngang; không trùng với id khác
