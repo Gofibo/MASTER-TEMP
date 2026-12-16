@@ -26,17 +26,15 @@ Quy ước chung: [MASTER_TEMPLATE_DATA_STRUCTURE.md](MASTER_TEMPLATE_DATA_STRUC
 
 ## 2. Bố cục tổng thể
 
-Section gồm Header và ba khu vực căn mép trên. Chiều rộng nội dung tối đa **1440px** theo Design Token dùng chung; khoảng cách giữa các cột **24px**. Tỷ lệ tính trên không gian còn lại sau khi trừ các khoảng cách.
+Section gồm Header và ba khu vực căn mép trên. Chiều rộng tối đa theo Design Token dùng chung. Khoảng cách giữa các cột là **24 px**.
 
-| Khu vực | Tỷ lệ desktop | Nội dung |
-| --- | ---: | --- |
-| Trái | 24% | Danh sách tính năng |
-| Giữa | 33% | Màn hình mô phỏng iPhone 16 |
-| Phải | 43% | Box mô tả tính năng |
+| Khu vực | Bố cục desktop |
+| --- | --- |
+| Trái | Danh sách tính năng, nhận 3 phần không gian còn lại |
+| Giữa | Khung điện thoại rộng tối đa **413 px** |
+| Phải | Box mô tả tính năng, nhận 5 phần không gian còn lại |
 
-**Duyệt 2026-12-15:** tỷ lệ chính thức là **24:33:43** (`grid-template-columns: 312fr 432fr 552fr`), thay số 22:36:42 ghi ở bản nháp trước. Giữ nguyên số đã lên code, không chỉnh lại.
-
-Không đổi vị trí ba khu vực khi chuyển tính năng. Không chỉnh tỷ lệ điện thoại để ép vừa bố cục. Bố cục đáp ứng desktop, tablet và mobile theo mục 10.
+Các cột giữ nguyên vị trí khi chuyển tính năng. Xem mục 10 cho bố cục tablet và mobile.
 
 **Chiều cao hai box sáng (duyệt 2026-12-15):** box **Danh sách tính năng** và box **Mô tả** cao tối đa bằng chiều cao khung iPhone 16 đang hiển thị khi đứng cùng hàng với điện thoại. Quy tắc áp dụng cho cả hai box trên desktop từ 1100px và chỉ áp dụng cho box mô tả trên tablet 768–1099px. Dưới 768px, ba khu vực xếp dọc và bỏ giới hạn chiều cao. Danh sách tính năng cuộn trong box khi nội dung dài hơn chiều cao khả dụng.
 
@@ -44,7 +42,7 @@ Không đổi vị trí ba khu vực khi chuyển tính năng. Không chỉnh t�
 
 Header nằm phía trên ba khu vực, **canh trái**. Cấu trúc cố định gồm eyebrow **MÔ PHỎNG ZALO MINI APP**, tiêu đề chính (mặc định **Trải Nghiệm Zalo Mini App**) và mô tả ngắn hướng dẫn trải nghiệm; nội dung tiêu đề và mô tả thay đổi theo proposal.
 
-**Ô logo khách hàng** (`data-slot="customer-logo"`): đây là section mang nhiều dấu ấn khách hàng nhất, nên Header luôn chừa chỗ cho logo khách. Desktop: ô 240 × 96px ở mép phải, **ngang tầm dòng eyebrow** (mép trên của khối chữ), mép phải thẳng với cột phải bên dưới. Mobile: ô 128 × 56px cùng hàng với eyebrow, bên phải. Khi chưa có logo, hiện ô giữ chỗ viền nét đứt; có logo thì ô có **nền trắng, không viền** (kiểu B, duyệt 2026-12-15), logo nằm trong ô, giữ tỷ lệ gốc (`object-fit: contain`). Logo lấy từ `customer.logo` của proposal, không đặt trong thư mục của section. Dùng Be Vietnam Pro và typography trong Visual Guideline; không dùng font Serif hoặc font trang trí khác.
+**Ô logo khách hàng** (`data-slot="customer-logo"`): đây là section mang nhiều dấu ấn khách hàng nhất, nên Header luôn chừa chỗ cho logo khách. Desktop: ô 200 × 76px ở mép phải, **ngang tầm dòng eyebrow** (mép trên của khối chữ), mép phải thẳng với cột phải bên dưới. Mobile: ô 128 × 56px cùng hàng với eyebrow, bên phải. Khi chưa có logo, hiện ô giữ chỗ viền nét đứt; có logo thì ô có **nền trắng, không viền** (kiểu B, duyệt 2026-12-15), logo nằm trong ô, giữ tỷ lệ gốc (`object-fit: contain`). Logo lấy từ `customer.logo` của proposal, không đặt trong thư mục của section. Dùng Be Vietnam Pro và typography trong Visual Guideline; không dùng font Serif hoặc font trang trí khác.
 
 ## 4. Danh sách tính năng — khu vực trái
 
@@ -65,14 +63,15 @@ Khi chọn tính năng, phải đồng thời (1) cập nhật active, (2) chuy�
 | Thiết bị | iPhone 16 |
 | Thân máy | 71,6 × 147,6 mm |
 | Độ phân giải màn hình | 1179 × 2556 px |
-| Viewport mô phỏng | 393 × 852 CSS px |
+| Thân khung xem thường tối đa | 413 × 872 CSS px |
+| Vùng màn hình ở cỡ tối đa | 393 × 852 CSS px |
 | Tỷ lệ thân máy | 71,6:147,6 |
 | Tỷ lệ màn hình | 393:852 |
 | Dynamic Island | Có |
 
 Dựng khung bằng HTML/CSS, dùng `aspect-ratio` và tính riêng tỷ lệ thân máy với vùng màn hình. Không dùng ảnh raster làm khung, không kéo giãn, thu ngắn hoặc biến dạng màn hình. Chiều cao thiết bị không tăng theo nội dung Mini App; nội dung cuộn trong vùng màn hình. Khi thu nhỏ phải giữ tỷ lệ toàn bộ thiết bị. **Thông số bằng văn bản có ưu tiên cao hơn tỷ lệ thể hiện trong ảnh concept.**
 
-**Cỡ hiển thị:** trong chế độ xem thường, khung điện thoại vừa với vùng bố cục khả dụng và giữ đúng tỷ lệ thân máy và vùng màn hình.
+**Cỡ hiển thị:** trong chế độ xem thường, thân máy dùng kích thước CSS thực và co khi cột hẹp hơn. Màn hình dàn lại theo chiều rộng có sẵn.
 
 ### 5.2. Giao diện Mini App linh hoạt
 
@@ -164,19 +163,19 @@ Dùng CSS Design Tokens chung, không lặp mã màu cứng trong nhiều compon
 
 ### 9.3. Box và typography
 
-Hai box sáng trên nền tối: radius **16px**, padding desktop **24px**, mobile **16px**, shadow nhẹ, viền tinh tế, chiều cao theo nội dung; không lạm dụng neon. Nội dung box không được làm biến dạng điện thoại.
+Hai box sáng trên nền tối: radius **16px**, padding **16px**, shadow nhẹ, viền tinh tế, chiều cao theo nội dung; không lạm dụng neon. Nội dung box không được làm biến dạng điện thoại.
 
 Giao diện ngoài Mini App chỉ dùng **Be Vietnam Pro**:
 
 | Thành phần | Desktop | Mobile | Weight |
 | --- | ---: | ---: | ---: |
-| Section Heading | 40px | 28px | 700 |
-| Section Description | 16px | 16px | 400 |
-| Box Heading | 24px | 20px | 700 |
-| Tên tính năng | 16px | 16px | 600 |
-| Tên module | 28px | 22px | 700 |
-| Body Text | 16px | 16px | 400 |
-| Caption | 13px | 12px | 400 |
+| Section Heading | 30px | 24px | 700 |
+| Section Description | 14px | 14px | 400 |
+| Box Heading | 16px | 16px | 700 |
+| Tên tính năng | 13px | 13px | 600 |
+| Tên module | 19px | 19px | 700 |
+| Body Text | 13px | 13px | 400 |
+| Caption | 12px | 12px | 400 |
 | Reset Demo | 14px | 14px | 600 |
 
 Không dùng font Serif trong ảnh concept.
@@ -185,7 +184,7 @@ Không dùng font Serif trong ảnh concept.
 
 ### Desktop — từ 1100px
 
-Ba cột theo thứ tự danh sách — điện thoại — mô tả, tỷ lệ **22:36:42**, gap **24px**, padding ngang **48px**. Reset dưới điện thoại; icon Fullscreen bên ngoài góc trên bên phải khung.
+Ba cột theo thứ tự danh sách — điện thoại — mô tả, theo kích thước cột ở mục 2. Reset dưới điện thoại; icon Fullscreen bên ngoài góc trên bên phải khung.
 
 ### Tablet — 768–1099px
 
@@ -201,7 +200,7 @@ Giữ tỷ lệ iPhone trong Preview Mode và co theo chiều rộng khả dụn
 
 | Thành phần | Phạm vi |
 | --- | --- |
-| Layout Section Header, vị trí ô logo khách, ba khu vực (22:36:42), danh sách, phone frame và box mô tả | Cố định |
+| Layout Section Header, vị trí ô logo khách, ba khu vực, danh sách, phone frame và box mô tả | Cố định |
 | Logo khách hàng trong ô logo | Linh hoạt |
 | Nội dung Header, tính năng, mô tả và màn hình Mini App | Linh hoạt |
 | Nhận diện Mini App, dữ liệu thử và logic nghiệp vụ | Linh hoạt |

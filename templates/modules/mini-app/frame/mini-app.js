@@ -150,11 +150,14 @@
     screen.querySelector(':scope > .app-feedback').textContent = 'Đã khôi phục dữ liệu mẫu.';
   });
   const dialog = el('fullscreen');
-  // Khung điện thoại phóng lớn hết chỗ trống, giữ đúng tỷ lệ 280 x 577.
-  const fitPhone = () => el('full-slot').style.setProperty('--fullscreen-phone-scale',
-    Math.max(.5,Math.min((window.innerHeight-150)/577,window.innerWidth*.75/280)).toFixed(3));
+  const fullSlot = el('full-slot');
+  const frameStyle = getComputedStyle(fullSlot);
+  const phoneWidth = Number(frameStyle.getPropertyValue('--phone-width'));
+  const phoneHeight = Number(frameStyle.getPropertyValue('--phone-height'));
+  const fitPhone = () => fullSlot.style.setProperty('--fullscreen-phone-scale',
+    Math.max(.25,Math.min((window.innerHeight-150)/phoneHeight,window.innerWidth*.75/phoneWidth)).toFixed(3));
   el('expand').addEventListener('click', () => {
-    el('full-slot').append(el('demo'));
+    fullSlot.append(el('demo'));
     window.addEventListener('resize',fitPhone);
     window.cnvOpenSectionDialog(dialog,el('expand'),() => {
       window.removeEventListener('resize',fitPhone);
