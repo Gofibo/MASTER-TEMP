@@ -24,6 +24,15 @@ function days() {
 // Khách chưa đặt lịch nào thì tin Zalo dùng một lịch mẫu.
 const latest = () => { if (SAB.shared.bookings[0]) return SAB.shared.bookings[0]; const [day] = days(); return { id: 'LH1000', day, time: times(day)[0], note: '' }; };
 
+// Nội dung xác nhận, dùng cho cả tin Zalo OA và bảng xác nhận trong app.
+function confirmation() {
+  const item = latest(), { address } = SAB.client.contact || {};
+  return { title: 'Xác nhận lịch hẹn',
+    lines: [`Xin chào <b>${esc((SAB.shared.member || SAB.client.member).name)}</b>,`, `${esc(SAB.client.brand.name)} xác nhận lịch hẹn của bạn vào <b>${item.time}, ${dayName(item.day)} ngày ${dayText(item.day)}</b>. Hẹn gặp bạn!`],
+    fields: [['Mã lịch hẹn', item.id], ['Ngày', dayText(item.day)], ['Giờ', item.time], ...(address ? [['Địa chỉ', address]] : []), ...(item.note ? [['Ghi chú', item.note]] : [])],
+    pay: SAB.can('store.pay') ? [{ label: 'Giả lập: khách đến và thanh toán', action: 'do:store.pay' }] : [] };
+}
+
 // about: món khách đang xem, điền sẵn vào ghi chú.
 function start(about) {
   if (SAB.needMember('booking:open', about)) return;
@@ -39,11 +48,8 @@ SAB.feature(ID, {
     // App không bán hàng thì trang chi tiết có thêm nút Đặt lịch.
     'product.action': (product) => SAB.can('buy.now') ? null : { html: `<button type="button" class="bo" ${act('booking:open', product.name)}>Đặt lịch</button>` },
     'oa.message': () => ({ list: [{ id: 'booking', view() {
-      const item = latest(), { address } = SAB.client.contact || {};
-      return { title: 'Xác nhận lịch hẹn', time: 'Vừa xong',
-        lines: [`Xin chào <b>${esc((SAB.shared.member || SAB.client.member).name)}</b>,`, `${esc(SAB.client.brand.name)} xác nhận lịch hẹn của bạn vào <b>${item.time}, ${dayName(item.day)} ngày ${dayText(item.day)}</b>. Hẹn gặp bạn!`],
-        fields: [['Mã lịch hẹn', item.id], ['Ngày', dayText(item.day)], ['Giờ', item.time], ...(address ? [['Địa chỉ', address]] : []), ...(item.note ? [['Ghi chú', item.note]] : [])],
-        buttons: [{ label: 'Truy cập Mini App', action: 'core:home' }, ...(SAB.can('store.pay') ? [{ label: 'Giả lập: khách đến và thanh toán', action: 'do:store.pay' }] : [])] };
+      const { pay, ...view } = confirmation();
+      return { ...view, time: 'Vừa xong', buttons: [{ label: 'Truy cập Mini App', action: 'core:home' }, ...pay] };
     } }] })
   },
   handles: { 'booking.start': (payload) => start(payload?.about) },
@@ -55,6 +61,12 @@ SAB.feature(ID, {
         body: `<section class="bk-box"><h3>Chọn ngày</h3><div class="bk-days">${list.map((item) => `<button type="button" aria-pressed="${item === day}" ${act('booking:day', item)}><small>${dayName(item)}</small><b>${dayText(item).slice(0, 5)}</b></button>`).join('')}</div></section>
         <section class="bk-box"><h3>Chọn giờ</h3><div class="bk-times">${times(day).map((time) => `<button type="button" aria-pressed="${my.time === time}" ${act('booking:time', time)}>${time}</button>`).join('')}</div></section>
         <section class="bk-box"><label><h3>Ghi chú</h3><input data-bind="booking.note" data-enter="booking-send" value="${esc(SAB.form['booking.note'])}" placeholder="Điều cửa hàng cần biết trước"></label></section>` };
+    }
+  },
+  sheets: {
+    'booking-done'() {
+      const { title, lines, fields, pay } = confirmation();
+      return `${SAB.ui.sheetHead(title)}<div class="bk-done">${lines.map((line) => `<p>${line}</p>`).join('')}<dl>${fields.map(([label, value]) => `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join('')}</dl><button type="button" class="bigbtn" ${act('core:home')}>Về Trang chủ</button>${pay.map(({ label, action }) => `<button type="button" class="more" ${act(action)}>${esc(label)}</button>`).join('')}</div>`;
     }
   },
   actions: {
@@ -69,9 +81,8 @@ SAB.feature(ID, {
       SAB.emit('booking.confirmed', { booking });
       Object.assign(my, { day: null, time: null });
       delete SAB.form['booking.note'];
-      // Màn hình tiếp theo là tin Zalo OA gửi tới.
-      SAB.root('home');
-      SAB.do('oa.show', 'booking');
+      // Có Zalo OA thì thấy tin OA gửi tới, không có thì xác nhận ngay trong app.
+      if (SAB.can('oa.show')) { SAB.root('home'); SAB.do('oa.show', 'booking'); } else { SAB.root('booking'); SAB.sheet('booking-done'); }
     }
   }
 });

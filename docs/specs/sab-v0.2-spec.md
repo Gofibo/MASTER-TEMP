@@ -41,8 +41,8 @@ Các app được phép giống nhau về bố cục. Mỗi khách khác nhau �
 | **Tích điểm** | – | Thanh toán, Đặt lịch |
 | **Hạng thành viên** | Tích điểm | Thanh toán (miễn phí ship, nhân điểm) |
 | **Tin tức** | – | Sản phẩm |
-| **Zalo OA** | – | Thanh toán, Ưu đãi, Đặt lịch |
-| **Đặt lịch** (gói rời) | Zalo OA | Tích điểm |
+| **Zalo OA** (mặc định bật) | – | Mọi tính năng có tin báo khách |
+| **Đặt lịch** (gói rời) | – | Zalo OA, Tích điểm |
 
 Tắt một tính năng thì tính năng cần nó tự tắt theo. SAB báo rõ, ví dụ: "Tắt Sản phẩm nên đã tắt thêm Thanh toán, Giỏ hàng, Flash Sale".
 
@@ -74,7 +74,7 @@ Tắt một tính năng thì tính năng cần nó tự tắt theo. SAB báo rõ
 | Hạng thành viên | Tài khoản | Hạng theo số điểm | Hạng hiện tại → Quyền lợi từng hạng | Đủ điểm thì tự lên hạng |
 | Tin tức | Trang chủ | Danh sách bài | Danh sách → Bài viết → Sản phẩm trong bài | Không đổi dữ liệu |
 | Zalo OA | Trang chủ, nút chat | Chưa quan tâm OA | Quan tâm → Chat, xem mẫu tin | Trang chủ bỏ lời mời quan tâm |
-| Đặt lịch | Trang chủ, tab dưới | Form trống | Form ngày, giờ, ghi chú → Gửi → Tin Zalo OA xác nhận lịch hẹn | Khách đến dùng dịch vụ và trả tiền tại cửa hàng thì điểm tự cộng, hiện trong app |
+| Đặt lịch | Trang chủ, tab dưới | Form trống | Form ngày, giờ, ghi chú → Gửi → Tin Zalo OA xác nhận lịch hẹn (không có OA: xác nhận trong app) | Khách đến dùng dịch vụ và trả tiền tại cửa hàng thì điểm tự cộng, hiện trong app |
 
 **Đăng ký thành viên** thuộc lõi: khách xem tự do, chỉ được mời khi mua, lấy ưu đãi, đặt lịch hoặc mở mục riêng trong Tài khoản. Đăng ký xong thì quay lại đúng việc đang làm dở. Có OA thì mời quan tâm OA trước khi vào Ưu đãi, như H2B.
 
@@ -231,7 +231,7 @@ Không `import`/`export`, không gọi mạng, không lưu trình duyệt, khôn
 | `account.summary`, `account.row` | Lõi | Điểm, hạng, Đơn hàng, Lịch hẹn |
 | `product.badge`, `product.action`, `product.price` | `products` | Nhãn và giá flash, nút mua |
 | `checkout.discount`, `checkout.shipping`, `checkout.payment` | `checkout` | Voucher, miễn ship theo hạng, sau này Ví |
-| `oa.message` | `zalo-oa` | Mẫu tin của Thanh toán, Ưu đãi, Đặt lịch |
+| `oa.message` | `zalo-oa` | Mẫu tin của Thanh toán, Ưu đãi, Flash Sale, Tích điểm, Hạng thành viên, Đặt lịch, Tin tức |
 
 Tính năng đóng góp cho chỗ gắn do tính năng khác mở phải khai báo tính năng đó trong `requires` hoặc `uses`. Ví dụ mẫu tin xác nhận đơn thuộc `checkout`, không thuộc `zalo-oa`.
 

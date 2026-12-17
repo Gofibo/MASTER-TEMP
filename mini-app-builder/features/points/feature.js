@@ -29,6 +29,12 @@ SAB.feature(ID, {
       return { order: 10, html: `<button type="button" class="po-card" ${act(card.action)}><b>${esc(card.label)}</b>${icon(card.icon || 'coin', 20, 1.6)}<strong>${number(total())}</strong>${chevron()}</button>` };
     },
     'account.row': () => ({ icon: 'clock', label: 'Lịch sử tích điểm', action: 'points:open', order: 20 }),
+    'oa.message': () => ({ list: [{ id: 'points', view() {
+      // Chưa có lần cộng điểm nào thì dùng một lần mua mẫu.
+      const last = SAB.shared.pointEntries[0], entry = last || { label: 'Mua tại cửa hàng', points: worth(storePurchases[0].amount) };
+      return { title: 'Bạn vừa được cộng điểm', time: 'Vừa xong', lines: [`Xin chào <b>${esc((SAB.shared.member || SAB.client.member).name)}</b>,`, `${esc(SAB.client.brand.name)} vừa cộng <b>${number(entry.points)} điểm</b> cho bạn.`],
+        fields: [['Lý do', entry.label], ['Điểm được cộng', `+${number(entry.points)}`], ['Điểm hiện có', number(last ? total() : entry.points)]], buttons: [{ label: 'Xem lịch sử tích điểm', action: 'points:fromOa' }, { label: 'Truy cập Mini App', action: 'core:home' }] };
+    } }] }),
     'register.benefit': () => ({ order: 10, text: 'Tích điểm đổi thưởng' })
   },
   listens: {
@@ -43,7 +49,7 @@ SAB.feature(ID, {
       SAB.toast(`Bạn được cộng ${number(points)} điểm`);
     }
   },
-  open: { 'store-pay': payAtStore, points() { SAB.root('account'); if (!SAB.needMember('points:open')) SAB.go('points'); } },
+  open: { 'msg-points': () => SAB.do('oa.show', 'points'), 'store-pay': payAtStore, points() { SAB.root('account'); if (!SAB.needMember('points:open')) SAB.go('points'); } },
   screens: {
     points() {
       const entries = SAB.shared.pointEntries;
@@ -52,5 +58,5 @@ SAB.feature(ID, {
         : SAB.ui.empty({ icon: 'coin', title: 'Chưa có điểm', text: 'Điểm tự cộng sau khi bạn mua hàng hoặc thanh toán tại cửa hàng.' })}` };
     }
   },
-  actions: { open() { if (!SAB.needMember('points:open')) SAB.go('points'); } }
+  actions: { fromOa() { SAB.root('account'); if (!SAB.needMember('points:open')) SAB.go('points'); }, open() { if (!SAB.needMember('points:open')) SAB.go('points'); } }
 });

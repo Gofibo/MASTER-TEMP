@@ -37,7 +37,12 @@ input:read-only { background: #f3f3f3; color: #555; }
 .sec svg { vertical-align: -1px; }
 .about { margin: 12px; padding: 18px 16px; border-radius: var(--r-l); background: #fff; }
 .about h2 { font-size: var(--fs-xl); }
+.about small { color: var(--muted); }
 .about p { margin: 8px 0 14px; color: #444; line-height: 1.55; }
+.about .line { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 0; text-align: left; }
+.about button.line { min-height: 44px; color: var(--brand-text); font-weight: 600; }
+.about .line svg { flex: none; }
+.about .btn { margin-top: 10px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: var(--r-m); background: var(--brand); color: var(--on-brand); font-weight: 700; }
 .bigbtn { display: block; flex: 1; width: 100%; min-height: 48px; padding: 8px 14px; border-radius: var(--r-s); background: var(--brand); color: var(--on-brand); font-size: var(--fs-l); font-weight: 600; text-align: center; }
 :is(.bo, .bf) { flex: 1; min-height: 46px; padding: 8px 4px; border: 1.5px solid var(--brand); border-radius: var(--r-s); font-weight: 600; }

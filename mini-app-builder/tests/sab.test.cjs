@@ -177,7 +177,25 @@ test('Đặt lịch: điền form, gửi là thấy tin Zalo đúng giờ; trả
   assert.equal(app.state.shared.pointEntries.length, before + 1);
   assert.equal(app.state.shared.pointEntries[0].points, 450);
   assert.ok(app.text().includes('Thanh toán tại cửa hàng'));
-  assert.equal(bundle(client(['booking'])).list.length, 0, 'không có Zalo OA thì Đặt lịch tự tắt');
+
+  // Không có Zalo OA: vẫn đặt được, xác nhận hiện ngay trong app.
+  const alone = open(client(['booking']));
+  alone.show('booking'); alone.press(alone.buttons().find((text) => /^\d\d:\d\d$/.test(text))); alone.press('Gửi đặt lịch');
+  assert.equal(alone.state.nav.sheet.name, 'booking-done');
+  assert.ok(alone.text().includes(alone.state.shared.bookings[0].id) && !alone.text().includes('Zalo OA'));
+});
+
+test('Tin tức có tin gửi qua OA; hotline, ngành hàng, địa chỉ, giới thiệu hiện ở cuối Trang chủ', () => {
+  const app = open(client(['news', 'zalo-oa']));
+  app.show('msg-news'); app.press('Đọc bài viết');
+  assert.equal(app.state.nav.screen, 'article');
+  // Mọi tính năng có việc cần báo khách đều có tin OA; tắt OA thì không còn mục tin nào.
+  const full = open(client([...SHOP, 'booking']));
+  for (const [id, label, screen] of [['msg-points', 'Xem lịch sử tích điểm', 'points'], ['msg-tier', 'Xem quyền lợi', 'tiers'], ['msg-flash-sale', 'Xem Flash Sale', 'flash-sale']]) { full.show(id); full.press(label); assert.equal(full.state.nav.screen, screen); }
+  const source = client(['products', 'zalo-oa']);
+  Object.assign(source.client, { brand: { name: 'Tiệm Thử', industry: 'Ngành thử', intro: 'Lời giới thiệu thử' }, contact: { hotline: '1900 1234', address: 'Số 1 phố Thử' } });
+  const home = open(source); home.show('home');
+  for (const text of ['Ngành thử', 'Lời giới thiệu thử', '1900 1234', 'Số 1 phố Thử']) assert.ok(home.text().includes(text), text);
 });
 
 test('Mọi hồ sơ khách đều tạo gói được, không lẫn khách khác', () => {

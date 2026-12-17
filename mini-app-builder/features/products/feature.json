@@ -8,7 +8,7 @@
   "uses": ["cart", "checkout", "flash-sale", "zalo-oa"],
   "replaces": null,
   "options": {
-    "label": { "type": "text", "default": "Sản phẩm", "note": "Tên gọi, ví dụ Dịch vụ, Thực đơn" },
+    "label": { "type": "text", "default": "Sản phẩm", "label": "Tên", "note": "Tên gọi, ví dụ Dịch vụ, Thực đơn" },
     "featured": { "type": "number", "default": 4, "note": "Số sản phẩm ở Trang chủ" }
   },
   "screens": ["products", "product-detail"],
