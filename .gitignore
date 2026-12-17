@@ -3,4 +3,3 @@ node_modules/
 /archive/kit/dist/
 .env
 .env.*
-/mini-app-builder/dist/

@@ -173,7 +173,7 @@ mini-app-builder/
 │   └── frame/            # Chỉ có khi khách dùng khung riêng
 ├── tools/                # build, check, add-feature
 ├── tests/
-└── dist/<slug>/          # Gói xuất, tự sinh, không đưa vào git
+└── dist/<slug>/          # Gói xuất, tự sinh, không sửa tay; có đưa lên GitHub
 ```
 
 - Không thêm thư viện ngoài nếu Node và trình duyệt đã làm được.

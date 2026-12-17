@@ -1,0 +1,582 @@
+(() => {
+'use strict';
+const CLIENT = {"brand":{"name":"H2B Global","shortName":"H2B","tagline":"Beauty from Korea.","industry":"Mỹ phẩm & Làm đẹp","intro":"H2B Global mang đến các dòng mỹ phẩm chính hãng, tập trung vào phục hồi và duy trì làn da khỏe mỗi ngày.","logo":"assets/h2b-logo.jpg","banner":"assets/banner-home.jpg","bannerAlt":"H2B Global – Thế giới mỹ phẩm chính hãng"},"contact":{"hotline":"1900 0000","address":""},"member":{"name":"Nguyễn Minh Anh","phone":"0912 345 456","birth":"1995-08-20","gender":"Nữ","email":""},"options":{},"needsConfirm":["contact.hotline","offers.vouchers"]};
+const DATA = {"products":{"categories":["Chăm sóc da","Làm sạch","Chống nắng","Dưỡng ẩm"],"products":[{"id":"sp-01","name":"Tinh chất phục hồi da","size":"30ml","category":"Chăm sóc da","price":590000,"oldPrice":690000,"stock":185,"image":"assets/sp-serum.jpg","badge":"NEW","description":"Advanced Repair Serum – hỗ trợ phục hồi da, củng cố hàng rào bảo vệ. Dùng sau bước nước cân bằng.","attributes":[{"label":"Dung tích","value":"30ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-02","name":"Kem dưỡng sáng & phục hồi da","size":"50g","category":"Chăm sóc da","price":520000,"oldPrice":620000,"stock":120,"image":"assets/sp-cream.jpg","badge":"NEW","description":"Youth Radiance Cream – dưỡng sáng, cấp ẩm và hỗ trợ phục hồi da. Dùng sáng và tối.","attributes":[{"label":"Dung tích","value":"50g"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-03","name":"Nước cân bằng","size":"150ml","category":"Chăm sóc da","price":320000,"oldPrice":380000,"stock":240,"image":"assets/sp-toner.jpg","badge":"NEW","description":"Balancing Essence Toner – cân bằng độ ẩm, làm mềm da, giúp các bước dưỡng sau thẩm thấu tốt hơn.","attributes":[{"label":"Dung tích","value":"150ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-04","name":"Sữa rửa mặt dịu nhẹ","size":"200ml","category":"Làm sạch","price":240000,"oldPrice":290000,"stock":210,"image":"assets/sp-cleanser.jpg","badge":"NEW","description":"Gentle Gel Cleanser – làm sạch nhẹ nhàng, không gây khô căng, phù hợp da nhạy cảm.","attributes":[{"label":"Dung tích","value":"200ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-05","name":"Kem chống nắng bảo vệ toàn diện","size":"50ml","category":"Chống nắng","price":360000,"oldPrice":430000,"stock":150,"image":"assets/sp-sunscreen.jpg","badge":"NEW","description":"Daily Sunscreen SPF 50+ PA++++ – bảo vệ da phổ rộng trước tia UVA/UVB, kết cấu mỏng nhẹ, không vệt trắng.","attributes":[{"label":"Dung tích","value":"50ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-06","name":"Sữa dưỡng ẩm sâu","size":"100ml","category":"Dưỡng ẩm","price":380000,"oldPrice":450000,"stock":130,"image":"assets/sp-emulsion.jpg","badge":"NEW","description":"Hydrating Emulsion – cấp ẩm sâu, giúp da mềm mịn suốt ngày dài, thấm nhanh không bết dính.","attributes":[{"label":"Dung tích","value":"100ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-07","name":"Kem dưỡng trẻ hoá vùng mắt","size":"15ml","category":"Chăm sóc da","price":450000,"oldPrice":540000,"stock":90,"image":"assets/sp-eyecream.jpg","badge":"NEW","description":"Revitalizing Eye Cream – dưỡng ẩm vùng da mắt, hỗ trợ giảm nếp nhăn và quầng thâm.","attributes":[{"label":"Dung tích","value":"15ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-08","name":"Tẩy tế bào chết dịu nhẹ","size":"120ml","category":"Làm sạch","price":280000,"oldPrice":330000,"stock":160,"image":"assets/sp-peeling.jpg","badge":"NEW","description":"Gentle Peeling Gel – loại bỏ tế bào chết nhẹ nhàng, da sáng mịn, dùng 2–3 lần/tuần.","attributes":[{"label":"Dung tích","value":"120ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-09","name":"Nước tẩy trang","size":"250ml","category":"Làm sạch","price":260000,"oldPrice":310000,"stock":200,"image":"assets/sp-micellar.jpg","badge":"NEW","description":"Micellar Cleansing Water – làm sạch lớp trang điểm và bụi bẩn, không cần rửa lại.","attributes":[{"label":"Dung tích","value":"250ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-10","name":"Mặt nạ ngủ phục hồi","size":"50g","category":"Dưỡng ẩm","price":420000,"oldPrice":500000,"stock":110,"image":"assets/sp-mask.jpg","badge":"NEW","description":"Overnight Recovery Mask – phục hồi và cấp ẩm cho da trong khi ngủ, sáng dậy da căng mịn.","attributes":[{"label":"Dung tích","value":"50g"},{"label":"Xuất xứ","value":"Hàn Quốc"}]}]},"offers":{"illustrative":true,"vouchers":[{"id":"welcome","code":"H2BNEW10","type":"percent","value":10,"min":0,"title":"Chào mừng thành viên mới","description":"Giảm 10% cho đơn hàng đầu tiên.","condition":"first-order","validDays":30},{"id":"m300","code":"GIAM50K","type":"amount","value":50000,"min":300000,"title":"Giảm 50.000đ cho đơn từ 300.000đ","description":"Áp dụng cho toàn bộ sản phẩm.","validDays":30},{"id":"birthday","code":"SINHNHAT15","type":"percent","value":15,"min":0,"title":"Ưu đãi sinh nhật","description":"Giảm 15% trong tháng sinh nhật của bạn.","condition":"birthday-month","validDays":30}]}};
+const MANIFESTS = {"products":{"name":"Sản phẩm","icon":"grid","panel":{"intro":"Danh mục, ảnh, quy cách và giá của {brand}.","purpose":"Giúp khách tìm món theo nhu cầu và xem thông tin trước khi quyết định.","steps":"Chọn danh mục hoặc gõ tên để tìm, rồi mở một món để xem chi tiết.","subs":[{"id":"product-detail","icon":"box","name":"Chi tiết","intro":"Ảnh, giá và mô tả của một món mẫu.","purpose":"Minh họa cách khách tìm hiểu, chia sẻ hoặc hỏi tư vấn.","steps":"Đổi góc xem ảnh, bấm Chia sẻ hoặc các nút ở cuối màn hình."}]},"options":{"label":{"type":"text","default":"Sản phẩm","note":"Tên gọi, ví dụ Dịch vụ, Thực đơn"},"featured":{"type":"number","default":4,"note":"Số sản phẩm ở Trang chủ"}}},"offers":{"name":"Ưu đãi","icon":"ticket","panel":{"intro":"Danh sách voucher thành viên với mã và điều kiện áp dụng.","purpose":"Cho khách lưu ưu đãi và sử dụng khi mua hàng.","steps":"Bấm Lưu rồi mở Ưu đãi của tôi để dùng. Khách chưa đăng ký sẽ được mời đăng ký.","subs":[{"id":"my-offers","name":"Ưu đãi của tôi","intro":"Các voucher đã lưu và đã dùng.","purpose":"Giúp khách tìm lại voucher khi cần.","steps":"Lưu voucher ở mục Tất cả rồi quay lại đây."}]},"options":{"redeemAtStore":{"type":"boolean","default":false,"note":"Cho dùng mã tại cửa hàng kể cả khi có bán qua app. Không bán qua app thì luôn dùng tại cửa hàng"}}}};
+const THEME = {"brand":"#f2c230","onBrand":"#111111","brandText":"#856b1a","soft":"#fef9ea","screen":"#f2f2f2","font":"Inter, -apple-system, 'Segoe UI', Arial, sans-serif","corners":[8,12,16]};
+// Bộ icon dùng chung. Tính năng mới cần icon mới thì thêm vào đây.
+const ICONS={
+ flash:'<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
+ home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ news:'<path d="M5 4h12v14a2 2 0 0 0 2 2H7a2 2 0 0 1-2-2z"/><path d="M17 9h3v9a2 2 0 0 1-2 2"/><path d="M8 8h6M8 12h6M8 16h4"/>',
+ cart:'<circle cx="9" cy="20" r="1.3" fill="currentColor" stroke="none"/><circle cx="17" cy="20" r="1.3" fill="currentColor" stroke="none"/><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 8H6"/>',
+ ticket:'<path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/><path d="M12 7v10" stroke-dasharray="2 3"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-7 8-7s8 2 8 7z"/>',
+ receipt:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M8 8h8M8 12h8"/>',
+ shop:'<path d="M4 9 5 4h14l1 5"/><path d="M3 9c.4 1.3 1.7 1.3 2.1 0 .4 1.3 1.7 1.3 2.1 0 .4 1.3 1.7 1.3 2.1 0 .4 1.3 1.7 1.3 2.1 0 .4 1.3 1.7 1.3 2.1 0 .4 1.3 1.7 1.3 2.1 0"/><path d="M5 11v9h14v-9"/><path d="M9 20v-5h3v5"/><rect x="14" y="13" width="4" height="4"/><path d="M14.7 16.3 16.3 14.7M15.3 17 17 15.3"/>',
+ affiliate:'<circle cx="12" cy="12" r="5"/><circle cx="12" cy="9.6" r="1.7" fill="currentColor" stroke="none"/><path d="M8.4 15a4 4 0 0 1 7.2 0"/><circle cx="12" cy="3" r="1.5"/><circle cx="12" cy="21" r="1.5"/><circle cx="3" cy="12" r="1.5"/><circle cx="21" cy="12" r="1.5"/><path d="M12 4.5v2.3M12 17.2v2.3M4.5 12h2.3M17.2 12h2.3"/>',
+ chat:'<path d="M4 5h16v10H9l-5 4z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ back:'<path d="M20 12H5M11 5l-7 7 7 7"/>',
+ share:'<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3"/>',
+ arrowR:'<path d="M4 12h15M13 6l6 6-6 6"/>',
+ chev:'<path d="m9 5 7 7-7 7"/>',
+ gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5l2.1 2.2 3-.4.5 3 2.6 1.5-1.3 2.7 1.3 2.7-2.6 1.5-.5 3-3-.4L12 21.5l-2.1-2.2-3 .4-.5-3-2.6-1.5 1.3-2.7-1.3-2.7 2.6-1.5.5-3 3 .4z"/>',
+ clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M9 10h6M9 14h6"/>',
+ book:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 3v18M12.5 8h3.5M12.5 12h3.5"/>',
+ gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8C10 4 6 4 6 6.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/>',
+ boxclock:'<path d="M2.5 7.5 10 4l7.5 3.5v7L10 18l-7.5-3.5z"/><path d="M2.5 7.5 10 11l7.5-3.5M10 11v7M6 5.8l7.5 3.6"/><circle cx="18" cy="17.5" r="4" fill="#fff"/><path d="M18 15.3v2.3l1.5 1"/>',
+ handbox:'<rect x="9" y="3" width="11" height="9" rx="1"/><path d="M13 3v3.2l1.5-1 1.5 1V3"/><path d="M2 14.5l3-1.3c1.1-.5 2.1-.5 3.2 0l3 1.3h3a1.3 1.3 0 0 1 0 2.6H10"/><path d="M14.3 17.1l5.3-2.4a1.4 1.4 0 0 1 1.3 2.4L14 21H8.5L5 19.6"/>',
+ truck:'<path d="M2 5.5h12v10.5H2zM14 9h4.2l3.3 3.6V16H14"/><circle cx="6" cy="17.5" r="1.9" fill="#fff"/><circle cx="17.5" cy="17.5" r="1.9" fill="#fff"/><path d="M0 8.5h4M0 11h3"/>',
+ star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ download:'<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>',
+ pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ wallet:'<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4z"/><path d="M4 7l11-3v3M15.5 13.5h4.5"/>',
+ cash:'<circle cx="12" cy="8" r="5.5"/><path d="M12 4.8v6.4M13.8 6.4c-.3-.6-1-1-1.8-1-1 0-1.8.5-1.8 1.3 0 1.8 3.6 1 3.6 2.8 0 .8-.8 1.3-1.8 1.3-.8 0-1.5-.4-1.8-1"/><path d="M2 21v-4h3l3 2h6.5a1.5 1.5 0 0 0 0-3H11M14 16l5-2.2a1.4 1.4 0 0 1 1.4 2.4L15 20H8"/>',
+ bank:'<path d="M3 9 12 4l9 5zM5.5 10.5v6.5M9.5 10.5v6.5M14.5 10.5v6.5M18.5 10.5v6.5M3 20h18"/>',
+ flag:'<path d="M5 21V4h12l-2.5 4L17 12H5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ sort:'<path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+ check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9c-.4-.9-1.4-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2 0 2.6 5 1.4 5 4 0 1.2-1.1 2-2.5 2-1.1 0-2.1-.6-2.5-1.5M12 6v1.5M12 16.5V18"/>',
+ phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+ hourglass:'<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/><path d="M9 19c1-1.3 2-1.7 3-1.7s2 .4 3 1.7"/>',
+ money:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/>',
+ brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',
+ box:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+ bars:'<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',
+ network:'<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.5 12H12M12 5v14M12 5h4.5M12 19h4.5"/>',
+ inbox:'<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',
+ send:'<path d="M3 11 21 3l-6 18-3.5-7.5z" fill="currentColor"/>',
+ video:'<rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ smile:'<rect x="3.5" y="3.5" width="17" height="17" rx="6"/><path d="M8.5 14c1.8 2 5.2 2 7 0M9 9.5h.01M15 9.5h.01"/>'
+};
+
+// LÕI SAB: điều phối màn hình, nút bấm, sổ chung. Không chứa nội dung riêng của khách hay của tính năng nào.
+// Lúc tạo gói, CLIENT, DATA, MANIFESTS, THEME và ICONS được nhúng sẵn phía trên.
+const FEATURES = new Map();
+let S; // Trạng thái của lượt bấm hiện tại, khung truyền vào.
+
+const esc = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const number = (value) => Math.round(value).toLocaleString('vi-VN');
+const money = (value) => `${number(value)}đ`;
+const icon = (name, size = 22, stroke = 1.8) => `<svg aria-hidden="true" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${Object.hasOwn(ICONS, name) ? ICONS[name] : ICONS.info}</svg>`;
+
+// Thuộc tính của nút: act('offers:claim', 'v1'), act('do:contact.ask', {...}), act('core:back').
+const act = (action, value) => `data-action="${esc(action)}"${value === undefined ? '' : ` data-value="${esc(JSON.stringify(value))}"`}`;
+const brandMark = (className = '') => CLIENT.brand.logo
+  ? `<img class="${className}" src="${esc(CLIENT.brand.logo)}" alt="${esc(CLIENT.brand.name)}">`
+  : `<span class="${className} mark" aria-hidden="true">${esc((CLIENT.brand.shortName || CLIENT.brand.name)[0])}</span>`;
+
+const ui = {
+  esc, number, money, icon, act, brandMark,
+  chevron: () => icon('chev', 20, 1.6),
+  demoTag: () => '<span class="demo-tag">MINH HỌA</span>',
+  row: ({ icon: name, label, right = '', action, value }) => `<button type="button" class="mrow" ${act(action, value)}><span class="mi">${icon(name, 24, 1.4)}</span><span class="lb">${esc(label)}</span>${right ? `<span class="rt">${esc(right)}</span>` : ''}${ui.chevron()}</button>`,
+  empty: ({ icon: name, title, text, button = '' }) => `<div class="center">${icon(name, 48, 1.2)}<h2>${esc(title)}</h2><p>${esc(text)}</p>${button}</div>`,
+  sheetHead: (title) => `<div class="sh-head"><button type="button" class="x" ${act('core:close')} aria-label="Đóng">${icon('x', 24, 1.6)}</button><b>${esc(title)}</b></div>`,
+  // Hình mã QR minh họa, không quét được.
+  qr(text) {
+    let seed = [...text].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 233280, 11), dots = '';
+    const random = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    const corner = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" rx="1.6" fill="#111"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" rx="1" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx=".7" fill="#111"/>`;
+    for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) {
+      if ((x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16) || (x > 8 && x < 16 && y > 9 && y < 15)) continue;
+      if (random() < .48) dots += `<circle cx="${x + .5}" cy="${y + .5}" r=".43" fill="#111"/>`;
+    }
+    return `<div class="qrbox"><svg aria-hidden="true" viewBox="0 0 25 25" width="176" height="176">${dots}${corner(0, 0)}${corner(18, 0)}${corner(0, 18)}</svg>${brandMark('ql')}</div>`;
+  }
+};
+
+// ---- Nối các tính năng với nhau ----
+const enabled = () => [...FEATURES].map(([id, feature]) => ({ id, ...feature }));
+
+// Ai nhận việc này? Tính năng trước, lõi sau. Không có ai thì nút không hiện.
+function handlerOf(intent) {
+  const owner = enabled().find((feature) => feature.handles?.[intent]);
+  return owner ? owner.handles[intent] : CORE.handles[intent]?.();
+}
+
+const SAB = {
+  ui, client: CLIENT, theme: THEME,
+  feature(id, definition) { FEATURES.set(id, definition); },
+  data: (id) => DATA[id],
+  option: (id, name) => CLIENT.options?.[id]?.[name] ?? MANIFESTS[id]?.options?.[name]?.default,
+
+  // Sổ chung (mọi tính năng đọc được) và ngăn riêng của từng tính năng.
+  get shared() { return S.shared; },
+  my: (id) => S.features[id],
+  get form() { return S.form; },
+  get params() { return S.nav.params; },
+
+  can: (intent) => Boolean(handlerOf(intent)),
+  do(intent, payload) { handlerOf(intent)?.(payload); },
+  emit(event, payload) { for (const feature of enabled()) feature.listens?.[event]?.(payload); },
+  // Đọc dữ liệu tính năng khác mở ra, ví dụ SAB.read('product', id). Tính năng đó tắt thì trả về undefined.
+  read: (name, key) => enabled().find((feature) => feature.provides?.[name])?.provides[name](key),
+  slot: (name, payload) => [...enabled(), { ...CORE, id: 'core' }]
+    .flatMap((feature) => { const part = feature.slots?.[name]?.(payload); return part ? [{ owner: feature.id, ...part }] : []; })
+    .sort((a, b) => (a.order ?? 50) - (b.order ?? 50)),
+
+  // Điều hướng.
+  go(screen, params = {}) {
+    S.nav.stack.push({ screen: S.nav.screen, params: S.nav.params });
+    Object.assign(S.nav, { screen, params, sheet: null, overlay: null });
+  },
+  root(screen, params = {}) { S.nav = { screen, params, stack: [], sheet: null, overlay: null }; },
+  back() {
+    const previous = S.nav.stack.pop() || { screen: 'home', params: {} };
+    Object.assign(S.nav, previous, { sheet: null, overlay: null });
+  },
+  sheet(name, params = {}) { S.nav.sheet = { name, params }; },
+  overlay(name, params = {}) { S.nav.sheet = null; S.nav.overlay = { name, params }; },
+  close() { S.nav.sheet = null; S.nav.overlay = null; S.resume = null; },
+  toast(text) { S.toast = text; },
+
+  // Khách chưa đăng ký: mở bảng đăng ký, xong thì làm tiếp việc đang dở.
+  needMember(action, value) {
+    if (S.shared.member) return false;
+    S.resume = { action, value };
+    SAB.sheet('register');
+    return true;
+  }
+};
+
+const find = (kind, name) => [CORE, ...FEATURES.values()].find((feature) => feature[kind]?.[name])?.[kind][name];
+
+function dispatch(action, value) {
+  const split = action.indexOf(':'), owner = action.slice(0, split), name = action.slice(split + 1);
+  if (owner === 'do') return SAB.do(name, value);
+  const handler = (owner === 'core' ? CORE : FEATURES.get(owner))?.actions?.[name];
+  if (!handler) throw new Error(`Nút không có nơi xử lý: ${action}`);
+  handler(value);
+}
+
+// ---- Danh sách tính năng và cột mô tả bên ngoài điện thoại ----
+const fillBrand = (text) => text.replaceAll('{brand}', CLIENT.brand.name);
+function panelOf(id, manifest) {
+  const has = (entry) => [].concat(entry.when || []).every((need) => FEATURES.has(need));
+  const texts = ({ intro, purpose, steps }) => ({ intro: fillBrand(intro), purpose: fillBrand(purpose), steps: fillBrand(steps) });
+  return {
+    id, icon: manifest.icon, name: CLIENT.options?.[id]?.label || manifest.name, short: manifest.name, ...texts(manifest.panel),
+    subs: (manifest.panel.subs || []).filter(has).map((sub) => ({ id: sub.id, icon: sub.icon || manifest.icon, name: sub.name, ...texts(sub) }))
+  };
+}
+
+// Mở từ danh sách bên ngoài điện thoại.
+function open(id) {
+  SAB.root('home');
+  S.toast = ''; S.resume = null; S.form = {};
+  const opener = find('open', id);
+  if (opener) opener();
+  else if (find('screens', id)) SAB.root(id);
+}
+
+function initial() {
+  S = { message: '', toast: '', form: {}, resume: null, acted: false,
+    nav: { screen: 'home', params: {}, stack: [], sheet: null, overlay: null },
+    shared: { member: { ...CLIENT.member }, orders: [], pointEntries: [], bookings: [], usedVouchers: [], oaFollowed: false },
+    features: {} };
+  for (const feature of enabled()) S.features[feature.id] = feature.initial ? feature.initial() : {};
+  return S;
+}
+
+// ---- Vẽ màn hình ----
+function header(view, isRoot) {
+  const extra = SAB.slot('header.action').map((part) => part.html).join('');
+  if (view.profile) return `<header class="top"><div class="hrow home">${view.profile}${extra}</div></header>`;
+  const left = isRoot ? `<button type="button" class="hbtn" ${act('core:home')} aria-label="Trang chủ">${icon('home')}</button>`
+    : `<button type="button" class="hbtn" ${act('core:back')} aria-label="Quay lại">${icon('back', 22)}</button>`;
+  return `<header class="top"><div class="hrow">${left}<span class="t">${esc(view.title)}</span>${extra}</div></header>`;
+}
+
+// Trang chủ đầu, Tài khoản cuối, giữa tối đa 3 tính năng đang bật.
+function tabs() {
+  const order = CLIENT.tabs || ['products', 'cart', 'booking', 'offers', 'news'];
+  const rank = (part) => { const index = order.indexOf(part.owner); return index < 0 ? order.length : index; };
+  const middle = SAB.slot('tab').filter((part) => !CLIENT.tabs || order.includes(part.owner)).sort((a, b) => rank(a) - rank(b)).slice(0, 3);
+  return [{ icon: 'home', label: 'Trang chủ', screen: 'home', action: 'core:home' }, ...middle, { icon: 'user', label: 'Tài khoản', screen: 'account', action: 'core:account' }];
+}
+function tabBar() {
+  const list = tabs();
+  if (S.nav.stack.length || !list.some((tab) => tab.screen === S.nav.screen)) return '';
+  return `<nav class="tabs" style="--count:${list.length}" aria-label="Điều hướng">${list.map((tab) => `<button type="button" ${act(tab.action)}${tab.screen === S.nav.screen ? ' aria-current="page"' : ''}>${icon(tab.icon, 18)}<span>${esc(tab.label)}</span></button>`).join('')}</nav>`;
+}
+
+let drawn = 0;
+function render(id, state) {
+  S = state;
+  const before = S.acted;
+  S.acted = false;
+  if (!before) open(id);
+  const { nav } = S;
+  const view = find('screens', nav.screen)(nav.params);
+  const top = header(view, !nav.stack.length);
+  const sheet = nav.sheet && find('sheets', nav.sheet.name)(nav.sheet.params);
+  const overlay = nav.overlay && find('overlays', nav.overlay.name)(nav.overlay.params);
+  const still = (kind) => (before && before[kind] === nav[kind]?.name ? ' still' : '');
+  const key = `${nav.screen}:${JSON.stringify(nav.params)}`;
+  const view_id = ++drawn;
+  if (before) restoreScroll(view_id, before.scroll);
+  const pinned = !view.profile || nav.screen !== 'home'; // Đầu trang của Trang chủ cuộn theo nội dung.
+  return `<div class="sab" data-view="${view_id}">${pinned ? top : ''}<div class="body" data-scroll="${esc(key)}">${pinned ? '' : top}${view.body}</div>`
+    + (view.footer ? `<div class="foot ${view.footerClass || ''}">${view.footer}</div>` : '') + tabBar()
+    + (sheet ? `<div class="lay${still('sheet')}"><button type="button" class="mask" ${act('core:close')} aria-label="Đóng"></button><div class="sheet" data-scroll="sheet:${esc(nav.sheet.name)}">${sheet}</div></div>` : '')
+    + (overlay ? `<div class="lay${still('overlay')}">${overlay}</div>` : '')
+    + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '') + '</div>';
+}
+
+function restoreScroll(id, scroll) {
+  if (typeof document === 'undefined') return;
+  queueMicrotask(() => {
+    for (const box of document.querySelectorAll(`[data-view="${id}"] [data-scroll]`)) box.scrollTop = scroll[box.dataset.scroll] || 0;
+    document.querySelector(`[data-view="${id}"] .toast`)?.addEventListener('animationend', (event) => event.target.remove(), { once: true });
+  });
+}
+
+function handle(button, state) {
+  S = state;
+  const { action, value } = button.dataset;
+  if (!action) return;
+  const root = button.closest('.sab');
+  const scroll = {};
+  for (const box of root?.querySelectorAll('[data-scroll]') || []) scroll[box.dataset.scroll] = box.scrollTop;
+  for (const input of root?.querySelectorAll('[data-bind]') || []) S.form[input.dataset.bind] = input.type === 'checkbox' ? input.checked : input.value;
+  S.acted = { sheet: S.nav.sheet?.name, overlay: S.nav.overlay?.name, scroll };
+  S.toast = '';
+  dispatch(action, value === undefined ? undefined : JSON.parse(value));
+}
+
+// Màn hình đang xem thuộc mục nào trong danh sách bên ngoài.
+function where(state) {
+  const name = state.nav.screen;
+  if (CORE.screens[name]) return name === 'account' || name === 'profile' ? 'account' : 'home';
+  return enabled().find((feature) => feature.screens?.[name])?.id;
+}
+
+// MÀN HÌNH CỦA LÕI: Trang chủ, Tài khoản, Chỉnh sửa thông tin, đăng ký thành viên, gọi hotline.
+function greeting(big) {
+  const member = S.shared.member;
+  if (!member) return `<button type="button" class="hi" ${act('core:register')}><span class="ava g">${icon('user', 22)}</span><span><b>Xin chào, Khách</b><small>Chạm để đăng ký thành viên</small></span></button>`;
+  return `<div class="hi${big ? ' acc' : ''}"><span class="ava">${esc(member.name[0])}</span><span><b>${big ? '' : 'Xin chào, '}${esc(member.name)}</b><small>${esc(member.phone)}</small></span></div>`;
+}
+
+function shortcuts() {
+  const chosen = CLIENT.shortcuts;
+  let list = SAB.slot('home.shortcut');
+  if (chosen) list = chosen.map((id) => list.find((part) => part.owner === (id === 'account' ? 'core' : id))).filter(Boolean);
+  list = list.slice(0, 8);
+  // Chỉ còn mỗi lối tắt Tài khoản thì bỏ cả khối, vì tab dưới đã có.
+  if (!list.some((part) => part.owner !== 'core')) return '';
+  return `<div class="shortcuts" style="--count:${Math.min(4, list.length)}">${list.map((part) => `<button type="button" ${act(part.action)}><span class="sic">${icon(part.icon)}</span>${esc(part.label)}</button>`).join('')}</div>`;
+}
+
+function about() {
+  const { brand, contact = {} } = CLIENT;
+  return `<section class="about"><h2>${esc(brand.name)}</h2>${brand.intro ? `<p>${esc(brand.intro)}</p>` : ''}${contact.address ? `<p>${icon('pin', 16)} ${esc(contact.address)}</p>` : ''}${SAB.can('contact.ask') ? `<button type="button" class="btn" ${act('do:contact.ask')}>Liên hệ tư vấn</button>` : ''}</section>`;
+}
+
+const CORE = {
+  handles: {
+    // Tính năng chat (Zalo OA) nhận việc này trước; không có thì gọi hotline.
+    'contact.ask': () => CLIENT.contact?.hotline ? (payload) => SAB.sheet('hotline', payload) : undefined
+  },
+  slots: {
+    'home.shortcut': () => ({ icon: 'user', label: 'Tài khoản', action: 'core:account', order: 99 })
+  },
+  open: {
+    guest() { S.shared.member = null; SAB.sheet('register'); }
+  },
+  screens: {
+    home() {
+      const { brand } = CLIENT;
+      const blocks = SAB.slot('home.block').map((part) => part.html).join('');
+      const banner = brand.banner ? `<img src="${esc(brand.banner)}" alt="${esc(brand.bannerAlt || brand.name)}">`
+        : `<div class="bnr-text"><b>${esc(brand.name)}</b>${brand.tagline ? `<span>${esc(brand.tagline)}</span>` : ''}</div>`;
+      return { title: brand.name, profile: greeting(), body: `<div class="hero-wrap"><div class="bnr">${banner}</div></div>${shortcuts()}${blocks || about()}` };
+    },
+    account() {
+      const guest = !S.shared.member;
+      const benefits = SAB.slot('register.benefit').map((part) => part.text);
+      const summary = guest
+        ? `<button type="button" class="regc" ${act('core:register')}><span class="av">${icon('user', 26, 1.6)}</span><span class="t"><b>Đăng ký thành viên</b><small>${esc(benefits.join(', ') || 'Lưu thông tin cho lần sau')}</small></span>${ui.chevron()}</button>`
+        : SAB.slot('account.summary').map((part) => part.html).join('');
+      const rows = [{ icon: 'gear', label: 'Chỉnh sửa thông tin', action: 'core:profile', order: 0 }, ...SAB.slot('account.row')].sort((a, b) => (a.order ?? 50) - (b.order ?? 50));
+      return { title: 'Tài khoản', profile: greeting(true), body: `${summary ? `<div class="hero-wrap acc"><div class="acc-card">${summary}</div></div>` : ''}
+        <div class="mlist">${rows.map((row) => ui.row(guest ? { ...row, action: 'core:register', value: undefined } : row) + (guest ? '' : row.after || '')).join('')}</div>
+        <section class="qr"><p>Chia sẻ mã QR này để kết bạn nhanh chóng, bảo mật</p>${brandMark('lg')}<h3>${esc(CLIENT.brand.name)}</h3>${ui.qr(CLIENT.brand.name)}
+        <div class="qra"><button type="button" ${act('core:qr', 'save')}>${icon('download', 20, 1.6)} Tải xuống</button><button type="button" ${act('core:qr', 'share')}>${icon('share', 20, 1.6)} Chia sẻ</button></div></section>
+        <div class="pwr">POWERED BY CNV CDP</div>` };
+    },
+    profile() {
+      const member = S.shared.member;
+      const field = (label, name, type = 'text') => `<label>${label}<input type="${type}" data-bind="profile.${name}" value="${esc(member[name])}"></label>`;
+      return { title: 'Chỉnh sửa thông tin', footer: `<button type="button" class="bigbtn" ${act('core:saveProfile')}>Lưu thông tin</button>`,
+        body: `<div class="form">${field('Họ và tên', 'name')}<label>Số điện thoại<input value="${esc(member.phone)}" readonly></label>${field('Ngày sinh', 'birth', 'date')}
+        <label>Giới tính<select data-bind="profile.gender">${['Nữ', 'Nam', 'Khác'].map((value) => `<option${member.gender === value ? ' selected' : ''}>${value}</option>`).join('')}</select></label>${field('Email', 'email', 'email')}</div>
+        <p class="hint">Số điện thoại lấy từ Zalo, dùng để định danh khách hàng trên CNV CDP.</p>` };
+    }
+  },
+  sheets: {
+    register() {
+      const { name } = CLIENT.member, brand = esc(CLIENT.brand.name);
+      return `<div class="grab"></div><div class="zsheet">${brandMark('lg')}<h3>Cho phép ${brand} nhận các thông tin của bạn</h3><p>${brand} cần các thông tin dưới đây từ tài khoản Zalo của bạn để phục vụ bạn trong quá trình sử dụng.</p>
+        <div class="zrows"><div class="zrow"><span class="zi">${icon('user', 26, 1.5)}</span><span class="m"><b>${esc(name)}</b><small>Tên, ảnh đại diện Zalo</small></span></div><div class="zrow"><span class="zi">${icon('phone', 26, 1.5)}</span><span class="m"><b>Số điện thoại liên kết với Zalo</b></span></div></div>
+        <div class="zbtns"><button type="button" ${act('core:refuse')}>Từ chối</button><button type="button" class="p" ${act('core:accept')}>Cho phép</button></div></div>`;
+    },
+    hotline({ about: subject } = {}) {
+      const { hotline } = CLIENT.contact;
+      const unconfirmed = (CLIENT.needsConfirm || []).some((note) => note.startsWith('contact.hotline'));
+      return `${ui.sheetHead('Liên hệ tư vấn')}<div class="call">${icon('phone', 40, 1.4)}<b>${esc(hotline)}</b>${unconfirmed ? ui.demoTag() : ''}<p>${subject ? `Bạn đang quan tâm: ${esc(subject)}` : `Nhân viên ${esc(CLIENT.brand.name)} sẵn sàng tư vấn cho bạn.`}</p><button type="button" class="bigbtn" ${act('core:call')}>Gọi ngay</button></div>`;
+    }
+  },
+  actions: {
+    home: () => SAB.root('home'),
+    account: () => SAB.root('account'),
+    back: () => SAB.back(),
+    close: () => SAB.close(),
+    register() { S.resume = null; SAB.sheet('register'); },
+    refuse() { SAB.close(); SAB.toast('Bạn có thể đăng ký thành viên bất cứ lúc nào'); },
+    accept() {
+      const resume = S.resume;
+      S.shared.member = { ...CLIENT.member };
+      SAB.close();
+      SAB.toast('Đăng ký thành viên thành công');
+      SAB.emit('member.registered');
+      if (resume) dispatch(resume.action, resume.value);
+    },
+    profile() { if (!SAB.needMember('core:profile')) SAB.go('profile'); },
+    saveProfile() {
+      const member = { ...S.shared.member };
+      for (const name of ['name', 'birth', 'gender', 'email']) member[name] = String(S.form[`profile.${name}`] ?? '').trim();
+      if (!member.name) return SAB.toast('Vui lòng nhập họ và tên');
+      S.shared.member = member;
+      SAB.back();
+      SAB.toast('Đã lưu thông tin');
+    },
+    qr: (kind) => SAB.toast(kind === 'save' ? 'Đã tải mã QR về máy (mô phỏng)' : 'Mở chia sẻ mã QR qua Zalo (mô phỏng)'),
+    call() { SAB.close(); SAB.toast(`Đang gọi ${CLIENT.contact.hotline} (mô phỏng)`); }
+  }
+};
+
+const CORE_PANEL = {
+  home: { name: 'Trang chủ', icon: 'home', panel: { intro: 'Màn hình đầu tiên khi khách mở Mini App {brand}.', purpose: 'Giúp khách truy cập nhanh các nội dung chính.', steps: 'Chọn một lối tắt, một mục trên trang hoặc tab bên dưới.', subs: [
+    { id: 'guest', name: 'Khách chưa đăng ký', icon: 'user', intro: 'Trải nghiệm Mini App khi chưa là thành viên.', purpose: 'Mô phỏng bước xin quyền tên và số điện thoại để đăng ký.', steps: 'Chọn Từ chối để xem tự do hoặc Cho phép để trở thành thành viên.' }] } },
+  account: { name: 'Tài khoản', icon: 'user', panel: { intro: 'Khu vực thông tin cá nhân của thành viên.', purpose: 'Cho khách xem và cập nhật thông tin của mình.', steps: 'Chọn một mục trong Tài khoản để mở màn hình tương ứng.' } }
+};
+
+(() => {
+const { esc, money, icon, act, chevron } = SAB.ui;
+const ID = 'products';
+const { products, categories } = SAB.data(ID);
+const label = SAB.option(ID, 'label');
+const byId = (id) => products.find((product) => product.id === String(id));
+
+// Giá đang áp dụng. Flash Sale đổi giá qua chỗ gắn product.price.
+function priceOf(product) {
+  const offer = SAB.slot('product.price', product)[0];
+  return offer ? { now: offer.price, old: product.price } : { now: product.price, old: product.oldPrice };
+}
+function priceTag(product) {
+  const { now, old } = priceOf(product);
+  if (now == null) return '<span class="price">Giá liên hệ</span>';
+  return `<span class="price">${money(now)}</span>${old > now ? `<span class="old">${money(old)}</span>` : ''}`;
+}
+const photo = (product) => product.image ? `<img class="pr-img" src="${esc(product.image)}" alt="${esc(product.name)}">` : `<span class="pr-none">${icon('box', 44, 1)}</span>`;
+const badge = (product) => SAB.slot('product.badge', product).map((part) => part.html).join('');
+const sellable = (product, intent) => priceOf(product).now != null && product.stock !== 0 && SAB.can(intent);
+
+const card = (product) => `<div class="pr-card"><button type="button" class="pr-link" ${act('do:product.open', product.id)}><span class="pr-im">${photo(product)}</span><span class="pr-in"><span class="n">${esc(product.name)}</span><span class="sz">${esc(product.size)}</span><span class="pr">${priceTag(product)}</span></span></button>${badge(product)}${
+  sellable(product, 'cart.add') ? `<button type="button" class="pr-plus" ${act('products:pick', { id: product.id, intent: 'cart.add' })} aria-label="Thêm ${esc(product.name)} vào giỏ">${icon('plus', 18, 2.4)}</button>` : ''}</div>`;
+
+// Nút cuối trang: tùy tính năng nào đang bật, xem mục 3 của spec.
+function buttons(product) {
+  const add = sellable(product, 'cart.add'), buy = sellable(product, 'buy.now'), ask = SAB.can('contact.ask');
+  const extra = SAB.slot('product.action', product).map((part) => part.html);
+  const main = [...extra];
+  if (add) main.push(`<button type="button" class="bo" ${act('products:pick', { id: product.id, intent: 'cart.add' })}>Thêm vào giỏ hàng</button>`);
+  if (buy) main.push(`<button type="button" class="bf" ${act('products:pick', { id: product.id, intent: 'buy.now' })}>Mua ngay</button>`);
+  else if (ask) main.push(`<button type="button" class="bf" ${act('do:contact.ask', { about: product.name })}>Liên hệ tư vấn</button>`);
+  const chat = buy && ask ? `<button type="button" class="pr-chat" ${act('do:contact.ask', { about: product.name })}>${icon('chat', 24, 1.6)}Chat ngay</button>` : '';
+  return chat + main.join('');
+}
+
+const FRIENDS = [['An', '#4a6fa5'], ['Bình', '#9a5279'], ['Chi', '#6f5ba7'], ['Dũng', '#3f7480'], ['Lan', '#a85a16']];
+const avatar = ([name, color]) => `<span class="pr-av" style="background:${color}">${name[0]}</span>`;
+const shareCard = (product) => `<div class="pr-share"><small>${icon('grid', 12)} Mini App</small><div class="br">${SAB.ui.brandMark('')}${esc(SAB.client.brand.name)}</div><p>${esc(product.name)}</p><div class="pi">${photo(product)}</div></div>`;
+
+SAB.feature(ID, {
+  initial: () => ({ category: 0, view: 0, quantity: 1, query: '', friends: [] }),
+  provides: {
+    product: byId,
+    products: () => products,
+    productPrice: (id) => priceOf(byId(id)).now
+  },
+  slots: {
+    tab: () => ({ icon: 'grid', label, screen: 'products', action: 'do:product.browse' }),
+    'home.shortcut': () => ({ icon: 'grid', label, action: 'do:product.browse', order: 10 }),
+    'home.block': () => ({ order: 20, html: `<div class="sec"><b>${esc(label)} nổi bật</b><button type="button" ${act('do:product.browse')}>Xem tất cả ${icon('chev', 12, 2)}</button></div><div class="pr-grid">${products.slice(0, SAB.option(ID, 'featured')).map(card).join('')}</div>` })
+  },
+  handles: {
+    'product.browse': () => SAB.root('products'),
+    'product.open': (id) => { SAB.my(ID).view = 0; SAB.go('product-detail', { id }); }
+  },
+  open: {
+    'product-detail': () => { SAB.root('products'); SAB.my(ID).view = 0; SAB.go('product-detail', { id: products[0].id }); }
+  },
+  screens: {
+    products() {
+      const my = SAB.my(ID), word = my.query.toLocaleLowerCase('vi');
+      const list = products.filter((product) => (!my.category || product.category === categories[my.category - 1]) && product.name.toLocaleLowerCase('vi').includes(word));
+      return { title: label, body: `<div class="pr-search">${icon('search', 18)}<input data-bind="products.q" data-enter="products-find" value="${esc(my.query)}" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><button type="button" id="products-find" ${act('products:search')}>Tìm</button></div>
+        <div class="chips">${['Tất cả', ...categories].map((name, index) => `<button type="button" class="chip" aria-pressed="${index === my.category}" ${act('products:category', index)}>${esc(name)}</button>`).join('')}</div>
+        ${list.length ? `<div class="pr-grid">${list.map(card).join('')}</div>` : SAB.ui.empty({ icon: 'search', title: 'Chưa tìm thấy', text: 'Thử từ khóa hoặc danh mục khác.', button: `<button type="button" class="btn" ${act('products:clear')}>Xem tất cả</button>` })}` };
+    },
+    'product-detail'({ id }) {
+      const product = byId(id), images = product.images?.length > 1 ? product.images : null, count = images ? images.length : product.image ? 4 : 1;
+      const view = SAB.my(ID).view % count;
+      const picture = images ? `<img class="pr-img" src="${esc(images[view])}" alt="${esc(product.name)}">` : `<div class="pr-zoom" style="--zoom:${[1, 1.45, 1.2, .85][view]}">${photo(product)}</div>`;
+      const facts = [...(product.attributes || []), { label: 'Danh mục', value: product.category }].filter((fact) => fact.value);
+      return { title: `Chi tiết ${label.toLocaleLowerCase('vi')}`, footerClass: 'pr-foot', footer: buttons(product),
+        body: `<div class="pr-gal">${picture}<button type="button" class="pr-sh" ${act('products:share', id)} aria-label="Chia sẻ">${icon('share', 24, 1.7)}</button>${count > 1 ? `<button type="button" class="pr-cnt" ${act('products:view')} aria-label="Đổi góc xem ảnh">${view + 1}/${count}</button>` : ''}</div>
+        <div class="pr-info"><h1>${esc(product.name)}</h1><div>${priceTag(product)}</div>${badge(product)}</div>
+        <button type="button" class="pr-bar" ${act('products:share', id)}><span class="c">${icon('share', 19)}</span><b>Chia sẻ ngay cho bạn bè</b>${icon('arrowR', 24, 1.6)}</button>
+        <section class="pr-text"><h3>Thông tin chi tiết</h3><div class="pr-hero">${product.badge ? `<span class="new">${esc(product.badge)}</span>` : ''}<div class="nm">${esc(product.name)}</div>${photo(product)}</div><p>${esc(product.description)}</p><p>${facts.map((fact) => `<b>${esc(fact.label)}:</b> ${esc(fact.value)}`).join('<br>')}</p></section>` };
+    }
+  },
+  sheets: {
+    'product-quantity'({ id, intent }) {
+      const product = byId(id), { quantity } = SAB.my(ID), max = product.stock ?? 99;
+      const step = (by, sign, off) => `<button type="button" ${act('products:quantity', { by, max })}${off ? ' disabled' : ''} aria-label="${by < 0 ? 'Bớt' : 'Thêm'}">${sign}</button>`;
+      return `<div class="pr-pick"><span class="th">${photo(product)}</span><div class="m"><b>${esc(product.name)}</b><div>${priceTag(product)}</div>${product.stock == null ? '' : `<small>Kho: ${product.stock}</small>`}</div><button type="button" class="x" ${act('core:close')} aria-label="Đóng">${icon('x', 24, 1.6)}</button></div>
+        <div class="pr-qty"><span>Số lượng</span><span class="step">${step(-1, '−', quantity <= 1)}<b>${quantity}</b>${step(1, '+', quantity >= max)}</span></div><button type="button" class="bigbtn" ${act('products:confirm', { id, intent })}>Xác nhận</button>`;
+    }
+  },
+  overlays: {
+    'product-share'({ id }) {
+      return `<button type="button" class="mask" ${act('core:close')} aria-label="Đóng"></button><div class="pr-modal"><h3>Chia sẻ đường dẫn</h3><p>Chia sẻ ngay ${esc(byId(id).name)} cho bạn bè trên Zalo nhé!</p><div class="two"><button type="button" ${act('products:copy')}>${icon('copy', 26, 1.6)}Sao chép đường dẫn</button><button type="button" class="z" ${act('products:friends', id)}>${icon('chat', 26, 1.6)}Gửi bạn bè trên Zalo</button></div><button type="button" class="skip" ${act('core:close')}>Bỏ qua</button></div>`;
+    },
+    'product-friends'({ id }) {
+      const chosen = SAB.my(ID).friends;
+      return `<div class="pr-zalo"><div class="zh"><button type="button" class="x" ${act('core:close')} aria-label="Đóng">${icon('x', 24, 1.6)}</button><div><b>Chia sẻ</b><small>Đã chọn: ${chosen.length}</small></div></div><div class="zl">${FRIENDS.map((friend, index) => `<button type="button" class="zc" aria-pressed="${chosen.includes(index)}" ${act('products:friend', index)}><span class="ck">${chosen.includes(index) ? icon('check', 14, 2.8) : ''}</span>${avatar(friend)}${friend[0]}</button>`).join('')}</div>
+        <div class="zp">${shareCard(byId(id))}<button type="button" class="zsend" ${act('products:send', id)}${chosen.length ? '' : ' disabled'}>${icon('send', 20)} Gửi</button></div></div>`;
+    },
+    'product-sent'({ id }) {
+      const { friends } = SAB.my(ID);
+      return `<div class="pr-zalo blue"><div class="zh"><button type="button" class="x" ${act('core:close')} aria-label="Quay lại">${icon('back', 24)}</button>${avatar(FRIENDS[friends[0]])}<b>${FRIENDS[friends[0]][0]}</b></div><div class="zchat">${shareCard(byId(id))}<small>Đã gửi${friends.length > 1 ? ` cho ${friends.length} người` : ''}</small></div></div>`;
+    }
+  },
+  actions: {
+    category(index) { SAB.my(ID).category = index; },
+    search() { SAB.my(ID).query = (SAB.form['products.q'] || '').trim(); if (!SAB.my(ID).query) SAB.toast('Nhập tên cần tìm'); },
+    clear() { Object.assign(SAB.my(ID), { query: '', category: 0 }); },
+    view() { SAB.my(ID).view += 1; },
+    pick(value) {
+      if (SAB.needMember('products:pick', value)) return;
+      SAB.my(ID).quantity = 1;
+      SAB.sheet('product-quantity', value);
+    },
+    quantity({ by, max }) { const my = SAB.my(ID); my.quantity = Math.min(max, Math.max(1, my.quantity + by)); },
+    confirm({ id, intent }) { SAB.close(); SAB.do(intent, { id, quantity: SAB.my(ID).quantity }); },
+    share(id) { SAB.my(ID).friends = []; SAB.overlay('product-share', { id }); },
+    copy() { SAB.close(); SAB.toast('Đã sao chép đường dẫn'); },
+    friends(id) { SAB.overlay('product-friends', { id }); },
+    friend(index) { const { friends } = SAB.my(ID), at = friends.indexOf(index); if (at < 0) friends.push(index); else friends.splice(at, 1); },
+    send(id) { SAB.overlay('product-sent', { id }); SAB.toast('Đã gửi cho bạn bè (mô phỏng)'); }
+  }
+});
+})();
+(() => {
+const { esc, number, money, icon, act, chevron } = SAB.ui;
+const ID = 'offers';
+const { vouchers, illustrative } = SAB.data(ID);
+const byId = (id) => vouchers.find((voucher) => voucher.id === id);
+// Hạn tính từ ngày mở demo nên không bao giờ hết hạn giữa buổi trình bày.
+const expiry = (voucher) => new Date(Date.now() + (voucher.validDays || 30) * 864e5).toLocaleDateString('vi-VN');
+const big = (voucher) => voucher.type === 'percent' ? `${voucher.value}%` : voucher.value % 1000 ? number(voucher.value) : `${number(voucher.value / 1000)}K`;
+const uses = (voucher) => SAB.shared.usedVouchers.filter((id) => id === voucher.id).length;
+const used = (voucher) => uses(voucher) >= (voucher.maxUses || 1);
+
+// Lý do chưa dùng được; rỗng là dùng được.
+function blocked(voucher) {
+  if (used(voucher)) return 'Đã dùng';
+  if (voucher.condition === 'first-order' && SAB.shared.orders.length) return 'Chỉ cho đơn đầu tiên';
+  if (voucher.condition === 'birthday-month') {
+    const month = Number(SAB.shared.member?.birth?.split('-')[1]);
+    if (!month) return 'Cần ngày sinh';
+    if (month !== new Date().getMonth() + 1) return `Dùng trong tháng ${month}`;
+  }
+  return '';
+}
+
+function card(voucher) {
+  const saved = SAB.my(ID).saved.includes(voucher.id), reason = saved && blocked(voucher);
+  const button = !saved ? `<button type="button" ${act('offers:save', voucher.id)}>Lưu</button>`
+    : reason ? `<span class="of-off">${esc(reason)}</span>` : `<button type="button" class="alt" ${act('do:voucher.open', voucher.id)}>Dùng ngay</button>`;
+  return `<article class="of-card"><div class="st">${big(voucher)}<small>GIẢM</small></div><div class="bd"><b>${esc(voucher.title)}</b><p>${esc(voucher.description)}</p><div class="ft"><span>${saved ? `Mã: <strong>${esc(voucher.code)}</strong>` : `HSD: ${expiry(voucher)}`}</span>${button}</div></div></article>`;
+}
+
+function enter(tab) {
+  if (SAB.needMember('offers:open', tab)) return;
+  SAB.my(ID).tab = tab;
+  SAB.root('offers');
+}
+
+SAB.feature(ID, {
+  initial: () => ({ tab: 'all', saved: [] }),
+  provides: { vouchers: () => vouchers },
+  slots: {
+    tab: () => ({ icon: 'ticket', label: 'Ưu đãi', screen: 'offers', action: 'offers:open' }),
+    'home.shortcut': () => ({ icon: 'ticket', label: 'Ưu đãi', action: 'offers:open', order: 20 }),
+    'account.summary': () => ({ order: 30, html: `<button type="button" class="mrow" ${act('offers:open')}><span class="gi">${icon('gift', 20, 1.6)}</span><span class="lb">Ưu đãi</span>${chevron()}</button>` }),
+    'register.benefit': () => ({ order: 20, text: 'Nhận ưu đãi thành viên' })
+  },
+  handles: {
+    'voucher.open': (id) => {
+      if (SAB.can('buy.now') && !SAB.option(ID, 'redeemAtStore')) SAB.do('product.browse');
+      else SAB.go('voucher-code', { id });
+    }
+  },
+  open: { offers: () => enter('all'), 'my-offers': () => enter('mine') },
+  screens: {
+    offers() {
+      const { tab, saved } = SAB.my(ID), mine = vouchers.filter((voucher) => saved.includes(voucher.id)), list = tab === 'mine' ? mine : vouchers;
+      const button = (id, text) => `<button type="button" aria-pressed="${tab === id}" ${act('offers:tab', id)}>${text}</button>`;
+      return { title: 'Ưu đãi', body: `<div class="of-tabs">${button('all', 'Tất cả')}${button('mine', `Ưu đãi của tôi${mine.length ? ` (${mine.length})` : ''}`)}</div>
+        ${list.length ? list.map(card).join('') + (illustrative ? `<p class="hint">${SAB.ui.demoTag()} Mức ưu đãi chờ ${esc(SAB.client.brand.name)} xác nhận.</p>` : '')
+          : SAB.ui.empty({ icon: 'ticket', title: 'Bạn chưa lưu ưu đãi nào', text: 'Chọn một ưu đãi và bấm Lưu.', button: `<button type="button" class="btn" ${act('offers:tab', 'all')}>Xem tất cả</button>` })}` };
+    },
+    'voucher-code'({ id }) {
+      const voucher = byId(id);
+      return { title: 'Mã ưu đãi', footer: `<button type="button" class="bigbtn" ${act('offers:redeem', id)}>Giả lập: nhân viên xác nhận</button>`,
+        body: `<section class="of-code"><b>${esc(voucher.title)}</b><p>${voucher.min ? `Cho hóa đơn từ ${money(voucher.min)}` : esc(voucher.description)}</p>${SAB.ui.qr(voucher.code)}<strong>${esc(voucher.code)}</strong><p>Đưa mã này cho nhân viên khi thanh toán tại cửa hàng.</p><small>HSD: ${expiry(voucher)}</small>${SAB.ui.demoTag()}</section>` };
+    }
+  },
+  actions: {
+    open: (tab = 'all') => enter(tab),
+    tab(tab) { SAB.my(ID).tab = tab; },
+    save(id) { SAB.my(ID).saved.push(id); SAB.toast('Đã lưu vào Ưu đãi của tôi'); },
+    redeem(id) {
+      SAB.shared.usedVouchers.push(id);
+      SAB.emit('voucher.used', { id });
+      SAB.my(ID).tab = 'mine';
+      SAB.back();
+      SAB.toast('Nhân viên đã xác nhận ưu đãi');
+    }
+  }
+});
+})();
+window.cnvMiniDemo = {
+  features: [panelOf('home', CORE_PANEL.home), ...enabled().map(({ id }) => panelOf(id, MANIFESTS[id])), panelOf('account', CORE_PANEL.account)],
+  icon, initial, render, act: handle, where
+};
+
+})();
