@@ -53,9 +53,8 @@ function previewFile(root, slug, name) {
   if (content === undefined) return null;
   // Chỉ trong lúc xem trước: giữ nguyên màn hình đang xem mỗi khi khung tải lại; ở cỡ điện thoại chỉ hiện chiếc điện thoại.
   return name === 'index.html' ? content.replace('</head>', `<style>@media (max-width: 767px) { html.is-frame :is(.intro, .pager, #expand, #reset) { display: none !important; } html.is-frame .section-inner { padding-block: 12px !important; } html.is-frame .workspace { margin-top: 0 !important; gap: 12px !important; } }</style><script>if (parent !== window) document.documentElement.classList.add('is-frame')</script></head>`).replace('</body>', `<script>(() => {
-    const [at, spot] = decodeURIComponent(location.hash.slice(1)).split('|');
+    const at = decodeURIComponent(location.hash.slice(1));
     if (at) document.querySelector('.feature-nav [data-unit="' + CSS.escape(at) + '"]')?.click();
-    if (spot) requestAnimationFrame(() => { const body = document.querySelector('#screen .body'); if (body) body.scrollTop = body.scrollHeight; });
     addEventListener('click', ({ target }) => { const unit = target.closest?.('[data-unit^="feature:"]')?.dataset.unit; if (unit && parent !== window) parent.postMessage({ type: 'cnv:mini', unit }, '*'); });
   })();</script></body>`) : content;
 }

@@ -16,6 +16,8 @@ function priceTag(product) {
 }
 const photo = (product) => product.image ? `<img class="pr-img" src="${esc(product.image)}" alt="${esc(product.name)}">` : `<span class="pr-none">${icon('box', 44, 1)}</span>`;
 const badge = (product) => SAB.slot('product.badge', product).map((part) => part.html).join('');
+// Món đã có khu riêng ở Trang chủ (ví dụ Flash Sale) thì không lặp lại ở khu nổi bật.
+const featured = () => products.filter((product) => !SAB.slot('product.section', product).length).slice(0, SAB.option(ID, 'featured'));
 const sellable = (product, intent) => priceOf(product).now != null && product.stock !== 0 && SAB.can(intent);
 
 const card = (product) => `<div class="pr-card"><button type="button" class="pr-link" ${act('do:product.open', product.id)}><span class="pr-im">${photo(product)}</span><span class="pr-in"><span class="n">${esc(product.name)}</span><span class="sz">${esc(product.size)}</span><span class="pr">${priceTag(product)}</span></span></button>${badge(product) ? `<div class="pr-badge">${badge(product)}</div>` : ''}${
@@ -54,7 +56,7 @@ SAB.feature(ID, {
   slots: {
     tab: () => ({ icon: 'grid', label, screen: 'products', action: 'do:product.browse' }),
     'home.shortcut': () => ({ icon: 'grid', label, action: 'do:product.browse', order: 10 }),
-    'home.block': () => ({ order: 20, html: `<div class="sec"><b>${esc(label)} nổi bật</b><button type="button" ${act('do:product.browse')}>Xem tất cả ${icon('chev', 12, 2)}</button></div><div class="pr-grid">${products.slice(0, SAB.option(ID, 'featured')).map(card).join('')}</div>` })
+    'home.block': () => featured().length && ({ order: 20, html: `<div class="sec"><b>${esc(label)} nổi bật</b><button type="button" ${act('do:product.browse')}>Xem tất cả ${icon('chev', 12, 2)}</button></div><div class="pr-grid">${featured().map(card).join('')}</div>` })
   },
   handles: {
     'product.browse': () => SAB.root('products'),
@@ -68,8 +70,9 @@ SAB.feature(ID, {
     products() {
       const my = SAB.my(ID), word = my.query.toLocaleLowerCase('vi');
       const list = products.filter((product) => (!my.category || product.category === categories[my.category - 1]) && product.name.toLocaleLowerCase('vi').includes(word));
+      const extra = SAB.slot('products.category').map((part) => `<button type="button" class="chip" ${act(part.action)}>${part.html}</button>`).join('');
       return { title: label, footer: SAB.slot('products.footer').map((part) => part.html).join(''), body: `<div class="pr-search">${icon('search', 18)}<input data-bind="products.q" data-enter="products-find" value="${esc(my.query)}" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><button type="button" id="products-find" ${act('products:search')}>Tìm</button></div>
-        <div class="chips">${['Tất cả', ...categories].map((name, index) => `<button type="button" class="chip" aria-pressed="${index === my.category}" ${act('products:category', index)}>${esc(name)}</button>`).join('')}</div>
+        <div class="chips">${['Tất cả', ...categories].map((name, index) => `<button type="button" class="chip" aria-pressed="${index === my.category}" ${act('products:category', index)}>${esc(name)}</button>${index ? '' : extra}`).join('')}</div>
         ${list.length ? `<div class="pr-grid">${list.map(card).join('')}</div>` : SAB.ui.empty({ icon: 'search', title: 'Chưa tìm thấy', text: 'Thử từ khóa hoặc danh mục khác.', button: `<button type="button" class="btn" ${act('products:clear')}>Xem tất cả</button>` })}` };
     },
     'product-detail'({ id }) {

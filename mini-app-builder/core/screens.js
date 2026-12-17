@@ -17,11 +17,6 @@ function shortcuts() {
   return `<div class="shortcuts" style="--count:${Math.min(4, list.length)}">${list.map((part) => `<button type="button" ${act(part.action)}><span class="sic">${icon(part.icon)}</span>${esc(part.label)}</button>`).join('')}</div>`;
 }
 
-function about() {
-  const { brand, contact = {} } = CLIENT;
-  return `<section class="about"><h2>${esc(brand.name)}</h2>${brand.industry ? `<small>${esc(brand.industry)}</small>` : ''}${brand.intro ? `<p>${esc(brand.intro)}</p>` : ''}${contact.address ? `<p class="line">${icon('pin', 18)}<span>${esc(contact.address)}</span></p>` : ''}${contact.hotline ? `<button type="button" class="line" ${act('core:hotline')}>${icon('phone', 18)}<span>${esc(contact.hotline)}</span></button>` : ''}${SAB.can('contact.ask') ? `<button type="button" class="btn" ${act('do:contact.ask')}>Liên hệ tư vấn</button>` : ''}</section>`;
-}
-
 const CORE = {
   handles: {
     // Tính năng chat (Zalo OA) nhận việc này trước; không có thì gọi hotline.
@@ -39,8 +34,7 @@ const CORE = {
       const blocks = SAB.slot('home.block').map((part) => part.html).join('');
       const banner = brand.banner ? `<img src="${esc(brand.banner)}" alt="${esc(brand.bannerAlt || brand.name)}">`
         : `<div class="bnr-text"><b>${esc(brand.name)}</b>${brand.tagline ? `<span>${esc(brand.tagline)}</span>` : ''}</div>`;
-      const told = brand.industry || brand.intro || CLIENT.contact?.address || CLIENT.contact?.hotline;
-      return { title: brand.name, profile: greeting(), body: `<div class="hero-wrap"><div class="bnr">${banner}</div></div>${shortcuts()}${blocks}${told || !blocks ? about() : ''}` };
+      return { title: brand.name, profile: greeting(), body: `<div class="hero-wrap"><div class="bnr">${banner}</div></div>${shortcuts()}${blocks}` };
     },
     account() {
       const guest = !S.shared.member;
@@ -102,7 +96,6 @@ const CORE = {
       SAB.toast('Đã lưu thông tin');
     },
     qr: (kind) => SAB.toast(kind === 'save' ? 'Đã tải mã QR về máy (mô phỏng)' : 'Mở chia sẻ mã QR qua Zalo (mô phỏng)'),
-    hotline: () => SAB.sheet('hotline'),
     call() { SAB.close(); SAB.toast(`Đang gọi ${CLIENT.contact.hotline} (mô phỏng)`); }
   }
 };

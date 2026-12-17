@@ -182,4 +182,33 @@
   });
   el('exit').addEventListener('click', () => dialog.close());
   draw();
+
+  // Chuột không vuốt được như ngón tay: cho kéo ngang các hàng dài hơn màn hình.
+  let drag = null;
+  screen.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button) return;
+    let row = event.target;
+    while (row !== screen && !(row.scrollWidth > row.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(row).overflowX))) row = row.parentElement;
+    drag = row === screen ? null : {row, x:event.clientX, left:row.scrollLeft, moved:false};
+  });
+  addEventListener('pointermove', event => {
+    if (!drag) return;
+    const by = event.clientX-drag.x;
+    if (!drag.moved && Math.abs(by) < 6) return;
+    drag.moved = true;
+    drag.row.style.scrollSnapType = 'none';
+    drag.row.scrollLeft = drag.left-by;
+  });
+  addEventListener('pointerup', () => {
+    if (!drag) return;
+    const {row,moved} = drag;
+    drag = null;
+    row.style.scrollSnapType = '';
+    // Vừa kéo xong thì không tính là bấm vào món.
+    if (!moved) return;
+    const stop = event => { event.stopPropagation(); event.preventDefault(); };
+    addEventListener('click',stop,{capture:true,once:true});
+    setTimeout(() => removeEventListener('click',stop,{capture:true}),50);
+  });
+  screen.addEventListener('dragstart', event => event.preventDefault());
 })();

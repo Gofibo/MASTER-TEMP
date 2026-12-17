@@ -9,7 +9,7 @@
   "replaces": null,
   "options": {},
   "screens": ["booking"],
-  "slots": ["home.shortcut", "tab", "product.action", "oa.message"],
+  "slots": ["home.shortcut", "tab", "product.action", "oa.message", "oa.menu"],
   "opens": [],
   "handles": ["booking.start"],
   "provides": [],

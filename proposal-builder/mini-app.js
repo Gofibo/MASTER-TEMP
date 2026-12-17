@@ -3,7 +3,6 @@
 // Dùng chung tiện ích với builder.js (h, button, api, attempt, toast, deviceView…).
 let mini = null;         // Khách đang mở.
 let miniUnit = '';       // Mục đang xem trong khung xem trước.
-let miniEnd = false;     // Đang khai các mục hiện ở cuối Trang chủ: khung xem trước cuộn tới đó.
 let miniIssues = [];     // Lỗi máy tìm thấy ở lần xuất gần nhất.
 let miniTimer = null, miniSaving = Promise.resolve(), miniError = '', miniDraft = null;
 
@@ -86,9 +85,9 @@ $('mini-stage').append(miniStage.element);
 let miniCount = 0;
 function reloadMini() {
   $('mini-alone').href = `/mini/${mini.slug}/`;
-  miniStage.show(`/mini/${mini.slug}/?v=${++miniCount}#${encodeURIComponent(miniEnd ? 'feature:home|cuoi' : miniUnit)}`);
+  miniStage.show(`/mini/${mini.slug}/?v=${++miniCount}#${encodeURIComponent(miniUnit)}`);
 }
-addEventListener('message', ({ data, source }) => { if (data?.type === 'cnv:mini' && source === $('mini-stage').querySelector('iframe')?.contentWindow) { miniUnit = String(data.unit); miniEnd = false; } });
+addEventListener('message', ({ data, source }) => { if (data?.type === 'cnv:mini' && source === $('mini-stage').querySelector('iframe')?.contentWindow) miniUnit = String(data.unit); });
 // Nội dung được sửa từ bên ngoài (ví dụ nhờ AI) thì màn này tự cập nhật.
 setInterval(async () => {
   if (!mini || $('mini').hidden || document.hidden || miniDraft) return;
@@ -97,9 +96,12 @@ setInterval(async () => {
 }, 1500);
 
 /* ---------- THÔNG TIN KHÁCH ---------- */
+function text(label, part, key, props = {}) {
+  // Ô có unit: bấm vào thì khung xem trước mở đúng màn hình đang dùng nội dung đó.
+  return h('label', { class: 'field' }, label, h(props.long ? 'textarea' : 'input', { value: mini.client[part]?.[key] || '', maxLength: props.max || 160, placeholder: props.hint || '', 'data-mini': `${part}.${key}`,
+    onfocus: () => { if (props.unit && miniUnit !== props.unit) { miniUnit = props.unit; reloadMini(); } }, oninput: (event) => miniChange(part, key, event.target.value) }));
+}
 function buildMiniForm() {
-  const text = (label, part, key, props = {}) => h('label', { class: 'field' }, label, h(props.long ? 'textarea' : 'input', { value: mini.client[part]?.[key] || '', maxLength: props.max || 160, placeholder: props.hint || '', 'data-mini': `${part}.${key}`, 
-    onfocus: () => { if (Boolean(props.end) !== miniEnd) { miniEnd = Boolean(props.end); if (miniEnd) { miniUnit = 'feature:home'; reloadMini(); } } }, oninput: (event) => miniChange(part, key, event.target.value) }));
   const color = (label, key, fallback) => {
     const value = mini.client.theme?.[key] || fallback;
     const code = h('input', { value: value.toUpperCase(), maxLength: 7, 'data-mini': `theme.${key}`, 'aria-label': `${label}, mã màu`, oninput: (event) => { if (/^#[0-9a-f]{6}$/i.test(event.target.value)) { picker.value = event.target.value; miniChange('theme', key, event.target.value); } } });
@@ -120,11 +122,7 @@ function buildMiniForm() {
         text('Câu giới thiệu ngắn', 'brand', 'tagline', { hint: 'Ví dụ: Một giờ cho riêng bạn' }),
         h('div', { class: 'pair' }, color('Màu thương hiệu', 'brand', '#2f5d50'), color('Màu nền app', 'background', '#f4f5f6')),
         h('div', { class: 'field' }, 'Kiểu góc', h('div', { class: 'segment', id: 'mini-corners', role: 'group', 'aria-label': 'Kiểu góc' }, [['sharp', 'Vuông'], ['soft', 'Bo vừa'], ['round', 'Bo tròn']].map(([id, name]) => button(name, () => { miniChange('theme', 'corners', id, 50); renderMini(); }, '', { 'data-corner': id })))),
-        text('Người dùng mẫu trong app', 'member', 'name', { max: 80 }),
-        h('div', { class: 'group' }, h('h3', {}, 'Giới thiệu cửa hàng'), h('p', { class: 'row__note' }, 'Hiện ở cuối Trang chủ. Mục nào để trống thì ẩn.')),
-        h('div', { class: 'pair' }, text('Hotline', 'contact', 'hotline', { max: 40, end: true }), text('Ngành hàng', 'brand', 'industry', { max: 120, end: true })),
-        text('Địa chỉ', 'contact', 'address', { max: 240, end: true }),
-        text('Giới thiệu', 'brand', 'intro', { max: 600, long: true, end: true }))),
+        text('Người dùng mẫu trong app', 'member', 'name', { max: 80 }))),
     h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Tính năng'), h('span', { class: 'muted', id: 'mini-total' })), h('ul', { class: 'rows', id: 'mini-features' })),
     h('section', { class: 'block', id: 'mini-notes' }));
   $('mini-form').scrollTop = 0;
@@ -145,7 +143,6 @@ function toggleFeature(feature, turnOn) {
     add(feature.id);
     for (const other of mini.features) if (other.replaces === feature.id || feature.replaces === other.id) wanted.delete(other.id);
     miniUnit = `feature:${feature.id}`;
-    miniEnd = false;
   } else wanted.delete(feature.id);
   miniChange('features', null, [...wanted], 50);
   const now = activeFeatures();
@@ -162,16 +159,21 @@ function featureRow(feature, on) {
     ? h('label', { class: 'check check--wide' }, h('input', { type: 'checkbox', checked: mini.client.options?.[feature.id]?.[key] ?? rule.default, onchange: (event) => set(key, event.target.checked) }), h('span', {}, rule.note))
     : h('label', { class: 'field', title: rule.note }, rule.label || rule.note, h('input', { type: rule.type === 'number' ? 'number' : 'text', min: 1, max: 50, maxLength: 60, value: mini.client.options?.[feature.id]?.[key] ?? rule.default, 'data-mini': `options.${feature.id}.${key}`,
     oninput: (event) => set(key, event.target.value) }))) : [];
+  // Thông tin cửa hàng nằm trong phần mô tả của OA. Không có OA thì chỉ cần hotline cho nút Liên hệ.
+  const unit = active ? 'feature:zalo-oa' : '', shop = feature.id !== 'zalo-oa' ? null : active
+    ? h('div', { class: 'form form--mini' }, h('p', { class: 'row__note' }, 'Thông tin cửa hàng, hiện trong phần mô tả của OA:'), text('Giới thiệu', 'brand', 'intro', { max: 600, long: true, unit }),
+      h('div', { class: 'pair' }, text('Ngành hàng', 'brand', 'industry', { max: 120, unit }), text('Hotline', 'contact', 'hotline', { max: 40, unit })), text('Địa chỉ', 'contact', 'address', { max: 240, unit }))
+    : h('div', { class: 'form form--mini' }, text('Hotline cho nút Liên hệ', 'contact', 'hotline', { max: 40 }));
   return h('li', { class: `row${active ? '' : ' is-off'}` },
     h('div', { class: 'row__top' }, h('strong', {}, feature.name), !feature.approved && badge('Nháp', 'wait'),
       h('label', { class: 'switch', title: active ? 'Đang bật' : 'Đang tắt' }, h('input', { type: 'checkbox', checked: active, 'data-feature': feature.id, 'aria-label': `Bật ${feature.name}`, onchange: (event) => toggleFeature(feature, event.target.checked) }), h('span'))),
     h('p', { class: 'row__note' }, waiting ? `Đang tắt theo ${missing.join(', ')}.` : feature.about, !active && !waiting && missing.length ? ` Bật thì ${missing.join(', ')} bật kèm.` : ''),
-    options.length ? h('div', { class: 'pair' }, options) : null);
+    options.length ? h('div', { class: 'pair' }, options) : null, shop);
 }
 
 function renderMini() {
   if (!mini) return;
-  const typing = $('mini-features').contains(document.activeElement) && /^(text|number)$/.test(document.activeElement.type);
+  const typing = $('mini-features').contains(document.activeElement) && /^(text|number|textarea)$/.test(document.activeElement.type);
   const on = activeFeatures();
   for (const input of $('mini-form').querySelectorAll('[data-mini]')) {
     const [part, key] = input.dataset.mini.split('.');
@@ -188,8 +190,8 @@ function renderMini() {
   if (!typing) $('mini-features').replaceChildren(...mini.features.map((feature) => featureRow(feature, on)));
   const notes = (mini.client.needsConfirm || []).filter((note) => { const id = /^([a-z-]+)(?=[:.,])/.exec(note)?.[1]; return !id || !featureOf(id) || on.has(id); });
   $('mini-notes').hidden = !notes.length;
-  $('mini-notes').replaceChildren(h('h2', {}, `Cần xác nhận (${notes.length})`), h('p', {}, 'Những chỗ chưa phải thông tin thật của khách. Đã kiểm tra hoặc thay xong thì bấm Đã xong.'),
-    ...notes.map((note) => h('div', { class: 'issue issue--note' }, noteText(note), button('Đã xong', attempt(async () => { await miniReady(); await api('mini-save', { slug: mini.slug, confirmed: note }); await miniReload(); }), 'btn btn--small'))));
+  $('mini-notes').replaceChildren(h('h2', {}, `Nhắc việc trước khi gửi khách (${notes.length})`), h('p', {}, 'Những chỗ trong app còn dùng nội dung mẫu, chưa phải của khách này. Danh sách chỉ mình cậu thấy, không hiện trong app và không chặn xuất. Thay xong hoặc thấy để vậy được thì bấm Bỏ nhắc.'),
+    ...notes.map((note) => h('div', { class: 'issue issue--note' }, noteText(note), button('Bỏ nhắc', attempt(async () => { await miniReady(); await api('mini-save', { slug: mini.slug, confirmed: note }); await miniReload(); }), 'btn btn--small'))));
   renderMiniFoot();
 }
 // Lời nhắc ghi kèm mã tính năng; hiện ra thì đổi thành tên.
