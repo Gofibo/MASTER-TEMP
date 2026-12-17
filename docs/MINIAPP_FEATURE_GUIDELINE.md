@@ -110,10 +110,13 @@ Khung tự vẽ lại sau mỗi lần bấm. Chỉ cần đổi dữ liệu, kh�
 | `register.benefit` | Lõi | `{ text, order }` |
 | `product.price` | `products` | `{ price }` |
 | `product.badge`, `product.action`, `products.footer` | `products` | `{ html }` |
+| `product.section` | `products` | `{ name }` nếu món đã có khu riêng ở Trang chủ, khu nổi bật sẽ không lặp lại |
+| `products.category` | `products` | `{ html, action }`: thêm một nút cạnh các danh mục |
 | `checkout.discount` | `checkout` | `{ amount, html }` |
 | `checkout.shipping` | `checkout` | `{ free: true, label }` |
 | `points.factor`, `points.card` | `points` | `{ factor }`, `{ label, icon, action }` |
-| `oa.message` | `zalo-oa` | `{ list: [{ id, view: () => ({ title, time, lines, fields, buttons }) }] }` |
+| `oa.message` | `zalo-oa` | `{ list: [{ id, view: () => ({ title, time, lines, fields, buttons, cover, items }) }] }`. `cover` `{ html, action, value }` là ảnh lớn, `items` `[{ html, title, note, action, value }]` là danh sách có ảnh nhỏ; cả hai tùy chọn |
+| `oa.menu` | `zalo-oa` | `{ label, action }`: nút nhanh trên ô nhắn tin |
 
 **Việc** (gọi bằng `SAB.do`, hoặc nút `act('do:<việc>', …)`). Hỏi `SAB.can` trước khi hiện nút.
 

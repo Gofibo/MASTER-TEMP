@@ -185,7 +185,7 @@
 .mini .feature { display:flex; align-items:stretch; width:100%; border:1px solid var(--cnv-border); border-radius:12px; background:var(--cnv-white); }
 .mini .feature-main { flex:1; min-width:0; display:flex; align-items:center; gap:8px; min-height:44px; padding:6px 8px; border:0; background:transparent; color:var(--cnv-heading); font-size:13px; font-weight:600; line-height:1.4; text-align:left; }
 .mini .feature-name { flex:1; min-width:0; }
-.mini .feature-number { flex:none; display:flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:var(--cnv-soft-grey); color:var(--cnv-body); font-size:11px; }
+.mini .feature-number { flex:none; display:flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:var(--cnv-soft-pink); color:var(--cnv-primary-dark); font-size:11px; font-weight:600; }
 /* Mũi tên cuối hàng chỉ có ở tính năng có trạng thái nhỏ bên trong (feature.subs); tính năng còn lại không có */
 .mini .feature-toggle { flex:none; display:flex; align-items:center; justify-content:center; width:40px; border:0; border-left:1px solid var(--cnv-border); background:transparent; color:var(--cnv-muted); }
 .mini .feature-toggle .chevron { transition:transform .15s; }
@@ -239,7 +239,7 @@
 
 /* ---- Vùng màn hình: giao diện bên trong do client.css quyết định ---- */
 .mini .glass { position:relative; display:flex; flex-direction:column; width:100%; height:100%; overflow:hidden; border-radius:clamp(28px,5vw,44px); background:#fff; color:#111; }
-.mini .status-line { display:flex; flex:none; align-items:center; justify-content:space-between; height:50px; padding:6px 26px 0; font-size:12px; line-height:1; }
+.mini .status-line { display:flex; flex:none; align-items:center; justify-content:space-between; height:50px; padding:6px 26px 0; background:var(--brand,#fff); color:var(--on-brand,#111); font-size:12px; line-height:1; } /* Cùng màu đầu trang của app. */
 .mini .app-content { flex:1; min-height:0; overflow:hidden; font-size:14px; line-height:1.45; }
 .mini .app-feedback:empty { display:none; }
 /* ---- Tablet ---- */
@@ -289,3 +289,6 @@
  .mini #exit { margin:0 8px 6px; }
 }
 .mini .app-content:focus { outline:none; } /* Chỉ được chọn bằng code, không phải bằng bàn phím. */
+/* Đang mở Zalo OA thì thanh giờ mang màu xanh Zalo; có bảng trượt thì tối theo. */
+.mini .glass:has(.oa-full) .status-line { background:linear-gradient(90deg,#0068ff,#00a6f6); color:#fff; }
+.mini .glass:has(.mask) .status-line { filter:brightness(.55); }

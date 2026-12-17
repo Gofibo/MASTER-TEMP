@@ -21,7 +21,7 @@
     "purpose": "Chia sẻ kiến thức, giới thiệu chương trình và giữ khách quay lại.",
     "steps": "Đổi danh mục hoặc mở một bài viết để đọc.",
     "subsFor": { "zalo-oa": [
-      { "id": "msg-news", "icon": "news", "name": "Tin bài viết mới", "intro": "Tin Zalo OA báo có bài viết mới.", "purpose": "Đưa khách quay lại Mini App để đọc.", "steps": "Bấm Đọc bài viết để mở bài vừa nhận." }
+      { "id": "msg-news", "icon": "news", "name": "Tin bài viết mới", "intro": "Tin Zalo OA báo có bài viết mới.", "purpose": "Đưa khách quay lại Mini App để đọc.", "steps": "Bấm vào một bài để đọc trong Mini App." }
     ] }
   }
 }

@@ -16,3 +16,17 @@
 .fl-bar span { position: relative; display: block; color: #3a1608; font-size: var(--fs-xs); font-weight: 700; line-height: 18px; text-align: center; }
 .fl-item .go { display: flex; justify-content: flex-end; margin-top: 6px; }
 .fl-item .go button { min-height: 36px; padding: 0 16px; border-radius: 18px; background: var(--brand); color: var(--on-brand); font-weight: 700; }
+.fl-home { margin: 12px 0 4px; padding: 12px 0 14px; background: var(--brand); color: var(--on-brand); }
+.fl-home .hd { display: flex; align-items: center; gap: 8px; padding: 0 12px 8px; }
+.fl-home .hd b { display: flex; align-items: center; gap: 5px; font-size: var(--fs-l); }
+.fl-home .count { padding: 2px 7px; border-radius: 6px; background: #fff; color: #111; font-size: var(--fs-s); font-weight: 700; }
+.fl-home .hd button { display: flex; align-items: center; gap: 4px; min-height: 44px; margin-left: auto; font-size: var(--fs-s); font-weight: 600; }
+.fl-row { display: flex; gap: 10px; overflow-x: auto; padding: 0 12px; scroll-snap-type: x proximity; scroll-padding: 12px; scrollbar-width: none; }
+.fl-tile { position: relative; flex: none; width: 128px; overflow: hidden; padding: 0 9px 10px; border-radius: var(--r-m); background: #fff; color: var(--ink); text-align: left; scroll-snap-align: start; }
+.fl-tile > span { display: block; }
+.fl-tile .off { position: absolute; z-index: 1; top: 0; left: 0; padding: 3px 7px; border-radius: 0 0 8px; background: #b52d22; color: #fff; font-size: var(--fs-xs); font-weight: 800; }
+.fl-tile .th { height: 108px; margin: 0 -9px 8px; overflow: hidden; }
+.fl-tile .n { height: 2.7em; overflow: hidden; font-size: var(--fs-s); font-weight: 600; line-height: 1.35; }
+.fl-tile .price { margin-top: 4px; color: #b52d22; }
+.fl-tile .old { margin: 0; }
+.fl-tile .fl-bar { margin-top: 6px; }

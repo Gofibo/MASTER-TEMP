@@ -2,7 +2,7 @@
 'use strict';
 const CLIENT = {"brand":{"name":"Nội Thất Demo","tagline":"Không gian ấm từ gỗ","industry":"Nội thất gỗ","intro":"Giới thiệu các mẫu nội thất gỗ cho phòng khách, phòng ngủ và phòng ăn.","banner":"assets/banner.svg","bannerAlt":"Không gian ấm từ gỗ"},"contact":{"hotline":"1900 0000","address":""},"member":{"name":"Trần Hoài Nam","phone":"0900 000 000","birth":"1990-05-12","gender":"Nam","email":""},"options":{"products":{"label":"Bộ sưu tập"}},"needsConfirm":["Khách giả định để thử công cụ, không phải khách thật","contact.hotline"]};
 const DATA = {"products":{"categories":["Phòng khách","Phòng ngủ","Phòng ăn"],"products":[{"id":"nt-01","name":"Sofa vải khung gỗ","size":"3 chỗ","category":"Phòng khách","price":null,"oldPrice":null,"stock":null,"image":"assets/sofa.svg","description":"Sofa ba chỗ, đệm rời dễ vệ sinh, hợp phòng khách gia đình.","attributes":[{"label":"Chất liệu","value":"Gỗ, vải bọc"}]},{"id":"nt-02","name":"Ghế thư giãn","size":"1 chỗ","category":"Phòng khách","price":null,"oldPrice":null,"stock":null,"image":"assets/ghe.svg","description":"Ghế đơn lưng cao cho góc đọc sách.","attributes":[{"label":"Chất liệu","value":"Gỗ, vải bọc"}]},{"id":"nt-03","name":"Bàn ăn gỗ","size":"6 chỗ","category":"Phòng ăn","price":null,"oldPrice":null,"stock":null,"image":"assets/ban-an.svg","description":"Bàn ăn mặt gỗ, dáng đơn giản, dễ phối ghế.","attributes":[{"label":"Chất liệu","value":"Gỗ"}]},{"id":"nt-04","name":"Kệ sách bốn tầng","size":"4 tầng","category":"Phòng khách","price":null,"oldPrice":null,"stock":null,"image":"assets/ke-sach.svg","description":"Kệ đứng gọn cho phòng nhỏ, bày sách và đồ trang trí.","attributes":[{"label":"Chất liệu","value":"Gỗ"}]},{"id":"nt-05","name":"Đèn bàn chụp vải","size":"Để bàn","category":"Phòng ngủ","price":null,"oldPrice":null,"stock":null,"image":"assets/den.svg","description":"Ánh sáng dịu cho đầu giường hoặc góc làm việc.","attributes":[{"label":"Chất liệu","value":"Gỗ, vải"}]},{"id":"nt-06","name":"Giường đôi đầu gỗ","size":"2 người","category":"Phòng ngủ","price":null,"oldPrice":null,"stock":null,"image":"assets/giuong.svg","description":"Giường đôi có đầu giường gỗ, dáng thấp.","attributes":[{"label":"Chất liệu","value":"Gỗ"}]}]},"news":{"illustrative":true,"categories":["Góc nhà đẹp","Chăm sóc đồ gỗ"],"articles":[{"id":"tin-1","title":"Chọn sofa vừa với phòng khách nhỏ","category":"Góc nhà đẹp","image":"assets/tin-phong-khach.svg","date":"10/12/2026","product":"nt-01","body":["Đo chiều dài tường trước, chừa lối đi hai bên rồi mới chọn kích thước sofa.","Dáng chân cao và màu sáng giúp phòng trông thoáng hơn."]},{"id":"tin-2","title":"Giữ mặt gỗ bền màu mỗi ngày","category":"Chăm sóc đồ gỗ","image":"assets/tin-go.svg","date":"04/12/2026","product":"nt-03","body":["Lau bằng khăn mềm hơi ẩm rồi lau khô lại ngay.","Tránh đặt đồ nóng trực tiếp lên mặt gỗ và tránh nắng gắt chiếu lâu."]},{"id":"tin-3","title":"Làm một góc đọc sách tại nhà","category":"Góc nhà đẹp","image":"assets/tin-goc-doc.svg","date":"28/11/2026","product":"nt-02","body":["Một chiếc ghế lưng cao, kệ sách nhỏ và đèn dịu là đủ cho góc đọc.","Nên đặt gần cửa sổ để tận dụng ánh sáng ban ngày."]}]},"zalo-oa":{"name":"Nội Thất Demo","category":"Nội thất gỗ","intro":"Tư vấn chọn mẫu theo không gian của bạn.","welcome":"Gửi ảnh hoặc kích thước phòng để được tư vấn mẫu phù hợp.","reply":"Chúng tôi đã nhận được tin nhắn và sẽ phản hồi trong ít phút."}};
-const MANIFESTS = {"products":{"name":"Sản phẩm","icon":"grid","panel":{"intro":"Danh mục, ảnh, quy cách và giá của {brand}.","purpose":"Giúp khách tìm món theo nhu cầu và xem thông tin trước khi quyết định.","steps":"Chọn danh mục hoặc gõ tên để tìm, rồi mở một món để xem chi tiết.","subs":[{"id":"product-detail","icon":"box","name":"Chi tiết","intro":"Ảnh, giá và mô tả của một món mẫu.","purpose":"Minh họa cách khách tìm hiểu, chia sẻ hoặc hỏi tư vấn.","steps":"Đổi góc xem ảnh, bấm Chia sẻ hoặc các nút ở cuối màn hình."}]},"options":{"label":{"type":"text","default":"Sản phẩm","label":"Tên","note":"Tên gọi, ví dụ Dịch vụ, Thực đơn"},"featured":{"type":"number","default":4,"note":"Số sản phẩm ở Trang chủ"}}},"news":{"name":"Tin tức","icon":"news","panel":{"intro":"Bài viết và thông báo của {brand}.","purpose":"Chia sẻ kiến thức, giới thiệu chương trình và giữ khách quay lại.","steps":"Đổi danh mục hoặc mở một bài viết để đọc.","subsFor":{"zalo-oa":[{"id":"msg-news","icon":"news","name":"Tin bài viết mới","intro":"Tin Zalo OA báo có bài viết mới.","purpose":"Đưa khách quay lại Mini App để đọc.","steps":"Bấm Đọc bài viết để mở bài vừa nhận."}]}},"options":{}},"zalo-oa":{"name":"Zalo OA","icon":"chat","panel":{"intro":"Khung chat và các mẫu tin từ Zalo OA của {brand}.","purpose":"Cho thấy khách được tư vấn và chăm sóc qua Zalo như thế nào.","steps":"Gõ nội dung để thử gửi tin. Nếu có mẫu tin, chọn ở danh sách tính năng."},"options":{}}};
+const MANIFESTS = {"products":{"name":"Sản phẩm","icon":"grid","panel":{"intro":"Danh mục, ảnh, quy cách và giá của {brand}.","purpose":"Giúp khách tìm món theo nhu cầu và xem thông tin trước khi quyết định.","steps":"Chọn danh mục hoặc gõ tên để tìm, rồi mở một món để xem chi tiết.","subs":[{"id":"product-detail","icon":"box","name":"Chi tiết","intro":"Ảnh, giá và mô tả của một món mẫu.","purpose":"Minh họa cách khách tìm hiểu, chia sẻ hoặc hỏi tư vấn.","steps":"Đổi góc xem ảnh, bấm Chia sẻ hoặc các nút ở cuối màn hình."}]},"options":{"label":{"type":"text","default":"Sản phẩm","label":"Tên","note":"Tên gọi, ví dụ Dịch vụ, Thực đơn"},"featured":{"type":"number","default":4,"note":"Số sản phẩm ở Trang chủ"}}},"news":{"name":"Tin tức","icon":"news","panel":{"intro":"Bài viết và thông báo của {brand}.","purpose":"Chia sẻ kiến thức, giới thiệu chương trình và giữ khách quay lại.","steps":"Đổi danh mục hoặc mở một bài viết để đọc.","subsFor":{"zalo-oa":[{"id":"msg-news","icon":"news","name":"Tin bài viết mới","intro":"Tin Zalo OA báo có bài viết mới.","purpose":"Đưa khách quay lại Mini App để đọc.","steps":"Bấm vào một bài để đọc trong Mini App."}]}},"options":{}},"zalo-oa":{"name":"Zalo OA","icon":"chat","panel":{"intro":"Khung chat và các mẫu tin từ Zalo OA của {brand}.","purpose":"Cho thấy khách được tư vấn và chăm sóc qua Zalo như thế nào.","steps":"Gõ nội dung để thử gửi tin, hoặc bấm các nút nhanh phía trên ô nhắn. Nếu có mẫu tin, chọn ở danh sách tính năng."},"options":{}}};
 const THEME = {"brand":"#7a4b2a","onBrand":"#ffffff","brandText":"#7a4b2a","soft":"#f2edea","screen":"#f6f2ec","font":"'Be Vietnam Pro', Arial, sans-serif","corners":[2,4,6]};
 // Bộ icon dùng chung. Tính năng mới cần icon mới thì thêm vào đây.
 const ICONS={
@@ -56,6 +56,9 @@ const ICONS={
  inbox:'<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',
  send:'<path d="M3 11 21 3l-6 18-3.5-7.5z" fill="currentColor"/>',
  video:'<rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/>',
+ dots:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="m3.5 17 5-4 3.5 2.5 4-4 4.5 4"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
  smile:'<rect x="3.5" y="3.5" width="17" height="17" rx="6"/><path d="M8.5 14c1.8 2 5.2 2 7 0M9 9.5h.01M15 9.5h.01"/>'
 };
@@ -302,11 +305,6 @@ function shortcuts() {
   return `<div class="shortcuts" style="--count:${Math.min(4, list.length)}">${list.map((part) => `<button type="button" ${act(part.action)}><span class="sic">${icon(part.icon)}</span>${esc(part.label)}</button>`).join('')}</div>`;
 }
 
-function about() {
-  const { brand, contact = {} } = CLIENT;
-  return `<section class="about"><h2>${esc(brand.name)}</h2>${brand.industry ? `<small>${esc(brand.industry)}</small>` : ''}${brand.intro ? `<p>${esc(brand.intro)}</p>` : ''}${contact.address ? `<p class="line">${icon('pin', 18)}<span>${esc(contact.address)}</span></p>` : ''}${contact.hotline ? `<button type="button" class="line" ${act('core:hotline')}>${icon('phone', 18)}<span>${esc(contact.hotline)}</span></button>` : ''}${SAB.can('contact.ask') ? `<button type="button" class="btn" ${act('do:contact.ask')}>Liên hệ tư vấn</button>` : ''}</section>`;
-}
-
 const CORE = {
   handles: {
     // Tính năng chat (Zalo OA) nhận việc này trước; không có thì gọi hotline.
@@ -324,8 +322,7 @@ const CORE = {
       const blocks = SAB.slot('home.block').map((part) => part.html).join('');
       const banner = brand.banner ? `<img src="${esc(brand.banner)}" alt="${esc(brand.bannerAlt || brand.name)}">`
         : `<div class="bnr-text"><b>${esc(brand.name)}</b>${brand.tagline ? `<span>${esc(brand.tagline)}</span>` : ''}</div>`;
-      const told = brand.industry || brand.intro || CLIENT.contact?.address || CLIENT.contact?.hotline;
-      return { title: brand.name, profile: greeting(), body: `<div class="hero-wrap"><div class="bnr">${banner}</div></div>${shortcuts()}${blocks}${told || !blocks ? about() : ''}` };
+      return { title: brand.name, profile: greeting(), body: `<div class="hero-wrap"><div class="bnr">${banner}</div></div>${shortcuts()}${blocks}` };
     },
     account() {
       const guest = !S.shared.member;
@@ -387,7 +384,6 @@ const CORE = {
       SAB.toast('Đã lưu thông tin');
     },
     qr: (kind) => SAB.toast(kind === 'save' ? 'Đã tải mã QR về máy (mô phỏng)' : 'Mở chia sẻ mã QR qua Zalo (mô phỏng)'),
-    hotline: () => SAB.sheet('hotline'),
     call() { SAB.close(); SAB.toast(`Đang gọi ${CLIENT.contact.hotline} (mô phỏng)`); }
   }
 };
@@ -417,6 +413,8 @@ function priceTag(product) {
 }
 const photo = (product) => product.image ? `<img class="pr-img" src="${esc(product.image)}" alt="${esc(product.name)}">` : `<span class="pr-none">${icon('box', 44, 1)}</span>`;
 const badge = (product) => SAB.slot('product.badge', product).map((part) => part.html).join('');
+// Món đã có khu riêng ở Trang chủ (ví dụ Flash Sale) thì không lặp lại ở khu nổi bật.
+const featured = () => products.filter((product) => !SAB.slot('product.section', product).length).slice(0, SAB.option(ID, 'featured'));
 const sellable = (product, intent) => priceOf(product).now != null && product.stock !== 0 && SAB.can(intent);
 
 const card = (product) => `<div class="pr-card"><button type="button" class="pr-link" ${act('do:product.open', product.id)}><span class="pr-im">${photo(product)}</span><span class="pr-in"><span class="n">${esc(product.name)}</span><span class="sz">${esc(product.size)}</span><span class="pr">${priceTag(product)}</span></span></button>${badge(product) ? `<div class="pr-badge">${badge(product)}</div>` : ''}${
@@ -455,7 +453,7 @@ SAB.feature(ID, {
   slots: {
     tab: () => ({ icon: 'grid', label, screen: 'products', action: 'do:product.browse' }),
     'home.shortcut': () => ({ icon: 'grid', label, action: 'do:product.browse', order: 10 }),
-    'home.block': () => ({ order: 20, html: `<div class="sec"><b>${esc(label)} nổi bật</b><button type="button" ${act('do:product.browse')}>Xem tất cả ${icon('chev', 12, 2)}</button></div><div class="pr-grid">${products.slice(0, SAB.option(ID, 'featured')).map(card).join('')}</div>` })
+    'home.block': () => featured().length && ({ order: 20, html: `<div class="sec"><b>${esc(label)} nổi bật</b><button type="button" ${act('do:product.browse')}>Xem tất cả ${icon('chev', 12, 2)}</button></div><div class="pr-grid">${featured().map(card).join('')}</div>` })
   },
   handles: {
     'product.browse': () => SAB.root('products'),
@@ -469,8 +467,9 @@ SAB.feature(ID, {
     products() {
       const my = SAB.my(ID), word = my.query.toLocaleLowerCase('vi');
       const list = products.filter((product) => (!my.category || product.category === categories[my.category - 1]) && product.name.toLocaleLowerCase('vi').includes(word));
+      const extra = SAB.slot('products.category').map((part) => `<button type="button" class="chip" ${act(part.action)}>${part.html}</button>`).join('');
       return { title: label, footer: SAB.slot('products.footer').map((part) => part.html).join(''), body: `<div class="pr-search">${icon('search', 18)}<input data-bind="products.q" data-enter="products-find" value="${esc(my.query)}" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><button type="button" id="products-find" ${act('products:search')}>Tìm</button></div>
-        <div class="chips">${['Tất cả', ...categories].map((name, index) => `<button type="button" class="chip" aria-pressed="${index === my.category}" ${act('products:category', index)}>${esc(name)}</button>`).join('')}</div>
+        <div class="chips">${['Tất cả', ...categories].map((name, index) => `<button type="button" class="chip" aria-pressed="${index === my.category}" ${act('products:category', index)}>${esc(name)}</button>${index ? '' : extra}`).join('')}</div>
         ${list.length ? `<div class="pr-grid">${list.map(card).join('')}</div>` : SAB.ui.empty({ icon: 'search', title: 'Chưa tìm thấy', text: 'Thử từ khóa hoặc danh mục khác.', button: `<button type="button" class="btn" ${act('products:clear')}>Xem tất cả</button>` })}` };
     },
     'product-detail'({ id }) {
@@ -537,9 +536,12 @@ SAB.feature(ID, {
     tab: () => ({ icon: 'news', label: 'Tin tức', screen: 'news', action: 'news:open' }),
     'home.shortcut': () => ({ icon: 'news', label: 'Tin tức', action: 'news:open', order: 40 }),
     'home.block': () => ({ order: 40, html: `<div class="sec"><b>Tin tức mới nhất</b><button type="button" ${act('news:open')}>Xem tất cả ${icon('chev', 12, 2)}</button></div><div class="ne-grid home">${articles.slice(0, 2).map(card).join('')}</div>` }),
-    'oa.message': () => ({ list: [{ id: 'news', view: () => ({ title: articles[0].title, time: 'Hôm nay',
-      lines: [`Gửi bạn <b>${esc((SAB.shared.member || SAB.client.member).name)}</b>,`, `${esc(SAB.client.brand.name)} vừa có bài viết mới dành cho bạn.`],
-      fields: [['Chuyên mục', articles[0].category], ['Ngày đăng', articles[0].date]], buttons: [{ label: 'Đọc bài viết', action: 'news:fromOa', value: articles[0].id }, { label: 'Truy cập Mini App', action: 'core:home' }] }) }] })
+    // Một bài lớn ở trên, tối đa bốn bài tiếp theo bên dưới.
+    'oa.message': () => ({ list: [{ id: 'news', view() {
+      const [first, ...more] = articles, opening = String(first.body[0]?.text || first.body[0] || '');
+      return { title: first.title, time: 'Hôm nay', lines: [esc(opening.length > 140 ? `${opening.slice(0, 140).replace(/\s+\S*$/, '')}…` : opening)], cover: { html: picture(first), action: 'news:fromOa', value: first.id },
+        items: more.slice(0, 4).map((article) => ({ html: picture(article), title: article.title, action: 'news:fromOa', value: article.id })) };
+    } }] })
   },
   open: { 'msg-news': () => SAB.do('oa.show', 'news') },
   screens: {
@@ -565,10 +567,26 @@ SAB.feature(ID, {
 const { esc, icon, act, brandMark } = SAB.ui;
 const ID = 'zalo-oa';
 const oa = SAB.data(ID);
-const category = SAB.client.brand.industry || oa.category, intro = oa.intro || SAB.client.brand.intro;
+const category = SAB.client.brand.industry || oa.category, intro = SAB.client.brand.intro || oa.intro, { hotline, address } = SAB.client.contact || {};
+const unsure = (SAB.client.needsConfirm || []).some((note) => note.startsWith('contact.hotline'));
 const messages = () => SAB.slot('oa.message').flatMap((part) => part.list);
 const tick = () => `<i class="oa-tick">${icon('check', 9, 4)}</i>`;
-const head = () => `<header class="oa-head"><button type="button" class="x" ${act('core:close')} aria-label="Quay lại">${icon('back', 24)}</button><div><b>${esc(oa.name)} ${tick()}</b><small>Tài khoản OA</small></div></header>`;
+const head = () => `<header class="oa-head"><button type="button" class="x" ${act('core:close')} aria-label="Quay lại"><span class="turn">${icon('chev', 26, 1.8)}</span></button><div><b>${esc(oa.name)} ${tick()}</b><small>Tài khoản OA</small></div><span class="menu" aria-hidden="true">${icon('list', 26, 1.6)}</span></header>`;
+
+// Phần dưới giống Zalo: hàng nút nhanh rồi tới ô nhắn tin. Mọi màn OA dùng chung.
+function bottom() {
+  const quick = [{ label: 'Vào APP', action: 'core:home' }, ...SAB.slot('oa.menu'), { label: 'Tư vấn', action: 'zalo-oa:consult' }, ...(address ? [{ label: 'Bản đồ', action: 'zalo-oa:map' }] : [])];
+  return `<div class="oa-quick">${quick.map(({ label, action }) => `<button type="button" ${act(action)}>${esc(label)}</button>`).join('')}</div>
+    <div class="oa-type"><i aria-hidden="true">${icon('inbox', 25, 1.5)}</i><i aria-hidden="true">${icon('smile', 25, 1.5)}</i><input data-bind="oa.text" data-enter="oa-send" value="${esc(SAB.form['oa.text'])}" placeholder="Tin nhắn" aria-label="Tin nhắn"><button type="button" id="oa-send" ${act('zalo-oa:send')} aria-label="Gửi">${icon('send', 25, 1.6)}</button><span class="tools" aria-hidden="true">${icon('dots', 24, 1.3)}${icon('mic', 24, 1.5)}${icon('image', 25, 1.5)}</span></div>`;
+}
+const page = (body) => `<div class="oa-full">${head()}<div class="oa-chat" data-scroll="oa-chat">${body}</div>${bottom()}</div>`;
+function say(text) { SAB.my(ID).log.push(text); SAB.form['oa.text'] = ''; SAB.overlay('oa-chat'); }
+
+// Một tin: ảnh lớn, tiêu đề, lời nhắn, bảng thông tin, danh sách bài hoặc món, nút. Thiếu phần nào thì bỏ phần đó.
+function card({ cover, title, lines = [], fields = [], items = [], buttons = [] }) {
+  const top = `${cover ? `<span class="cover">${cover.html}</span>` : brandMark('lg')}<h3>${esc(title)}</h3>${lines.map((line) => `<p>${line}</p>`).join('')}`;
+  return `<section class="oa-card${cover ? ' wide' : ''}">${cover ? `<button type="button" class="first" ${act(cover.action, cover.value)}>${top}</button>` : top}${fields.length ? `<dl>${fields.map(([label, value]) => `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join('')}</dl>` : ''}${items.length ? `<div class="oa-items">${items.map((item) => `<button type="button" class="it" ${act(item.action, item.value)}><span class="im">${item.html}</span><span class="tx">${esc(item.title)}${item.note ? `<b>${esc(item.note)}</b>` : ''}</span></button>`).join('')}</div>` : ''}${buttons.map((button, index) => `<button type="button" class="go${index ? ' alt' : ''}" ${act(button.action, button.value)}>${esc(button.label)}</button>`).join('')}</section>`;
+}
 
 SAB.feature(ID, {
   initial: () => ({ log: [] }),
@@ -588,13 +606,12 @@ SAB.feature(ID, {
   overlays: {
     'oa-chat'() {
       const { log } = SAB.my(ID);
-      return `<div class="oa-full">${head()}<div class="oa-chat" data-scroll="oa-chat"><section class="oa-info">${brandMark('lg')}<b>${esc(oa.name)}</b>${category ? `<p>${icon('brief', 18, 1.6)} ${esc(category)}</p>` : ''}${intro ? `<p>${esc(intro)}</p>` : ''}</section>
-        <p class="oa-text">Xin chào ${esc(SAB.shared.member?.name || 'bạn')}! ${esc(oa.welcome)}</p>${log.map((text) => `<p class="oa-text me">${esc(text)}</p><p class="oa-text">${esc(oa.reply)}</p>`).join('')}</div>
-        <div class="oa-type"><input data-bind="oa.text" data-enter="oa-send" value="${esc(SAB.form['oa.text'])}" placeholder="Tin nhắn" aria-label="Tin nhắn"><button type="button" id="oa-send" ${act('zalo-oa:send')} aria-label="Gửi">${icon('send', 26, 1.6)}</button></div></div>`;
+      return page(`<section class="oa-info">${brandMark('lg')}<b>${esc(oa.name)}</b>${category ? `<p>${icon('brief', 18, 1.6)} ${esc(category)}</p>` : ''}${intro ? `<p class="say">${esc(intro)}</p>` : ''}${address ? `<p>${icon('pin', 18, 1.6)} ${esc(address)}</p>` : ''}${hotline ? `<p>${icon('phone', 18, 1.6)} ${esc(hotline)} ${unsure ? SAB.ui.demoTag() : ''}</p>` : ''}</section>
+        <p class="oa-text">Xin chào ${esc(SAB.shared.member?.name || 'bạn')}! ${esc(oa.welcome)}</p>${log.map((text) => `<p class="oa-text me">${esc(text)}</p><p class="oa-text">${esc(oa.reply)}</p>`).join('')}`);
     },
     'oa-message'({ id }) {
       const view = messages().find((item) => item.id === id).view();
-      return `<div class="oa-full">${head()}<div class="oa-chat"><span class="oa-time">${esc(view.time)}</span><section class="oa-card">${brandMark('lg')}<h3>${esc(view.title)}</h3>${view.lines.map((line) => `<p>${line}</p>`).join('')}<dl>${view.fields.map(([label, value]) => `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join('')}</dl>${view.buttons.map((button, index) => `<button type="button"${index ? ' class="alt"' : ''} ${act(button.action, button.value)}>${esc(button.label)}</button>`).join('')}</section></div></div>`;
+      return page(`<span class="oa-time">${esc(view.time)}</span>${card(view)}`);
     }
   },
   actions: {
@@ -604,9 +621,10 @@ SAB.feature(ID, {
     send() {
       const text = String(SAB.form['oa.text'] || '').trim();
       if (!text) return SAB.toast('Nhập nội dung tin nhắn');
-      SAB.my(ID).log.push(text);
-      SAB.form['oa.text'] = '';
-    }
+      say(text);
+    },
+    consult: () => say('Tôi cần tư vấn'),
+    map: () => SAB.toast(`Mở bản đồ tới ${address} (mô phỏng)`)
   }
 });
 })();

@@ -24,7 +24,7 @@ function open(source, features = source.client.features.map((id) => loadFeature(
   const demo = window.cnvMiniDemo, state = demo.initial();
   let html = demo.render('home', state);
   const buttons = () => [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(([, tag, label]) => ({ tag, text: textOf(label) || (tag.match(/aria-label="([^"]*)"/) || [])[1] }));
-  return { demo, state, result, buttons: () => buttons().map(({ text }) => text), text: () => textOf(html),
+  return { demo, state, result, buttons: () => buttons().map(({ text }) => text), text: () => textOf(html), html: () => html,
     show(id) { html = demo.render(id, state); },
     press(text, form = {}) {
       const found = buttons().findLast((button) => button.text === text);
@@ -185,17 +185,28 @@ test('Đặt lịch: điền form, gửi là thấy tin Zalo đúng giờ; trả
   assert.ok(alone.text().includes(alone.state.shared.bookings[0].id) && !alone.text().includes('Zalo OA'));
 });
 
-test('Tin tức có tin gửi qua OA; hotline, ngành hàng, địa chỉ, giới thiệu hiện ở cuối Trang chủ', () => {
+test('Tin tức có tin gửi qua OA; thông tin cửa hàng nằm trong mô tả OA, không nằm ở Trang chủ', () => {
   const app = open(client(['news', 'zalo-oa']));
-  app.show('msg-news'); app.press('Đọc bài viết');
+  app.show('msg-news'); app.press(app.buttons().find((text) => text.startsWith('Bài viết mẫu')));
   assert.equal(app.state.nav.screen, 'article');
   // Mọi tính năng có việc cần báo khách đều có tin OA; tắt OA thì không còn mục tin nào.
   const full = open(client([...SHOP, 'booking']));
   for (const [id, label, screen] of [['msg-points', 'Xem lịch sử tích điểm', 'points'], ['msg-tier', 'Xem quyền lợi', 'tiers'], ['msg-flash-sale', 'Xem Flash Sale', 'flash-sale']]) { full.show(id); full.press(label); assert.equal(full.state.nav.screen, screen); }
   const source = client(['products', 'zalo-oa']);
   Object.assign(source.client, { brand: { name: 'Tiệm Thử', industry: 'Ngành thử', intro: 'Lời giới thiệu thử' }, contact: { hotline: '1900 1234', address: 'Số 1 phố Thử' } });
-  const home = open(source); home.show('home');
-  for (const text of ['Ngành thử', 'Lời giới thiệu thử', '1900 1234', 'Số 1 phố Thử']) assert.ok(home.text().includes(text), text);
+  const home = open(source), facts = ['Ngành thử', 'Lời giới thiệu thử', '1900 1234', 'Số 1 phố Thử'];
+  home.show('home'); for (const text of facts) assert.ok(!home.text().includes(text), text);
+  home.show('zalo-oa'); for (const text of facts) assert.ok(home.text().includes(text), text);
+});
+
+test('Trang chủ: Flash Sale có khu riêng, không lẫn với 4 sản phẩm thường; hết giờ thì khu đó mất', () => {
+  const source = loadClient('h2b-global'), app = open(source), cards = () => (app.html().match(/class="pr-card"/g) || []).length, tiles = () => (app.html().match(/class="fl-tile"/g) || []).length;
+  app.show('home');
+  assert.equal(cards(), 4); assert.ok(tiles() >= 3);
+  for (const { id } of source.data['flash-sale'].items) { const { name } = source.data.products.products.find((product) => product.id === id); assert.ok(!app.html().split('class="pr-grid"')[1].split('class="ne-grid')[0].includes(name), name); }
+  app.press('Flash Sale'); assert.equal(app.state.nav.screen, 'flash-sale');
+  app.state.features['flash-sale'].end = 0; app.show('home');
+  assert.equal(tiles(), 0); assert.equal(cards(), 4);
 });
 
 test('Mọi hồ sơ khách đều tạo gói được, không lẫn khách khác', () => {

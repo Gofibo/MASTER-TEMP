@@ -47,6 +47,7 @@ SAB.feature(ID, {
     tab: () => ({ icon: 'clock', label: 'Đặt lịch', screen: 'booking', action: 'booking:open' }),
     // App không bán hàng thì trang chi tiết có thêm nút Đặt lịch.
     'product.action': (product) => SAB.can('buy.now') ? null : { html: `<button type="button" class="bo" ${act('booking:open', product.name)}>Đặt lịch</button>` },
+    'oa.menu': () => ({ label: 'Đặt lịch', action: 'booking:open' }),
     'oa.message': () => ({ list: [{ id: 'booking', view() {
       const { pay, ...view } = confirmation();
       return { ...view, time: 'Vừa xong', buttons: [{ label: 'Truy cập Mini App', action: 'core:home' }, ...pay] };

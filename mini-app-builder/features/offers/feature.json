@@ -11,7 +11,7 @@
     "redeemAtStore": { "type": "boolean", "default": false, "note": "Cho dùng mã tại cửa hàng kể cả khi có bán qua app. Không bán qua app thì luôn dùng tại cửa hàng" }
   },
   "screens": ["offers", "voucher-code"],
-  "slots": ["home.shortcut", "tab", "account.summary", "checkout.discount", "oa.message", "register.benefit"],
+  "slots": ["home.shortcut", "tab", "account.summary", "checkout.discount", "oa.message", "oa.menu", "register.benefit"],
   "opens": [],
   "handles": ["voucher.open"],
   "provides": ["vouchers"],

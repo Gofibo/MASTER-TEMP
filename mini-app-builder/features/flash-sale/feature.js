@@ -12,14 +12,24 @@ function button(product) {
   return SAB.can('contact.ask') ? `<button type="button" ${act('do:contact.ask', { about: product.name })}>Liên hệ tư vấn</button>` : '';
 }
 
+// Thẻ nhỏ xếp một hàng ngang ở Trang chủ, vuốt để xem thêm.
+function tile(item) {
+  const product = SAB.read('product', item.id), share = Math.round(item.sold / item.total * 100);
+  return `<button type="button" class="fl-tile" ${act('do:product.open', item.id)}><span class="off">${cut(item, product)}</span><span class="th">${SAB.read('productPhoto', item.id)}</span><span class="n">${esc(product.name)}</span><span class="price">${money(item.price)}</span><span class="old">${money(product.price)}</span><span class="fl-bar"><i style="width:${share}%"></i><span>${share >= 90 ? 'Sắp hết hàng' : `Đã bán ${item.sold}`}</span></span></button>`;
+}
+const onSale = () => items.filter((item) => offerOf(item));
+
 SAB.feature(ID, {
   initial: () => ({ end: Date.now() + minutes * 60000 }),
   slots: {
+    'home.block': () => onSale().length ? { order: 15, html: `<section class="fl-home"><div class="hd"><b>${icon('flash', 18, 2)} Flash Sale</b>${SAB.ui.countdown(SAB.my(ID).end)}<button type="button" ${act('flash-sale:open')}>Xem tất cả ${icon('chev', 12, 2)}</button></div><div class="fl-row">${onSale().map(tile).join('')}</div></section>` } : null,
+    'product.section': (product) => offerOf(product) ? { name: 'flash-sale' } : null,
+    'products.category': () => onSale().length ? { html: `${icon('flash', 13, 2.2)} Flash Sale`, action: 'flash-sale:open' } : null,
     'home.shortcut': () => ({ icon: 'flash', label: 'Flash Sale', action: 'flash-sale:open', order: 30 }),
     'product.price': (product) => { const item = offerOf(product); return item ? { price: item.price } : null; },
     'product.badge': (product) => { const item = offerOf(product); return item ? { html: `<span class="fl-badge">${icon('flash', 11, 2.4)} Flash Sale ${cut(item, product)}</span>` } : null; },
     'oa.message': () => ({ list: [{ id: 'flash-sale', view: () => ({ title: 'Flash Sale đang diễn ra', time: 'Hôm nay', lines: [`Xin chào <b>${esc((SAB.shared.member || SAB.client.member).name)}</b>,`, `${esc(SAB.client.brand.name)} đang giảm giá một số sản phẩm, số lượng có hạn.`],
-      fields: items.slice(0, 3).map((item) => [SAB.read('product', item.id).name, money(item.price)]), buttons: [{ label: 'Xem Flash Sale', action: 'flash-sale:open' }, { label: 'Truy cập Mini App', action: 'core:home' }] }) }] })
+      items: items.slice(0, 3).map((item) => ({ html: SAB.read('productPhoto', item.id), title: SAB.read('product', item.id).name, note: money(item.price), action: 'do:product.open', value: item.id })), buttons: [{ label: 'Xem Flash Sale', action: 'flash-sale:open' }, { label: 'Truy cập Mini App', action: 'core:home' }] }) }] })
   },
   open: { 'msg-flash-sale': () => SAB.do('oa.show', 'flash-sale') },
   screens: {
