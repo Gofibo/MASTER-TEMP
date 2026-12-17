@@ -1,0 +1,36 @@
+{
+  "illustrative": true,
+  "minutes": 135.5,
+  "items": [
+    {
+      "id": "sp-01",
+      "price": 449000,
+      "total": 200,
+      "sold": 132
+    },
+    {
+      "id": "sp-03",
+      "price": 239000,
+      "total": 150,
+      "sold": 87
+    },
+    {
+      "id": "sp-05",
+      "price": 269000,
+      "total": 200,
+      "sold": 168
+    },
+    {
+      "id": "sp-08",
+      "price": 199000,
+      "total": 120,
+      "sold": 41
+    },
+    {
+      "id": "sp-09",
+      "price": 189000,
+      "total": 100,
+      "sold": 95
+    }
+  ]
+}
