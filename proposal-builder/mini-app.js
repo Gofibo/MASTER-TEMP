@@ -151,8 +151,7 @@ function buildMiniForm() {
         h('div', { class: 'field' }, 'Kiểu góc', h('div', { class: 'segment', id: 'mini-corners', role: 'group', 'aria-label': 'Kiểu góc' }, [['sharp', 'Vuông'], ['soft', 'Bo vừa'], ['round', 'Bo tròn']].map(([id, name]) => button(name, () => { miniChange('theme', 'corners', id, 50); renderMini(); }, '', { 'data-corner': id })))),
         text('Người dùng mẫu trong app', 'member', 'name', { max: 80 }))),
     h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Tính năng'), h('span', { class: 'muted', id: 'mini-total' })), h('ul', { class: 'rows', id: 'mini-features' })),
-    h('section', { class: 'block', id: 'mini-notes' }),
-    h('section', { class: 'block', id: 'mini-content' }));
+    h('section', { class: 'block', id: 'mini-notes' }));
   $('mini-form').scrollTop = 0;
 }
 
@@ -189,8 +188,10 @@ function featureRow(feature, on) {
     oninput: (event) => set(key, event.target.value) }))) : [];
   // Không có OA thì nút Liên hệ gọi hotline, nên mới cần khai số.
   const hotline = feature.id === 'zalo-oa' && !active ? h('div', { class: 'form form--mini' }, text('Hotline cho nút Liên hệ', 'contact', 'hotline', { max: 40 })) : null;
+  const editContent = active && CONTENT_EDITORS[feature.id] ? button('Sửa nội dung', () => openMiniContent(feature.id), 'btn btn--small') : null;
   return h('li', { class: `row${active ? '' : ' is-off'}` },
     h('div', { class: 'row__top' }, h('strong', {}, feature.name), !feature.approved && badge('Nháp', 'wait'),
+      editContent,
       h('label', { class: 'switch', title: active ? 'Đang bật' : 'Đang tắt' }, h('input', { type: 'checkbox', checked: active, 'data-feature': feature.id, 'aria-label': `Bật ${feature.name}`, onchange: (event) => toggleFeature(feature, event.target.checked) }), h('span'))),
     h('p', { class: 'row__note' }, waiting ? `Đang tắt theo ${missing.join(', ')}.` : feature.about, !active && !waiting && missing.length ? ` Bật thì ${missing.join(', ')} bật kèm.` : ''),
     options.length ? h('div', { class: 'pair' }, options) : null, hotline);
@@ -334,15 +335,21 @@ function newsEditor() {
     button('Thêm bài viết', () => set({ ...data, articles: [...data.articles, { id: newId('bai'), title: '', category: data.categories[0] || '', date: '', body: [] }] }), 'btn btn--small'));
 }
 
+// Mỗi tính năng có nội dung riêng mở trong popup, thay vì vẽ nối tiếp nhau trên trang dài.
+const CONTENT_EDITORS = { products: productsEditor, 'flash-sale': flashSaleEditor, offers: offersEditor, news: newsEditor };
+let contentOpenId = null;
+function openMiniContent(id) {
+  contentOpenId = id;
+  renderMiniContent();
+}
 function renderMiniContent() {
-  if (!mini) return;
-  const box = $('mini-content');
+  if (!mini || !contentOpenId) return;
+  const dialog = $('mini-content-sheet');
+  if (!activeFeatures().has(contentOpenId)) { contentOpenId = null; dialog.close(); return; }
   const active = document.activeElement;
-  if (box.contains(active) && /^(INPUT|TEXTAREA)$/.test(active.tagName) && active.type !== 'checkbox') return; // Đang gõ thì không vẽ lại, tránh mất focus.
-  const on = activeFeatures();
-  const parts = [on.has('products') && productsEditor(), on.has('flash-sale') && flashSaleEditor(), on.has('offers') && offersEditor(), on.has('news') && newsEditor()].filter(Boolean);
-  box.replaceChildren(h('div', { class: 'block__head' }, h('h2', {}, 'Nội dung')),
-    ...(parts.length ? parts : [h('p', { class: 'muted' }, 'Bật Sản phẩm, Flash Sale, Ưu đãi hoặc Tin tức để sửa nội dung ở đây.')]));
+  if (dialog.contains(active) && /^(INPUT|TEXTAREA)$/.test(active.tagName) && active.type !== 'checkbox') return; // Đang gõ thì không vẽ lại, tránh mất focus.
+  openSheet(dialog, featureOf(contentOpenId).name, h('div', { class: 'sheet__scroll' }, CONTENT_EDITORS[contentOpenId]()));
+  dialog.onclose = () => { contentOpenId = null; };
 }
 
 /* ---------- HAI ĐƯỜNG RA ---------- */

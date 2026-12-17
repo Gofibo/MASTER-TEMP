@@ -15,7 +15,7 @@
       "price": 219000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-nuong-suon-heo.webp",
       "description": "Sườn nướng kiểu St Louis, hun khói chậm bằng gỗ điều."
     },
     {
@@ -26,7 +26,7 @@
       "price": 119000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-nuong-xuc-xich.webp",
       "description": "Xúc xích heo kiểu Spicy Italian hoặc Chicago Pepperoni."
     },
     {
@@ -37,7 +37,7 @@
       "price": 109000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-nuong-ba-roi.webp",
       "description": "Ba rọi heo quay chậm, da giòn rụm."
     },
     {
@@ -48,7 +48,7 @@
       "price": 99000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-nuong-ga.webp",
       "description": "Gà nướng xông khói nhẹ mùi mít."
     },
     {
@@ -59,7 +59,7 @@
       "price": 109000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-nuong-vai-heo.webp",
       "description": "Vai heo xông khói than và gỗ điều suốt 5 giờ."
     },
     {
@@ -70,7 +70,7 @@
       "price": 89000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-nuong-rau-cu.webp",
       "description": "Xiên rau củ nướng: bắp, đậu bắp, hành tây, ớt chuông, cà rốt."
     },
     {
@@ -81,7 +81,7 @@
       "price": 219000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-burger-ga.webp",
       "description": "Ức gà nướng tẩm gia vị, phô mai, bacon, sốt BBQ Memphis, kèm khoai hoặc salad."
     },
     {
@@ -92,7 +92,7 @@
       "price": 219000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-burger-heo-bay.webp",
       "description": "Thịt heo xé, bacon, gỏi hồng, sốt Sticky Fingers BBQ."
     },
     {
@@ -103,7 +103,7 @@
       "price": 239000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-burger-pho-mai.webp",
       "description": "Bò tươi, phô mai Mỹ, dưa chua, hành tây, tương cà và mù tạt."
     },
     {
@@ -114,7 +114,7 @@
       "price": 259000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-burger-bacon.webp",
       "description": "Bò tươi, bacon, phô mai Mỹ, hành phi, sốt BBQ và sốt ranch."
     },
     {
@@ -125,7 +125,7 @@
       "price": 29000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-nhau-hau.webp",
       "description": "Hàu tươi sống kèm sốt hành tím cay."
     },
     {
@@ -136,7 +136,7 @@
       "price": 99000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-nhau-ga-fries.webp",
       "description": "Khoai tây chiên phủ ức gà giòn cay, sốt mayo, ngò."
     },
     {
@@ -147,7 +147,7 @@
       "price": 179000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-nhau-fat-boy.webp",
       "description": "Khoai tây chiên phủ xúc xích Ý, gà, bacon, bắp, mac & cheese, sốt ranch, BBQ, jalapeno, dưa chua."
     },
     {
@@ -158,7 +158,7 @@
       "price": 69000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-kem-mac-cheese.webp",
       "description": "Nui phô mai cheddar béo mịn."
     },
     {
@@ -169,7 +169,7 @@
       "price": 119000,
       "oldPrice": null,
       "stock": null,
-      "image": "",
+      "image": "assets/sp-salad-alabama.webp",
       "description": "Xà lách, bacon, trứng, bắp, phô mai cheddar, cà chua, hành tím, đậu bắp muối, sốt BBQ trắng."
     }
   ]
