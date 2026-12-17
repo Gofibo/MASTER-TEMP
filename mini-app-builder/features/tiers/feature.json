@@ -3,7 +3,7 @@
   "name": "Hạng thành viên",
   "icon": "gift",
   "version": "1.0.0",
-  "status": "draft",
+  "status": "approved",
   "requires": ["points"],
   "uses": ["checkout", "offers"],
   "replaces": null,

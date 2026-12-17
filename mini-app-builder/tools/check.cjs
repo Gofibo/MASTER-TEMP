@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { HOME, REPO, listFeatures, loadFeature, readJson } = require('./build.cjs');
+const { HOME, REPO, listFeatures, loadFeature, readJson, bundle, sampleClient } = require('./build.cjs');
 
 const decode = (text) => text.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const attribute = (tag, name) => { const match = tag.match(new RegExp(`\\s${name}="([^"]*)"`)); return match ? decode(match[1]) : undefined; };
@@ -118,6 +118,29 @@ function checkBundle(bundle, source) {
   return { errors, warnings, clicks: result.clicks, pages: result.pages.length };
 }
 
+// Thử một gói tính năng: bật một mình, bật cùng tất cả, có và không có từng tính năng liên quan.
+function checkFeature(feature) {
+  const errors = checkManifest(feature), { id, manifest } = feature;
+  if (errors.length) return errors;
+  const load = (name) => name === id ? feature : loadFeature(name);
+  const need = (names) => { const out = new Set(); const add = (name) => { if (out.has(name)) return; out.add(name); (load(name).manifest.requires || []).forEach(add); }; names.forEach(add); return [...out]; };
+  const library = listFeatures(), known = (name) => name === id || library.includes(name);
+  for (const name of [...manifest.requires || [], ...manifest.uses || []]) if (!known(name)) errors.push(`Cần hoặc dùng tính năng "${name}" nhưng thư viện không có.`);
+  if (errors.length) return errors;
+  const all = [...new Set([...library, id])].filter((name) => name !== manifest.replaces && load(name).manifest.replaces !== id);
+  const without = (gone) => { let list = all; for (let size = -1; size !== list.length;) { size = list.length; list = list.filter((name) => name !== gone && (load(name).manifest.requires || []).every((other) => list.includes(other))); } return list; };
+  const sets = [need([id]), all, ...(manifest.uses || []).flatMap((name) => [need([id, name]), without(name)])];
+  const seen = new Set();
+  for (const set of sets) {
+    const key = [...set].sort().join(', ');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const list = set.map(load), source = sampleClient(list);
+    for (const error of checkBundle(bundle(source, list), source).errors) errors.push(`Khi bật ${key}: ${error}`);
+  }
+  return errors;
+}
+
 // Tờ khai phải đúng với những gì tính năng thật sự làm.
 function checkManifest(feature) {
   const errors = [], { manifest, js } = feature;
@@ -148,4 +171,4 @@ function checkManifest(feature) {
   return errors;
 }
 
-module.exports = { checkBundle, checkManifest, crawl, textOf };
+module.exports = { checkBundle, checkManifest, crawl, textOf, checkFeature };

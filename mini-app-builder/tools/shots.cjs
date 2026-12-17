@@ -51,7 +51,7 @@ async function openBrowser() {
 
 // Bấm thật trong trang. Bước đầu chọn mục bên ngoài điện thoại, các bước sau bấm nút trong điện thoại.
 const press = (text) => `(() => { const visible = [...document.querySelectorAll('#screen button')].filter((button) => { const box = button.getBoundingClientRect(); if (!box.width) return false; button.scrollIntoView({ block: 'center' }); const now = button.getBoundingClientRect(), top = document.elementFromPoint(now.x + now.width / 2, now.y + now.height / 2); return !top || button.contains(top); }); const want = ${JSON.stringify(text)}; const name = (button) => (button.getAttribute('aria-label') || button.innerText).trim(); const target = visible.find((button) => name(button) === want) || visible.find((button) => name(button).includes(want)); if (!target) throw new Error('Không thấy nút: ' + want); target.click(); })()`;
-const overflow = `[...document.querySelectorAll('#screen *')].filter((node) => { const box = node.getBoundingClientRect(), frame = document.querySelector('#screen').getBoundingClientRect(); return box.width && (box.right > frame.right + 1 || box.left < frame.left - 1) && !node.closest('.chips,svg,.pr-zoom,.pr-gal'); }).map((node) => node.className || node.tagName).slice(0, 5)`;
+const overflow = `[...document.querySelectorAll('#screen *')].filter((node) => { const box = node.getBoundingClientRect(), frame = document.querySelector('#screen').getBoundingClientRect(); return box.width && (box.right > frame.right + 1 || box.left < frame.left - 1) && !node.closest('.chips,.bk-days,svg,.pr-zoom,.pr-gal'); }).map((node) => node.className || node.tagName).slice(0, 5)`;
 
 module.exports = { openBrowser, press, overflow };
 

@@ -157,4 +157,9 @@ function writeOut(files, target) {
   for (const [name, content] of files) { const file = path.join(target, ...name.split('/')); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, content); }
 }
 
-module.exports = { HOME, REPO, loadFeature, listFeatures, loadClient, resolve, bundle, writeOut, scopeCss, themeOf, contrast, rgb, readJson };
+// Khách trung tính dùng dữ liệu mẫu của từng tính năng: để thử tính năng khi chưa có khách nào dùng.
+const sampleClient = (features, more = {}) => ({ slug: 'mau', folder: path.join(HOME, 'clients/mau'),
+  client: { brand: { name: 'Thương hiệu Mẫu' }, member: { name: 'Khách Mẫu', phone: '0900 000 000', birth: '2000-01-15' }, contact: { hotline: '1900 0000' }, features: features.map(({ id }) => id), ...more },
+  data: Object.fromEntries(features.map(({ id, folder }) => [id, readJson(path.join(folder, 'sample.json'))])) });
+
+module.exports = { HOME, REPO, FEATURES, sampleClient, loadFeature, listFeatures, loadClient, resolve, bundle, writeOut, scopeCss, themeOf, contrast, rgb, readJson };

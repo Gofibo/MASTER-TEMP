@@ -3,7 +3,7 @@
   "name": "Flash Sale",
   "icon": "flash",
   "version": "1.0.0",
-  "status": "draft",
+  "status": "approved",
   "requires": ["products"],
   "uses": ["checkout", "cart", "zalo-oa"],
   "replaces": null,

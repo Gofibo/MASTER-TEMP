@@ -42,7 +42,7 @@ Các app được phép giống nhau về bố cục. Mỗi khách khác nhau �
 | **Hạng thành viên** | Tích điểm | Thanh toán (miễn phí ship, nhân điểm) |
 | **Tin tức** | – | Sản phẩm |
 | **Zalo OA** | – | Thanh toán, Ưu đãi, Đặt lịch |
-| **Đặt lịch** (làm sau, nạp dạng gói rời) | – | Tích điểm, Zalo OA |
+| **Đặt lịch** (gói rời) | Zalo OA | Tích điểm |
 
 Tắt một tính năng thì tính năng cần nó tự tắt theo. SAB báo rõ, ví dụ: "Tắt Sản phẩm nên đã tắt thêm Thanh toán, Giỏ hàng, Flash Sale".
 
@@ -74,7 +74,7 @@ Tắt một tính năng thì tính năng cần nó tự tắt theo. SAB báo rõ
 | Hạng thành viên | Tài khoản | Hạng theo số điểm | Hạng hiện tại → Quyền lợi từng hạng | Đủ điểm thì tự lên hạng |
 | Tin tức | Trang chủ | Danh sách bài | Danh sách → Bài viết → Sản phẩm trong bài | Không đổi dữ liệu |
 | Zalo OA | Trang chủ, nút chat | Chưa quan tâm OA | Quan tâm → Chat, xem mẫu tin | Trang chủ bỏ lời mời quan tâm |
-| Đặt lịch | Trang chủ, tab dưới | Chưa có lịch | Dịch vụ → Chi nhánh → Ngày giờ → Xác nhận | Lịch hẹn hiện trong Tài khoản |
+| Đặt lịch | Trang chủ, tab dưới | Form trống | Form ngày, giờ, ghi chú → Gửi → Tin Zalo OA xác nhận lịch hẹn | Khách đến dùng dịch vụ và trả tiền tại cửa hàng thì điểm tự cộng, hiện trong app |
 
 **Đăng ký thành viên** thuộc lõi: khách xem tự do, chỉ được mời khi mua, lấy ưu đãi, đặt lịch hoặc mở mục riêng trong Tài khoản. Đăng ký xong thì quay lại đúng việc đang làm dở. Có OA thì mời quan tâm OA trước khi vào Ưu đãi, như H2B.
 
@@ -92,7 +92,6 @@ Tắt một tính năng thì tính năng cần nó tự tắt theo. SAB báo rõ
 | Hạng, điểm, Lịch sử tích điểm | Hạng thành viên, Tích điểm |
 | Ưu đãi | Ưu đãi |
 | Đơn hàng, Sổ địa chỉ | Thanh toán |
-| Lịch hẹn của tôi | Đặt lịch |
 
 **Tab dưới:** Trang chủ ở đầu, Tài khoản ở cuối. Ở giữa lấy tối đa 3 tính năng đang bật theo thứ tự Sản phẩm, Giỏ hàng, Đặt lịch, Ưu đãi, Tin tức. Hồ sơ khách sửa được thứ tự này.
 
@@ -178,7 +177,7 @@ mini-app-builder/
 
 - Không thêm thư viện ngoài nếu Node và trình duyệt đã làm được.
 - `feature.json` chỉ dùng trong SAB, không phải `module.json` của Proposal Builder.
-- Hướng dẫn làm tính năng: `docs/MINIAPP_FEATURE_GUIDELINE.md` (viết ở giai đoạn 3).
+- Hướng dẫn làm tính năng: `docs/MINIAPP_FEATURE_GUIDELINE.md` (viết 2026-12-17).
 - Dữ liệu theo từng tính năng thay cho 3 file cố định của v0.1, để thêm tính năng không phải sửa file dùng chung.
 
 ## 10. Tờ khai `feature.json`
@@ -246,17 +245,18 @@ Tính năng đóng góp cho chỗ gắn do tính năng khác mở phải khai b�
 | `product.open` | `products` |
 | `voucher.open` | `offers` |
 | `booking.start` | `booking` |
+| `store.pay` | `points` |
 
 - `product.action` hỏi lõi nơi xử lý, không tự kiểm tra tính năng nào đang bật. `contact.ask` thay nút mua khi `buy.now` không có nơi xử lý hoặc sản phẩm thiếu giá.
 - Hai tính năng cùng nhận một việc mà không khai báo `replaces` thì báo lỗi lúc tạo gói.
 
 **Sổ chung (`state.shared`)**: `member`, `orders`, `pointEntries`, `bookings`, `usedVouchers`, `oaFollowed`. Dữ liệu riêng nằm trong `state.features[id]`; tính năng khác không được ghi vào.
 
-**Sự kiện**: `member.registered`, `order.placed`, `order.received`, `voucher.used`, `booking.confirmed`, `purchase.atStore`.
+**Sự kiện**: `member.registered`, `order.placed`, `order.received`, `voucher.used`, `booking.confirmed`.
 
 **Tính tiền**: một hàm duy nhất trong lõi, thứ tự: giá sản phẩm (kể cả flash) → tạm tính → voucher → phí ship → tổng. Đơn lưu lại giá từng món và tổng tiền lúc đặt. Mọi màn hình và tin OA đọc từ đơn, không tính lại.
 
-**Điểm**: cộng theo tổng tiền đơn chia 1.000, nhân hệ số của hạng lúc đặt, ghi khi `order.received`. Mỗi đơn chỉ cộng một lần. Tỷ lệ là dữ liệu của `points`.
+**Điểm**: cộng theo tổng tiền đơn chia 1.000, nhân hệ số của hạng lúc đặt, ghi khi `order.received`. Mỗi đơn chỉ cộng một lần. Trả tiền tại cửa hàng (`store.pay`) cũng tự cộng theo cùng cách tính. Tỷ lệ là dữ liệu của `points`.
 
 **Mã sản phẩm** là chuỗi, so sánh dạng chuỗi ở mọi nơi.
 
@@ -307,7 +307,7 @@ Yêu cầu của gói:
 | **3. Tính năng rời** | Viết file hướng dẫn, làm Đặt lịch như gói rời rồi nạp vào | Nạp được mà **không sửa tính năng nào khác** |
 | **4. Khách thử** | Một khách chỉ giới thiệu hàng, một khách spa có Đặt lịch | Tạo từ brief, không sửa lõi, không sót dấu vết H2B |
 
-Giai đoạn 1 đã duyệt 2026-12-17. Giai đoạn 2 code xong 2026-12-17, chờ người dùng duyệt. Cách chạy: `mini-app-builder/README.md`.
+Giai đoạn 1 đã duyệt 2026-12-17. Giai đoạn 2 đã duyệt 2026-12-17. Giai đoạn 3 code xong 2026-12-17, chờ người dùng duyệt. Luồng Đặt lịch sửa theo quyết định 39. Cách chạy: `mini-app-builder/README.md`.
 
 Hết mỗi giai đoạn: đưa ảnh và bản xem thử cho người dùng duyệt rồi mới làm tiếp.
 

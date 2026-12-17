@@ -3,7 +3,7 @@
   "name": "Zalo OA",
   "icon": "chat",
   "version": "1.0.0",
-  "status": "draft",
+  "status": "approved",
   "requires": [],
   "uses": ["checkout", "offers"],
   "replaces": null,

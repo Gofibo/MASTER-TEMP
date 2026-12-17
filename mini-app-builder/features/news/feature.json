@@ -3,7 +3,7 @@
   "name": "Tin tức",
   "icon": "news",
   "version": "1.0.0",
-  "status": "draft",
+  "status": "approved",
   "requires": [],
   "uses": ["products"],
   "replaces": null,

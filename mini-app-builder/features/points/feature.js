@@ -5,6 +5,16 @@ const total = () => SAB.shared.pointEntries.reduce((sum, entry) => sum + entry.p
 const factor = () => SAB.slot('points.factor').reduce((value, part) => value * part.factor, 1);
 const worth = (amount, times = 1) => Math.floor(amount / amountPerPoint * times + 1e-9);
 
+// Khách trả tiền tại cửa hàng thì hệ thống tự cộng điểm, app chỉ hiển thị.
+function payAtStore() {
+  if (SAB.needMember('do:store.pay')) return;
+  const { amount } = storePurchases[0], points = worth(amount, factor());
+  SAB.shared.pointEntries.unshift({ label: 'Thanh toán tại cửa hàng', amount, date: new Date().toLocaleDateString('vi-VN'), points, sample: true });
+  SAB.root('account');
+  SAB.go('points');
+  SAB.toast(`Bạn được cộng ${number(points)} điểm`);
+}
+
 SAB.feature(ID, {
   initial() {
     // Không bán qua app thì điểm đến từ các lần mua mẫu tại cửa hàng.
@@ -12,6 +22,7 @@ SAB.feature(ID, {
     return { factors: {} };
   },
   provides: { points: total },
+  handles: { 'store.pay': payAtStore },
   slots: {
     'account.summary': () => {
       const card = SAB.slot('points.card')[0] || { label: 'Điểm tích lũy', action: 'points:open' };
@@ -32,13 +43,13 @@ SAB.feature(ID, {
       SAB.toast(`Bạn được cộng ${number(points)} điểm`);
     }
   },
-  open: { points() { SAB.root('account'); if (!SAB.needMember('points:open')) SAB.go('points'); } },
+  open: { 'store-pay': payAtStore, points() { SAB.root('account'); if (!SAB.needMember('points:open')) SAB.go('points'); } },
   screens: {
     points() {
       const entries = SAB.shared.pointEntries;
       return { title: 'Lịch sử tích điểm', body: `<section class="po-total"><small>Điểm hiện có</small><strong>${number(total())}</strong><p>${money(amountPerPoint)} được 1 điểm ${illustrative ? SAB.ui.demoTag() : ''}</p></section>${entries.length
         ? `<div class="mlist">${entries.map((entry) => `<div class="po-row"><span>${esc(entry.label)}<small>${entry.date} · ${money(entry.amount)}${entry.sample ? ' · Minh họa' : ''}</small></span><b>+${number(entry.points)}</b></div>`).join('')}</div>`
-        : SAB.ui.empty({ icon: 'coin', title: 'Chưa có điểm', text: 'Điểm được cộng sau khi bạn nhận hàng.' })}` };
+        : SAB.ui.empty({ icon: 'coin', title: 'Chưa có điểm', text: 'Điểm tự cộng sau khi bạn mua hàng hoặc thanh toán tại cửa hàng.' })}` };
     }
   },
   actions: { open() { if (!SAB.needMember('points:open')) SAB.go('points'); } }

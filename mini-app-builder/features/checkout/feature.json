@@ -3,7 +3,7 @@
   "name": "Thanh toán",
   "icon": "wallet",
   "version": "1.0.0",
-  "status": "draft",
+  "status": "approved",
   "requires": ["products"],
   "uses": ["cart", "offers", "tiers", "zalo-oa"],
   "replaces": null,

@@ -6,13 +6,10 @@ const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { HOME, loadClient, loadFeature, listFeatures, bundle, writeOut, themeOf, contrast, rgb, scopeCss } = require('../tools/build.cjs');
+const { HOME, sampleClient, loadClient, loadFeature, listFeatures, bundle, writeOut, themeOf, contrast, rgb, scopeCss } = require('../tools/build.cjs');
 const { checkBundle, checkManifest, textOf } = require('../tools/check.cjs');
 
-// Khách trung tính dùng dữ liệu mẫu của từng tính năng.
-const client = (features, more = {}) => ({ slug: 'mau', folder: path.join(HOME, 'clients/mau'),
-  client: { brand: { name: 'Thương hiệu Mẫu' }, member: { name: 'Khách Mẫu', phone: '0900 000 000', birth: '2000-01-15' }, contact: { hotline: '1900 0000' }, features, ...more },
-  data: Object.fromEntries(features.filter((id) => listFeatures().includes(id)).map((id) => [id, JSON.parse(fs.readFileSync(path.join(HOME, 'features', id, 'sample.json'), 'utf8'))])) });
+const client = (features, more = {}) => { const source = sampleClient(features.filter((id) => listFeatures().includes(id)).map((id) => loadFeature(id)), more); source.client.features = features; return source; };
 
 // Tính năng giả lập, chỉ để thử cách nối.
 const fake = (id, name, handles, requires = []) => ({ id, css: '', check: () => ({ errors: [], warnings: [] }),
@@ -160,6 +157,37 @@ test('Tin Zalo ghi đúng số tiền của đơn mẫu; không bán qua app th�
   assert.ok(app.text().includes(`${total}đ`));
   app.press('Xem chi tiết đơn hàng'); assert.ok(app.text().includes(`${total}đ`));
   assert.equal(open(client(['points'])).state.shared.pointEntries.length, 2);
+});
+
+test('Đặt lịch: điền form, gửi là thấy tin Zalo đúng giờ; trả tiền tại cửa hàng thì tự cộng điểm', () => {
+  const app = open(client(['booking', 'zalo-oa', 'points']));
+  app.show('home'); app.state.shared.member = null;
+  app.press('Đặt lịch'); app.press('Cho phép');
+  assert.equal(app.state.nav.screen, 'booking', 'đăng ký xong thì vào thẳng form');
+  app.press('Gửi đặt lịch'); assert.equal(app.state.shared.bookings.length, 0, 'chưa chọn giờ thì chưa gửi');
+  app.press(app.buttons().filter((text) => /\d\d\/\d\d$/.test(text))[1]);
+  const time = app.buttons().find((text) => /^\d\d:\d\d$/.test(text)); app.press(time);
+  app.press('Gửi đặt lịch', { 'booking.note': 'Đến sớm' });
+  const [item] = app.state.shared.bookings;
+  assert.equal(JSON.stringify([item.time, item.note]), JSON.stringify([time, 'Đến sớm']));
+  assert.equal(app.state.nav.overlay.name, 'oa-message');
+  for (const text of ['Xác nhận lịch hẹn', item.id, time, item.day.split('-').reverse().join('/'), 'Đến sớm']) assert.ok(app.text().includes(text), text);
+  const before = app.state.shared.pointEntries.length;
+  app.press('Giả lập: khách đến và thanh toán');
+  assert.equal(app.state.shared.pointEntries.length, before + 1);
+  assert.equal(app.state.shared.pointEntries[0].points, 450);
+  assert.ok(app.text().includes('Thanh toán tại cửa hàng'));
+  assert.equal(bundle(client(['booking'])).list.length, 0, 'không có Zalo OA thì Đặt lịch tự tắt');
+});
+
+test('Nạp tính năng mới: gói sai bị từ chối và nói rõ lỗi, không đụng vào thư viện', () => {
+  const { execFileSync } = require('node:child_process');
+  const folder = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sab-moi-')), 'qua-tang'), before = listFeatures();
+  fs.cpSync(path.join(HOME, 'features/news'), folder, { recursive: true });
+  const file = path.join(folder, 'feature.json'), manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+  fs.writeFileSync(file, JSON.stringify({ ...manifest, id: 'qua-tang' }));
+  assert.throws(() => execFileSync(process.execPath, [path.join(HOME, 'tools/sab.cjs'), 'add-feature', folder], { encoding: 'utf8' }), (error) => /đăng ký sai mã/.test(error.stdout));
+  assert.deepEqual(listFeatures(), before);
 });
 
 test('Tắt tính năng thì tính năng cần nó tự tắt, có báo', () => {

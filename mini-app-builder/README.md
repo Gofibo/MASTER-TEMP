@@ -16,9 +16,13 @@ Tạo Mini App mô phỏng cho từng khách, xuất thư mục hoàn chỉnh đ
 node mini-app-builder/tools/sab.cjs build h2b-global                      # tạo gói
 node mini-app-builder/tools/sab.cjs build h2b-global --only products      # thử chỉ bật vài tính năng
 node mini-app-builder/tools/sab.cjs build h2b-global --brand "#0F766E" --out thu-mau
-node mini-app-builder/tools/sab.cjs check-feature offers                  # kiểm tra tờ khai
+node mini-app-builder/tools/sab.cjs check-feature offers                  # kiểm tra một tính năng
+node mini-app-builder/tools/sab.cjs add-feature <thư mục>                  # nạp tính năng mới, trạng thái Nháp
+node mini-app-builder/tools/sab.cjs preview-feature booking               # xem thử bằng dữ liệu mẫu
 node --test mini-app-builder/tests/sab.test.cjs                           # kiểm thử toàn bộ
 node mini-app-builder/tools/shots.cjs <index.html> <thư mục ảnh> 390 home "offers>Lưu"
 ```
 
 Lệnh `build` tự bấm thử mọi nút rồi mới ghi gói. Còn tính năng Nháp (`"status": "draft"`) thì gói có đuôi `-xem-thu`, chưa dùng để giao.
+
+Làm tính năng mới: đọc `docs/MINIAPP_FEATURE_GUIDELINE.md`.
