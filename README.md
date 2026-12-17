@@ -25,8 +25,7 @@ Repo này là "nhà máy". Proposal và Mini App đã giao khách nằm ở repo
 | `library/use-cases/` | Danh mục mã use case |
 | `library/pricing/` | File giá gốc xlsx và thư viện giá |
 | `proposal-builder/` | **Proposal Builder**: thư viện, lắp ghép, xem trước, xuất |
-| `mini-app-builder/` | **Mini App Builder**: tạo Mini App mô phỏng theo khách |
-| `customers/` | Gói Mini App do Mini App Builder tạo ra |
+| `mini-app-builder/` | **SAB** (Super App Base): tạo Mini App mô phỏng theo khách. **Chưa có, đang chuẩn bị làm**, xem [sab-ban-giao.md](docs/specs/sab-ban-giao.md) |
 | `proposals/demo/` | Proposal mẫu Tiệm Mộc |
 | `output/` | Mỗi khách một thư mục: vừa bản giao, vừa bản sửa tiếp (có lưu vào git) |
 | `templates/` | Mẫu Kế hoạch (`plan.md`) và khung module trống |
@@ -38,7 +37,6 @@ Repo này là "nhà máy". Proposal và Mini App đã giao khách nằm ở repo
 | Công cụ | Mac | Windows |
 |---|---|---|
 | Proposal Builder | nhấp đúp `Open-Builder.command` | nhấp đúp `Open-Builder.cmd` |
-| Mini App Builder | `node mini-app-builder/server.cjs`, mở http://127.0.0.1:8767/ | như Mac |
 
 ## Kiểm tra
 

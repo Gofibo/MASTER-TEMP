@@ -1,5 +1,7 @@
 # Mini App Builder V1 — bản triển khai đầu
 
+> **Đã ngừng dùng từ 2026-12-17**, thay bằng SAB. Code ở `archive/mini-app-builder-v1-2026-12-17/`. Làm tiếp theo [sab-ban-giao.md](sab-ban-giao.md).
+
 Nguồn quyết định: Project Owner trong cuộc trao đổi ngày 2026-12-08; bảng đối chiếu ảnh tại `docs/research/mini-app-reference-image-inventory.md`; quy chuẩn `docs/SECTION_02_ZALO_MINI_APP.md` và nguồn Zalo trong `docs/research/zalo-mini-app-primary-sources.md`.
 
 ## Mục tiêu

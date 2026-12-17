@@ -141,7 +141,7 @@ Người dùng tự làm một proposal khách thật từ nhập module đến 
 - Cổng 8765 đang bị Builder cũ (`CNV-PROPOSAL/PUBLIC/MASTER-TEMP`) và một trang thử RedWok chiếm. Không tự tắt. Chạy thử ở cổng khác: `CNV_BUILDER_PORT=8791 node proposal-builder/server.js`.
 - HTML của section chỉ chép một lần khi thêm vào proposal. Không bước nào được ghi đè sau đó. `index.html` chỉ ghi khi Xuất, nên sửa luồng Loyalty, thứ tự, tên tab hay logo phải Xuất lại.
 - Khung Loyalty và trang Tổng quan chuẩn không có nút cập nhật bản mới.
-- Gói của Mini App Builder cũ (`customers/`) không nhập được. Dùng `docs/SECTION_02_ZALO_MINI_APP.md`, mục 16.
+- Mini App Builder cũ đã ngừng dùng, cất ở `archive/mini-app-builder-v1-2026-12-17/`, thay bằng SAB. Điều kiện nạp Mini App: `docs/MINIAPP_UPLOAD_SPEC.md`.
 - 7 section chưa gắn thẻ (gồm cả `quote` mới); 5 luồng `ELE-FLOW-002` đến `006` chưa theo khung chuẩn, người dùng tự làm lại sau.
 - Ba file trong `design/` chưa commit (một file bị xóa ở `s01-overview`, hai ảnh `s06-crm/preview-cdp-*`) là của người dùng. Không đụng tới, không gộp vào commit.
 

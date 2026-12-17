@@ -21,13 +21,14 @@ Ghi ngày 2026-12-17. SAB là công cụ tạo Mini App mô phỏng cho từng k
 | `library/sections/SEC-MINIAPP-002/` | H2B v1.2.0, dữ liệu mẫu. Chép ra rồi sửa, **không sửa bản gốc** |
 | `proposal-builder/templates/modules/mini-app/frame/` | Khung điện thoại mẫu |
 | `proposal-builder/import-library.cjs` | Bộ kiểm tra của PB (`checkPackage`), SAB gọi lại để tự kiểm tra |
-| `mini-app-builder/` | Công cụ cũ, chỉ tham khảo |
+| `archive/mini-app-builder-v1-2026-12-17/` | Công cụ cũ đã ngừng dùng, chỉ tham khảo |
 
 ## 3. Đã chốt, khác với v0.1
 
 - SAB xuất trang hoàn chỉnh có `index.html`. PB chỉ kiểm tra, nạp vào thư viện và ghép vào proposal.
 - Khung điện thoại và mọi file cần dùng nằm sẵn trong gói. Nếu dùng `tokens.css` thì phải kèm cả `visual/` và `assets/fonts/` trong `master/`, thiếu là PB từ chối.
 - Giao diện, khung, tính năng linh hoạt theo từng khách, không cố định.
+- **SAB thay công cụ cũ, đặt tại `mini-app-builder/`** (quyết định 37). Bản cũ đã chuyển vào `archive/`, thư mục này hiện chưa có.
 
 ## 4. Lỗi đã tìm thấy ở H2B và spec v0.1
 
@@ -53,7 +54,6 @@ PB không bắt lỗi nội dung của gói có `index.html`. SAB phải tự ki
 
 | Câu hỏi | Đề xuất |
 |---|---|
-| SAB đặt ở đâu, có thay `mini-app-builder/` cũ không? | Đặt trong `mini-app-builder/`, bản cũ chuyển vào `archive/` |
 | Có làm ứng dụng cài trên máy (Phase 4) không? | Chưa làm |
 | Tính năng nào luôn phải có? | Trang chủ, Sản phẩm, Giỏ hàng, Tài khoản |
 | Tách lõi thành từng module (ROADMAP 5.1) ngay từ v0 không? | Giữ một lõi, tách khi thêm tính năng mới đầu tiên |

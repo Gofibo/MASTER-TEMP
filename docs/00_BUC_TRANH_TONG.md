@@ -31,7 +31,7 @@ Biến việc làm proposal CNV thành **lắp ráp từ thư viện**: mỗi kh
 | Bước | Ai làm | Đầu vào | Đầu ra | Thư viện dùng |
 |---|---|---|---|---|
 | 1. Phân tích BA | Claude đề xuất, cậu duyệt | Brief, ảnh, logo trong `_input/` | `_input/plan-<phiên-bản>.md` | Kho kiến thức, danh mục mã, dự án đã làm, thư viện giá |
-| 2. Mini App | Mini App Builder (làm riêng) | Mục 6 của plan | Một file HTML theo **Hợp đồng Mini App** | Layout ngành, module tính năng |
+| 2. Mini App | Mini App Builder (làm riêng) | Mục 6 của plan | Một thư mục hoàn chỉnh có `index.html`, theo **Hợp đồng Mini App** (`docs/MINIAPP_UPLOAD_SPEC.md`) | Layout ngành, module tính năng |
 | 3. Loyalty | Builder | Mục 7 của plan | Chương Luồng (gallery) + hành trình | Luồng loyalty, case study |
 | 4. Tài liệu | Builder | Mục 5 của plan | Các chương Tài liệu | Mẫu chương, khối (box, đường nối, chữ, hình) |
 | 5. Ngân sách | Builder | Mục 8, 9 của plan | Chương Ngân sách (+ máy tính ROI) | Thư viện giá |
@@ -89,7 +89,7 @@ E:\PROPOSAL\CNV-PROPOSAL\PUBLIC\<DỰ-ÁN>\  ← "kho hàng" (đã có, deploy l
 ├─ _input/                  cậu bỏ vào: brief, logo, ảnh, plan-<phiên-bản>.md  (bị chặn, khách không mở được)
 ├─ index.html               proposal chính tiếng Việt          ← Builder ghi
 ├─ en/index.html            bản tiếng Anh                       ← Builder ghi
-├─ miniapp/index.html       bản Mini App mô phỏng               ← Mini App Builder ghi
+├─ sections/mini-app/       bản Mini App mô phỏng               ← Builder chép từ thư viện
 ├─ assets/                  ảnh đã tối ưu                       ← Builder ghi
 └─ roi/ …                   tài liệu bổ sung (nếu có)          ← Builder ghi
 ```
@@ -102,7 +102,7 @@ E:\PROPOSAL\CNV-PROPOSAL\PUBLIC\<DỰ-ÁN>\  ← "kho hàng" (đã có, deploy l
 
 | Loại | Dùng cho | Nguồn | Ghi chú |
 |---|---|---|---|
-| **Tương tác** | Mini App mô phỏng | `miniapp/index.html` của dự án | Nhúng vào khung điện thoại; phải theo Hợp đồng Mini App |
+| **Tương tác** | Mini App mô phỏng | Gói trong `library/sections/` | Builder giữ nguyên và ghép vào proposal; khung điện thoại nằm sẵn trong gói; phải theo Hợp đồng Mini App |
 | **Luồng** | Gallery luồng loyalty | Thư viện luồng | Mỗi luồng một thẻ, bấm mở hành trình |
 | **Tài liệu** | Bối cảnh, CDP, CRM, đấu nối, case study… | Mẫu chương + khối | Thành phần hành trình nhiều điện thoại dùng được ở mọi chương |
 | **Ngân sách** | Bảng giá + máy tính ROI | Thư viện giá | Tick tùy chọn tự cộng tổng; quà cộng rồi trừ |
@@ -117,7 +117,7 @@ Hợp đồng là điều kiện để một phần làm riêng vẫn lắp đư
 |---|---|---|
 | **Kế hoạch** | 10 mục của plan, trường nào bắt buộc | `templates/plan.md` |
 | **Chương** | Một chương gồm những file gì, nhận dữ liệu gì, hiển thị trong tab, in PDF, đổi ngôn ngữ ra sao | `docs/SECTION_CONTRACT.md` |
-| **Mini App** | Một file HTML; khung 390×844; nhận logo, màu, ngôn ngữ qua tham số; danh sách màn hình có mã để chương khác gọi lại; không gọi mạng ngoài | `docs/MINIAPP_CONTRACT.md` |
+| **Mini App** | Thư mục hoàn chỉnh có một trang `index.html`; tự quyết khung, màu, tính năng; có chỗ ghi số thứ tự; đủ file; không gọi mạng ngoài | `docs/MINIAPP_UPLOAD_SPEC.md` |
 | **Thư viện** | Mỗi mục thư viện có thẻ: mã, tên vi/en, ngành, ngày cập nhật, nguồn | `docs/LIBRARY_RULES.md` |
 
 ## 8. Quy tắc chung
@@ -138,7 +138,7 @@ Hợp đồng là điều kiện để một phần làm riêng vẫn lắp đư
 | 01 | `01_VISUAL_GUIDELINE.md` | Màu, chữ, khoảng cách, breakpoint, token | Sửa các lỗi đã rà soát |
 | 02 | `02_MASTER_LAYOUT.md` | Header, tab, footer, PDF, điều hướng bằng địa chỉ (#) | Sửa: footer chung, CTA/Hero từ cấu hình |
 | 03 | `03_SECTION_CONTRACT.md` | Hợp đồng chương + 4 loại chương | Mới, thay 6 file SECTION_01–06 |
-| 04 | `04_MINIAPP_CONTRACT.md` | Hợp đồng Mini App | Mới |
+| 04 | `MINIAPP_UPLOAD_SPEC.md` | Hợp đồng Mini App | Đã có, 2026-12-17 |
 | 05 | `05_LIBRARY_RULES.md` | Quy tắc thư viện, mã, biến thể | Mới |
 | 06 | `06_TECHNICAL_SPEC.md` | Builder chạy thế nào, cấu trúc file | Mới (docs cũ ghi "chưa code" nhưng code đã có) |
 | 07 | `07_PRICING_RULES.md` | Cấp gói, cách trình bày ưu đãi, cập nhật từ xlsx | Mới |

@@ -52,6 +52,7 @@ Chi tiết: `docs/specs/proposal-builder-v2.md`.
 | 34 | **Gộp Báo giá và Tiến độ thành một section** `SEC-QUOTE` (đổi tên "Tiến độ & Báo giá"). Thay phần tách riêng hai section ở quyết định 31. Phần "khung cố định, 2 tab điền tay trong Builder" của quyết định này bị thay bởi quyết định 35 ngay trong ngày — xem quyết định 35 |
 | 35 | **`SEC-QUOTE` là trang tự do, không phải khung cố định** (đổi ý ngay trong ngày 2026-12-16, sau quyết định 34). Lý do: khung cố định vừa code xong không có chỗ nhập "hạng mục báo riêng" — giá đàm phán ngoài bảng giá chuẩn — vì mỗi dòng bắt buộc trỏ tới một mục có sẵn trong `library/pricing/`. Từ nay `SEC-QUOTE` nhập qua "Nhập module" giống CRM/CDP/POS: AI soạn sẵn trang HTML/CSS bên ngoài, **tiến độ và báo giá viết tay vào trang lúc soạn** (giá đối chiếu `library/pricing/` tại thời điểm soạn, không bịa; tiến độ theo thực tế dự án), không còn ô nhập hay công thức tính tự động trong Builder. Vẫn giữ nguyên là **một section duy nhất** `SEC-QUOTE`, không tách lại thành hai loại. Code của khung cố định không bị xóa, chuyển sang `archive/proposal-builder-quote-khung-co-dinh-2026-12-16/`; lịch sử đầy đủ và hướng khôi phục nếu cần: `docs/specs/bao-gia-tien-do-phuong-an-khung-co-dinh-2026-12-16.md`. Chi tiết luồng mới: `docs/specs/proposal-builder-v2.md` mục 1, 2, 11; hướng dẫn soạn trang: `docs/SECTION_07_QUOTE.md` (trước 2026-12-16 là `templates/modules/quote/HUONG_DAN_THIET_KE_BAO_GIA.md`, đã gộp) |
 | 36 | **Proposal Builder chỉ kiểm tra, nạp vào thư viện và ghép vào proposal** (2026-12-17). Mini App nạp dưới dạng trang hoàn chỉnh có `index.html`, Builder giữ nguyên, không ghép khung. Không giới hạn số màu, hệ màu, khung điện thoại hay tính năng. Gói kiểu cũ `demo.js` + `client.css` vẫn nhận. Điều kiện: `docs/MINIAPP_UPLOAD_SPEC.md`. Công cụ làm Mini App mới (SAB) làm ở phiên khác, bắt đầu từ `docs/specs/sab-ban-giao.md` |
+| 37 | **Bỏ Mini App Builder cũ, thay bằng SAB** (2026-12-17). Bản cũ cất ở `archive/mini-app-builder-v1-2026-12-17/`, không phát triển tiếp. SAB đặt tại `mini-app-builder/`, chưa code, làm theo `docs/specs/sab-ban-giao.md` |
 
 ---
 
@@ -92,7 +93,7 @@ Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết đ�
 | 2.2g ⬜ | Module CRM (Section 06) | |
 | 2.3 | Chuyển thư viện sang `module.json` (mã số luồng đã bỏ, xem quyết định 14) | Thư viện và Builder chạy bằng `module.json` |
 | 2.4 | Gộp các bản quy tắc module thành `05_LIBRARY_RULES.md` (`MODULE_AUTHORING.md` đang theo chuẩn cũ) | Một tài liệu duy nhất |
-| 2.5 | Viết Hợp đồng Mini App | Mini App nào cũng nhúng được vào proposal |
+| 2.5 ✅ | Viết Hợp đồng Mini App: `docs/MINIAPP_UPLOAD_SPEC.md` (2026-12-17) | Mini App nào cũng nhúng được vào proposal |
 
 **Xong khi:** Master Layout và 6 section đạt ở 1440px và 390px, cậu duyệt từng ảnh. Giao diện Tiến độ & Báo giá (Section 07, gộp) làm ở P3, mục 3.6.
 
@@ -150,7 +151,7 @@ Với mỗi dự án:
 | 5.2 | Tách module đầu tiên: Flash Sales từ H2B Chung |
 | 5.3 | Các module tiếp theo theo thứ tự cậu gửi ảnh tham chiếu: affiliate, game, referral, liên hệ, ví top-up, bảo hành, cửa hàng, booking, menu F&B, liệu trình spa |
 | 5.4 | Layout ngành: bán lẻ (có), dịch vụ, F&B, sản xuất / phân phối, giáo dục |
-| 5.5 | Đầu ra mỗi app đúng Hợp đồng Mini App, ghi vào `PUBLIC/<DỰ-ÁN>/miniapp/` |
+| 5.5 | Đầu ra mỗi app là thư mục hoàn chỉnh có `index.html`, đúng Hợp đồng Mini App (`docs/MINIAPP_UPLOAD_SPEC.md`), nạp vào thư viện Proposal Builder |
 
 **Điều kiện xong cho mỗi module:** có mã use case, chạy được trong khung điện thoại của proposal, đổi màu bằng token.
 

@@ -8,7 +8,7 @@
 
 ## 1. Mục tiêu và phạm vi
 
-Xây dựng section mô phỏng Zalo Mini App có thể thao tác trực tiếp để khách hàng trải nghiệm giao diện, tính năng và luồng nghiệp vụ được đề xuất. Section tái sử dụng cho nhiều khách hàng theo mô hình **Hybrid Template**: khung giao diện và cơ chế tương tác cố định; nội dung, giao diện Mini App, dữ liệu và nghiệp vụ linh hoạt.
+Xây dựng section mô phỏng Zalo Mini App có thể thao tác trực tiếp để khách hàng trải nghiệm giao diện, tính năng và luồng nghiệp vụ được đề xuất. Section tái sử dụng cho nhiều khách hàng theo mô hình **Hybrid Template**: khung giao diện và cơ chế tương tác có mẫu mặc định, được đổi theo từng khách; nội dung, giao diện Mini App, dữ liệu và nghiệp vụ linh hoạt.
 
 Tuân thủ [VISUAL_GUIDELINE.md](VISUAL_GUIDELINE.md). Thanh menu chính và footer thuộc file mẹ của Master Website, không tạo riêng trong section này.
 
@@ -204,6 +204,8 @@ Thứ tự: (1) Section Header (logo khách cùng hàng eyebrow), (2) dropdown c
 Giữ tỷ lệ iPhone trong Preview Mode và co theo chiều rộng khả dụng. Không tràn ngang, không để menu file mẹ che nội dung, không kẹt trong vùng cuộn Mini App, không nhảy vị trí trang khi đổi tính năng. Vùng bấm tối thiểu **44 × 44 CSS px**. Giảm hiệu ứng nền trên mobile; hỗ trợ bàn phím ảo, màn hình dọc/ngang, Safari iOS và Chrome Android.
 
 ## 11. Ranh giới cố định và linh hoạt
+
+> "Cố định" trong bảng này và trong tên các mục 5.1, 6, 7 nghĩa là **phần của mẫu mặc định**. Gói có `index.html` được đổi khi khách cần trình diễn khác.
 
 | Thành phần | Phạm vi |
 | --- | --- |
