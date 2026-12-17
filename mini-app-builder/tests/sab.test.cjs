@@ -180,6 +180,18 @@ test('Đặt lịch: điền form, gửi là thấy tin Zalo đúng giờ; trả
   assert.equal(bundle(client(['booking'])).list.length, 0, 'không có Zalo OA thì Đặt lịch tự tắt');
 });
 
+test('Mọi hồ sơ khách đều tạo gói được, không lẫn khách khác', () => {
+  for (const slug of fs.readdirSync(path.join(HOME, 'clients')).filter((name) => fs.existsSync(path.join(HOME, 'clients', name, 'client.json')))) { const source = loadClient(slug); assert.deepEqual(checkBundle(bundle(source), source).errors, [], slug); }
+});
+
+test('Trang dịch vụ có nút Đặt lịch khi không bán qua app, điền sẵn tên dịch vụ', () => {
+  const app = open(client(['products', 'booking', 'zalo-oa']));
+  app.show('product-detail'); app.press('Đặt lịch');
+  assert.equal(app.state.form['booking.note'], 'Món mẫu một');
+  const sells = open(client(['products', 'checkout', 'booking', 'zalo-oa'])); sells.show('product-detail');
+  assert.ok(!sells.buttons().includes('Đặt lịch') && sells.buttons().includes('Mua ngay'));
+});
+
 test('Nạp tính năng mới: gói sai bị từ chối và nói rõ lỗi, không đụng vào thư viện', () => {
   const { execFileSync } = require('node:child_process');
   const folder = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sab-moi-')), 'qua-tang'), before = listFeatures();

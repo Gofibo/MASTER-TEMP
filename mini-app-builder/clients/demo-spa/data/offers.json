@@ -1,0 +1,27 @@
+{
+  "illustrative": true,
+  "vouchers": [
+    {
+      "id": "moi",
+      "code": "BANMOI10",
+      "type": "percent",
+      "value": 10,
+      "min": 0,
+      "title": "Chào bạn mới",
+      "description": "Giảm 10% cho lần trải nghiệm đầu tiên.",
+      "condition": "first-order",
+      "validDays": 30
+    },
+    {
+      "id": "sinh-nhat",
+      "code": "SINHNHAT15",
+      "type": "percent",
+      "value": 15,
+      "min": 0,
+      "title": "Ưu đãi sinh nhật",
+      "description": "Giảm 15% trong tháng sinh nhật của bạn.",
+      "condition": "birthday-month",
+      "validDays": 30
+    }
+  ]
+}

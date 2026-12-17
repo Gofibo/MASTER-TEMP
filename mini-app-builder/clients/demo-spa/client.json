@@ -1,0 +1,46 @@
+{
+  "brand": {
+    "name": "Spa Demo",
+    "tagline": "Một giờ cho riêng bạn",
+    "industry": "Spa & Chăm sóc da",
+    "intro": "Chăm sóc da và thư giãn, phục vụ theo lịch hẹn.",
+    "banner": "assets/banner.svg",
+    "bannerAlt": "Một giờ cho riêng bạn"
+  },
+  "theme": {
+    "brand": "#B5446B",
+    "background": "#fbf5f7",
+    "corners": "round"
+  },
+  "contact": {
+    "hotline": "1900 0000",
+    "address": ""
+  },
+  "member": {
+    "name": "Lê Thu Hà",
+    "phone": "0900 000 000",
+    "birth": "1994-12-06",
+    "gender": "Nữ",
+    "email": ""
+  },
+  "features": [
+    "products",
+    "booking",
+    "offers",
+    "points",
+    "tiers",
+    "news",
+    "zalo-oa"
+  ],
+  "options": {
+    "products": {
+      "label": "Dịch vụ"
+    }
+  },
+  "needsConfirm": [
+    "Khách giả định để thử công cụ, không phải khách thật",
+    "contact.hotline: số giữ chỗ",
+    "booking: giờ mở cửa là giờ mẫu",
+    "offers, points, tiers: ưu đãi, số tiền, tỷ lệ điểm và mốc hạng là dữ liệu minh họa"
+  ]
+}

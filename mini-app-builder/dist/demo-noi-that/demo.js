@@ -1,9 +1,9 @@
 (() => {
 'use strict';
-const CLIENT = {"brand":{"name":"Thương hiệu Mẫu"},"member":{"name":"Khách Mẫu","phone":"0900 000 000","birth":"2000-01-15"},"contact":{"hotline":"1900 0000"},"needsConfirm":[]};
-const DATA = {"booking":{"daysAhead":7,"closedDays":[],"hours":{"open":"09:00","close":"20:00","every":60}},"zalo-oa":{"name":"OA Mẫu","category":"Ngành hàng mẫu","intro":"Giới thiệu ngắn về OA.","welcome":"Cảm ơn bạn đã quan tâm. Nhắn tin tại đây để được tư vấn.","reply":"Cửa hàng đã nhận được tin nhắn và sẽ phản hồi trong ít phút."},"points":{"illustrative":true,"amountPerPoint":1000,"storePurchases":[{"label":"Mua tại cửa hàng","amount":450000,"daysAgo":12},{"label":"Mua tại cửa hàng","amount":820000,"daysAgo":40}]}};
-const MANIFESTS = {"booking":{"name":"Đặt lịch","icon":"clock","panel":{"intro":"Khách chọn ngày giờ đến {brand} và nhận tin xác nhận qua Zalo OA.","purpose":"Giúp khách tự giữ chỗ, cửa hàng biết trước để sắp xếp.","steps":"Chọn ngày, giờ, thêm ghi chú nếu cần rồi bấm Gửi đặt lịch. Tin xác nhận từ Zalo OA hiện ra ngay sau đó.","subs":[],"subsFor":{"zalo-oa":[{"id":"msg-booking","icon":"clock","name":"Tin xác nhận lịch hẹn","intro":"Tin Zalo OA gửi khi khách đặt lịch thành công.","purpose":"Giúp khách nhớ ngày giờ đã hẹn.","steps":"Tin lấy đúng ngày giờ và ghi chú khách vừa gửi. Chưa đặt lịch thì hiện tin mẫu."}]}},"options":{}},"zalo-oa":{"name":"Zalo OA","icon":"chat","panel":{"intro":"Khung chat và các mẫu tin từ Zalo OA của {brand}.","purpose":"Cho thấy khách được tư vấn và chăm sóc qua Zalo như thế nào.","steps":"Gõ nội dung để thử gửi tin. Nếu có mẫu tin, chọn ở danh sách tính năng."},"options":{}},"points":{"name":"Tích điểm","icon":"coin","panel":{"intro":"Điểm tích lũy và các lần được cộng điểm.","purpose":"Khuyến khích khách quay lại mua tiếp.","steps":"Mua hàng và xác nhận đã nhận, rồi quay lại đây để xem điểm vừa cộng.","subs":[{"id":"store-pay","icon":"shop","name":"Thanh toán tại cửa hàng","intro":"Khách dùng dịch vụ hoặc mua hàng tại cửa hàng rồi trả tiền.","purpose":"Cho thấy điểm tự cộng vào app, khách không phải làm gì.","steps":"Mỗi lần mở mục này là một lần giả lập khách trả tiền. Xem dòng mới trong Lịch sử tích điểm."}]},"options":{}}};
-const THEME = {"brand":"#2f5d50","onBrand":"#ffffff","brandText":"#2f5d50","soft":"#eaefee","screen":"#f4f5f6","font":"'Be Vietnam Pro', Arial, sans-serif","corners":[8,12,16]};
+const CLIENT = {"brand":{"name":"Nội Thất Demo","tagline":"Không gian ấm từ gỗ","industry":"Nội thất gỗ","intro":"Giới thiệu các mẫu nội thất gỗ cho phòng khách, phòng ngủ và phòng ăn.","banner":"assets/banner.svg","bannerAlt":"Không gian ấm từ gỗ"},"contact":{"hotline":"1900 0000","address":""},"member":{"name":"Trần Hoài Nam","phone":"0900 000 000","birth":"1990-05-12","gender":"Nam","email":""},"options":{"products":{"label":"Bộ sưu tập"}},"needsConfirm":["Khách giả định để thử công cụ, không phải khách thật","contact.hotline"]};
+const DATA = {"products":{"categories":["Phòng khách","Phòng ngủ","Phòng ăn"],"products":[{"id":"nt-01","name":"Sofa vải khung gỗ","size":"3 chỗ","category":"Phòng khách","price":null,"oldPrice":null,"stock":null,"image":"assets/sofa.svg","description":"Sofa ba chỗ, đệm rời dễ vệ sinh, hợp phòng khách gia đình.","attributes":[{"label":"Chất liệu","value":"Gỗ, vải bọc"}]},{"id":"nt-02","name":"Ghế thư giãn","size":"1 chỗ","category":"Phòng khách","price":null,"oldPrice":null,"stock":null,"image":"assets/ghe.svg","description":"Ghế đơn lưng cao cho góc đọc sách.","attributes":[{"label":"Chất liệu","value":"Gỗ, vải bọc"}]},{"id":"nt-03","name":"Bàn ăn gỗ","size":"6 chỗ","category":"Phòng ăn","price":null,"oldPrice":null,"stock":null,"image":"assets/ban-an.svg","description":"Bàn ăn mặt gỗ, dáng đơn giản, dễ phối ghế.","attributes":[{"label":"Chất liệu","value":"Gỗ"}]},{"id":"nt-04","name":"Kệ sách bốn tầng","size":"4 tầng","category":"Phòng khách","price":null,"oldPrice":null,"stock":null,"image":"assets/ke-sach.svg","description":"Kệ đứng gọn cho phòng nhỏ, bày sách và đồ trang trí.","attributes":[{"label":"Chất liệu","value":"Gỗ"}]},{"id":"nt-05","name":"Đèn bàn chụp vải","size":"Để bàn","category":"Phòng ngủ","price":null,"oldPrice":null,"stock":null,"image":"assets/den.svg","description":"Ánh sáng dịu cho đầu giường hoặc góc làm việc.","attributes":[{"label":"Chất liệu","value":"Gỗ, vải"}]},{"id":"nt-06","name":"Giường đôi đầu gỗ","size":"2 người","category":"Phòng ngủ","price":null,"oldPrice":null,"stock":null,"image":"assets/giuong.svg","description":"Giường đôi có đầu giường gỗ, dáng thấp.","attributes":[{"label":"Chất liệu","value":"Gỗ"}]}]},"news":{"illustrative":true,"categories":["Góc nhà đẹp","Chăm sóc đồ gỗ"],"articles":[{"id":"tin-1","title":"Chọn sofa vừa với phòng khách nhỏ","category":"Góc nhà đẹp","image":"assets/tin-phong-khach.svg","date":"10/12/2026","product":"nt-01","body":["Đo chiều dài tường trước, chừa lối đi hai bên rồi mới chọn kích thước sofa.","Dáng chân cao và màu sáng giúp phòng trông thoáng hơn."]},{"id":"tin-2","title":"Giữ mặt gỗ bền màu mỗi ngày","category":"Chăm sóc đồ gỗ","image":"assets/tin-go.svg","date":"04/12/2026","product":"nt-03","body":["Lau bằng khăn mềm hơi ẩm rồi lau khô lại ngay.","Tránh đặt đồ nóng trực tiếp lên mặt gỗ và tránh nắng gắt chiếu lâu."]},{"id":"tin-3","title":"Làm một góc đọc sách tại nhà","category":"Góc nhà đẹp","image":"assets/tin-goc-doc.svg","date":"28/11/2026","product":"nt-02","body":["Một chiếc ghế lưng cao, kệ sách nhỏ và đèn dịu là đủ cho góc đọc.","Nên đặt gần cửa sổ để tận dụng ánh sáng ban ngày."]}]},"zalo-oa":{"name":"Nội Thất Demo","category":"Nội thất gỗ","intro":"Tư vấn chọn mẫu theo không gian của bạn.","welcome":"Gửi ảnh hoặc kích thước phòng để được tư vấn mẫu phù hợp.","reply":"Chúng tôi đã nhận được tin nhắn và sẽ phản hồi trong ít phút."}};
+const MANIFESTS = {"products":{"name":"Sản phẩm","icon":"grid","panel":{"intro":"Danh mục, ảnh, quy cách và giá của {brand}.","purpose":"Giúp khách tìm món theo nhu cầu và xem thông tin trước khi quyết định.","steps":"Chọn danh mục hoặc gõ tên để tìm, rồi mở một món để xem chi tiết.","subs":[{"id":"product-detail","icon":"box","name":"Chi tiết","intro":"Ảnh, giá và mô tả của một món mẫu.","purpose":"Minh họa cách khách tìm hiểu, chia sẻ hoặc hỏi tư vấn.","steps":"Đổi góc xem ảnh, bấm Chia sẻ hoặc các nút ở cuối màn hình."}]},"options":{"label":{"type":"text","default":"Sản phẩm","note":"Tên gọi, ví dụ Dịch vụ, Thực đơn"},"featured":{"type":"number","default":4,"note":"Số sản phẩm ở Trang chủ"}}},"news":{"name":"Tin tức","icon":"news","panel":{"intro":"Bài viết và thông báo của {brand}.","purpose":"Chia sẻ kiến thức, giới thiệu chương trình và giữ khách quay lại.","steps":"Đổi danh mục hoặc mở một bài viết để đọc."},"options":{}},"zalo-oa":{"name":"Zalo OA","icon":"chat","panel":{"intro":"Khung chat và các mẫu tin từ Zalo OA của {brand}.","purpose":"Cho thấy khách được tư vấn và chăm sóc qua Zalo như thế nào.","steps":"Gõ nội dung để thử gửi tin. Nếu có mẫu tin, chọn ở danh sách tính năng."},"options":{}}};
+const THEME = {"brand":"#7a4b2a","onBrand":"#ffffff","brandText":"#7a4b2a","soft":"#f2edea","screen":"#f6f2ec","font":"'Be Vietnam Pro', Arial, sans-serif","corners":[2,4,6]};
 // Bộ icon dùng chung. Tính năng mới cần icon mới thì thêm vào đây.
 const ICONS={
  flash:'<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
@@ -397,74 +397,160 @@ const CORE_PANEL = {
 };
 
 (() => {
-const { esc, act } = SAB.ui;
-const ID = 'booking';
-const { hours, daysAhead, closedDays = [] } = SAB.data(ID);
+const { esc, money, icon, act, chevron } = SAB.ui;
+const ID = 'products';
+const { products, categories } = SAB.data(ID);
+const label = SAB.option(ID, 'label');
+const byId = (id) => products.find((product) => product.id === String(id));
 
-// ---- Ngày và giờ, luôn tính từ lúc đang xem ----
-const two = (value) => String(value).padStart(2, '0');
-const minutesOf = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
-const keyOf = (date) => `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
-const dayName = (key) => { const [year, month, day] = key.split('-').map(Number); return ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date(year, month - 1, day).getDay()]; };
-const dayText = (key) => key.split('-').reverse().join('/');
-function times(day) {
-  const now = new Date(), passed = keyOf(now) === day ? now.getHours() * 60 + now.getMinutes() : -1, list = [];
-  for (let at = minutesOf(hours.open); at < minutesOf(hours.close); at += hours.every) if (at > passed) list.push(`${two(Math.floor(at / 60))}:${two(at % 60)}`);
-  return list;
+// Giá đang áp dụng. Flash Sale đổi giá qua chỗ gắn product.price.
+function priceOf(product) {
+  const offer = SAB.slot('product.price', product)[0];
+  return offer ? { now: offer.price, old: product.price } : { now: product.price, old: product.oldPrice };
 }
-function days() {
-  const now = new Date(), list = [];
-  for (let index = 0; list.length < daysAhead; index++) {
-    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + index);
-    if (!closedDays.includes(date.getDay()) && times(keyOf(date)).length) list.push(keyOf(date));
-  }
-  return list;
+function priceTag(product) {
+  const { now, old } = priceOf(product);
+  if (now == null) return '<span class="price">Giá liên hệ</span>';
+  return `<span class="price">${money(now)}</span>${old > now ? `<span class="old">${money(old)}</span>` : ''}`;
 }
-// Khách chưa đặt lịch nào thì tin Zalo dùng một lịch mẫu.
-const latest = () => { if (SAB.shared.bookings[0]) return SAB.shared.bookings[0]; const [day] = days(); return { id: 'LH1000', day, time: times(day)[0], note: '' }; };
+const photo = (product) => product.image ? `<img class="pr-img" src="${esc(product.image)}" alt="${esc(product.name)}">` : `<span class="pr-none">${icon('box', 44, 1)}</span>`;
+const badge = (product) => SAB.slot('product.badge', product).map((part) => part.html).join('');
+const sellable = (product, intent) => priceOf(product).now != null && product.stock !== 0 && SAB.can(intent);
 
-function start() { if (!SAB.needMember('booking:open')) SAB.root('booking'); }
+const card = (product) => `<div class="pr-card"><button type="button" class="pr-link" ${act('do:product.open', product.id)}><span class="pr-im">${photo(product)}</span><span class="pr-in"><span class="n">${esc(product.name)}</span><span class="sz">${esc(product.size)}</span><span class="pr">${priceTag(product)}</span></span></button>${badge(product) ? `<div class="pr-badge">${badge(product)}</div>` : ''}${
+  sellable(product, 'cart.add') ? `<button type="button" class="pr-plus" ${act('products:pick', { id: product.id, intent: 'cart.add' })} aria-label="Thêm ${esc(product.name)} vào giỏ">${icon('plus', 18, 2.4)}</button>` : ''}</div>`;
+
+// Nút cuối trang: tùy tính năng nào đang bật, xem mục 3 của spec.
+function buttons(product) {
+  const add = sellable(product, 'cart.add'), buy = sellable(product, 'buy.now'), ask = SAB.can('contact.ask');
+  const extra = SAB.slot('product.action', product).map((part) => part.html);
+  const main = [...extra];
+  if (add) main.push(`<button type="button" class="bo" ${act('products:pick', { id: product.id, intent: 'cart.add' })}>Thêm vào giỏ hàng</button>`);
+  if (buy) main.push(`<button type="button" class="bf" ${act('products:pick', { id: product.id, intent: 'buy.now' })}>Mua ngay</button>`);
+  else if (ask) main.push(`<button type="button" class="bf" ${act('do:contact.ask', { about: product.name })}>Liên hệ tư vấn</button>`);
+  const chat = buy && ask ? `<button type="button" class="pr-chat" ${act('do:contact.ask', { about: product.name })}>${icon('chat', 24, 1.6)}Chat ngay</button>` : '';
+  return chat + main.join('');
+}
+
+function pick(value) {
+  if (SAB.needMember('products:pick', value)) return;
+  SAB.my(ID).quantity = 1;
+  SAB.sheet('product-quantity', value);
+}
+
+const FRIENDS = [['An', '#4a6fa5'], ['Bình', '#9a5279'], ['Chi', '#6f5ba7'], ['Dũng', '#3f7480'], ['Lan', '#a85a16']];
+const avatar = ([name, color]) => `<span class="pr-av" style="background:${color}">${name[0]}</span>`;
+const shareCard = (product) => `<div class="pr-share"><small>${icon('grid', 12)} Mini App</small><div class="br">${SAB.ui.brandMark('')}${esc(SAB.client.brand.name)}</div><p>${esc(product.name)}</p><div class="pi">${photo(product)}</div></div>`;
 
 SAB.feature(ID, {
-  initial: () => ({ day: null, time: null }),
-  slots: {
-    'home.shortcut': () => ({ icon: 'clock', label: 'Đặt lịch', action: 'booking:open', order: 15 }),
-    tab: () => ({ icon: 'clock', label: 'Đặt lịch', screen: 'booking', action: 'booking:open' }),
-    'oa.message': () => ({ list: [{ id: 'booking', view() {
-      const item = latest(), { address } = SAB.client.contact || {};
-      return { title: 'Xác nhận lịch hẹn', time: 'Vừa xong',
-        lines: [`Xin chào <b>${esc((SAB.shared.member || SAB.client.member).name)}</b>,`, `${esc(SAB.client.brand.name)} xác nhận lịch hẹn của bạn vào <b>${item.time}, ${dayName(item.day)} ngày ${dayText(item.day)}</b>. Hẹn gặp bạn!`],
-        fields: [['Mã lịch hẹn', item.id], ['Ngày', dayText(item.day)], ['Giờ', item.time], ...(address ? [['Địa chỉ', address]] : []), ...(item.note ? [['Ghi chú', item.note]] : [])],
-        buttons: [{ label: 'Truy cập Mini App', action: 'core:home' }, ...(SAB.can('store.pay') ? [{ label: 'Giả lập: khách đến và thanh toán', action: 'do:store.pay' }] : [])] };
-    } }] })
+  initial: () => ({ category: 0, view: 0, quantity: 1, query: '', friends: [] }),
+  provides: {
+    product: byId,
+    products: () => products,
+    productPrice: (id) => byId(id) && priceOf(byId(id)).now,
+    productPhoto: (id) => byId(id) ? photo(byId(id)) : ''
   },
-  handles: { 'booking.start': start },
-  open: { booking: start, 'msg-booking': () => SAB.do('oa.show', 'booking') },
+  slots: {
+    tab: () => ({ icon: 'grid', label, screen: 'products', action: 'do:product.browse' }),
+    'home.shortcut': () => ({ icon: 'grid', label, action: 'do:product.browse', order: 10 }),
+    'home.block': () => ({ order: 20, html: `<div class="sec"><b>${esc(label)} nổi bật</b><button type="button" ${act('do:product.browse')}>Xem tất cả ${icon('chev', 12, 2)}</button></div><div class="pr-grid">${products.slice(0, SAB.option(ID, 'featured')).map(card).join('')}</div>` })
+  },
+  handles: {
+    'product.browse': () => SAB.root('products'),
+    'product.pick': (value) => pick(value), // { id, intent }: chọn số lượng rồi làm việc intent.
+    'product.open': (id) => { SAB.my(ID).view = 0; SAB.go('product-detail', { id }); }
+  },
+  open: {
+    'product-detail': () => { SAB.root('products'); SAB.my(ID).view = 0; SAB.go('product-detail', { id: products[0].id }); }
+  },
   screens: {
-    booking() {
-      const my = SAB.my(ID), list = days(), day = list.includes(my.day) ? my.day : list[0];
-      return { title: 'Đặt lịch', footer: `<button type="button" class="bigbtn" id="booking-send" ${act('booking:submit', day)}>Gửi đặt lịch</button>`,
-        body: `<section class="bk-box"><h3>Chọn ngày</h3><div class="bk-days">${list.map((item) => `<button type="button" aria-pressed="${item === day}" ${act('booking:day', item)}><small>${dayName(item)}</small><b>${dayText(item).slice(0, 5)}</b></button>`).join('')}</div></section>
-        <section class="bk-box"><h3>Chọn giờ</h3><div class="bk-times">${times(day).map((time) => `<button type="button" aria-pressed="${my.time === time}" ${act('booking:time', time)}>${time}</button>`).join('')}</div></section>
-        <section class="bk-box"><label><h3>Ghi chú</h3><input data-bind="booking.note" data-enter="booking-send" value="${esc(SAB.form['booking.note'])}" placeholder="Điều cửa hàng cần biết trước"></label></section>` };
+    products() {
+      const my = SAB.my(ID), word = my.query.toLocaleLowerCase('vi');
+      const list = products.filter((product) => (!my.category || product.category === categories[my.category - 1]) && product.name.toLocaleLowerCase('vi').includes(word));
+      return { title: label, footer: SAB.slot('products.footer').map((part) => part.html).join(''), body: `<div class="pr-search">${icon('search', 18)}<input data-bind="products.q" data-enter="products-find" value="${esc(my.query)}" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><button type="button" id="products-find" ${act('products:search')}>Tìm</button></div>
+        <div class="chips">${['Tất cả', ...categories].map((name, index) => `<button type="button" class="chip" aria-pressed="${index === my.category}" ${act('products:category', index)}>${esc(name)}</button>`).join('')}</div>
+        ${list.length ? `<div class="pr-grid">${list.map(card).join('')}</div>` : SAB.ui.empty({ icon: 'search', title: 'Chưa tìm thấy', text: 'Thử từ khóa hoặc danh mục khác.', button: `<button type="button" class="btn" ${act('products:clear')}>Xem tất cả</button>` })}` };
+    },
+    'product-detail'({ id }) {
+      const product = byId(id), images = product.images?.length > 1 ? product.images : null, count = images ? images.length : product.image ? 4 : 1;
+      const view = SAB.my(ID).view % count;
+      const picture = images ? `<img class="pr-img" src="${esc(images[view])}" alt="${esc(product.name)}">` : `<div class="pr-zoom" style="--zoom:${[1, 1.45, 1.2, .85][view]}">${photo(product)}</div>`;
+      const facts = [...(product.attributes || []), { label: 'Danh mục', value: product.category }].filter((fact) => fact.value);
+      return { title: `Chi tiết ${label.toLocaleLowerCase('vi')}`, footerClass: 'pr-foot', footer: buttons(product),
+        body: `<div class="pr-gal">${picture}<button type="button" class="pr-sh" ${act('products:share', id)} aria-label="Chia sẻ">${icon('share', 24, 1.7)}</button>${count > 1 ? `<button type="button" class="pr-cnt" ${act('products:view')} aria-label="Đổi góc xem ảnh">${view + 1}/${count}</button>` : ''}</div>
+        <div class="pr-info"><h1>${esc(product.name)}</h1><div>${priceTag(product)}</div>${badge(product)}</div>
+        <button type="button" class="pr-bar" ${act('products:share', id)}><span class="c">${icon('share', 19)}</span><b>Chia sẻ ngay cho bạn bè</b>${icon('arrowR', 24, 1.6)}</button>
+        <section class="pr-text"><h3>Thông tin chi tiết</h3><div class="pr-hero">${product.badge ? `<span class="new">${esc(product.badge)}</span>` : ''}<div class="nm">${esc(product.name)}</div>${photo(product)}</div><p>${esc(product.description)}</p><p>${facts.map((fact) => `<b>${esc(fact.label)}:</b> ${esc(fact.value)}`).join('<br>')}</p></section>` };
+    }
+  },
+  sheets: {
+    'product-quantity'({ id, intent }) {
+      const product = byId(id), { quantity } = SAB.my(ID), max = product.stock ?? 99;
+      const step = (by, sign, off) => `<button type="button" ${act('products:quantity', { by, max })}${off ? ' disabled' : ''} aria-label="${by < 0 ? 'Bớt' : 'Thêm'}">${sign}</button>`;
+      return `<div class="pr-pick"><span class="th">${photo(product)}</span><div class="m"><b>${esc(product.name)}</b><div>${priceTag(product)}</div>${product.stock == null ? '' : `<small>Kho: ${product.stock}</small>`}</div><button type="button" class="x" ${act('core:close')} aria-label="Đóng">${icon('x', 24, 1.6)}</button></div>
+        <div class="pr-qty"><span>Số lượng</span><span class="step">${step(-1, '−', quantity <= 1)}<b>${quantity}</b>${step(1, '+', quantity >= max)}</span></div><button type="button" class="bigbtn" ${act('products:confirm', { id, intent })}>Xác nhận</button>`;
+    }
+  },
+  overlays: {
+    'product-share'({ id }) {
+      return `<button type="button" class="mask" ${act('core:close')} aria-label="Đóng"></button><div class="pr-modal"><h3>Chia sẻ đường dẫn</h3><p>Chia sẻ ngay ${esc(byId(id).name)} cho bạn bè trên Zalo nhé!</p><div class="two"><button type="button" ${act('products:copy')}>${icon('copy', 26, 1.6)}Sao chép đường dẫn</button><button type="button" class="z" ${act('products:friends', id)}>${icon('chat', 26, 1.6)}Gửi bạn bè trên Zalo</button></div><button type="button" class="skip" ${act('core:close')}>Bỏ qua</button></div>`;
+    },
+    'product-friends'({ id }) {
+      const chosen = SAB.my(ID).friends;
+      return `<div class="pr-zalo"><div class="zh"><button type="button" class="x" ${act('core:close')} aria-label="Đóng">${icon('x', 24, 1.6)}</button><div><b>Chia sẻ</b><small>Đã chọn: ${chosen.length}</small></div></div><div class="zl">${FRIENDS.map((friend, index) => `<button type="button" class="zc" aria-pressed="${chosen.includes(index)}" ${act('products:friend', index)}><span class="ck">${chosen.includes(index) ? icon('check', 14, 2.8) : ''}</span>${avatar(friend)}${friend[0]}</button>`).join('')}</div>
+        <div class="zp">${shareCard(byId(id))}<button type="button" class="zsend" ${act('products:send', id)}${chosen.length ? '' : ' disabled'}>${icon('send', 20)} Gửi</button></div></div>`;
+    },
+    'product-sent'({ id }) {
+      const { friends } = SAB.my(ID);
+      return `<div class="pr-zalo blue"><div class="zh"><button type="button" class="x" ${act('core:close')} aria-label="Quay lại">${icon('back', 24)}</button>${avatar(FRIENDS[friends[0]])}<b>${FRIENDS[friends[0]][0]}</b></div><div class="zchat">${shareCard(byId(id))}<small>Đã gửi${friends.length > 1 ? ` cho ${friends.length} người` : ''}</small></div></div>`;
     }
   },
   actions: {
-    open: start,
-    day(day) { Object.assign(SAB.my(ID), { day, time: null }); },
-    time(time) { SAB.my(ID).time = time; },
-    submit(day) {
-      const my = SAB.my(ID), list = SAB.shared.bookings;
-      if (!my.time || !times(day).includes(my.time)) { my.time = null; return SAB.toast('Vui lòng chọn giờ đến'); }
-      const booking = { id: `LH${1001 + list.length}`, day, time: my.time, note: String(SAB.form['booking.note'] || '').trim() };
-      list.unshift(booking);
-      SAB.emit('booking.confirmed', { booking });
-      Object.assign(my, { day: null, time: null });
-      delete SAB.form['booking.note'];
-      // Màn hình tiếp theo là tin Zalo OA gửi tới.
-      SAB.root('home');
-      SAB.do('oa.show', 'booking');
+    category(index) { SAB.my(ID).category = index; },
+    search() { SAB.my(ID).query = (SAB.form['products.q'] || '').trim(); if (!SAB.my(ID).query) SAB.toast('Nhập tên cần tìm'); },
+    clear() { Object.assign(SAB.my(ID), { query: '', category: 0 }); },
+    view() { SAB.my(ID).view += 1; },
+    pick: (value) => pick(value),
+    quantity({ by, max }) { const my = SAB.my(ID); my.quantity = Math.min(max, Math.max(1, my.quantity + by)); },
+    confirm({ id, intent }) { SAB.close(); SAB.do(intent, { id, quantity: SAB.my(ID).quantity }); },
+    share(id) { SAB.my(ID).friends = []; SAB.overlay('product-share', { id }); },
+    copy() { SAB.close(); SAB.toast('Đã sao chép đường dẫn'); },
+    friends(id) { SAB.overlay('product-friends', { id }); },
+    friend(index) { const { friends } = SAB.my(ID), at = friends.indexOf(index); if (at < 0) friends.push(index); else friends.splice(at, 1); },
+    send(id) { SAB.overlay('product-sent', { id }); SAB.toast('Đã gửi cho bạn bè (mô phỏng)'); }
+  }
+});
+})();
+(() => {
+const { esc, number, money, icon, act } = SAB.ui;
+const ID = 'news';
+const { categories, articles, illustrative } = SAB.data(ID);
+const picture = (article) => article.image ? `<img src="${esc(article.image)}" alt="">` : icon('news', 34, 1.2);
+const meta = (article) => `<small><span>${esc(article.date)}</span>${article.views == null ? '' : `<span>${icon('eye', 14)} ${number(article.views)}</span>`}</small>`;
+const card = (article) => `<button type="button" class="ne-card" ${act('news:read', article.id)}><span class="im">${picture(article)}</span><b>${esc(article.title)}</b>${meta(article)}</button>`;
+
+SAB.feature(ID, {
+  initial: () => ({ category: 0 }),
+  slots: {
+    tab: () => ({ icon: 'news', label: 'Tin tức', screen: 'news', action: 'news:open' }),
+    'home.shortcut': () => ({ icon: 'news', label: 'Tin tức', action: 'news:open', order: 40 }),
+    'home.block': () => ({ order: 40, html: `<div class="sec"><b>Tin tức mới nhất</b><button type="button" ${act('news:open')}>Xem tất cả ${icon('chev', 12, 2)}</button></div><div class="ne-grid home">${articles.slice(0, 2).map(card).join('')}</div>` })
+  },
+  screens: {
+    news() {
+      const { category } = SAB.my(ID), list = articles.filter((article) => !category || article.category === categories[category - 1]);
+      return { title: 'Tin tức', body: `<div class="ne-tabs">${['Tất cả', ...categories].map((name, index) => `<button type="button" aria-pressed="${index === category}" ${act('news:category', index)}>${esc(name)}</button>`).join('')}</div>${list.length ? `<div class="ne-grid">${list.map(card).join('')}</div>` : SAB.ui.empty({ icon: 'news', title: 'Chưa có bài viết', text: 'Mục này sẽ có bài mới sớm.' })}` };
+    },
+    article({ id }) {
+      const article = articles.find((item) => item.id === id), product = article.product && SAB.read('product', article.product), price = product && SAB.read('productPrice', product.id);
+      return { title: 'Tin tức', body: `<article class="ne-read"><div class="im">${picture(article)}</div><div class="tx"><em>${esc(article.category)}</em><h1>${esc(article.title)}</h1>${meta(article)}${article.body.map((part) => `<p>${esc(part.text || part)}</p>`).join('')}${illustrative ? SAB.ui.demoTag() : ''}</div>
+        ${product ? `<button type="button" class="ne-item" ${act('do:product.open', product.id)}><span class="th">${SAB.read('productPhoto', product.id)}</span><span class="m"><small>Có trong bài</small><b>${esc(product.name)}</b>${price == null ? 'Giá liên hệ' : money(price)}</span>${SAB.ui.chevron()}</button>` : ''}</article>` };
     }
+  },
+  actions: {
+    open: () => SAB.root('news'),
+    category(index) { SAB.my(ID).category = index; },
+    read: (id) => SAB.go('article', { id })
   }
 });
 })();
@@ -514,64 +600,6 @@ SAB.feature(ID, {
       SAB.form['oa.text'] = '';
     }
   }
-});
-})();
-(() => {
-const { esc, number, money, icon, act, chevron } = SAB.ui;
-const ID = 'points';
-const { amountPerPoint, storePurchases = [], illustrative } = SAB.data(ID);
-const total = () => SAB.shared.pointEntries.reduce((sum, entry) => sum + entry.points, 0);
-const factor = () => SAB.slot('points.factor').reduce((value, part) => value * part.factor, 1);
-const worth = (amount, times = 1) => Math.floor(amount / amountPerPoint * times + 1e-9);
-
-// Khách trả tiền tại cửa hàng thì hệ thống tự cộng điểm, app chỉ hiển thị.
-function payAtStore() {
-  if (SAB.needMember('do:store.pay')) return;
-  const { amount } = storePurchases[0], points = worth(amount, factor());
-  SAB.shared.pointEntries.unshift({ label: 'Thanh toán tại cửa hàng', amount, date: new Date().toLocaleDateString('vi-VN'), points, sample: true });
-  SAB.root('account');
-  SAB.go('points');
-  SAB.toast(`Bạn được cộng ${number(points)} điểm`);
-}
-
-SAB.feature(ID, {
-  initial() {
-    // Không bán qua app thì điểm đến từ các lần mua mẫu tại cửa hàng.
-    if (!SAB.can('checkout.start')) for (const { label, amount, daysAgo } of storePurchases) SAB.shared.pointEntries.push({ label, amount, date: new Date(Date.now() - daysAgo * 864e5).toLocaleDateString('vi-VN'), points: worth(amount), sample: true });
-    return { factors: {} };
-  },
-  provides: { points: total },
-  handles: { 'store.pay': payAtStore },
-  slots: {
-    'account.summary': () => {
-      const card = SAB.slot('points.card')[0] || { label: 'Điểm tích lũy', action: 'points:open' };
-      return { order: 10, html: `<button type="button" class="po-card" ${act(card.action)}><b>${esc(card.label)}</b>${icon(card.icon || 'coin', 20, 1.6)}<strong>${number(total())}</strong>${chevron()}</button>` };
-    },
-    'account.row': () => ({ icon: 'clock', label: 'Lịch sử tích điểm', action: 'points:open', order: 20 }),
-    'register.benefit': () => ({ order: 10, text: 'Tích điểm đổi thưởng' })
-  },
-  listens: {
-    // Hệ số lấy theo hạng lúc đặt, điểm cộng khi đã nhận hàng, mỗi đơn một lần.
-    'order.placed'({ order }) { SAB.my(ID).factors[order.id] = factor(); },
-    'order.received'({ order }) {
-      const { factors } = SAB.my(ID);
-      if (factors[order.id] === 0) return;
-      const points = worth(order.total, factors[order.id] ?? factor());
-      factors[order.id] = 0;
-      SAB.shared.pointEntries.unshift({ label: `Đơn hàng #${order.id}`, amount: order.total, date: new Date().toLocaleDateString('vi-VN'), points });
-      SAB.toast(`Bạn được cộng ${number(points)} điểm`);
-    }
-  },
-  open: { 'store-pay': payAtStore, points() { SAB.root('account'); if (!SAB.needMember('points:open')) SAB.go('points'); } },
-  screens: {
-    points() {
-      const entries = SAB.shared.pointEntries;
-      return { title: 'Lịch sử tích điểm', body: `<section class="po-total"><small>Điểm hiện có</small><strong>${number(total())}</strong><p>${money(amountPerPoint)} được 1 điểm ${illustrative ? SAB.ui.demoTag() : ''}</p></section>${entries.length
-        ? `<div class="mlist">${entries.map((entry) => `<div class="po-row"><span>${esc(entry.label)}<small>${entry.date} · ${money(entry.amount)}${entry.sample ? ' · Minh họa' : ''}</small></span><b>+${number(entry.points)}</b></div>`).join('')}</div>`
-        : SAB.ui.empty({ icon: 'coin', title: 'Chưa có điểm', text: 'Điểm tự cộng sau khi bạn mua hàng hoặc thanh toán tại cửa hàng.' })}` };
-    }
-  },
-  actions: { open() { if (!SAB.needMember('points:open')) SAB.go('points'); } }
 });
 })();
 window.cnvMiniDemo = {

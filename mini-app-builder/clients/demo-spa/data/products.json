@@ -1,0 +1,68 @@
+{
+  "categories": [
+    "Chăm sóc da",
+    "Thư giãn"
+  ],
+  "products": [
+    {
+      "id": "dv-01",
+      "name": "Chăm sóc da mặt cơ bản",
+      "size": "60 phút",
+      "category": "Chăm sóc da",
+      "price": null,
+      "oldPrice": null,
+      "stock": null,
+      "image": "assets/da-mat.svg",
+      "description": "Làm sạch, massage mặt và đắp mặt nạ dưỡng ẩm.",
+      "attributes": []
+    },
+    {
+      "id": "dv-02",
+      "name": "Massage đá nóng",
+      "size": "75 phút",
+      "category": "Thư giãn",
+      "price": null,
+      "oldPrice": null,
+      "stock": null,
+      "image": "assets/da-nong.svg",
+      "description": "Đá ấm kết hợp massage giúp thả lỏng vai gáy và lưng.",
+      "attributes": []
+    },
+    {
+      "id": "dv-03",
+      "name": "Gội đầu dưỡng sinh",
+      "size": "45 phút",
+      "category": "Thư giãn",
+      "price": null,
+      "oldPrice": null,
+      "stock": null,
+      "image": "assets/goi-dau.svg",
+      "description": "Gội thảo mộc, massage đầu, cổ và vai.",
+      "attributes": []
+    },
+    {
+      "id": "dv-04",
+      "name": "Ngâm chân thảo mộc",
+      "size": "30 phút",
+      "category": "Thư giãn",
+      "price": null,
+      "oldPrice": null,
+      "stock": null,
+      "image": "assets/ngam-chan.svg",
+      "description": "Ngâm chân nước ấm với thảo mộc, kèm massage bàn chân.",
+      "attributes": []
+    },
+    {
+      "id": "dv-05",
+      "name": "Massage tinh dầu",
+      "size": "60 phút",
+      "category": "Thư giãn",
+      "price": null,
+      "oldPrice": null,
+      "stock": null,
+      "image": "assets/tinh-dau.svg",
+      "description": "Massage toàn thân nhẹ nhàng với tinh dầu.",
+      "attributes": []
+    }
+  ]
+}

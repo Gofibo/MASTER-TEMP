@@ -1,0 +1,111 @@
+{
+  "categories": [
+    "Phòng khách",
+    "Phòng ngủ",
+    "Phòng ăn"
+  ],
+  "products": [
+    {
+      "id": "nt-01",
+      "name": "Sofa vải khung gỗ",
+      "size": "3 chỗ",
+      "category": "Phòng khách",
+      "price": null,
+      "oldPrice": null,
+      "stock": null,
+      "image": "assets/sofa.svg",
+      "description": "Sofa ba chỗ, đệm rời dễ vệ sinh, hợp phòng khách gia đình.",
+      "attributes": [
+        {
+          "label": "Chất liệu",
+          "value": "Gỗ, vải bọc"
+        }
+      ]
+    },
+    {
+      "id": "nt-02",
+      "name": "Ghế thư giãn",
+      "size": "1 chỗ",
+      "category": "Phòng khách",
+      "price": null,
+      "oldPrice": null,
+      "stock": null,
+      "image": "assets/ghe.svg",
+      "description": "Ghế đơn lưng cao cho góc đọc sách.",
+      "attributes": [
+        {
+          "label": "Chất liệu",
+          "value": "Gỗ, vải bọc"
+        }
+      ]
+    },
+    {
+      "id": "nt-03",
+      "name": "Bàn ăn gỗ",
+      "size": "6 chỗ",
+      "category": "Phòng ăn",
+      "price": null,
+      "oldPrice": null,
+      "stock": null,
+      "image": "assets/ban-an.svg",
+      "description": "Bàn ăn mặt gỗ, dáng đơn giản, dễ phối ghế.",
+      "attributes": [
+        {
+          "label": "Chất liệu",
+          "value": "Gỗ"
+        }
+      ]
+    },
+    {
+      "id": "nt-04",
+      "name": "Kệ sách bốn tầng",
+      "size": "4 tầng",
+      "category": "Phòng khách",
+      "price": null,
+      "oldPrice": null,
+      "stock": null,
+      "image": "assets/ke-sach.svg",
+      "description": "Kệ đứng gọn cho phòng nhỏ, bày sách và đồ trang trí.",
+      "attributes": [
+        {
+          "label": "Chất liệu",
+          "value": "Gỗ"
+        }
+      ]
+    },
+    {
+      "id": "nt-05",
+      "name": "Đèn bàn chụp vải",
+      "size": "Để bàn",
+      "category": "Phòng ngủ",
+      "price": null,
+      "oldPrice": null,
+      "stock": null,
+      "image": "assets/den.svg",
+      "description": "Ánh sáng dịu cho đầu giường hoặc góc làm việc.",
+      "attributes": [
+        {
+          "label": "Chất liệu",
+          "value": "Gỗ, vải"
+        }
+      ]
+    },
+    {
+      "id": "nt-06",
+      "name": "Giường đôi đầu gỗ",
+      "size": "2 người",
+      "category": "Phòng ngủ",
+      "price": null,
+      "oldPrice": null,
+      "stock": null,
+      "image": "assets/giuong.svg",
+      "description": "Giường đôi có đầu giường gỗ, dáng thấp.",
+      "attributes": [
+        {
+          "label": "Chất liệu",
+          "value": "Gỗ"
+        }
+      ]
+    }
+  ]
+}

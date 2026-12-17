@@ -1,0 +1,45 @@
+{
+  "illustrative": true,
+  "categories": [
+    "Góc nhà đẹp",
+    "Chăm sóc đồ gỗ"
+  ],
+  "articles": [
+    {
+      "id": "tin-1",
+      "title": "Chọn sofa vừa với phòng khách nhỏ",
+      "category": "Góc nhà đẹp",
+      "image": "assets/tin-phong-khach.svg",
+      "date": "10/12/2026",
+      "product": "nt-01",
+      "body": [
+        "Đo chiều dài tường trước, chừa lối đi hai bên rồi mới chọn kích thước sofa.",
+        "Dáng chân cao và màu sáng giúp phòng trông thoáng hơn."
+      ]
+    },
+    {
+      "id": "tin-2",
+      "title": "Giữ mặt gỗ bền màu mỗi ngày",
+      "category": "Chăm sóc đồ gỗ",
+      "image": "assets/tin-go.svg",
+      "date": "04/12/2026",
+      "product": "nt-03",
+      "body": [
+        "Lau bằng khăn mềm hơi ẩm rồi lau khô lại ngay.",
+        "Tránh đặt đồ nóng trực tiếp lên mặt gỗ và tránh nắng gắt chiếu lâu."
+      ]
+    },
+    {
+      "id": "tin-3",
+      "title": "Làm một góc đọc sách tại nhà",
+      "category": "Góc nhà đẹp",
+      "image": "assets/tin-goc-doc.svg",
+      "date": "28/11/2026",
+      "product": "nt-02",
+      "body": [
+        "Một chiếc ghế lưng cao, kệ sách nhỏ và đèn dịu là đủ cho góc đọc.",
+        "Nên đặt gần cửa sổ để tận dụng ánh sáng ban ngày."
+      ]
+    }
+  ]
+}

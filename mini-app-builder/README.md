@@ -25,4 +25,12 @@ node mini-app-builder/tools/shots.cjs <index.html> <thư mục ảnh> 390 home "
 
 Lệnh `build` tự bấm thử mọi nút rồi mới ghi gói. Còn tính năng Nháp (`"status": "draft"`) thì gói có đuôi `-xem-thu`, chưa dùng để giao.
 
+## Thêm khách mới
+
+1. Tạo `clients/<khách>/client.json` (tên, màu, liên hệ, người dùng mẫu, tính năng bật) và `data/<tính năng>.json`, ảnh để ở `assets/`. Xem theo `clients/demo-spa/` (có Đặt lịch), `clients/demo-noi-that/` (chỉ giới thiệu hàng) hoặc `clients/h2b-global/` (bán hàng đủ bước).
+2. Giá chưa có nguồn thì để `null`. Mục chưa chắc ghi vào `needsConfirm`.
+3. Chạy `build <khách>`, xem thử rồi nạp `dist/<khách>/` vào Proposal Builder.
+
+`demo-spa` và `demo-noi-that` là khách giả định, hình tự vẽ, chỉ để thử công cụ.
+
 Làm tính năng mới: đọc `docs/MINIAPP_FEATURE_GUIDELINE.md`.

@@ -24,13 +24,20 @@ function days() {
 // Khách chưa đặt lịch nào thì tin Zalo dùng một lịch mẫu.
 const latest = () => { if (SAB.shared.bookings[0]) return SAB.shared.bookings[0]; const [day] = days(); return { id: 'LH1000', day, time: times(day)[0], note: '' }; };
 
-function start() { if (!SAB.needMember('booking:open')) SAB.root('booking'); }
+// about: món khách đang xem, điền sẵn vào ghi chú.
+function start(about) {
+  if (SAB.needMember('booking:open', about)) return;
+  if (about) SAB.form['booking.note'] = about;
+  SAB.root('booking');
+}
 
 SAB.feature(ID, {
   initial: () => ({ day: null, time: null }),
   slots: {
     'home.shortcut': () => ({ icon: 'clock', label: 'Đặt lịch', action: 'booking:open', order: 15 }),
     tab: () => ({ icon: 'clock', label: 'Đặt lịch', screen: 'booking', action: 'booking:open' }),
+    // App không bán hàng thì trang chi tiết có thêm nút Đặt lịch.
+    'product.action': (product) => SAB.can('buy.now') ? null : { html: `<button type="button" class="bo" ${act('booking:open', product.name)}>Đặt lịch</button>` },
     'oa.message': () => ({ list: [{ id: 'booking', view() {
       const item = latest(), { address } = SAB.client.contact || {};
       return { title: 'Xác nhận lịch hẹn', time: 'Vừa xong',
@@ -39,8 +46,8 @@ SAB.feature(ID, {
         buttons: [{ label: 'Truy cập Mini App', action: 'core:home' }, ...(SAB.can('store.pay') ? [{ label: 'Giả lập: khách đến và thanh toán', action: 'do:store.pay' }] : [])] };
     } }] })
   },
-  handles: { 'booking.start': start },
-  open: { booking: start, 'msg-booking': () => SAB.do('oa.show', 'booking') },
+  handles: { 'booking.start': (payload) => start(payload?.about) },
+  open: { booking: () => start(), 'msg-booking': () => SAB.do('oa.show', 'booking') },
   screens: {
     booking() {
       const my = SAB.my(ID), list = days(), day = list.includes(my.day) ? my.day : list[0];
@@ -51,7 +58,7 @@ SAB.feature(ID, {
     }
   },
   actions: {
-    open: start,
+    open: (about) => start(about),
     day(day) { Object.assign(SAB.my(ID), { day, time: null }); },
     time(time) { SAB.my(ID).time = time; },
     submit(day) {

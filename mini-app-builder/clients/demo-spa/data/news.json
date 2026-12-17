@@ -1,0 +1,33 @@
+{
+  "illustrative": true,
+  "categories": [
+    "Chăm sóc da",
+    "Thư giãn"
+  ],
+  "articles": [
+    {
+      "id": "tin-1",
+      "title": "Nên làm gì trước khi đi chăm sóc da mặt?",
+      "category": "Chăm sóc da",
+      "image": "assets/tin-da.svg",
+      "date": "09/12/2026",
+      "product": "dv-01",
+      "body": [
+        "Đến sớm khoảng 10 phút để thư giãn và trao đổi về tình trạng da.",
+        "Báo trước cho nhân viên nếu da đang kích ứng hoặc bạn đang điều trị da liễu."
+      ]
+    },
+    {
+      "id": "tin-2",
+      "title": "Ba thói quen nhỏ giúp vai gáy bớt mỏi",
+      "category": "Thư giãn",
+      "image": "assets/tin-thu-gian.svg",
+      "date": "02/12/2026",
+      "product": "dv-02",
+      "body": [
+        "Đứng dậy vận động nhẹ sau mỗi giờ ngồi làm việc.",
+        "Để màn hình ngang tầm mắt và thả lỏng vai khi gõ phím."
+      ]
+    }
+  ]
+}
