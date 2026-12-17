@@ -1,0 +1,24 @@
+{
+  "id": "flash-sale",
+  "name": "Flash Sale",
+  "icon": "flash",
+  "version": "1.0.0",
+  "status": "draft",
+  "requires": ["products"],
+  "uses": ["checkout", "cart", "zalo-oa"],
+  "replaces": null,
+  "options": {},
+  "screens": ["flash-sale"],
+  "slots": ["home.shortcut", "product.price", "product.badge"],
+  "opens": [],
+  "handles": [],
+  "provides": [],
+  "emits": [],
+  "listens": [],
+  "words": ["Flash Sale", "Flash"],
+  "panel": {
+    "intro": "Sản phẩm giảm giá có đồng hồ đếm ngược và số lượng đã bán.",
+    "purpose": "Tạo lý do để khách quyết định nhanh. Giá giảm tự áp dụng ở mọi màn hình, hết giờ tự về giá thường.",
+    "steps": "Mở một món để xem chi tiết hoặc bấm nút bên cạnh giá."
+  }
+}

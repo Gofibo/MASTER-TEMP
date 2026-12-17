@@ -96,6 +96,72 @@ test('Voucher có bán qua app thì Dùng ngay mở danh sách sản phẩm; vou
   assert.equal(app.state.nav.screen, 'products');
 });
 
+// Đi trọn một đơn bằng tính năng thật, trả bằng chuyển khoản.
+const SHOP = ['products', 'cart', 'checkout', 'flash-sale', 'offers', 'points', 'tiers', 'news', 'zalo-oa'];
+const order = (app, pay = 'Chuyển khoản ngân hàng') => { app.press('Chọn phương thức thanh toán'); app.press(pay); app.press('Đặt hàng'); return app.state.shared.orders[0]; };
+const shop = (change = () => {}, features = SHOP) => { const source = client(features); delete source.data['flash-sale']; source.client.features = features.filter((id) => id !== 'flash-sale' ); change(source); return open(source); };
+
+test('Đơn hàng: tiền khớp từ giỏ đến đơn, voucher dùng một lần, điểm chỉ cộng khi đã nhận', () => {
+  const app = shop((source) => {
+    Object.assign(source.data.products.products[0], { price: 200000, oldPrice: null });
+    source.data.offers.vouchers = [{ id: 'v', code: 'GIAM10', type: 'percent', value: 10, min: 0, title: 'Giảm 10%', description: 'Đơn đầu', condition: 'first-order', validDays: 30 }];
+  });
+  app.show('product-detail'); app.press('Thêm vào giỏ hàng'); app.press('+'); app.press('Xác nhận');
+  app.show('cart'); app.press('Thanh toán ngay');
+  app.press('Áp dụng', { 'offers.code': 'giam10' });
+  assert.ok(app.text().includes('390.000đ'), '400.000 − 40.000 + 30.000');
+  const first = order(app);
+  assert.equal(JSON.stringify([first.subtotal, first.discount, first.ship, first.total, first.status]), '[400000,40000,30000,390000,"wait"]');
+  assert.equal(app.state.shared.usedVouchers.join(), 'v');
+  assert.equal(Object.keys(app.state.features.cart.items).length, 0);
+  app.press('Tôi đã chuyển khoản'); app.press('Giả lập: cửa hàng giao hàng');
+  assert.equal(app.state.shared.pointEntries.length, 0);
+  app.press('Đã nhận hàng');
+  assert.equal(app.state.shared.pointEntries.map((entry) => entry.points).join(), '390');
+  app.show('product-detail'); app.press('Mua ngay'); app.press('Xác nhận');
+  app.press('Áp dụng', { 'offers.code': 'GIAM10' });
+  assert.equal(order(app).discount, 0, 'voucher đã dùng thì không giảm nữa');
+});
+
+test('Hạng: miễn phí giao và nhân điểm theo hạng lúc đặt', () => {
+  const app = shop((source) => { source.data.products.products[0].price = 100000; });
+  app.state.shared.pointEntries.push({ label: 'Trước đó', amount: 1e6, date: '', points: 1000 });
+  app.show('product-detail'); app.press('Mua ngay'); app.press('Xác nhận');
+  const placed = order(app, 'Thanh toán khi nhận hàng');
+  assert.equal(placed.ship, 0);
+  assert.equal(placed.status, 'process');
+  app.press('Giả lập: cửa hàng giao hàng'); app.press('Đã nhận hàng');
+  assert.equal(app.state.shared.pointEntries[0].points, 150);
+});
+
+test('Flash Sale: hết giờ về giá thường, đơn đã đặt giữ giá', () => {
+  const app = open(client(['products', 'checkout', 'flash-sale']));
+  app.show('product-detail'); app.press('Mua ngay'); app.press('Xác nhận');
+  const placed = order(app); assert.equal(placed.items[0].price, 90000);
+  app.state.features['flash-sale'].end = 0;
+  app.show('product-detail'); assert.ok(!app.text().includes('90.000đ'));
+  app.press('Mua ngay'); app.press('Xác nhận');
+  assert.ok(order(app).items[0].price > 90000);
+  assert.equal(placed.items[0].price, 90000);
+});
+
+test('Mua ngay không đụng tới giỏ; chỉ có Giỏ thì gửi danh sách món để tư vấn', () => {
+  const app = shop();
+  app.show('product-detail'); app.press('Thêm vào giỏ hàng'); app.press('Xác nhận'); app.press('Mua ngay'); app.press('Xác nhận'); order(app);
+  assert.equal(app.state.features.cart.items['mau-01'], 1);
+  const ask = open(client(['products', 'cart', 'zalo-oa']));
+  ask.show('product-detail'); ask.press('Thêm vào giỏ hàng'); ask.press('Xác nhận'); ask.show('cart'); ask.press('Gửi yêu cầu tư vấn');
+  assert.match(ask.state.form['oa.text'], /x1/);
+});
+
+test('Tin Zalo ghi đúng số tiền của đơn mẫu; không bán qua app thì điểm đến từ cửa hàng', () => {
+  const app = shop(); app.show('msg-order');
+  const total = app.state.features.checkout.sample.total.toLocaleString('vi-VN');
+  assert.ok(app.text().includes(`${total}đ`));
+  app.press('Xem chi tiết đơn hàng'); assert.ok(app.text().includes(`${total}đ`));
+  assert.equal(open(client(['points'])).state.shared.pointEntries.length, 2);
+});
+
 test('Tắt tính năng thì tính năng cần nó tự tắt, có báo', () => {
   const result = bundle(client(['cart']), [{ ...CART(), manifest: { ...CART().manifest, requires: ['products'] } }]);
   assert.equal(result.list.length, 0);

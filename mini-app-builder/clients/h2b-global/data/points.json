@@ -1,0 +1,16 @@
+{
+  "illustrative": true,
+  "amountPerPoint": 1000,
+  "storePurchases": [
+    {
+      "label": "Mua tại cửa hàng",
+      "amount": 1180000,
+      "daysAgo": 12
+    },
+    {
+      "label": "Mua tại cửa hàng",
+      "amount": 690000,
+      "daysAgo": 45
+    }
+  ]
+}

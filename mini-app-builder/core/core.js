@@ -14,12 +14,16 @@ const brandMark = (className = '') => CLIENT.brand.logo
   ? `<img class="${className}" src="${esc(CLIENT.brand.logo)}" alt="${esc(CLIENT.brand.name)}">`
   : `<span class="${className} mark" aria-hidden="true">${esc((CLIENT.brand.shortName || CLIENT.brand.name)[0])}</span>`;
 
+const clock = (end) => { const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); return [left / 3600, left % 3600 / 60, left % 60].map((part) => String(Math.floor(part)).padStart(2, '0')).join(':'); };
+
 const ui = {
   esc, number, money, icon, act, brandMark,
   chevron: () => icon('chev', 20, 1.6),
   demoTag: () => '<span class="demo-tag">MINH HỌA</span>',
   row: ({ icon: name, label, right = '', action, value }) => `<button type="button" class="mrow" ${act(action, value)}><span class="mi">${icon(name, 24, 1.4)}</span><span class="lb">${esc(label)}</span>${right ? `<span class="rt">${esc(right)}</span>` : ''}${ui.chevron()}</button>`,
   empty: ({ icon: name, title, text, button = '' }) => `<div class="center">${icon(name, 48, 1.2)}<h2>${esc(title)}</h2><p>${esc(text)}</p>${button}</div>`,
+  // Đồng hồ đếm ngược, lõi tự cập nhật mỗi giây và vẽ lại màn hình khi hết giờ.
+  countdown: (end) => `<b class="count" data-countdown="${end}">${clock(end)}</b>`,
   sheetHead: (title) => `<div class="sh-head"><button type="button" class="x" ${act('core:close')} aria-label="Đóng">${icon('x', 24, 1.6)}</button><b>${esc(title)}</b></div>`,
   // Hình mã QR minh họa, không quét được.
   qr(text) {
@@ -74,16 +78,17 @@ const SAB = {
     const previous = S.nav.stack.pop() || { screen: 'home', params: {} };
     Object.assign(S.nav, previous, { sheet: null, overlay: null });
   },
-  sheet(name, params = {}) { S.nav.sheet = { name, params }; },
+  sheet(name, params = {}) { S.nav.overlay = null; S.nav.sheet = { name, params }; },
   overlay(name, params = {}) { S.nav.sheet = null; S.nav.overlay = { name, params }; },
   close() { S.nav.sheet = null; S.nav.overlay = null; S.resume = null; },
   toast(text) { S.toast = text; },
 
   // Khách chưa đăng ký: mở bảng đăng ký, xong thì làm tiếp việc đang dở.
-  needMember(action, value) {
+  // invite: mời quan tâm OA trước rồi mới tới bảng đăng ký, nếu đang bật Zalo OA.
+  needMember(action, value, { invite = false } = {}) {
     if (S.shared.member) return false;
-    S.resume = { action, value };
-    SAB.sheet('register');
+    S.resume = action ? { action, value } : null;
+    if (invite && SAB.can('oa.invite')) SAB.do('oa.invite'); else SAB.sheet('register');
     return true;
   }
 };
@@ -105,7 +110,8 @@ function panelOf(id, manifest) {
   const texts = ({ intro, purpose, steps }) => ({ intro: fillBrand(intro), purpose: fillBrand(purpose), steps: fillBrand(steps) });
   return {
     id, icon: manifest.icon, name: CLIENT.options?.[id]?.label || manifest.name, short: manifest.name, ...texts(manifest.panel),
-    subs: (manifest.panel.subs || []).filter(has).map((sub) => ({ id: sub.id, icon: sub.icon || manifest.icon, name: sub.name, ...texts(sub) }))
+    // Tính năng khác góp thêm mục con qua panel.subsFor, ví dụ mẫu tin Zalo của Thanh toán.
+    subs: [...(manifest.panel.subs || []), ...enabled().flatMap((feature) => MANIFESTS[feature.id].panel.subsFor?.[id] || [])].filter(has).map((sub) => ({ id: sub.id, icon: sub.icon || manifest.icon, name: sub.name, ...texts(sub) }))
   };
 }
 
@@ -146,7 +152,8 @@ function tabs() {
 function tabBar() {
   const list = tabs();
   if (S.nav.stack.length || !list.some((tab) => tab.screen === S.nav.screen)) return '';
-  return `<nav class="tabs" style="--count:${list.length}" aria-label="Điều hướng">${list.map((tab) => `<button type="button" ${act(tab.action)}${tab.screen === S.nav.screen ? ' aria-current="page"' : ''}>${icon(tab.icon, 18)}<span>${esc(tab.label)}</span></button>`).join('')}</nav>`;
+  const current = list.find((tab) => tab.sheet && tab.sheet === S.nav.sheet?.name) || list.find((tab) => tab.screen === S.nav.screen);
+  return `<nav class="tabs" style="--count:${list.length}" aria-label="Điều hướng">${list.map((tab) => `<button type="button" ${act(tab.action)}${tab === current ? ' aria-current="page"' : ''}>${icon(tab.icon, 18)}<span>${esc(tab.label)}</span></button>`).join('')}</nav>`;
 }
 
 let drawn = 0;
@@ -163,7 +170,7 @@ function render(id, state) {
   const still = (kind) => (before && before[kind] === nav[kind]?.name ? ' still' : '');
   const key = `${nav.screen}:${JSON.stringify(nav.params)}`;
   const view_id = ++drawn;
-  if (before) restoreScroll(view_id, before.scroll);
+  mount(view_id, before?.scroll || {});
   const pinned = !view.profile || nav.screen !== 'home'; // Đầu trang của Trang chủ cuộn theo nội dung.
   return `<div class="sab" data-view="${view_id}">${pinned ? top : ''}<div class="body" data-scroll="${esc(key)}">${pinned ? '' : top}${view.body}</div>`
     + (view.footer ? `<div class="foot ${view.footerClass || ''}">${view.footer}</div>` : '') + tabBar()
@@ -172,30 +179,44 @@ function render(id, state) {
     + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '') + '</div>';
 }
 
-function restoreScroll(id, scroll) {
+function mount(id, scroll) {
   if (typeof document === 'undefined') return;
   queueMicrotask(() => {
     for (const box of document.querySelectorAll(`[data-view="${id}"] [data-scroll]`)) box.scrollTop = scroll[box.dataset.scroll] || 0;
     document.querySelector(`[data-view="${id}"] .toast`)?.addEventListener('animationend', (event) => event.target.remove(), { once: true });
+    const root = document.querySelector(`[data-view="${id}"]`), count = root?.querySelector('[data-countdown]'), state = S;
+    if (!count) return;
+    const timer = setInterval(() => {
+      if (!root.isConnected) return clearInterval(timer);
+      const end = Number(count.dataset.countdown);
+      for (const node of root.querySelectorAll('[data-countdown]')) node.textContent = clock(end);
+      if (end > Date.now()) return;
+      clearInterval(timer);
+      state.acted = { sheet: state.nav.sheet?.name, overlay: state.nav.overlay?.name, scroll: scrollOf(root) };
+      window.cnvMiniDemo.redraw?.();
+    }, 1000);
   });
 }
+
+const scrollOf = (root) => Object.fromEntries([...(root?.querySelectorAll('[data-scroll]') || [])].map((box) => [box.dataset.scroll, box.scrollTop]));
 
 function handle(button, state) {
   S = state;
   const { action, value } = button.dataset;
   if (!action) return;
   const root = button.closest('.sab');
-  const scroll = {};
-  for (const box of root?.querySelectorAll('[data-scroll]') || []) scroll[box.dataset.scroll] = box.scrollTop;
   for (const input of root?.querySelectorAll('[data-bind]') || []) S.form[input.dataset.bind] = input.type === 'checkbox' ? input.checked : input.value;
-  S.acted = { sheet: S.nav.sheet?.name, overlay: S.nav.overlay?.name, scroll };
+  S.acted = { sheet: S.nav.sheet?.name, overlay: S.nav.overlay?.name, scroll: scrollOf(root) };
   S.toast = '';
   dispatch(action, value === undefined ? undefined : JSON.parse(value));
 }
 
 // Màn hình đang xem thuộc mục nào trong danh sách bên ngoài.
 function where(state) {
-  const name = state.nav.screen;
+  const name = state.nav.screen, layer = state.nav.sheet?.name || state.nav.overlay?.name;
+  // Tính năng chỉ có lớp phủ, không có màn hình riêng, ví dụ Giỏ hàng.
+  const owner = layer && enabled().find((feature) => !feature.screens && (feature.sheets?.[layer] || feature.overlays?.[layer]));
+  if (owner) return owner.id;
   if (CORE.screens[name]) return name === 'account' || name === 'profile' ? 'account' : 'home';
   return enabled().find((feature) => feature.screens?.[name])?.id;
 }

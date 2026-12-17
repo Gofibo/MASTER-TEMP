@@ -1,0 +1,24 @@
+{
+  "id": "tiers",
+  "name": "Hạng thành viên",
+  "icon": "gift",
+  "version": "1.0.0",
+  "status": "draft",
+  "requires": ["points"],
+  "uses": ["checkout", "offers"],
+  "replaces": null,
+  "options": {},
+  "screens": ["tiers"],
+  "slots": ["points.card", "points.factor", "checkout.shipping"],
+  "opens": [],
+  "handles": [],
+  "provides": [],
+  "emits": [],
+  "listens": [],
+  "words": ["Hạng thành viên", "hạng thành viên", "HẠNG THÀNH VIÊN", "lên hạng"],
+  "panel": {
+    "intro": "Hạng của khách và quyền lợi từng hạng, tính theo điểm tích lũy.",
+    "purpose": "Cho khách thấy còn bao nhiêu điểm nữa thì lên hạng và được thêm gì.",
+    "steps": "Chọn từng hạng để xem quyền lợi. Đủ điểm thì hạng tự lên."
+  }
+}

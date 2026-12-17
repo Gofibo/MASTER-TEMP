@@ -1,0 +1,24 @@
+{
+  "id": "cart",
+  "name": "Giỏ hàng",
+  "icon": "cart",
+  "version": "1.0.0",
+  "status": "draft",
+  "requires": ["products"],
+  "uses": ["checkout", "zalo-oa"],
+  "replaces": null,
+  "options": {},
+  "screens": [],
+  "slots": ["header.action", "tab", "products.footer"],
+  "opens": [],
+  "handles": ["cart.add"],
+  "provides": [],
+  "emits": [],
+  "listens": ["order.placed"],
+  "words": ["Giỏ hàng", "giỏ hàng"],
+  "panel": {
+    "intro": "Các món khách đã chọn, số lượng và tổng tiền.",
+    "purpose": "Cho khách gom nhiều món và rà soát lại trước khi chốt.",
+    "steps": "Thêm món từ danh sách, đổi số lượng, đánh dấu món cần lấy rồi bấm nút ở cuối giỏ."
+  }
+}

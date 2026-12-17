@@ -307,7 +307,7 @@ Yêu cầu của gói:
 | **3. Tính năng rời** | Viết file hướng dẫn, làm Đặt lịch như gói rời rồi nạp vào | Nạp được mà **không sửa tính năng nào khác** |
 | **4. Khách thử** | Một khách chỉ giới thiệu hàng, một khách spa có Đặt lịch | Tạo từ brief, không sửa lõi, không sót dấu vết H2B |
 
-Giai đoạn 1 code xong 2026-12-17, chờ người dùng duyệt. Cách chạy: `mini-app-builder/README.md`.
+Giai đoạn 1 đã duyệt 2026-12-17. Giai đoạn 2 code xong 2026-12-17, chờ người dùng duyệt. Cách chạy: `mini-app-builder/README.md`.
 
 Hết mỗi giai đoạn: đưa ảnh và bản xem thử cho người dùng duyệt rồi mới làm tiếp.
 

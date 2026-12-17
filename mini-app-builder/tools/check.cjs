@@ -8,7 +8,7 @@ const { HOME, REPO, listFeatures, loadFeature, readJson } = require('./build.cjs
 const decode = (text) => text.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const attribute = (tag, name) => { const match = tag.match(new RegExp(`\\s${name}="([^"]*)"`)); return match ? decode(match[1]) : undefined; };
 const textOf = (html) => decode(html.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
-const plain = (html) => html.replace(/data-view="\d+"/, '').replace(/ still"/g, '"');
+const plain = (html) => html.replace(/data-view="\d+"/, '').replace(/data-countdown="\d+">[\d:]+/g, '').replace(/ still"/g, '"');
 
 function inputsOf(html) {
   const list = [];
@@ -83,7 +83,7 @@ function leftovers(pages, features, bundle, source) {
   const on = new Set(bundle.list.map(({ id }) => id));
   const panel = features.flatMap((feature) => [feature, ...feature.subs]).map(({ name, intro, purpose, steps }) => [name, intro, purpose, steps].join(' ')).join(' ');
   const all = `${panel} ${pages.map(({ text }) => text).join(' ')}`;
-  const own = JSON.stringify([source.client, bundle.list.map(({ id }) => source.data[id])]);
+  const own = JSON.stringify([source.client, bundle.data]);
   for (const id of listFeatures()) {
     if (on.has(id)) continue;
     const { manifest } = loadFeature(id);
@@ -137,6 +137,7 @@ function checkManifest(feature) {
   for (const [, name] of js.matchAll(/SAB\.emit\('([^']+)'/g)) if (!manifest.emits?.includes(name)) errors.push(`Sự kiện phát "${name}" chưa khai trong tờ khai.`);
   for (const key of ['intro', 'purpose', 'steps']) for (const part of [manifest.panel, ...(manifest.panel?.subs || [])]) if (!part?.[key]) errors.push(`Cột mô tả thiếu "${key}".`);
   if (/\bfetch\s*\(|XMLHttpRequest|localStorage|sessionStorage|\bimport\s*\(|https?:\/\/|\son[a-z]+=|\bdocument\b/.test(js)) errors.push('Có thứ không được dùng: gọi mạng, lưu trình duyệt, on...= hoặc document.');
+  for (const [, id] of js.matchAll(/SAB\.my\('([^']+)'\)/g)) if (id !== manifest.id) errors.push(`Mở ngăn riêng của tính năng "${id}".`);
   for (const id of listFeatures()) {
     if (id === manifest.id) continue;
     if (js.includes(`'${id}:`)) errors.push(`Gọi thẳng nút của tính năng "${id}".`);

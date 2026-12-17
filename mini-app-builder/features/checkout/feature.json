@@ -1,0 +1,34 @@
+{
+  "id": "checkout",
+  "name": "Thanh toán",
+  "icon": "wallet",
+  "version": "1.0.0",
+  "status": "draft",
+  "requires": ["products"],
+  "uses": ["cart", "offers", "tiers", "zalo-oa"],
+  "replaces": null,
+  "options": {},
+  "screens": ["checkout", "orders", "addresses"],
+  "slots": ["account.row", "oa.message"],
+  "opens": ["checkout.discount", "checkout.shipping"],
+  "handles": ["buy.now", "checkout.start"],
+  "provides": [],
+  "emits": ["order.placed", "order.received"],
+  "listens": [],
+  "words": ["Đơn hàng", "đơn hàng", "Mua ngay", "Đặt hàng", "Thanh toán ngay", "Sổ địa chỉ", "vận chuyển"],
+  "panel": {
+    "intro": "Màn hình địa chỉ nhận hàng, phương thức thanh toán và tổng tiền.",
+    "purpose": "Mô phỏng đặt hàng ngay trong Mini App, trả tiền khi nhận hoặc chuyển khoản.",
+    "steps": "Kiểm tra địa chỉ, chọn phương thức thanh toán rồi bấm Đặt hàng. Mở từ đây thì có sẵn một món mẫu.",
+    "subs": [
+      { "id": "orders", "icon": "clip", "name": "Đơn hàng", "intro": "Danh sách đơn theo bốn trạng thái.", "purpose": "Mô phỏng hành trình từ chờ thanh toán đến nhận hàng.", "steps": "Đặt một đơn, chọn trạng thái rồi bấm nút chuyển bước trên đơn." },
+      { "id": "addresses", "icon": "pin", "name": "Sổ địa chỉ", "intro": "Các địa chỉ nhận hàng của khách.", "purpose": "Cho khách thêm, sửa và chọn địa chỉ.", "steps": "Chọn một địa chỉ để sửa hoặc bấm Thêm địa chỉ mới." }
+    ],
+    "subsFor": { "zalo-oa": [
+      { "id": "msg-order", "icon": "receipt", "name": "Tin xác nhận đơn", "intro": "Tin gửi ngay khi khách đặt hàng.", "purpose": "Giúp khách biết đơn đã được tiếp nhận.", "steps": "Bấm Xem chi tiết đơn hàng để mở đơn đang chờ thanh toán." },
+      { "id": "msg-paid", "icon": "bank", "name": "Tin xác nhận thanh toán", "intro": "Tin báo cửa hàng đã nhận tiền.", "purpose": "Giúp khách yên tâm đơn đã được thanh toán.", "steps": "Bấm Xem chi tiết đơn hàng để mở đơn đang xử lý." },
+      { "id": "msg-shipped", "icon": "truck", "name": "Tin giao hàng", "intro": "Tin báo đơn đang trên đường giao.", "purpose": "Cập nhật tình trạng giao hàng cho khách.", "steps": "Bấm Xem chi tiết đơn hàng rồi xác nhận đã nhận hàng." },
+      { "id": "msg-thanks", "icon": "star", "name": "Tin cảm ơn", "intro": "Tin cảm ơn sau khi khách nhận hàng.", "purpose": "Giữ liên hệ với khách sau khi mua.", "steps": "Bấm Truy cập Mini App để quay lại Trang chủ." }
+    ] }
+  }
+}

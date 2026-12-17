@@ -148,7 +148,7 @@ Với mỗi dự án:
 | # | Việc |
 |---|---|
 | 5.0 | **Nhập sản phẩm từ ảnh** (ảnh, tên, giá, mã). Cách A qua Claude dùng được sớm, cách B là nút trong công cụ. Xem TS mục 7 |
-| 5.1 🟨 | SAB giai đoạn 1: lõi, khung, hai tính năng Sản phẩm và Ưu đãi. Xong phần code 2026-12-17, **chờ duyệt**. Các giai đoạn sau: mục 14 của `docs/specs/sab-v0.2-spec.md` |
+| 5.1 🟨 | SAB. Giai đoạn 1 (lõi, khung, Sản phẩm, Ưu đãi): đã duyệt 2026-12-17. Giai đoạn 2 (thêm Thanh toán, Giỏ hàng, Flash Sale, Tích điểm, Hạng thành viên, Tin tức, Zalo OA): xong phần code 2026-12-17, **chờ duyệt**. Các giai đoạn sau: mục 14 của `docs/specs/sab-v0.2-spec.md` |
 | 5.2 | Tách module đầu tiên: Flash Sales từ H2B Chung |
 | 5.3 | Các module tiếp theo theo thứ tự cậu gửi ảnh tham chiếu: affiliate, game, referral, liên hệ, ví top-up, bảo hành, cửa hàng, booking, menu F&B, liệu trình spa |
 | 5.4 | Layout ngành: bán lẻ (có), dịch vụ, F&B, sản xuất / phân phối, giáo dục |

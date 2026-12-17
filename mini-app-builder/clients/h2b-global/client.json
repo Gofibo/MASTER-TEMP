@@ -12,7 +12,8 @@
   "theme": { "brand": "#111111", "soft": "#efefef", "background": "#f2f2f2", "font": "Inter, -apple-system, 'Segoe UI', Arial, sans-serif", "corners": "soft" },
   "contact": { "hotline": "1900 0000", "address": "" },
   "member": { "name": "Nguyễn Minh Anh", "phone": "0912 345 456", "birth": "1995-08-20", "gender": "Nữ", "email": "" },
-  "features": ["products", "offers"],
+  "features": ["products", "cart", "checkout", "flash-sale", "offers", "points", "tiers", "news", "zalo-oa"],
+  "shortcuts": ["offers", "flash-sale", "news", "account"],
   "options": {},
-  "needsConfirm": ["contact.hotline: số hotline đang là số giữ chỗ", "offers.vouchers: mức ưu đãi là dữ liệu minh họa"]
+  "needsConfirm": ["contact.hotline: số hotline đang là số giữ chỗ", "offers.vouchers: mức ưu đãi là dữ liệu minh họa", "checkout: phí giao hàng và tài khoản nhận tiền là dữ liệu minh họa", "flash-sale: giá và số lượng là dữ liệu minh họa", "points, tiers: tỷ lệ điểm, mốc hạng và quyền lợi là dữ liệu minh họa", "news: nội dung bài viết là dữ liệu minh họa"]
 }

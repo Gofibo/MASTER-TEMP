@@ -1,8 +1,8 @@
 (() => {
 'use strict';
-const CLIENT = {"brand":{"name":"H2B Global","shortName":"H2B","tagline":"Beauty from Korea.","industry":"Mỹ phẩm & Làm đẹp","intro":"H2B Global mang đến các dòng mỹ phẩm chính hãng, tập trung vào phục hồi và duy trì làn da khỏe mỗi ngày.","logo":"assets/h2b-logo.jpg","banner":"assets/banner-home.jpg","bannerAlt":"H2B Global – Thế giới mỹ phẩm chính hãng"},"contact":{"hotline":"1900 0000","address":""},"member":{"name":"Nguyễn Minh Anh","phone":"0912 345 456","birth":"1995-08-20","gender":"Nữ","email":""},"options":{},"needsConfirm":["contact.hotline","offers.vouchers"]};
-const DATA = {"products":{"categories":["Chăm sóc da","Làm sạch","Chống nắng","Dưỡng ẩm"],"products":[{"id":"sp-01","name":"Tinh chất phục hồi da","size":"30ml","category":"Chăm sóc da","price":590000,"oldPrice":690000,"stock":185,"image":"assets/sp-serum.jpg","badge":"NEW","description":"Advanced Repair Serum – hỗ trợ phục hồi da, củng cố hàng rào bảo vệ. Dùng sau bước nước cân bằng.","attributes":[{"label":"Dung tích","value":"30ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-02","name":"Kem dưỡng sáng & phục hồi da","size":"50g","category":"Chăm sóc da","price":520000,"oldPrice":620000,"stock":120,"image":"assets/sp-cream.jpg","badge":"NEW","description":"Youth Radiance Cream – dưỡng sáng, cấp ẩm và hỗ trợ phục hồi da. Dùng sáng và tối.","attributes":[{"label":"Dung tích","value":"50g"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-03","name":"Nước cân bằng","size":"150ml","category":"Chăm sóc da","price":320000,"oldPrice":380000,"stock":240,"image":"assets/sp-toner.jpg","badge":"NEW","description":"Balancing Essence Toner – cân bằng độ ẩm, làm mềm da, giúp các bước dưỡng sau thẩm thấu tốt hơn.","attributes":[{"label":"Dung tích","value":"150ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-04","name":"Sữa rửa mặt dịu nhẹ","size":"200ml","category":"Làm sạch","price":240000,"oldPrice":290000,"stock":210,"image":"assets/sp-cleanser.jpg","badge":"NEW","description":"Gentle Gel Cleanser – làm sạch nhẹ nhàng, không gây khô căng, phù hợp da nhạy cảm.","attributes":[{"label":"Dung tích","value":"200ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-05","name":"Kem chống nắng bảo vệ toàn diện","size":"50ml","category":"Chống nắng","price":360000,"oldPrice":430000,"stock":150,"image":"assets/sp-sunscreen.jpg","badge":"NEW","description":"Daily Sunscreen SPF 50+ PA++++ – bảo vệ da phổ rộng trước tia UVA/UVB, kết cấu mỏng nhẹ, không vệt trắng.","attributes":[{"label":"Dung tích","value":"50ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-06","name":"Sữa dưỡng ẩm sâu","size":"100ml","category":"Dưỡng ẩm","price":380000,"oldPrice":450000,"stock":130,"image":"assets/sp-emulsion.jpg","badge":"NEW","description":"Hydrating Emulsion – cấp ẩm sâu, giúp da mềm mịn suốt ngày dài, thấm nhanh không bết dính.","attributes":[{"label":"Dung tích","value":"100ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-07","name":"Kem dưỡng trẻ hoá vùng mắt","size":"15ml","category":"Chăm sóc da","price":450000,"oldPrice":540000,"stock":90,"image":"assets/sp-eyecream.jpg","badge":"NEW","description":"Revitalizing Eye Cream – dưỡng ẩm vùng da mắt, hỗ trợ giảm nếp nhăn và quầng thâm.","attributes":[{"label":"Dung tích","value":"15ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-08","name":"Tẩy tế bào chết dịu nhẹ","size":"120ml","category":"Làm sạch","price":280000,"oldPrice":330000,"stock":160,"image":"assets/sp-peeling.jpg","badge":"NEW","description":"Gentle Peeling Gel – loại bỏ tế bào chết nhẹ nhàng, da sáng mịn, dùng 2–3 lần/tuần.","attributes":[{"label":"Dung tích","value":"120ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-09","name":"Nước tẩy trang","size":"250ml","category":"Làm sạch","price":260000,"oldPrice":310000,"stock":200,"image":"assets/sp-micellar.jpg","badge":"NEW","description":"Micellar Cleansing Water – làm sạch lớp trang điểm và bụi bẩn, không cần rửa lại.","attributes":[{"label":"Dung tích","value":"250ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-10","name":"Mặt nạ ngủ phục hồi","size":"50g","category":"Dưỡng ẩm","price":420000,"oldPrice":500000,"stock":110,"image":"assets/sp-mask.jpg","badge":"NEW","description":"Overnight Recovery Mask – phục hồi và cấp ẩm cho da trong khi ngủ, sáng dậy da căng mịn.","attributes":[{"label":"Dung tích","value":"50g"},{"label":"Xuất xứ","value":"Hàn Quốc"}]}]}};
-const MANIFESTS = {"products":{"name":"Sản phẩm","icon":"grid","panel":{"intro":"Danh mục, ảnh, quy cách và giá của {brand}.","purpose":"Giúp khách tìm món theo nhu cầu và xem thông tin trước khi quyết định.","steps":"Chọn danh mục hoặc gõ tên để tìm, rồi mở một món để xem chi tiết.","subs":[{"id":"product-detail","icon":"box","name":"Chi tiết","intro":"Ảnh, giá và mô tả của một món mẫu.","purpose":"Minh họa cách khách tìm hiểu, chia sẻ hoặc hỏi tư vấn.","steps":"Đổi góc xem ảnh, bấm Chia sẻ hoặc các nút ở cuối màn hình."}]},"options":{"label":{"type":"text","default":"Sản phẩm","note":"Tên gọi, ví dụ Dịch vụ, Thực đơn"},"featured":{"type":"number","default":4,"note":"Số sản phẩm ở Trang chủ"}}}};
+const CLIENT = {"brand":{"name":"H2B Global","shortName":"H2B","tagline":"Beauty from Korea.","industry":"Mỹ phẩm & Làm đẹp","intro":"H2B Global mang đến các dòng mỹ phẩm chính hãng, tập trung vào phục hồi và duy trì làn da khỏe mỗi ngày.","logo":"assets/h2b-logo.jpg","banner":"assets/banner-home.jpg","bannerAlt":"H2B Global – Thế giới mỹ phẩm chính hãng"},"contact":{"hotline":"1900 0000","address":""},"member":{"name":"Nguyễn Minh Anh","phone":"0912 345 456","birth":"1995-08-20","gender":"Nữ","email":""},"shortcuts":["offers","flash-sale","news","account"],"options":{},"needsConfirm":["contact.hotline","offers.vouchers","checkout","flash-sale","points, tiers","news"]};
+const DATA = {"products":{"categories":["Chăm sóc da","Làm sạch","Chống nắng","Dưỡng ẩm"],"products":[{"id":"sp-01","name":"Tinh chất phục hồi da","size":"30ml","category":"Chăm sóc da","price":590000,"oldPrice":690000,"stock":185,"image":"assets/sp-serum.jpg","badge":"NEW","description":"Advanced Repair Serum – hỗ trợ phục hồi da, củng cố hàng rào bảo vệ. Dùng sau bước nước cân bằng.","attributes":[{"label":"Dung tích","value":"30ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-02","name":"Kem dưỡng sáng & phục hồi da","size":"50g","category":"Chăm sóc da","price":520000,"oldPrice":620000,"stock":120,"image":"assets/sp-cream.jpg","badge":"NEW","description":"Youth Radiance Cream – dưỡng sáng, cấp ẩm và hỗ trợ phục hồi da. Dùng sáng và tối.","attributes":[{"label":"Dung tích","value":"50g"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-03","name":"Nước cân bằng","size":"150ml","category":"Chăm sóc da","price":320000,"oldPrice":380000,"stock":240,"image":"assets/sp-toner.jpg","badge":"NEW","description":"Balancing Essence Toner – cân bằng độ ẩm, làm mềm da, giúp các bước dưỡng sau thẩm thấu tốt hơn.","attributes":[{"label":"Dung tích","value":"150ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-04","name":"Sữa rửa mặt dịu nhẹ","size":"200ml","category":"Làm sạch","price":240000,"oldPrice":290000,"stock":210,"image":"assets/sp-cleanser.jpg","badge":"NEW","description":"Gentle Gel Cleanser – làm sạch nhẹ nhàng, không gây khô căng, phù hợp da nhạy cảm.","attributes":[{"label":"Dung tích","value":"200ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-05","name":"Kem chống nắng bảo vệ toàn diện","size":"50ml","category":"Chống nắng","price":360000,"oldPrice":430000,"stock":150,"image":"assets/sp-sunscreen.jpg","badge":"NEW","description":"Daily Sunscreen SPF 50+ PA++++ – bảo vệ da phổ rộng trước tia UVA/UVB, kết cấu mỏng nhẹ, không vệt trắng.","attributes":[{"label":"Dung tích","value":"50ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-06","name":"Sữa dưỡng ẩm sâu","size":"100ml","category":"Dưỡng ẩm","price":380000,"oldPrice":450000,"stock":130,"image":"assets/sp-emulsion.jpg","badge":"NEW","description":"Hydrating Emulsion – cấp ẩm sâu, giúp da mềm mịn suốt ngày dài, thấm nhanh không bết dính.","attributes":[{"label":"Dung tích","value":"100ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-07","name":"Kem dưỡng trẻ hoá vùng mắt","size":"15ml","category":"Chăm sóc da","price":450000,"oldPrice":540000,"stock":90,"image":"assets/sp-eyecream.jpg","badge":"NEW","description":"Revitalizing Eye Cream – dưỡng ẩm vùng da mắt, hỗ trợ giảm nếp nhăn và quầng thâm.","attributes":[{"label":"Dung tích","value":"15ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-08","name":"Tẩy tế bào chết dịu nhẹ","size":"120ml","category":"Làm sạch","price":280000,"oldPrice":330000,"stock":160,"image":"assets/sp-peeling.jpg","badge":"NEW","description":"Gentle Peeling Gel – loại bỏ tế bào chết nhẹ nhàng, da sáng mịn, dùng 2–3 lần/tuần.","attributes":[{"label":"Dung tích","value":"120ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-09","name":"Nước tẩy trang","size":"250ml","category":"Làm sạch","price":260000,"oldPrice":310000,"stock":200,"image":"assets/sp-micellar.jpg","badge":"NEW","description":"Micellar Cleansing Water – làm sạch lớp trang điểm và bụi bẩn, không cần rửa lại.","attributes":[{"label":"Dung tích","value":"250ml"},{"label":"Xuất xứ","value":"Hàn Quốc"}]},{"id":"sp-10","name":"Mặt nạ ngủ phục hồi","size":"50g","category":"Dưỡng ẩm","price":420000,"oldPrice":500000,"stock":110,"image":"assets/sp-mask.jpg","badge":"NEW","description":"Overnight Recovery Mask – phục hồi và cấp ẩm cho da trong khi ngủ, sáng dậy da căng mịn.","attributes":[{"label":"Dung tích","value":"50g"},{"label":"Xuất xứ","value":"Hàn Quốc"}]}]},"news":{"illustrative":true,"categories":["Chăm sóc da","Tin H2B"],"articles":[{"id":"tin-1","title":"Đồng hành cùng H2B Global – mỹ phẩm chính hãng cho làn da khỏe","category":"Tin H2B","image":"assets/banner-home.jpg","date":"09:27, 08/12/2026","views":66,"product":"sp-01","body":["H2B Global mang đến các dòng mỹ phẩm chính hãng, tập trung vào phục hồi và duy trì làn da khỏe mỗi ngày.",{"needs":"zalo-oa","text":"Quan tâm OA H2B Global để nhận thông tin mới nhất."}]},{"id":"tin-2","title":"Quy trình chăm sóc da 5 bước mỗi ngày","category":"Chăm sóc da","image":"assets/news-quy-trinh.jpg","date":"10:11, 05/12/2026","views":48,"product":"sp-01","body":["Làm sạch – cân bằng – tinh chất – dưỡng ẩm – chống nắng: năm bước cơ bản giúp làn da luôn ở trạng thái ổn định.","Bắt đầu bằng sữa rửa mặt dịu nhẹ, sau đó dùng nước cân bằng để chuẩn bị da cho các bước dưỡng.","Tinh chất phục hồi da dùng sau nước cân bằng và trước kem dưỡng. Ban ngày luôn kết thúc bằng kem chống nắng."]},{"id":"tin-3","title":"Chống nắng đúng cách: những điều cần nhớ","category":"Chăm sóc da","image":"assets/news-chong-nang.jpg","date":"17:44, 01/12/2026","views":39,"product":"sp-05","body":["Kem chống nắng nên là bước cuối cùng của quy trình dưỡng da ban ngày, thoa đủ lượng cho mặt và cổ.","Thoa trước khi ra ngoài khoảng 15 phút và thoa lại sau mỗi 2–3 giờ nếu ở ngoài trời lâu hoặc ra nhiều mồ hôi.","Cuối ngày làm sạch kỹ bằng nước tẩy trang rồi sữa rửa mặt dịu nhẹ."]},{"id":"tin-4","title":"Mặt nạ ngủ phục hồi – bí quyết cho làn da buổi sáng","category":"Chăm sóc da","image":"assets/news-mat-na-ngu.jpg","date":"20:05, 28/11/2026","views":25,"product":"sp-10","body":["Mặt nạ ngủ là bước dưỡng cuối cùng vào buổi tối, giúp da được nuôi dưỡng liên tục trong lúc nghỉ ngơi.","Dùng 2–3 lần mỗi tuần sau bước tinh chất, thoa một lớp mỏng và rửa lại bằng nước sạch vào sáng hôm sau."]},{"id":"tin-6","title":"Khách hàng nói gì về H2B Global","category":"Tin H2B","image":"assets/news-khach-hang.jpg","date":"14:12, 20/11/2026","views":33,"product":"sp-06","body":["Cảm ơn những chia sẻ của khách hàng đã đồng hành cùng H2B Global trong thời gian qua.","Chúng mình luôn lắng nghe để cải thiện sản phẩm và dịch vụ mỗi ngày."]}]},"zalo-oa":{"name":"H2B Global","category":"Mỹ phẩm & Làm đẹp","intro":"Thông tin về H2B Global và tư vấn chăm sóc da.","welcome":"Cảm ơn bạn đã quan tâm H2B Global. Nhắn tin tại đây để được tư vấn.","reply":"H2B Global đã nhận được tin nhắn và sẽ phản hồi trong ít phút."}};
+const MANIFESTS = {"products":{"name":"Sản phẩm","icon":"grid","panel":{"intro":"Danh mục, ảnh, quy cách và giá của {brand}.","purpose":"Giúp khách tìm món theo nhu cầu và xem thông tin trước khi quyết định.","steps":"Chọn danh mục hoặc gõ tên để tìm, rồi mở một món để xem chi tiết.","subs":[{"id":"product-detail","icon":"box","name":"Chi tiết","intro":"Ảnh, giá và mô tả của một món mẫu.","purpose":"Minh họa cách khách tìm hiểu, chia sẻ hoặc hỏi tư vấn.","steps":"Đổi góc xem ảnh, bấm Chia sẻ hoặc các nút ở cuối màn hình."}]},"options":{"label":{"type":"text","default":"Sản phẩm","note":"Tên gọi, ví dụ Dịch vụ, Thực đơn"},"featured":{"type":"number","default":4,"note":"Số sản phẩm ở Trang chủ"}}},"news":{"name":"Tin tức","icon":"news","panel":{"intro":"Bài viết và thông báo của {brand}.","purpose":"Chia sẻ kiến thức, giới thiệu chương trình và giữ khách quay lại.","steps":"Đổi danh mục hoặc mở một bài viết để đọc."},"options":{}},"zalo-oa":{"name":"Zalo OA","icon":"chat","panel":{"intro":"Khung chat và các mẫu tin từ Zalo OA của {brand}.","purpose":"Cho thấy khách được tư vấn và chăm sóc qua Zalo như thế nào.","steps":"Gõ nội dung để thử gửi tin. Nếu có mẫu tin, chọn ở danh sách tính năng."},"options":{}}};
 const THEME = {"brand":"#111111","onBrand":"#ffffff","brandText":"#111111","soft":"#efefef","screen":"#f2f2f2","font":"Inter, -apple-system, 'Segoe UI', Arial, sans-serif","corners":[8,12,16]};
 // Bộ icon dùng chung. Tính năng mới cần icon mới thì thêm vào đây.
 const ICONS={
@@ -76,12 +76,16 @@ const brandMark = (className = '') => CLIENT.brand.logo
   ? `<img class="${className}" src="${esc(CLIENT.brand.logo)}" alt="${esc(CLIENT.brand.name)}">`
   : `<span class="${className} mark" aria-hidden="true">${esc((CLIENT.brand.shortName || CLIENT.brand.name)[0])}</span>`;
 
+const clock = (end) => { const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); return [left / 3600, left % 3600 / 60, left % 60].map((part) => String(Math.floor(part)).padStart(2, '0')).join(':'); };
+
 const ui = {
   esc, number, money, icon, act, brandMark,
   chevron: () => icon('chev', 20, 1.6),
   demoTag: () => '<span class="demo-tag">MINH HỌA</span>',
   row: ({ icon: name, label, right = '', action, value }) => `<button type="button" class="mrow" ${act(action, value)}><span class="mi">${icon(name, 24, 1.4)}</span><span class="lb">${esc(label)}</span>${right ? `<span class="rt">${esc(right)}</span>` : ''}${ui.chevron()}</button>`,
   empty: ({ icon: name, title, text, button = '' }) => `<div class="center">${icon(name, 48, 1.2)}<h2>${esc(title)}</h2><p>${esc(text)}</p>${button}</div>`,
+  // Đồng hồ đếm ngược, lõi tự cập nhật mỗi giây và vẽ lại màn hình khi hết giờ.
+  countdown: (end) => `<b class="count" data-countdown="${end}">${clock(end)}</b>`,
   sheetHead: (title) => `<div class="sh-head"><button type="button" class="x" ${act('core:close')} aria-label="Đóng">${icon('x', 24, 1.6)}</button><b>${esc(title)}</b></div>`,
   // Hình mã QR minh họa, không quét được.
   qr(text) {
@@ -136,16 +140,17 @@ const SAB = {
     const previous = S.nav.stack.pop() || { screen: 'home', params: {} };
     Object.assign(S.nav, previous, { sheet: null, overlay: null });
   },
-  sheet(name, params = {}) { S.nav.sheet = { name, params }; },
+  sheet(name, params = {}) { S.nav.overlay = null; S.nav.sheet = { name, params }; },
   overlay(name, params = {}) { S.nav.sheet = null; S.nav.overlay = { name, params }; },
   close() { S.nav.sheet = null; S.nav.overlay = null; S.resume = null; },
   toast(text) { S.toast = text; },
 
   // Khách chưa đăng ký: mở bảng đăng ký, xong thì làm tiếp việc đang dở.
-  needMember(action, value) {
+  // invite: mời quan tâm OA trước rồi mới tới bảng đăng ký, nếu đang bật Zalo OA.
+  needMember(action, value, { invite = false } = {}) {
     if (S.shared.member) return false;
-    S.resume = { action, value };
-    SAB.sheet('register');
+    S.resume = action ? { action, value } : null;
+    if (invite && SAB.can('oa.invite')) SAB.do('oa.invite'); else SAB.sheet('register');
     return true;
   }
 };
@@ -167,7 +172,8 @@ function panelOf(id, manifest) {
   const texts = ({ intro, purpose, steps }) => ({ intro: fillBrand(intro), purpose: fillBrand(purpose), steps: fillBrand(steps) });
   return {
     id, icon: manifest.icon, name: CLIENT.options?.[id]?.label || manifest.name, short: manifest.name, ...texts(manifest.panel),
-    subs: (manifest.panel.subs || []).filter(has).map((sub) => ({ id: sub.id, icon: sub.icon || manifest.icon, name: sub.name, ...texts(sub) }))
+    // Tính năng khác góp thêm mục con qua panel.subsFor, ví dụ mẫu tin Zalo của Thanh toán.
+    subs: [...(manifest.panel.subs || []), ...enabled().flatMap((feature) => MANIFESTS[feature.id].panel.subsFor?.[id] || [])].filter(has).map((sub) => ({ id: sub.id, icon: sub.icon || manifest.icon, name: sub.name, ...texts(sub) }))
   };
 }
 
@@ -208,7 +214,8 @@ function tabs() {
 function tabBar() {
   const list = tabs();
   if (S.nav.stack.length || !list.some((tab) => tab.screen === S.nav.screen)) return '';
-  return `<nav class="tabs" style="--count:${list.length}" aria-label="Điều hướng">${list.map((tab) => `<button type="button" ${act(tab.action)}${tab.screen === S.nav.screen ? ' aria-current="page"' : ''}>${icon(tab.icon, 18)}<span>${esc(tab.label)}</span></button>`).join('')}</nav>`;
+  const current = list.find((tab) => tab.sheet && tab.sheet === S.nav.sheet?.name) || list.find((tab) => tab.screen === S.nav.screen);
+  return `<nav class="tabs" style="--count:${list.length}" aria-label="Điều hướng">${list.map((tab) => `<button type="button" ${act(tab.action)}${tab === current ? ' aria-current="page"' : ''}>${icon(tab.icon, 18)}<span>${esc(tab.label)}</span></button>`).join('')}</nav>`;
 }
 
 let drawn = 0;
@@ -225,7 +232,7 @@ function render(id, state) {
   const still = (kind) => (before && before[kind] === nav[kind]?.name ? ' still' : '');
   const key = `${nav.screen}:${JSON.stringify(nav.params)}`;
   const view_id = ++drawn;
-  if (before) restoreScroll(view_id, before.scroll);
+  mount(view_id, before?.scroll || {});
   const pinned = !view.profile || nav.screen !== 'home'; // Đầu trang của Trang chủ cuộn theo nội dung.
   return `<div class="sab" data-view="${view_id}">${pinned ? top : ''}<div class="body" data-scroll="${esc(key)}">${pinned ? '' : top}${view.body}</div>`
     + (view.footer ? `<div class="foot ${view.footerClass || ''}">${view.footer}</div>` : '') + tabBar()
@@ -234,30 +241,44 @@ function render(id, state) {
     + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '') + '</div>';
 }
 
-function restoreScroll(id, scroll) {
+function mount(id, scroll) {
   if (typeof document === 'undefined') return;
   queueMicrotask(() => {
     for (const box of document.querySelectorAll(`[data-view="${id}"] [data-scroll]`)) box.scrollTop = scroll[box.dataset.scroll] || 0;
     document.querySelector(`[data-view="${id}"] .toast`)?.addEventListener('animationend', (event) => event.target.remove(), { once: true });
+    const root = document.querySelector(`[data-view="${id}"]`), count = root?.querySelector('[data-countdown]'), state = S;
+    if (!count) return;
+    const timer = setInterval(() => {
+      if (!root.isConnected) return clearInterval(timer);
+      const end = Number(count.dataset.countdown);
+      for (const node of root.querySelectorAll('[data-countdown]')) node.textContent = clock(end);
+      if (end > Date.now()) return;
+      clearInterval(timer);
+      state.acted = { sheet: state.nav.sheet?.name, overlay: state.nav.overlay?.name, scroll: scrollOf(root) };
+      window.cnvMiniDemo.redraw?.();
+    }, 1000);
   });
 }
+
+const scrollOf = (root) => Object.fromEntries([...(root?.querySelectorAll('[data-scroll]') || [])].map((box) => [box.dataset.scroll, box.scrollTop]));
 
 function handle(button, state) {
   S = state;
   const { action, value } = button.dataset;
   if (!action) return;
   const root = button.closest('.sab');
-  const scroll = {};
-  for (const box of root?.querySelectorAll('[data-scroll]') || []) scroll[box.dataset.scroll] = box.scrollTop;
   for (const input of root?.querySelectorAll('[data-bind]') || []) S.form[input.dataset.bind] = input.type === 'checkbox' ? input.checked : input.value;
-  S.acted = { sheet: S.nav.sheet?.name, overlay: S.nav.overlay?.name, scroll };
+  S.acted = { sheet: S.nav.sheet?.name, overlay: S.nav.overlay?.name, scroll: scrollOf(root) };
   S.toast = '';
   dispatch(action, value === undefined ? undefined : JSON.parse(value));
 }
 
 // Màn hình đang xem thuộc mục nào trong danh sách bên ngoài.
 function where(state) {
-  const name = state.nav.screen;
+  const name = state.nav.screen, layer = state.nav.sheet?.name || state.nav.overlay?.name;
+  // Tính năng chỉ có lớp phủ, không có màn hình riêng, ví dụ Giỏ hàng.
+  const owner = layer && enabled().find((feature) => !feature.screens && (feature.sheets?.[layer] || feature.overlays?.[layer]));
+  if (owner) return owner.id;
   if (CORE.screens[name]) return name === 'account' || name === 'profile' ? 'account' : 'home';
   return enabled().find((feature) => feature.screens?.[name])?.id;
 }
@@ -273,6 +294,8 @@ function shortcuts() {
   const chosen = CLIENT.shortcuts;
   let list = SAB.slot('home.shortcut');
   if (chosen) list = chosen.map((id) => list.find((part) => part.owner === (id === 'account' ? 'core' : id))).filter(Boolean);
+  // Tài khoản đã có ở tab dưới: lẻ một nút sang dòng mới thì bỏ bớt nó.
+  else if (list.length % 4 === 1) list = list.filter((part) => part.owner !== 'core');
   list = list.slice(0, 8);
   // Chỉ còn mỗi lối tắt Tài khoản thì bỏ cả khối, vì tab dưới đã có.
   if (!list.some((part) => part.owner !== 'core')) return '';
@@ -293,7 +316,7 @@ const CORE = {
     'home.shortcut': () => ({ icon: 'user', label: 'Tài khoản', action: 'core:account', order: 99 })
   },
   open: {
-    guest() { S.shared.member = null; SAB.sheet('register'); }
+    guest() { S.shared.member = null; SAB.needMember(null, null, { invite: true }); }
   },
   screens: {
     home() {
@@ -343,7 +366,7 @@ const CORE = {
     account: () => SAB.root('account'),
     back: () => SAB.back(),
     close: () => SAB.close(),
-    register() { S.resume = null; SAB.sheet('register'); },
+    register() { SAB.needMember(); },
     refuse() { SAB.close(); SAB.toast('Bạn có thể đăng ký thành viên bất cứ lúc nào'); },
     accept() {
       const resume = S.resume;
@@ -394,7 +417,7 @@ const photo = (product) => product.image ? `<img class="pr-img" src="${esc(produ
 const badge = (product) => SAB.slot('product.badge', product).map((part) => part.html).join('');
 const sellable = (product, intent) => priceOf(product).now != null && product.stock !== 0 && SAB.can(intent);
 
-const card = (product) => `<div class="pr-card"><button type="button" class="pr-link" ${act('do:product.open', product.id)}><span class="pr-im">${photo(product)}</span><span class="pr-in"><span class="n">${esc(product.name)}</span><span class="sz">${esc(product.size)}</span><span class="pr">${priceTag(product)}</span></span></button>${badge(product)}${
+const card = (product) => `<div class="pr-card"><button type="button" class="pr-link" ${act('do:product.open', product.id)}><span class="pr-im">${photo(product)}</span><span class="pr-in"><span class="n">${esc(product.name)}</span><span class="sz">${esc(product.size)}</span><span class="pr">${priceTag(product)}</span></span></button>${badge(product) ? `<div class="pr-badge">${badge(product)}</div>` : ''}${
   sellable(product, 'cart.add') ? `<button type="button" class="pr-plus" ${act('products:pick', { id: product.id, intent: 'cart.add' })} aria-label="Thêm ${esc(product.name)} vào giỏ">${icon('plus', 18, 2.4)}</button>` : ''}</div>`;
 
 // Nút cuối trang: tùy tính năng nào đang bật, xem mục 3 của spec.
@@ -409,6 +432,12 @@ function buttons(product) {
   return chat + main.join('');
 }
 
+function pick(value) {
+  if (SAB.needMember('products:pick', value)) return;
+  SAB.my(ID).quantity = 1;
+  SAB.sheet('product-quantity', value);
+}
+
 const FRIENDS = [['An', '#4a6fa5'], ['Bình', '#9a5279'], ['Chi', '#6f5ba7'], ['Dũng', '#3f7480'], ['Lan', '#a85a16']];
 const avatar = ([name, color]) => `<span class="pr-av" style="background:${color}">${name[0]}</span>`;
 const shareCard = (product) => `<div class="pr-share"><small>${icon('grid', 12)} Mini App</small><div class="br">${SAB.ui.brandMark('')}${esc(SAB.client.brand.name)}</div><p>${esc(product.name)}</p><div class="pi">${photo(product)}</div></div>`;
@@ -418,7 +447,8 @@ SAB.feature(ID, {
   provides: {
     product: byId,
     products: () => products,
-    productPrice: (id) => priceOf(byId(id)).now
+    productPrice: (id) => byId(id) && priceOf(byId(id)).now,
+    productPhoto: (id) => byId(id) ? photo(byId(id)) : ''
   },
   slots: {
     tab: () => ({ icon: 'grid', label, screen: 'products', action: 'do:product.browse' }),
@@ -427,6 +457,7 @@ SAB.feature(ID, {
   },
   handles: {
     'product.browse': () => SAB.root('products'),
+    'product.pick': (value) => pick(value), // { id, intent }: chọn số lượng rồi làm việc intent.
     'product.open': (id) => { SAB.my(ID).view = 0; SAB.go('product-detail', { id }); }
   },
   open: {
@@ -436,7 +467,7 @@ SAB.feature(ID, {
     products() {
       const my = SAB.my(ID), word = my.query.toLocaleLowerCase('vi');
       const list = products.filter((product) => (!my.category || product.category === categories[my.category - 1]) && product.name.toLocaleLowerCase('vi').includes(word));
-      return { title: label, body: `<div class="pr-search">${icon('search', 18)}<input data-bind="products.q" data-enter="products-find" value="${esc(my.query)}" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><button type="button" id="products-find" ${act('products:search')}>Tìm</button></div>
+      return { title: label, footer: SAB.slot('products.footer').map((part) => part.html).join(''), body: `<div class="pr-search">${icon('search', 18)}<input data-bind="products.q" data-enter="products-find" value="${esc(my.query)}" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><button type="button" id="products-find" ${act('products:search')}>Tìm</button></div>
         <div class="chips">${['Tất cả', ...categories].map((name, index) => `<button type="button" class="chip" aria-pressed="${index === my.category}" ${act('products:category', index)}>${esc(name)}</button>`).join('')}</div>
         ${list.length ? `<div class="pr-grid">${list.map(card).join('')}</div>` : SAB.ui.empty({ icon: 'search', title: 'Chưa tìm thấy', text: 'Thử từ khóa hoặc danh mục khác.', button: `<button type="button" class="btn" ${act('products:clear')}>Xem tất cả</button>` })}` };
     },
@@ -479,11 +510,7 @@ SAB.feature(ID, {
     search() { SAB.my(ID).query = (SAB.form['products.q'] || '').trim(); if (!SAB.my(ID).query) SAB.toast('Nhập tên cần tìm'); },
     clear() { Object.assign(SAB.my(ID), { query: '', category: 0 }); },
     view() { SAB.my(ID).view += 1; },
-    pick(value) {
-      if (SAB.needMember('products:pick', value)) return;
-      SAB.my(ID).quantity = 1;
-      SAB.sheet('product-quantity', value);
-    },
+    pick: (value) => pick(value),
     quantity({ by, max }) { const my = SAB.my(ID); my.quantity = Math.min(max, Math.max(1, my.quantity + by)); },
     confirm({ id, intent }) { SAB.close(); SAB.do(intent, { id, quantity: SAB.my(ID).quantity }); },
     share(id) { SAB.my(ID).friends = []; SAB.overlay('product-share', { id }); },
@@ -491,6 +518,87 @@ SAB.feature(ID, {
     friends(id) { SAB.overlay('product-friends', { id }); },
     friend(index) { const { friends } = SAB.my(ID), at = friends.indexOf(index); if (at < 0) friends.push(index); else friends.splice(at, 1); },
     send(id) { SAB.overlay('product-sent', { id }); SAB.toast('Đã gửi cho bạn bè (mô phỏng)'); }
+  }
+});
+})();
+(() => {
+const { esc, number, money, icon, act } = SAB.ui;
+const ID = 'news';
+const { categories, articles, illustrative } = SAB.data(ID);
+const picture = (article) => article.image ? `<img src="${esc(article.image)}" alt="">` : icon('news', 34, 1.2);
+const meta = (article) => `<small><span>${esc(article.date)}</span>${article.views == null ? '' : `<span>${icon('eye', 14)} ${number(article.views)}</span>`}</small>`;
+const card = (article) => `<button type="button" class="ne-card" ${act('news:read', article.id)}><span class="im">${picture(article)}</span><b>${esc(article.title)}</b>${meta(article)}</button>`;
+
+SAB.feature(ID, {
+  initial: () => ({ category: 0 }),
+  slots: {
+    tab: () => ({ icon: 'news', label: 'Tin tức', screen: 'news', action: 'news:open' }),
+    'home.shortcut': () => ({ icon: 'news', label: 'Tin tức', action: 'news:open', order: 40 }),
+    'home.block': () => ({ order: 40, html: `<div class="sec"><b>Tin tức mới nhất</b><button type="button" ${act('news:open')}>Xem tất cả ${icon('chev', 12, 2)}</button></div><div class="ne-grid home">${articles.slice(0, 2).map(card).join('')}</div>` })
+  },
+  screens: {
+    news() {
+      const { category } = SAB.my(ID), list = articles.filter((article) => !category || article.category === categories[category - 1]);
+      return { title: 'Tin tức', body: `<div class="ne-tabs">${['Tất cả', ...categories].map((name, index) => `<button type="button" aria-pressed="${index === category}" ${act('news:category', index)}>${esc(name)}</button>`).join('')}</div>${list.length ? `<div class="ne-grid">${list.map(card).join('')}</div>` : SAB.ui.empty({ icon: 'news', title: 'Chưa có bài viết', text: 'Mục này sẽ có bài mới sớm.' })}` };
+    },
+    article({ id }) {
+      const article = articles.find((item) => item.id === id), product = article.product && SAB.read('product', article.product), price = product && SAB.read('productPrice', product.id);
+      return { title: 'Tin tức', body: `<article class="ne-read"><div class="im">${picture(article)}</div><div class="tx"><em>${esc(article.category)}</em><h1>${esc(article.title)}</h1>${meta(article)}${article.body.map((part) => `<p>${esc(part.text || part)}</p>`).join('')}${illustrative ? SAB.ui.demoTag() : ''}</div>
+        ${product ? `<button type="button" class="ne-item" ${act('do:product.open', product.id)}><span class="th">${SAB.read('productPhoto', product.id)}</span><span class="m"><small>Có trong bài</small><b>${esc(product.name)}</b>${price == null ? 'Giá liên hệ' : money(price)}</span>${SAB.ui.chevron()}</button>` : ''}</article>` };
+    }
+  },
+  actions: {
+    open: () => SAB.root('news'),
+    category(index) { SAB.my(ID).category = index; },
+    read: (id) => SAB.go('article', { id })
+  }
+});
+})();
+(() => {
+const { esc, icon, act, brandMark } = SAB.ui;
+const ID = 'zalo-oa';
+const oa = SAB.data(ID);
+const messages = () => SAB.slot('oa.message').flatMap((part) => part.list);
+const tick = () => `<i class="oa-tick">${icon('check', 9, 4)}</i>`;
+const head = () => `<header class="oa-head"><button type="button" class="x" ${act('core:close')} aria-label="Quay lại">${icon('back', 24)}</button><div><b>${esc(oa.name)} ${tick()}</b><small>Tài khoản OA</small></div></header>`;
+
+SAB.feature(ID, {
+  initial: () => ({ log: [] }),
+  slots: {
+    'home.block': () => SAB.shared.oaFollowed ? null : { order: 10, html: `<section class="oa-invite"><p>Quan tâm Zalo OA để nhận các thông tin mới nhất</p><div>${brandMark('lg')}<b>${esc(oa.name)}</b><button type="button" ${act('zalo-oa:ask')}>Quan tâm</button></div></section>` }
+  },
+  handles: {
+    'contact.ask'(payload) { SAB.form['oa.text'] = payload?.about ? `Tôi cần tư vấn: ${payload.about}` : ''; SAB.overlay('oa-chat'); },
+    // Mời quan tâm trước, xong thì tới bảng đăng ký.
+    'oa.invite'() { if (SAB.shared.oaFollowed) SAB.sheet('register'); else SAB.sheet('oa-follow', { register: true }); },
+    'oa.show': (id) => SAB.overlay('oa-message', { id })
+  },
+  open: { 'zalo-oa': () => SAB.do('contact.ask') },
+  sheets: {
+    'oa-follow': ({ register }) => `<div class="grab"></div><div class="zsheet">${brandMark('lg')}<h3>Quan tâm OA ${esc(oa.name)}</h3><p>Để cập nhật thông tin từ ${esc(SAB.client.brand.name)}</p><div class="zrows"><div class="zrow"><span class="zi">${icon('chat', 26, 1.5)}</span><span><b>${esc(oa.name)} ${tick()}</b><small>Official Account</small></span></div></div><div class="zbtns"><button type="button" ${act('zalo-oa:later', { register })}>Để sau</button><button type="button" class="p" ${act('zalo-oa:follow', { register })}>Quan tâm</button></div></div>`
+  },
+  overlays: {
+    'oa-chat'() {
+      const { log } = SAB.my(ID);
+      return `<div class="oa-full">${head()}<div class="oa-chat" data-scroll="oa-chat"><section class="oa-info">${brandMark('lg')}<b>${esc(oa.name)}</b>${oa.category ? `<p>${icon('brief', 18, 1.6)} ${esc(oa.category)}</p>` : ''}${oa.intro ? `<p>${esc(oa.intro)}</p>` : ''}</section>
+        <p class="oa-text">Xin chào ${esc(SAB.shared.member?.name || 'bạn')}! ${esc(oa.welcome)}</p>${log.map((text) => `<p class="oa-text me">${esc(text)}</p><p class="oa-text">${esc(oa.reply)}</p>`).join('')}</div>
+        <div class="oa-type"><input data-bind="oa.text" data-enter="oa-send" value="${esc(SAB.form['oa.text'])}" placeholder="Tin nhắn" aria-label="Tin nhắn"><button type="button" id="oa-send" ${act('zalo-oa:send')} aria-label="Gửi">${icon('send', 26, 1.6)}</button></div></div>`;
+    },
+    'oa-message'({ id }) {
+      const view = messages().find((item) => item.id === id).view();
+      return `<div class="oa-full">${head()}<div class="oa-chat"><span class="oa-time">${esc(view.time)}</span><section class="oa-card">${brandMark('lg')}<h3>${esc(view.title)}</h3>${view.lines.map((line) => `<p>${line}</p>`).join('')}<dl>${view.fields.map(([label, value]) => `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join('')}</dl>${view.buttons.map((button, index) => `<button type="button"${index ? ' class="alt"' : ''} ${act(button.action, button.value)}>${esc(button.label)}</button>`).join('')}</section></div></div>`;
+    }
+  },
+  actions: {
+    ask: () => SAB.sheet('oa-follow', {}),
+    later({ register }) { if (register) SAB.sheet('register'); else SAB.close(); },
+    follow({ register }) { SAB.shared.oaFollowed = true; if (register) SAB.sheet('register'); else SAB.close(); SAB.toast(`Đã quan tâm OA ${oa.name}`); },
+    send() {
+      const text = String(SAB.form['oa.text'] || '').trim();
+      if (!text) return SAB.toast('Nhập nội dung tin nhắn');
+      SAB.my(ID).log.push(text);
+      SAB.form['oa.text'] = '';
+    }
   }
 });
 })();

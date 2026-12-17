@@ -1,0 +1,24 @@
+{
+  "id": "zalo-oa",
+  "name": "Zalo OA",
+  "icon": "chat",
+  "version": "1.0.0",
+  "status": "draft",
+  "requires": [],
+  "uses": ["checkout", "offers"],
+  "replaces": null,
+  "options": {},
+  "screens": [],
+  "slots": ["home.block"],
+  "opens": ["oa.message"],
+  "handles": ["contact.ask", "oa.invite", "oa.show"],
+  "provides": [],
+  "emits": [],
+  "listens": [],
+  "words": ["Zalo OA", "Official Account", "Quan tâm"],
+  "panel": {
+    "intro": "Khung chat và các mẫu tin từ Zalo OA của {brand}.",
+    "purpose": "Cho thấy khách được tư vấn và chăm sóc qua Zalo như thế nào.",
+    "steps": "Gõ nội dung để thử gửi tin. Nếu có mẫu tin, chọn ở danh sách tính năng."
+  }
+}

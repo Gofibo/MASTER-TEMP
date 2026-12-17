@@ -1,0 +1,24 @@
+{
+  "id": "points",
+  "name": "Tích điểm",
+  "icon": "coin",
+  "version": "1.0.0",
+  "status": "draft",
+  "requires": [],
+  "uses": ["checkout", "tiers"],
+  "replaces": null,
+  "options": {},
+  "screens": ["points"],
+  "slots": ["account.summary", "account.row", "register.benefit"],
+  "opens": ["points.factor", "points.card"],
+  "handles": [],
+  "provides": ["points"],
+  "emits": [],
+  "listens": ["order.placed", "order.received"],
+  "words": ["Tích điểm", "tích điểm", "Điểm tích lũy"],
+  "panel": {
+    "intro": "Điểm tích lũy và các lần được cộng điểm.",
+    "purpose": "Khuyến khích khách quay lại mua tiếp.",
+    "steps": "Mua hàng và xác nhận đã nhận, rồi quay lại đây để xem điểm vừa cộng."
+  }
+}

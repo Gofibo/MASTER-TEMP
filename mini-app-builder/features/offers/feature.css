@@ -17,3 +17,13 @@
 .of-code p { margin: 6px 0 14px; color: var(--muted); }
 .of-code > strong { display: block; margin: 12px 0 4px; font-size: var(--fs-xl); letter-spacing: .12em; }
 .of-code small { display: block; margin-bottom: 8px; color: var(--muted); }
+.of-pay { margin-top: 10px; padding: 14px 16px; background: #fff; }
+.of-pay .hd { display: flex; align-items: center; justify-content: space-between; }
+.of-pay h3 { font-size: var(--fs-l); font-weight: 600; }
+.of-pay .hd button { min-height: 44px; color: var(--muted); }
+.of-pay .in { display: flex; gap: 8px; }
+.of-pay .in button { flex: none; min-height: 44px; padding: 0 16px; border-radius: var(--r-m); background: var(--soft); color: var(--brand-text); font-weight: 600; }
+.of-pay .on { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 12px; border: 1px dashed var(--brand-text); border-radius: var(--r-s); }
+.of-pay .on button { flex: none; min-height: 44px; font-weight: 600; text-decoration: underline; }
+.of-pay em { color: #a03c1c; font-style: normal; }
+.of-list { margin: 0 -16px; padding: 4px 0; background: var(--screen); }

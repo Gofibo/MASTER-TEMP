@@ -116,6 +116,7 @@
       button.setAttribute('aria-pressed',String(i === current));
     });
   }
+  demo.redraw = draw; // Lõi gọi khi đồng hồ Flash Sale hết giờ.
   function select(index,subId) {
     if (!features[index]) return;
     current = index;

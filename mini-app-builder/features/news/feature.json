@@ -1,0 +1,24 @@
+{
+  "id": "news",
+  "name": "Tin tức",
+  "icon": "news",
+  "version": "1.0.0",
+  "status": "draft",
+  "requires": [],
+  "uses": ["products"],
+  "replaces": null,
+  "options": {},
+  "screens": ["news", "article"],
+  "slots": ["home.shortcut", "home.block", "tab"],
+  "opens": [],
+  "handles": [],
+  "provides": [],
+  "emits": [],
+  "listens": [],
+  "words": ["Tin tức"],
+  "panel": {
+    "intro": "Bài viết và thông báo của {brand}.",
+    "purpose": "Chia sẻ kiến thức, giới thiệu chương trình và giữ khách quay lại.",
+    "steps": "Đổi danh mục hoặc mở một bài viết để đọc."
+  }
+}

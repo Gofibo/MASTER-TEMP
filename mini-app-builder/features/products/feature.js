@@ -18,7 +18,7 @@ const photo = (product) => product.image ? `<img class="pr-img" src="${esc(produ
 const badge = (product) => SAB.slot('product.badge', product).map((part) => part.html).join('');
 const sellable = (product, intent) => priceOf(product).now != null && product.stock !== 0 && SAB.can(intent);
 
-const card = (product) => `<div class="pr-card"><button type="button" class="pr-link" ${act('do:product.open', product.id)}><span class="pr-im">${photo(product)}</span><span class="pr-in"><span class="n">${esc(product.name)}</span><span class="sz">${esc(product.size)}</span><span class="pr">${priceTag(product)}</span></span></button>${badge(product)}${
+const card = (product) => `<div class="pr-card"><button type="button" class="pr-link" ${act('do:product.open', product.id)}><span class="pr-im">${photo(product)}</span><span class="pr-in"><span class="n">${esc(product.name)}</span><span class="sz">${esc(product.size)}</span><span class="pr">${priceTag(product)}</span></span></button>${badge(product) ? `<div class="pr-badge">${badge(product)}</div>` : ''}${
   sellable(product, 'cart.add') ? `<button type="button" class="pr-plus" ${act('products:pick', { id: product.id, intent: 'cart.add' })} aria-label="Thêm ${esc(product.name)} vào giỏ">${icon('plus', 18, 2.4)}</button>` : ''}</div>`;
 
 // Nút cuối trang: tùy tính năng nào đang bật, xem mục 3 của spec.
@@ -33,6 +33,12 @@ function buttons(product) {
   return chat + main.join('');
 }
 
+function pick(value) {
+  if (SAB.needMember('products:pick', value)) return;
+  SAB.my(ID).quantity = 1;
+  SAB.sheet('product-quantity', value);
+}
+
 const FRIENDS = [['An', '#4a6fa5'], ['Bình', '#9a5279'], ['Chi', '#6f5ba7'], ['Dũng', '#3f7480'], ['Lan', '#a85a16']];
 const avatar = ([name, color]) => `<span class="pr-av" style="background:${color}">${name[0]}</span>`;
 const shareCard = (product) => `<div class="pr-share"><small>${icon('grid', 12)} Mini App</small><div class="br">${SAB.ui.brandMark('')}${esc(SAB.client.brand.name)}</div><p>${esc(product.name)}</p><div class="pi">${photo(product)}</div></div>`;
@@ -42,7 +48,8 @@ SAB.feature(ID, {
   provides: {
     product: byId,
     products: () => products,
-    productPrice: (id) => priceOf(byId(id)).now
+    productPrice: (id) => byId(id) && priceOf(byId(id)).now,
+    productPhoto: (id) => byId(id) ? photo(byId(id)) : ''
   },
   slots: {
     tab: () => ({ icon: 'grid', label, screen: 'products', action: 'do:product.browse' }),
@@ -51,6 +58,7 @@ SAB.feature(ID, {
   },
   handles: {
     'product.browse': () => SAB.root('products'),
+    'product.pick': (value) => pick(value), // { id, intent }: chọn số lượng rồi làm việc intent.
     'product.open': (id) => { SAB.my(ID).view = 0; SAB.go('product-detail', { id }); }
   },
   open: {
@@ -60,7 +68,7 @@ SAB.feature(ID, {
     products() {
       const my = SAB.my(ID), word = my.query.toLocaleLowerCase('vi');
       const list = products.filter((product) => (!my.category || product.category === categories[my.category - 1]) && product.name.toLocaleLowerCase('vi').includes(word));
-      return { title: label, body: `<div class="pr-search">${icon('search', 18)}<input data-bind="products.q" data-enter="products-find" value="${esc(my.query)}" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><button type="button" id="products-find" ${act('products:search')}>Tìm</button></div>
+      return { title: label, footer: SAB.slot('products.footer').map((part) => part.html).join(''), body: `<div class="pr-search">${icon('search', 18)}<input data-bind="products.q" data-enter="products-find" value="${esc(my.query)}" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><button type="button" id="products-find" ${act('products:search')}>Tìm</button></div>
         <div class="chips">${['Tất cả', ...categories].map((name, index) => `<button type="button" class="chip" aria-pressed="${index === my.category}" ${act('products:category', index)}>${esc(name)}</button>`).join('')}</div>
         ${list.length ? `<div class="pr-grid">${list.map(card).join('')}</div>` : SAB.ui.empty({ icon: 'search', title: 'Chưa tìm thấy', text: 'Thử từ khóa hoặc danh mục khác.', button: `<button type="button" class="btn" ${act('products:clear')}>Xem tất cả</button>` })}` };
     },
@@ -103,11 +111,7 @@ SAB.feature(ID, {
     search() { SAB.my(ID).query = (SAB.form['products.q'] || '').trim(); if (!SAB.my(ID).query) SAB.toast('Nhập tên cần tìm'); },
     clear() { Object.assign(SAB.my(ID), { query: '', category: 0 }); },
     view() { SAB.my(ID).view += 1; },
-    pick(value) {
-      if (SAB.needMember('products:pick', value)) return;
-      SAB.my(ID).quantity = 1;
-      SAB.sheet('product-quantity', value);
-    },
+    pick: (value) => pick(value),
     quantity({ by, max }) { const my = SAB.my(ID); my.quantity = Math.min(max, Math.max(1, my.quantity + by)); },
     confirm({ id, intent }) { SAB.close(); SAB.do(intent, { id, quantity: SAB.my(ID).quantity }); },
     share(id) { SAB.my(ID).friends = []; SAB.overlay('product-share', { id }); },

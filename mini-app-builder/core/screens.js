@@ -9,6 +9,8 @@ function shortcuts() {
   const chosen = CLIENT.shortcuts;
   let list = SAB.slot('home.shortcut');
   if (chosen) list = chosen.map((id) => list.find((part) => part.owner === (id === 'account' ? 'core' : id))).filter(Boolean);
+  // Tài khoản đã có ở tab dưới: lẻ một nút sang dòng mới thì bỏ bớt nó.
+  else if (list.length % 4 === 1) list = list.filter((part) => part.owner !== 'core');
   list = list.slice(0, 8);
   // Chỉ còn mỗi lối tắt Tài khoản thì bỏ cả khối, vì tab dưới đã có.
   if (!list.some((part) => part.owner !== 'core')) return '';
@@ -29,7 +31,7 @@ const CORE = {
     'home.shortcut': () => ({ icon: 'user', label: 'Tài khoản', action: 'core:account', order: 99 })
   },
   open: {
-    guest() { S.shared.member = null; SAB.sheet('register'); }
+    guest() { S.shared.member = null; SAB.needMember(null, null, { invite: true }); }
   },
   screens: {
     home() {
@@ -79,7 +81,7 @@ const CORE = {
     account: () => SAB.root('account'),
     back: () => SAB.back(),
     close: () => SAB.close(),
-    register() { S.resume = null; SAB.sheet('register'); },
+    register() { SAB.needMember(); },
     refuse() { SAB.close(); SAB.toast('Bạn có thể đăng ký thành viên bất cứ lúc nào'); },
     accept() {
       const resume = S.resume;

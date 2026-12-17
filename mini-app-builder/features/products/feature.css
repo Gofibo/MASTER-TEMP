@@ -70,3 +70,4 @@
 .pr-share .br :is(img, .mark) { width: 32px; height: 32px; border-radius: 50%; background: #fff; object-fit: contain; }
 .pr-share p { margin: 0 0 6px; }
 .pr-share .pi { height: 96px; overflow: hidden; border-radius: 6px; background: #fff; }
+.pr-badge { padding: 0 44px 0 10px; }

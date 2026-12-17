@@ -98,6 +98,9 @@ const assetsIn = (value, found = new Set()) => {
 };
 const embed = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
+const prune = (value, on) => Array.isArray(value) ? value.filter((part) => !part?.needs || on.has(part.needs)).map((part) => prune(part, on))
+  : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, part]) => [key, prune(part, on)])) : value;
+
 // Trả về các file của gói trong bộ nhớ, chưa ghi xuống máy.
 function bundle({ folder, client, data }, features = client.features.map((id) => loadFeature(id))) {
   const { list, dropped } = resolve(features);
@@ -106,12 +109,16 @@ function bundle({ folder, client, data }, features = client.features.map((id) =>
   if (!client.brand?.name) errors.push('Hồ sơ khách thiếu tên thương hiệu.');
   if (!client.member?.name || !client.member?.phone) errors.push('Hồ sơ khách thiếu người dùng mẫu.');
 
+  // Nội dung ghi "needs": "offers" chỉ giữ lại khi tính năng đó đang bật.
+  const on = new Set(list.map(({ id }) => id));
+  data = prune(data, on);
+
   const handled = new Map();
   for (const feature of list) {
     const { id, manifest, check } = feature;
     if (manifest.replaces && list.some((other) => other.id === manifest.replaces)) errors.push(`"${id}" thay cho "${manifest.replaces}", chỉ bật một trong hai.`);
     for (const intent of manifest.handles || []) { if (handled.has(intent)) errors.push(`"${id}" và "${handled.get(intent)}" cùng nhận việc "${intent}".`); handled.set(intent, id); }
-    const result = check(data[id], { client, data });
+    const result = check(data[id], { client, data, on });
     errors.push(...result.errors.map((text) => `${manifest.name}: ${text}`));
     warnings.push(...result.warnings.map((text) => `${manifest.name}: ${text}`));
     if (manifest.status !== 'approved') warnings.push(`${manifest.name}: tính năng đang ở trạng thái Nháp.`);
@@ -142,7 +149,7 @@ function bundle({ folder, client, data }, features = client.features.map((id) =>
     const file = path.join(folder, ...asset.split('/'));
     if (asset.includes('..') || !fs.existsSync(file)) errors.push(`Thiếu ảnh ${asset}.`); else files.set(asset, fs.readFileSync(file));
   }
-  return { files, errors, warnings, list, theme };
+  return { files, errors, warnings, list, theme, data: usedData };
 }
 
 function writeOut(files, target) {
