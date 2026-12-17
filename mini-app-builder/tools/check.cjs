@@ -90,13 +90,13 @@ function leftovers(pages, features, bundle, source) {
     for (const word of manifest.words || []) if (all.includes(word)) (own.includes(word) ? warnings : errors).add(`Còn chữ "${word}" của tính năng đã tắt: ${manifest.name}.`);
     if (bundle.files.get('demo.js').includes(`SAB.feature('${id}'`)) errors.add(`Gói còn mã của tính năng đã tắt: ${manifest.name}.`);
   }
-  // Tên khách khác.
+  // Tên khách khác. Tên chỉ có một từ (ví dụ Hoa) dễ trùng chữ thường gặp nên chỉ nhắc.
   const names = (client) => [client.brand.name, client.brand.shortName].filter((name) => name?.length > 2);
   const clients = path.join(HOME, 'clients');
   const text = ['index.html', 'demo.js', 'client.css'].map((name) => bundle.files.get(name)).join('\n');
   for (const slug of fs.readdirSync(clients)) {
     if (slug === source.slug || !fs.existsSync(path.join(clients, slug, 'client.json'))) continue;
-    for (const name of names(readJson(path.join(clients, slug, 'client.json')))) if (!names(source.client).some((mine) => mine.includes(name)) && text.includes(name)) errors.add(`Còn sót tên khách khác: ${name}.`);
+    for (const name of names(readJson(path.join(clients, slug, 'client.json')))) if (!names(source.client).some((mine) => mine.includes(name)) && text.includes(name)) (/^\p{L}+$/u.test(name) ? warnings : errors).add(`Còn sót tên khách khác: ${name}.`);
   }
   return { errors: [...errors], warnings: [...warnings] };
 }

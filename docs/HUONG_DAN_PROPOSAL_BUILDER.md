@@ -34,6 +34,23 @@ Sửa file của **luồng Loyalty** hoặc đổi thứ tự, tên tab, logo th
 
 **Có bản sửa** của mục đang có: bấm **Cập nhật bản mới** ở mục đó. Mã giữ nguyên, bản cũ được giữ, proposal đang dùng không đổi. Trong proposal hiện nhãn "Thư viện có bản…", bấm **Lấy bản mới** nếu muốn dùng.
 
+## Làm Mini App mô phỏng cho khách
+
+Bấm **Mini App Builder** trên thanh trên cùng.
+
+1. **Tạo:** điền tên khách, chọn bắt đầu từ nội dung mẫu hoặc chép từ khách đã có. Khi chép, logo, banner và hotline của khách cũ không mang theo.
+2. **Thông tin khách:** tên, logo, banner, màu, kiểu góc, hotline, địa chỉ. Đổi gì bên phải đổi theo, tự lưu.
+3. **Tính năng:** gạt để bật hoặc tắt. Tính năng cần nhau thì tự bật hoặc tắt theo, có báo. Tắt rồi bật lại, nội dung cũ vẫn còn.
+4. **Cần xác nhận:** các chỗ đang là nội dung mẫu. Thay xong thì bấm **Đã xong**. Còn mục ở đây vẫn xuất được, nhưng nên xem lại trước khi gửi.
+5. Chọn đường ra. Máy tự bấm thử cả app, có lỗi thì không cho ra:
+
+| Nút | Kết quả |
+|---|---|
+| Xuất bản gửi khách | Một thư mục riêng trong `mini-app-builder/dist/`. Gửi cả thư mục, khách nhấp đúp `index.html` là xem |
+| Đưa vào thư viện proposal | Vào Thư viện, loại Mini App, trạng thái Nháp. Bấm **Duyệt** rồi thêm vào proposal. Lần sau bấm lại thì giữ mã, tăng phiên bản |
+
+Sửa sản phẩm, giá, voucher, tin tức: chưa có màn hình, nhờ Claude sửa. Màn đang mở sẽ tự cập nhật.
+
 ## Các thư mục
 
 | Thư mục | Chứa gì |

@@ -71,7 +71,9 @@ const when = (iso) => new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', m
 // Khung chạy cách ly (sandbox) nên giống hệt lúc mở từ ổ đĩa, và không gọi được chức năng của Builder.
 const SANDBOX = 'allow-scripts allow-popups';
 function deviceView(title, ...extra) {
-  let phone = innerWidth <= 820;
+  // Mini App Builder xem điện thoại là chính: mở sẵn cỡ điện thoại và thu cho thấy trọn máy.
+  const whole = title === 'Mini App';
+  let phone = innerWidth <= 820 || whole;
   const area = h('div', { class: 'device__area' });
   const modes = [['Máy tính', false], ['Điện thoại', true]].map(([label, value]) => button(label, () => { phone = value; fit(); }, ''));
   const fit = () => {
@@ -79,7 +81,7 @@ function deviceView(title, ...extra) {
     const frame = area.querySelector('iframe');
     if (!frame || !area.clientWidth) return;
     const width = phone ? 390 : 1440;
-    const scale = Math.min(1, area.clientWidth / width, phone ? area.clientHeight / 700 : 1);
+    const scale = Math.min(1, area.clientWidth / width, phone ? area.clientHeight / (whole ? 844 : 700) : 1);
     Object.assign(frame.style, { width: `${width}px`, height: `${Math.min(phone ? 844 : Infinity, area.clientHeight / scale)}px`, transform: `scale(${scale})`, left: `${Math.max(0, (area.clientWidth - width * scale) / 2)}px` });
   };
   new ResizeObserver(fit).observe(area);
@@ -103,9 +105,11 @@ const groupsOf = (module) => [...new Set(module.tags.map((tag) => state.flowTags
 const refresh = async () => { state = await api('state'); };
 async function route() {
   await flush();
+  await miniFlush();
   const hash = decodeURIComponent(location.hash.slice(1));
   await refresh();
   if (hash === 'thu-vien') show('library');
+  else if (hash === 'mini-app' || hash.startsWith('m/')) await openMini(hash.startsWith('m/') ? hash.slice(2) : ''); // Xem mini-app.js
   else if (hash.startsWith('p/')) {
     if (current?.id !== hash.slice(2)) activeTab = '';
     try { current = await api(`proposal?id=${encodeURIComponent(hash.slice(2))}`); } catch (error) { current = null; toast(error.message); location.hash = ''; return; }
@@ -114,12 +118,13 @@ async function route() {
   } else { current = null; show('home'); }
 }
 function show(screen) {
-  for (const id of ['home', 'work', 'library']) $(id).hidden = id !== screen;
-  for (const item of document.querySelectorAll('[data-screen]')) item.setAttribute('aria-current', (item.dataset.screen === 'library') === (screen === 'library') ? 'page' : 'false');
-  ({ home: renderHome, work: renderWork, library: renderLibrary })[screen]();
+  for (const id of ['home', 'work', 'minis', 'mini', 'library']) $(id).hidden = id !== screen;
+  const tab = { library: 'library', minis: 'mini', mini: 'mini' }[screen] || 'proposal';
+  for (const item of document.querySelectorAll('[data-screen]')) item.setAttribute('aria-current', item.dataset.screen === tab ? 'page' : 'false');
+  ({ home: renderHome, work: renderWork, minis: renderMinis, mini: renderMini, library: renderLibrary })[screen]();
 }
 for (const item of document.querySelectorAll('[data-screen]')) {
-  item.addEventListener('click', () => { location.hash = item.dataset.screen === 'library' ? 'thu-vien' : current ? `p/${current.id}` : ''; });
+  item.addEventListener('click', () => { location.hash = item.dataset.screen === 'library' ? 'thu-vien' : item.dataset.screen === 'mini' ? 'mini-app' : current ? `p/${current.id}` : ''; });
 }
 
 function renderHome() {
@@ -306,8 +311,8 @@ for (const name of ['dragover', 'dragleave', 'drop']) $('logo').addEventListener
 });
 $('logo-remove').addEventListener('click', () => change('logo', { data: null }));
 $('add-section').addEventListener('click', () => openPicker(''));
-for (const item of document.querySelectorAll('.work__switch button')) item.addEventListener('click', () => { $('work').dataset.view = item.dataset.view; markView(); });
-const markView = () => { for (const item of document.querySelectorAll('.work__switch button')) item.setAttribute('aria-pressed', String(item.dataset.view === $('work').dataset.view)); };
+for (const item of document.querySelectorAll('.work__switch button')) item.addEventListener('click', () => { item.closest('.work').dataset.view = item.dataset.view; markView(); });
+const markView = () => { for (const item of document.querySelectorAll('.work__switch button')) item.setAttribute('aria-pressed', String(item.dataset.view === item.closest('.work').dataset.view)); };
 markView();
 
 // Chọn module để thêm. type rỗng: mọi phần trừ luồng và Tổng quan.
@@ -469,4 +474,4 @@ function openImport(module) {
 $('import').addEventListener('close', () => $('import').replaceChildren());
 
 addEventListener('hashchange', attempt(route));
-attempt(route)();
+addEventListener('DOMContentLoaded', attempt(route)); // Chờ mini-app.js nạp xong.

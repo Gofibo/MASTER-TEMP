@@ -55,6 +55,7 @@ Chi tiết: `docs/specs/proposal-builder-v2.md`.
 | 37 | **Bỏ Mini App Builder cũ, thay bằng SAB** (2026-12-17). Bản cũ cất ở `archive/mini-app-builder-v1-2026-12-17/`, không phát triển tiếp. SAB đặt tại `mini-app-builder/`, chưa code, làm theo `docs/specs/sab-ban-giao.md` |
 | 38 | **SAB: mỗi tính năng là một gói rời** (2026-12-17), nạp vào thư viện tính năng rồi bật tắt theo khách. Dữ liệu khách do AI tạo, mọi tính năng tham chiếu tới. Tính năng không gọi thẳng nhau, chỉ nối qua lõi. Các app được phép giống nhau về bố cục. Tách từng tính năng ngay từ đầu, thay kiến trúc ở mục 5.1. Giỏ hàng và Thanh toán là hai tính năng độc lập. Spec đã duyệt 2026-12-17: `docs/specs/sab-v0.2-spec.md` |
 | 39 | **Đặt lịch chỉ là đặt lịch** (2026-12-17): bấm nút → form ngày, giờ, ghi chú → gửi → tin Zalo OA xác nhận lịch hẹn. Không có chọn dịch vụ, chi nhánh, đổi hay hủy lịch. Khách dùng dịch vụ và trả tiền tại cửa hàng thì hệ thống tự cộng điểm, hiện trong app |
+| 40 | **Mini App Builder nằm trong Proposal Builder** (2026-12-17), là một nút trên thanh trên cùng. Sản phẩm có hai đường ra: đưa thẳng vào thư viện proposal, hoặc xuất thành thư mục riêng gửi khách xem mà không cần proposal |
 
 ---
 
@@ -149,7 +150,7 @@ Với mỗi dự án:
 | # | Việc |
 |---|---|
 | 5.0 | **Nhập sản phẩm từ ảnh** (ảnh, tên, giá, mã). Cách A qua Claude dùng được sớm, cách B là nút trong công cụ. Xem TS mục 7 |
-| 5.1 🟨 | SAB. Giai đoạn 1 (lõi, khung, Sản phẩm, Ưu đãi): đã duyệt 2026-12-17. Giai đoạn 2 (thêm Thanh toán, Giỏ hàng, Flash Sale, Tích điểm, Hạng thành viên, Tin tức, Zalo OA): đã duyệt 2026-12-17. Giai đoạn 3 (hướng dẫn `docs/MINIAPP_FEATURE_GUIDELINE.md`, lệnh nạp tính năng, Đặt lịch dạng gói rời): đã duyệt 2026-12-17. Giai đoạn 4 (hai khách giả định `demo-noi-that`, `demo-spa`, không sửa lõi): xong 2026-12-17, **chờ duyệt**. Chi tiết: mục 14 của `docs/specs/sab-v0.2-spec.md` |
+| 5.1 🟨 | SAB. Giai đoạn 1 (lõi, khung, Sản phẩm, Ưu đãi): đã duyệt 2026-12-17. Giai đoạn 2 (thêm Thanh toán, Giỏ hàng, Flash Sale, Tích điểm, Hạng thành viên, Tin tức, Zalo OA): đã duyệt 2026-12-17. Giai đoạn 3 (hướng dẫn `docs/MINIAPP_FEATURE_GUIDELINE.md`, lệnh nạp tính năng, Đặt lịch dạng gói rời): đã duyệt 2026-12-17. Giai đoạn 4 (hai khách giả định `demo-noi-that`, `demo-spa`, không sửa lõi): đã duyệt 2026-12-17. Giao diện Mini App Builder trong Proposal Builder (quyết định 40), đợt 1 gồm khách, thông tin, tính năng, xem trước, xuất riêng, đưa vào thư viện: xong 2026-12-17, **chờ duyệt**. Đợt 2 chưa làm: sửa nội dung (sản phẩm, giá, voucher, tin tức), thư viện tính năng. Chi tiết: mục 14 của `docs/specs/sab-v0.2-spec.md` |
 | 5.2 | Tách module đầu tiên: Flash Sales từ H2B Chung |
 | 5.3 | Các module tiếp theo theo thứ tự cậu gửi ảnh tham chiếu: affiliate, game, referral, liên hệ, ví top-up, bảo hành, cửa hàng, booking, menu F&B, liệu trình spa |
 | 5.4 | Layout ngành: bán lẻ (có), dịch vụ, F&B, sản xuất / phân phối, giáo dục |

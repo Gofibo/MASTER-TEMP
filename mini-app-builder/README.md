@@ -10,6 +10,10 @@ Tạo Mini App mô phỏng cho từng khách, xuất thư mục hoàn chỉnh đ
 | `clients/` | Hồ sơ từng khách |
 | `dist/` | Gói tạo ra, có đưa lên GitHub để pull về máy khác là xem được. Không sửa tay |
 
+## Giao diện
+
+Mở Proposal Builder, bấm **Mini App Builder**. Mã nguồn màn này: `proposal-builder/mini-app.js` (giao diện), `proposal-builder/mini-apps.cjs` (xử lý). Kiểm thử: `node --test tools/mini-app-builder.test.cjs`. Việc đã xuất, đã đưa vào thư viện ghi ở `clients/<khách>/status.json`.
+
 ## Lệnh
 
 ```bash

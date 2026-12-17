@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 const library = require('./library.cjs');
 const proposals = require('./proposals.cjs');
+const miniApps = require('./mini-apps.cjs');
 const { checkPackage, saveModule } = require('./import-library.cjs');
 
 const root = path.resolve(__dirname, '..');
@@ -81,6 +82,9 @@ const reads = {
   state: () => readState(),
   proposal: (query) => proposals.describe(root, query.get('id')),
   stamp: (query) => proposals.stamp(root, query.get('id')),
+  minis: () => miniApps.listClients(root),
+  mini: (query) => miniApps.describe(root, query.get('slug')),
+  'mini-stamp': (query) => ({ stamp: miniApps.stampOf(root, query.get('slug')) }),
 };
 const writes = {
   create: (input) => proposals.create(root, input),
@@ -94,6 +98,12 @@ const writes = {
   check, import: importPending,
   approve: (input) => library.approve(root, input),
   module: (input) => library.updateModule(root, input),
+  'mini-create': (input) => miniApps.create(root, input),
+  'mini-save': (input) => miniApps.save(root, input),
+  'mini-image': (input) => miniApps.setImage(root, input),
+  'mini-export': (input) => miniApps.exportClient(root, input),
+  'mini-library': (input) => miniApps.toLibrary(root, input),
+  'mini-open': (input) => { openOnComputer(miniApps.exportedFolder(root, input), false); return {}; },
 };
 
 function handleApi(request, response, url) {
@@ -161,6 +171,14 @@ const server = http.createServer((request, response) => {
       sendContent(name, segments[1] === 'sections' && name === pending.result.html ? proposals.attachBridge(content.toString('utf8'), '/master') : content);
       return;
     }
+  }
+  // Mini App đang làm: ghép tại chỗ từ hồ sơ khách mới nhất.
+  if (segments[0] === 'mini') {
+    try {
+      const name = segments.slice(2).join('/') || 'index.html', content = miniApps.previewFile(root, segments[1], name);
+      if (content === null) response.writeHead(404).end('Not found'); else sendContent(name, content);
+    } catch (error) { response.writeHead(error.status || 500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(error.status ? error.message : 'Không ghép được Mini App này.'); }
+    return;
   }
   // Xem trước proposal đang làm: trang chính dựng tại chỗ, khung lấy bản mới nhất.
   if (segments[0] === 'xem') {

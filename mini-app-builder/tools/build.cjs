@@ -132,7 +132,9 @@ function bundle({ folder, client, data }, features = client.features.map((id) =>
   const fonts = fs.readFileSync(path.join(REPO, 'master/visual/fonts.css'), 'utf8').replaceAll('../assets/fonts/', 'fonts/');
 
   const files = new Map();
-  files.set('index.html', frame('index.html').replace('{{name}}', client.brand.name.replace(/[<>&]/g, '')));
+  // Gói xem riêng không có proposal bao ngoài, nên logo khách điền sẵn ở góc trang.
+  const safe = (text) => String(text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), name = safe(client.brand.name);
+  files.set('index.html', frame('index.html').replaceAll('{{name}}', () => name).replace('{{logo}}', () => client.brand.logo ? `<img src="${safe(client.brand.logo)}" alt="${name}">` : `<strong>${name}</strong>`));
   files.set('mini-app.css', fonts + frame('mini-app.css'));
   files.set('mini-app.js', frame('mini-app.js'));
   files.set('client.css', themeCss(theme) + scopeCss(read('core', 'base.css')) + list.map(({ css }) => scopeCss(css)).join(''));

@@ -127,7 +127,7 @@ Quy tắc:
 
 **Giới hạn:** tính năng chỉ gắn được vào các chỗ lõi đã mở sẵn (mục 11). Cần chỗ mới thì phải bổ sung lõi một lần và chạy lại kiểm tra mọi tính năng.
 
-Bản này **chưa có màn hình điều khiển riêng**. Người dùng nói với Claude bật tắt gì, Claude tạo bản xem thử và gói xuất.
+Người dùng bật tắt trên màn **Mini App Builder** trong Proposal Builder (quyết định 40). Cách dùng: `docs/HUONG_DAN_PROPOSAL_BUILDER.md`.
 
 ## 8. Sửa lỗi nghiệp vụ của H2B
 
@@ -307,8 +307,8 @@ Yêu cầu của gói:
 | **3. Tính năng rời** | Viết file hướng dẫn, làm Đặt lịch như gói rời rồi nạp vào | Nạp được mà **không sửa tính năng nào khác** |
 | **4. Khách thử** | Một khách chỉ giới thiệu hàng, một khách spa có Đặt lịch | Tạo từ brief, không sửa lõi, không sót dấu vết H2B |
 
-Giai đoạn 1 đã duyệt 2026-12-17. Giai đoạn 2 đã duyệt 2026-12-17. Giai đoạn 3 đã duyệt 2026-12-17. Giai đoạn 4 xong 2026-12-17, chờ người dùng duyệt. Luồng Đặt lịch sửa theo quyết định 39. Cách chạy: `mini-app-builder/README.md`.
+Giai đoạn 1 đã duyệt 2026-12-17. Giai đoạn 2 đã duyệt 2026-12-17. Giai đoạn 3 đã duyệt 2026-12-17. Giai đoạn 4 đã duyệt 2026-12-17. Luồng Đặt lịch sửa theo quyết định 39. Cách chạy: `mini-app-builder/README.md`.
 
 Hết mỗi giai đoạn: đưa ảnh và bản xem thử cho người dùng duyệt rồi mới làm tiếp.
 
-Chưa làm: phần mềm cài trên máy, màn hình điều khiển, Ví, Affiliate, trò chơi, bản tiếng Anh.
+Chưa làm: phần mềm cài trên máy, màn hình sửa nội dung và thư viện tính năng, Ví, Affiliate, trò chơi, bản tiếng Anh.

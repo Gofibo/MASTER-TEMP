@@ -8,12 +8,14 @@
   <link rel="stylesheet" href="../master/tokens.css">
   <link rel="stylesheet" href="builder.css">
   <script defer src="builder.js"></script>
+  <script defer src="mini-app.js"></script>
 </head>
 <body>
   <header class="bar">
     <a class="bar__brand" href="#"><img src="../master/assets/cnv-cdp-logo.png" alt="CNVCDP" width="112" height="28"><span>Proposal Builder</span></a>
     <nav class="bar__nav" aria-label="Màn hình">
       <button type="button" data-screen="proposal">Proposal</button>
+      <button type="button" data-screen="mini">Mini App Builder</button>
       <button type="button" data-screen="library">Thư viện</button>
     </nav>
   </header>
@@ -50,6 +52,30 @@
       <footer class="panel__foot" id="foot"></footer>
     </div>
     <div class="stage" id="stage"></div>
+  </main>
+
+  <!-- MINI APP BUILDER: danh sách khách -->
+  <main class="home" id="minis" hidden>
+    <section class="home__new">
+      <h1>Mini App mới</h1>
+      <p>Điền tên khách, chọn bắt đầu từ nội dung mẫu hoặc chép từ một khách đã có.</p>
+      <form id="mini-create">
+        <input name="name" required maxlength="120" placeholder="Tên khách hàng" aria-label="Tên khách hàng">
+        <select name="from" aria-label="Bắt đầu từ"></select>
+        <button class="btn btn--main">Tạo Mini App</button>
+      </form>
+    </section>
+    <section><h2>Đang có</h2><div class="home__list" id="mini-list"></div></section>
+  </main>
+
+  <!-- MINI APP BUILDER: làm cho một khách -->
+  <main class="work" id="mini" data-view="edit" hidden>
+    <div class="work__switch segment" role="group" aria-label="Chọn phần hiển thị"><button type="button" data-view="edit">Thiết lập</button><button type="button" data-view="preview">Xem trước</button></div>
+    <div class="panel">
+      <div class="panel__scroll" id="mini-form"></div>
+      <footer class="panel__foot" id="mini-foot"></footer>
+    </div>
+    <div class="stage" id="mini-stage"></div>
   </main>
 
   <!-- THƯ VIỆN -->
