@@ -7,11 +7,6 @@
 .oa-full { position: absolute; z-index: 30; inset: 0; display: flex; flex-direction: column; background: #e2e9f1; }
 .oa-chat { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; padding: 14px; scrollbar-width: none; }
 .oa-chat > * { flex: none; }
-.oa-info { padding: 16px; border-radius: var(--r-l); background: #fff; text-align: center; }
-.oa-info .lg { display: grid; width: 64px; height: 64px; margin: 0 auto 8px; border: 1px solid var(--line); border-radius: 50%; object-fit: contain; }
-.oa-info b { font-size: var(--fs-xl); }
-.oa-info p { margin-top: 8px; color: #444; }
-.oa-info svg { vertical-align: -4px; }
 .oa-text { align-self: flex-start; max-width: 82%; padding: 9px 12px; border-radius: 12px; background: #fff; overflow-wrap: break-word; }
 .oa-text.me { align-self: flex-end; background: #d4e8ff; }
 .oa-time { align-self: center; padding: 3px 10px; border-radius: 10px; background: #5d6875; color: #fff; font-size: var(--fs-xs); }
@@ -55,4 +50,3 @@
 .oa-items .im svg { width: 26px; height: 26px; }
 .oa-items .tx { display: -webkit-box; flex: 1; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .oa-items .tx b { display: block; }
-.oa-info .say { white-space: pre-line; }

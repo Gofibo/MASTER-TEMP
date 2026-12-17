@@ -57,7 +57,7 @@ Chi tiết: `docs/specs/proposal-builder-v2.md`.
 | 39 | **Đặt lịch chỉ là đặt lịch** (2026-12-17): bấm nút → form ngày, giờ, ghi chú → gửi → tin Zalo OA xác nhận lịch hẹn. Không có chọn dịch vụ, chi nhánh, đổi hay hủy lịch. Khách dùng dịch vụ và trả tiền tại cửa hàng thì hệ thống tự cộng điểm, hiện trong app |
 | 40 | **Mini App Builder nằm trong Proposal Builder** (2026-12-17), là một nút trên thanh trên cùng. Sản phẩm có hai đường ra: đưa thẳng vào thư viện proposal, hoặc xuất thành thư mục riêng gửi khách xem mà không cần proposal |
 | 41 | **Zalo OA không kéo tính năng khác theo** (2026-12-17). OA mặc định bật, chỉ tắt khi khách mua riêng gói Mini App. Đơn hàng, Ưu đãi, Flash Sale, Tích điểm, Hạng thành viên, Đặt lịch, Tin tức đều gửi tin qua OA khi OA bật; OA tắt thì các tính năng đó vẫn chạy, chỉ bớt phần tin nhắn. Đặt lịch khi không có OA thì xác nhận ngay trong app (bổ sung quyết định 39) |
-| 42 | **Mini App không có khối giới thiệu cửa hàng** (2026-12-17). Khách cần liên hệ thì bấm thẳng vào Zalo OA; giới thiệu, ngành hàng, hotline, địa chỉ nằm trong phần mô tả của OA. Flash Sale có khu riêng ở Trang chủ, một hàng ngang vuốt để xem, nút Xem tất cả mở trang chỉ có món Flash Sale; khu sản phẩm thường bên dưới không lặp lại các món đó, mặc định 4 món |
+| 42 | **Mini App không có khối giới thiệu cửa hàng** (2026-12-17). Khách cần liên hệ thì bấm thẳng vào Zalo OA. Giới thiệu, ngành hàng, địa chỉ nằm ở trang OA thật ngoài app, nên Mini App Builder không khai và khung tin nhắn không hiện; hotline chỉ khai khi tắt OA. Flash Sale có khu riêng ở Trang chủ, một hàng ngang vuốt để xem, nút Xem tất cả mở trang chỉ có món Flash Sale; khu sản phẩm thường bên dưới không lặp lại các món đó, mặc định 4 món |
 
 ---
 

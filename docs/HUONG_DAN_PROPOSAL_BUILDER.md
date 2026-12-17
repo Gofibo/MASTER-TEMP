@@ -39,7 +39,7 @@ Sửa file của **luồng Loyalty** hoặc đổi thứ tự, tên tab, logo th
 Bấm **Mini App Builder** trên thanh trên cùng.
 
 1. **Tạo:** điền tên khách, chọn bắt đầu từ nội dung mẫu hoặc chép từ khách đã có. Khi chép, logo, banner và hotline của khách cũ không mang theo.
-2. **Thông tin khách:** tên, logo, banner, màu, kiểu góc. Giới thiệu, ngành hàng, hotline, địa chỉ khai ở mục Zalo OA bên dưới, vì hiện trong mô tả của OA. Đổi gì bên phải đổi theo, tự lưu.
+2. **Thông tin khách:** tên, logo, banner, màu, kiểu góc. Đổi gì bên phải đổi theo, tự lưu.
 3. **Tính năng:** gạt để bật hoặc tắt. Tính năng cần nhau thì tự bật hoặc tắt theo, có báo. Tắt rồi bật lại, nội dung cũ vẫn còn.
 4. **Nhắc việc trước khi gửi khách:** các chỗ đang là nội dung mẫu. Chỉ người làm thấy, không hiện trong app. Thay xong thì bấm **Bỏ nhắc**. Còn mục ở đây vẫn xuất được, nhưng nên xem lại trước khi gửi.
 5. Chọn đường ra. Máy tự bấm thử cả app, có lỗi thì không cho ra:

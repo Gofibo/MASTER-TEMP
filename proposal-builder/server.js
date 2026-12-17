@@ -78,7 +78,12 @@ function readState() {
   };
 }
 
+// Chính Builder vừa được cập nhật thì phải đóng và mở lại; giao diện hỏi để nhắc người dùng.
+const codeTime = () => Math.max(...fs.readdirSync(__dirname).filter((name) => /\.cjs$|^server\.js$/.test(name)).map((name) => fs.statSync(path.join(__dirname, name)).mtimeMs));
+const startedWith = codeTime();
+
 const reads = {
+  fresh: () => ({ fresh: codeTime() === startedWith }),
   state: () => readState(),
   proposal: (query) => proposals.describe(root, query.get('id')),
   stamp: (query) => proposals.stamp(root, query.get('id')),

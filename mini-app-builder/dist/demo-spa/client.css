@@ -1,4 +1,4 @@
-.mini :is(.glass, .sab) { --brand:#b5446b; --on-brand:#ffffff; --brand-text:#b5446b; --soft:#f8ecf0; --screen:#fbf5f7; --app-font:'Be Vietnam Pro', Arial, sans-serif; --ink:#111; --muted:#5f5f5f; --line:#e6e6e6; --fs-xs:11px; --fs-s:12px; --fs-m:14px; --fs-l:16px; --fs-xl:19px; --r-s:14px; --r-m:20px; --r-l:24px; }
+.mini .sab { --brand:#b5446b; --on-brand:#ffffff; --brand-text:#b5446b; --soft:#f8ecf0; --screen:#fbf5f7; --app-font:'Be Vietnam Pro', Arial, sans-serif; --ink:#111; --muted:#5f5f5f; --line:#e6e6e6; --fs-xs:11px; --fs-s:12px; --fs-m:14px; --fs-l:16px; --fs-xl:19px; --r-s:14px; --r-m:20px; --r-l:24px; }
 .mini .sab { position: relative; isolation: isolate; display: flex; flex-direction: column; height: 100%; min-width: 0; overflow: hidden; background: var(--screen); color: var(--ink); font-family: var(--app-font); font-size: var(--fs-m); line-height: 1.45; }
 .mini .sab * { box-sizing: border-box; }
 .mini .sab button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
@@ -279,11 +279,6 @@
 .mini .sab .oa-full { position: absolute; z-index: 30; inset: 0; display: flex; flex-direction: column; background: #e2e9f1; }
 .mini .sab .oa-chat { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; padding: 14px; scrollbar-width: none; }
 .mini .sab .oa-chat > * { flex: none; }
-.mini .sab .oa-info { padding: 16px; border-radius: var(--r-l); background: #fff; text-align: center; }
-.mini .sab .oa-info .lg { display: grid; width: 64px; height: 64px; margin: 0 auto 8px; border: 1px solid var(--line); border-radius: 50%; object-fit: contain; }
-.mini .sab .oa-info b { font-size: var(--fs-xl); }
-.mini .sab .oa-info p { margin-top: 8px; color: #444; }
-.mini .sab .oa-info svg { vertical-align: -4px; }
 .mini .sab .oa-text { align-self: flex-start; max-width: 82%; padding: 9px 12px; border-radius: 12px; background: #fff; overflow-wrap: break-word; }
 .mini .sab .oa-text.me { align-self: flex-end; background: #d4e8ff; }
 .mini .sab .oa-time { align-self: center; padding: 3px 10px; border-radius: 10px; background: #5d6875; color: #fff; font-size: var(--fs-xs); }
@@ -325,4 +320,3 @@
 .mini .sab .oa-items .im svg { width: 26px; height: 26px; }
 .mini .sab .oa-items .tx { display: -webkit-box; flex: 1; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .mini .sab .oa-items .tx b { display: block; }
-.mini .sab .oa-info .say { white-space: pre-line; }

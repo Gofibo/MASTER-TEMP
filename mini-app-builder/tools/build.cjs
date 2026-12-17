@@ -54,7 +54,7 @@ function themeOf(client) {
   return { brand: hex(brand), onBrand: contrast(brand, white) >= 4.5 ? '#ffffff' : hex(contrast(brand, ink) > contrast(brand, white) ? ink : white),
     brandText: hex(text), soft: hex(soft), screen: theme.background || '#f4f5f6', font: theme.font || "'Be Vietnam Pro', Arial, sans-serif", corners };
 }
-const themeCss = (theme) => `.mini :is(.glass, .sab) { --brand:${theme.brand}; --on-brand:${theme.onBrand}; --brand-text:${theme.brandText}; --soft:${theme.soft}; --screen:${theme.screen}; --app-font:${theme.font}; --ink:#111; --muted:#5f5f5f; --line:#e6e6e6; --fs-xs:11px; --fs-s:12px; --fs-m:14px; --fs-l:16px; --fs-xl:19px; --r-s:${theme.corners[0]}px; --r-m:${theme.corners[1]}px; --r-l:${theme.corners[2]}px; }\n`;
+const themeCss = (theme) => `.mini .sab { --brand:${theme.brand}; --on-brand:${theme.onBrand}; --brand-text:${theme.brandText}; --soft:${theme.soft}; --screen:${theme.screen}; --app-font:${theme.font}; --ink:#111; --muted:#5f5f5f; --line:#e6e6e6; --fs-xs:11px; --fs-s:12px; --fs-m:14px; --fs-l:16px; --fs-xl:19px; --r-s:${theme.corners[0]}px; --r-m:${theme.corners[1]}px; --r-l:${theme.corners[2]}px; }\n`;
 
 // Thêm ".mini .sab" trước mọi bộ chọn, nhờ vậy CSS của tính năng không lọt ra khung bên ngoài.
 function scopeCss(css) {

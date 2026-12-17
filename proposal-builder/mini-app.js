@@ -97,9 +97,7 @@ setInterval(async () => {
 
 /* ---------- THÔNG TIN KHÁCH ---------- */
 function text(label, part, key, props = {}) {
-  // Ô có unit: bấm vào thì khung xem trước mở đúng màn hình đang dùng nội dung đó.
-  return h('label', { class: 'field' }, label, h(props.long ? 'textarea' : 'input', { value: mini.client[part]?.[key] || '', maxLength: props.max || 160, placeholder: props.hint || '', 'data-mini': `${part}.${key}`,
-    onfocus: () => { if (props.unit && miniUnit !== props.unit) { miniUnit = props.unit; reloadMini(); } }, oninput: (event) => miniChange(part, key, event.target.value) }));
+  return h('label', { class: 'field' }, label, h(props.long ? 'textarea' : 'input', { value: mini.client[part]?.[key] || '', maxLength: props.max || 160, placeholder: props.hint || '', 'data-mini': `${part}.${key}`, oninput: (event) => miniChange(part, key, event.target.value) }));
 }
 function buildMiniForm() {
   const color = (label, key, fallback) => {
@@ -159,16 +157,13 @@ function featureRow(feature, on) {
     ? h('label', { class: 'check check--wide' }, h('input', { type: 'checkbox', checked: mini.client.options?.[feature.id]?.[key] ?? rule.default, onchange: (event) => set(key, event.target.checked) }), h('span', {}, rule.note))
     : h('label', { class: 'field', title: rule.note }, rule.label || rule.note, h('input', { type: rule.type === 'number' ? 'number' : 'text', min: 1, max: 50, maxLength: 60, value: mini.client.options?.[feature.id]?.[key] ?? rule.default, 'data-mini': `options.${feature.id}.${key}`,
     oninput: (event) => set(key, event.target.value) }))) : [];
-  // Thông tin cửa hàng nằm trong phần mô tả của OA. Không có OA thì chỉ cần hotline cho nút Liên hệ.
-  const unit = active ? 'feature:zalo-oa' : '', shop = feature.id !== 'zalo-oa' ? null : active
-    ? h('div', { class: 'form form--mini' }, h('p', { class: 'row__note' }, 'Thông tin cửa hàng, hiện trong phần mô tả của OA:'), text('Giới thiệu', 'brand', 'intro', { max: 600, long: true, unit }),
-      h('div', { class: 'pair' }, text('Ngành hàng', 'brand', 'industry', { max: 120, unit }), text('Hotline', 'contact', 'hotline', { max: 40, unit })), text('Địa chỉ', 'contact', 'address', { max: 240, unit }))
-    : h('div', { class: 'form form--mini' }, text('Hotline cho nút Liên hệ', 'contact', 'hotline', { max: 40 }));
+  // Không có OA thì nút Liên hệ gọi hotline, nên mới cần khai số.
+  const hotline = feature.id === 'zalo-oa' && !active ? h('div', { class: 'form form--mini' }, text('Hotline cho nút Liên hệ', 'contact', 'hotline', { max: 40 })) : null;
   return h('li', { class: `row${active ? '' : ' is-off'}` },
     h('div', { class: 'row__top' }, h('strong', {}, feature.name), !feature.approved && badge('Nháp', 'wait'),
       h('label', { class: 'switch', title: active ? 'Đang bật' : 'Đang tắt' }, h('input', { type: 'checkbox', checked: active, 'data-feature': feature.id, 'aria-label': `Bật ${feature.name}`, onchange: (event) => toggleFeature(feature, event.target.checked) }), h('span'))),
     h('p', { class: 'row__note' }, waiting ? `Đang tắt theo ${missing.join(', ')}.` : feature.about, !active && !waiting && missing.length ? ` Bật thì ${missing.join(', ')} bật kèm.` : ''),
-    options.length ? h('div', { class: 'pair' }, options) : null, shop);
+    options.length ? h('div', { class: 'pair' }, options) : null, hotline);
 }
 
 function renderMini() {

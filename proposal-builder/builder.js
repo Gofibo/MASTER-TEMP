@@ -475,3 +475,7 @@ $('import').addEventListener('close', () => $('import').replaceChildren());
 
 addEventListener('hashchange', attempt(route));
 addEventListener('DOMContentLoaded', attempt(route)); // Chờ mini-app.js nạp xong.
+// Máy chủ còn chạy bản cũ (sau khi cập nhật) thì nhắc mở lại. Bản quá cũ chưa có chức năng này cũng tính là cũ.
+async function checkFresh() { try { $('stale').hidden = (await api('fresh')).fresh; } catch (error) { $('stale').hidden = !error.data; } }
+checkFresh();
+setInterval(() => { if (!document.hidden) checkFresh(); }, 20000);

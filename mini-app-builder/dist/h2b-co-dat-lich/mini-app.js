@@ -91,6 +91,9 @@
     const sub = currentSub && feature.subs ? feature.subs.find(item => item.id === currentSub) : null;
     const content = sub || feature;
     screen.innerHTML = demo.render(sub ? sub.id : feature.id,state);
+    // Thanh giờ nằm ngoài app nên lấy màu đầu trang của app đưa ra.
+    const app = screen.querySelector('.sab'), glass = screen.closest('.glass');
+    if (app && glass) for (const name of ['--brand','--on-brand']) glass.style.setProperty(name,getComputedStyle(app).getPropertyValue(name));
     const feedback = document.createElement('p');
     feedback.className = 'app-feedback';
     feedback.setAttribute('role','status');

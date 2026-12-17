@@ -148,6 +148,15 @@ test('Máy chủ: xem trước chạy, trang lạ không gọi được chức n
   t.after(() => server.kill());
   await new Promise((resolve) => server.stdout.once('data', resolve));
   assert.equal((await (await fetch(`${home}/api/minis`)).json()).length, 3);
+  const fresh = async () => (await (await fetch(`${home}/api/fresh`)).json()).fresh, later = new Date(Date.now() + 60000);
+  assert.equal(await fresh(), true);
+  // Phần ghép app đổi thì dùng ngay bản mới; chính Builder đổi thì báo cần mở lại.
+  const tool = path.join(temp, 'mini-app-builder/tools/build.cjs');
+  await fetch(`${home}/mini/demo-spa/`);
+  fs.writeFileSync(tool, fs.readFileSync(tool, 'utf8').replace('--ink:#111;', '--ink:#123;')); fs.utimesSync(tool, later, later);
+  assert.match(await (await fetch(`${home}/mini/demo-spa/client.css`)).text(), /--ink:#123;/);
+  const code = path.join(temp, 'proposal-builder/mini-apps.cjs'); fs.utimesSync(code, later, later);
+  assert.equal(await fresh(), false);
   assert.match(await (await fetch(`${home}/mini/demo-spa/`)).text(), /Spa Demo/);
   assert.equal((await fetch(`${home}/mini/demo-spa/demo.js`)).status, 200);
   assert.equal((await fetch(`${home}/mini/demo-spa/client.json`)).status, 404);

@@ -185,7 +185,7 @@ test('Đặt lịch: điền form, gửi là thấy tin Zalo đúng giờ; trả
   assert.ok(alone.text().includes(alone.state.shared.bookings[0].id) && !alone.text().includes('Zalo OA'));
 });
 
-test('Tin tức có tin gửi qua OA; thông tin cửa hàng nằm trong mô tả OA, không nằm ở Trang chủ', () => {
+test('Tin tức có tin gửi qua OA; thông tin cửa hàng không nằm ở Trang chủ hay khung chat', () => {
   const app = open(client(['news', 'zalo-oa']));
   app.show('msg-news'); app.press(app.buttons().find((text) => text.startsWith('Bài viết mẫu')));
   assert.equal(app.state.nav.screen, 'article');
@@ -196,7 +196,7 @@ test('Tin tức có tin gửi qua OA; thông tin cửa hàng nằm trong mô t�
   Object.assign(source.client, { brand: { name: 'Tiệm Thử', industry: 'Ngành thử', intro: 'Lời giới thiệu thử' }, contact: { hotline: '1900 1234', address: 'Số 1 phố Thử' } });
   const home = open(source), facts = ['Ngành thử', 'Lời giới thiệu thử', '1900 1234', 'Số 1 phố Thử'];
   home.show('home'); for (const text of facts) assert.ok(!home.text().includes(text), text);
-  home.show('zalo-oa'); for (const text of facts) assert.ok(home.text().includes(text), text);
+  home.show('zalo-oa'); for (const text of facts) assert.ok(!home.text().includes(text), text);
 });
 
 test('Trang chủ: Flash Sale có khu riêng, không lẫn với 4 sản phẩm thường; hết giờ thì khu đó mất', () => {

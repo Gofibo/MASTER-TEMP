@@ -13,7 +13,16 @@ const START = ['products', 'news', 'zalo-oa']; // Khách tạo mới từ đầu
 const TEXT = { brand: { name: 120, tagline: 160, industry: 120, intro: 600 }, contact: { hotline: 40, address: 240 }, member: { name: 80 } };
 
 const homeOf = (root) => path.join(root, 'mini-app-builder');
-const engine = (root) => ({ ...require(path.join(homeOf(root), 'tools/build.cjs')), ...require(path.join(homeOf(root), 'tools/check.cjs')) });
+// Phần ghép app vừa được cập nhật (ví dụ mới pull về) thì nạp lại, không phải mở lại Builder.
+let engineAt = 0;
+function engine(root) {
+  const home = homeOf(root), files = [...fs.readdirSync(path.join(home, 'tools')).map((name) => path.join(home, 'tools', name)), ...fs.readdirSync(path.join(home, 'features')).map((id) => path.join(home, 'features', id, 'check.cjs')).filter((file) => fs.existsSync(file))];
+  const now = Math.max(...files.map((file) => fs.statSync(file).mtimeMs));
+  if (engineAt && now !== engineAt) { for (const name of Object.keys(require.cache)) if (name.startsWith(home + path.sep)) delete require.cache[name]; built.clear(); }
+  engineAt = now;
+  return loadEngine(root);
+}
+const loadEngine = (root) => ({ ...require(path.join(homeOf(root), 'tools/build.cjs')), ...require(path.join(homeOf(root), 'tools/check.cjs')) });
 const slugify = (value) => value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50).replace(/-+$/, '');
 function folderOf(root, slug) {
   const folder = path.join(homeOf(root), 'clients', String(slug));
@@ -30,7 +39,7 @@ const fingerprint = (files) => { const hash = crypto.createHash('sha1'); for (co
 function stampOf(root, slug) {
   let last = 0;
   const visit = (dir) => { for (const entry of fs.readdirSync(dir, { withFileTypes: true })) { const file = path.join(dir, entry.name); if (entry.isDirectory()) visit(file); else if (entry.name !== 'status.json') last = Math.max(last, fs.statSync(file).mtimeMs); } };
-  for (const dir of [folderOf(root, slug), ...['features', 'core', 'frame'].map((name) => path.join(homeOf(root), name))]) visit(dir);
+  for (const dir of [folderOf(root, slug), ...['features', 'core', 'frame', 'tools'].map((name) => path.join(homeOf(root), name))]) visit(dir);
   return last;
 }
 

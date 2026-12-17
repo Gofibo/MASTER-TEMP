@@ -43,6 +43,8 @@ p, .muted { color: var(--cnv-body); }
 .bar__nav button[aria-current=page] { color: var(--cnv-primary-dark); font-weight: 600; }
 .bar__nav button[aria-current=page]::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; border-radius: 2px; background: var(--cnv-primary-dark); }
 
+.stale { flex: none; padding: 10px 24px; background: #FDF0DC; color: #6E3C04; font-weight: 600; }
+
 /* Nhãn trạng thái và báo lỗi tại chỗ */
 .tagline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: var(--cnv-muted); }
 .badge { display: inline-block; padding: 1px 8px; border-radius: var(--cnv-radius-pill); background: #E9ECF3; color: var(--cnv-body); font-size: 12px; font-weight: 600; white-space: nowrap; }
