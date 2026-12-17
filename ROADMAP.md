@@ -53,6 +53,7 @@ Chi tiết: `docs/specs/proposal-builder-v2.md`.
 | 35 | **`SEC-QUOTE` là trang tự do, không phải khung cố định** (đổi ý ngay trong ngày 2026-12-16, sau quyết định 34). Lý do: khung cố định vừa code xong không có chỗ nhập "hạng mục báo riêng" — giá đàm phán ngoài bảng giá chuẩn — vì mỗi dòng bắt buộc trỏ tới một mục có sẵn trong `library/pricing/`. Từ nay `SEC-QUOTE` nhập qua "Nhập module" giống CRM/CDP/POS: AI soạn sẵn trang HTML/CSS bên ngoài, **tiến độ và báo giá viết tay vào trang lúc soạn** (giá đối chiếu `library/pricing/` tại thời điểm soạn, không bịa; tiến độ theo thực tế dự án), không còn ô nhập hay công thức tính tự động trong Builder. Vẫn giữ nguyên là **một section duy nhất** `SEC-QUOTE`, không tách lại thành hai loại. Code của khung cố định không bị xóa, chuyển sang `archive/proposal-builder-quote-khung-co-dinh-2026-12-16/`; lịch sử đầy đủ và hướng khôi phục nếu cần: `docs/specs/bao-gia-tien-do-phuong-an-khung-co-dinh-2026-12-16.md`. Chi tiết luồng mới: `docs/specs/proposal-builder-v2.md` mục 1, 2, 11; hướng dẫn soạn trang: `docs/SECTION_07_QUOTE.md` (trước 2026-12-16 là `templates/modules/quote/HUONG_DAN_THIET_KE_BAO_GIA.md`, đã gộp) |
 | 36 | **Proposal Builder chỉ kiểm tra, nạp vào thư viện và ghép vào proposal** (2026-12-17). Mini App nạp dưới dạng trang hoàn chỉnh có `index.html`, Builder giữ nguyên, không ghép khung. Không giới hạn số màu, hệ màu, khung điện thoại hay tính năng. Gói kiểu cũ `demo.js` + `client.css` vẫn nhận. Điều kiện: `docs/MINIAPP_UPLOAD_SPEC.md`. Công cụ làm Mini App mới (SAB) làm ở phiên khác, bắt đầu từ `docs/specs/sab-ban-giao.md` |
 | 37 | **Bỏ Mini App Builder cũ, thay bằng SAB** (2026-12-17). Bản cũ cất ở `archive/mini-app-builder-v1-2026-12-17/`, không phát triển tiếp. SAB đặt tại `mini-app-builder/`, chưa code, làm theo `docs/specs/sab-ban-giao.md` |
+| 38 | **SAB: mỗi tính năng là một gói rời** (2026-12-17), nạp vào thư viện tính năng rồi bật tắt theo khách. Dữ liệu khách do AI tạo, mọi tính năng tham chiếu tới. Tính năng không gọi thẳng nhau, chỉ nối qua lõi. Các app được phép giống nhau về bố cục. Tách từng tính năng ngay từ đầu, thay kiến trúc ở mục 5.1. Giỏ hàng và Thanh toán là hai tính năng độc lập. Spec đã duyệt 2026-12-17: `docs/specs/sab-v0.2-spec.md` |
 
 ---
 
@@ -147,7 +148,7 @@ Với mỗi dự án:
 | # | Việc |
 |---|---|
 | 5.0 | **Nhập sản phẩm từ ảnh** (ảnh, tên, giá, mã). Cách A qua Claude dùng được sớm, cách B là nút trong công cụ. Xem TS mục 7 |
-| 5.1 | Kiến trúc module: lõi + `modules/` + `configs/<app>.json` + `build.js` (đã duyệt) |
+| 5.1 🟨 | SAB giai đoạn 1: lõi, khung, hai tính năng Sản phẩm và Ưu đãi. Xong phần code 2026-12-17, **chờ duyệt**. Các giai đoạn sau: mục 14 của `docs/specs/sab-v0.2-spec.md` |
 | 5.2 | Tách module đầu tiên: Flash Sales từ H2B Chung |
 | 5.3 | Các module tiếp theo theo thứ tự cậu gửi ảnh tham chiếu: affiliate, game, referral, liên hệ, ví top-up, bảo hành, cửa hàng, booking, menu F&B, liệu trình spa |
 | 5.4 | Layout ngành: bán lẻ (có), dịch vụ, F&B, sản xuất / phân phối, giáo dục |

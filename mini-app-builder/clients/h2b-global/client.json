@@ -1,0 +1,18 @@
+{
+  "brand": {
+    "name": "H2B Global",
+    "shortName": "H2B",
+    "tagline": "Beauty from Korea.",
+    "industry": "Mỹ phẩm & Làm đẹp",
+    "intro": "H2B Global mang đến các dòng mỹ phẩm chính hãng, tập trung vào phục hồi và duy trì làn da khỏe mỗi ngày.",
+    "logo": "assets/h2b-logo.jpg",
+    "banner": "assets/banner-home.jpg",
+    "bannerAlt": "H2B Global – Thế giới mỹ phẩm chính hãng"
+  },
+  "theme": { "brand": "#111111", "soft": "#efefef", "background": "#f2f2f2", "font": "Inter, -apple-system, 'Segoe UI', Arial, sans-serif", "corners": "soft" },
+  "contact": { "hotline": "1900 0000", "address": "" },
+  "member": { "name": "Nguyễn Minh Anh", "phone": "0912 345 456", "birth": "1995-08-20", "gender": "Nữ", "email": "" },
+  "features": ["products", "offers"],
+  "options": {},
+  "needsConfirm": ["contact.hotline: số hotline đang là số giữ chỗ", "offers.vouchers: mức ưu đãi là dữ liệu minh họa"]
+}

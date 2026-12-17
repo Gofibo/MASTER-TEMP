@@ -1,0 +1,7 @@
+{
+  "illustrative": true,
+  "vouchers": [
+    { "id": "mau-1", "code": "MAU10", "type": "percent", "value": 10, "min": 0, "title": "Giảm 10% cho đơn đầu tiên", "description": "Dùng một lần cho đơn đầu tiên.", "condition": "first-order", "validDays": 30 },
+    { "id": "mau-2", "code": "MAU50", "type": "amount", "value": 50000, "min": 300000, "title": "Giảm 50.000đ", "description": "Cho đơn từ 300.000đ.", "validDays": 30 }
+  ]
+}

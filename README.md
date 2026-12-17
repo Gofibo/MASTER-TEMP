@@ -25,7 +25,7 @@ Repo này là "nhà máy". Proposal và Mini App đã giao khách nằm ở repo
 | `library/use-cases/` | Danh mục mã use case |
 | `library/pricing/` | File giá gốc xlsx và thư viện giá |
 | `proposal-builder/` | **Proposal Builder**: thư viện, lắp ghép, xem trước, xuất |
-| `mini-app-builder/` | **SAB** (Super App Base): tạo Mini App mô phỏng theo khách. **Chưa có, đang chuẩn bị làm**, xem [sab-ban-giao.md](docs/specs/sab-ban-giao.md) |
+| `mini-app-builder/` | **SAB** (Super App Base): tạo Mini App mô phỏng theo khách. Đang làm, xong phần code giai đoạn 1, xem [README](mini-app-builder/README.md) và [spec](docs/specs/sab-v0.2-spec.md) |
 | `proposals/demo/` | Proposal mẫu Tiệm Mộc |
 | `output/` | Mỗi khách một thư mục: vừa bản giao, vừa bản sửa tiếp (có lưu vào git) |
 | `templates/` | Mẫu Kế hoạch (`plan.md`) và khung module trống |

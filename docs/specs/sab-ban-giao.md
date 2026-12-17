@@ -1,8 +1,8 @@
 # SAB (Super App Base) — bàn giao cho phiên làm tiếp
 
-Ghi ngày 2026-12-17. SAB là công cụ tạo Mini App mô phỏng cho từng khách, xuất ra thư mục hoàn chỉnh để nạp vào Proposal Builder (PB). Chưa viết code nào cho SAB.
+Ghi ngày 2026-12-17. SAB là công cụ tạo Mini App mô phỏng cho từng khách, xuất ra thư mục hoàn chỉnh để nạp vào Proposal Builder (PB). Giai đoạn 1 đã code, chờ duyệt: xem `mini-app-builder/README.md`.
 
-**Việc đầu tiên:** viết spec SAB v0.2 theo file này, đưa người dùng duyệt rồi mới code.
+**Việc đầu tiên:** code theo `docs/specs/sab-v0.2-spec.md` (đã duyệt 2026-12-17), mục 14, từng giai đoạn một.
 
 ## 1. Đọc theo thứ tự
 
@@ -29,6 +29,8 @@ Ghi ngày 2026-12-17. SAB là công cụ tạo Mini App mô phỏng cho từng k
 - Khung điện thoại và mọi file cần dùng nằm sẵn trong gói. Nếu dùng `tokens.css` thì phải kèm cả `visual/` và `assets/fonts/` trong `master/`, thiếu là PB từ chối.
 - Giao diện, khung, tính năng linh hoạt theo từng khách, không cố định.
 - **SAB thay công cụ cũ, đặt tại `mini-app-builder/`** (quyết định 37). Bản cũ đã chuyển vào `archive/`, thư mục này hiện chưa có.
+- **Chưa làm** ứng dụng cài trên máy (Phase 4 của v0.1).
+- **Chỉ Trang chủ và Tài khoản luôn có.** Mọi tính năng khác, gồm cả Sản phẩm và Giỏ hàng, bật tắt được theo khách.
 
 ## 4. Lỗi đã tìm thấy ở H2B và spec v0.1
 
@@ -50,10 +52,6 @@ Ghi ngày 2026-12-17. SAB là công cụ tạo Mini App mô phỏng cho từng k
 
 PB không bắt lỗi nội dung của gói có `index.html`. SAB phải tự kiểm tra: nút không chạy, màn hình trống, giá thiếu, sót tên khách khác, voucher hết hạn, chữ khó đọc.
 
-## 5. Chưa chốt, hỏi người dùng trước
+## 5. Logic tính năng
 
-| Câu hỏi | Đề xuất |
-|---|---|
-| Có làm ứng dụng cài trên máy (Phase 4) không? | Chưa làm |
-| Tính năng nào luôn phải có? | Trang chủ, Sản phẩm, Giỏ hàng, Tài khoản |
-| Tách lõi thành từng module (ROADMAP 5.1) ngay từ v0 không? | Giữ một lõi, tách khi thêm tính năng mới đầu tiên |
+Đã chốt hướng ngày 2026-12-17 (quyết định 38). Phụ thuộc, nút mua, Tài khoản và cách tách tính năng: xem `docs/specs/sab-v0.2-spec.md` (đã duyệt).

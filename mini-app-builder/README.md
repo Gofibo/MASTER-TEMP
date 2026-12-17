@@ -1,0 +1,24 @@
+# SAB (Super App Base)
+
+Tạo Mini App mô phỏng cho từng khách, xuất thư mục hoàn chỉnh để nạp vào Proposal Builder. Quy ước đầy đủ: `docs/specs/sab-v0.2-spec.md`.
+
+| Thư mục | Là gì |
+|---|---|
+| `core/` | Lõi: Trang chủ, Tài khoản, đăng ký, cách nối các tính năng |
+| `frame/` | Khung điện thoại và phần trình diễn bên ngoài |
+| `features/` | Thư viện tính năng, mỗi tính năng một thư mục |
+| `clients/` | Hồ sơ từng khách |
+| `dist/` | Gói tạo ra, không đưa lên GitHub |
+
+## Lệnh
+
+```bash
+node mini-app-builder/tools/sab.cjs build h2b-global                      # tạo gói
+node mini-app-builder/tools/sab.cjs build h2b-global --only products      # thử chỉ bật vài tính năng
+node mini-app-builder/tools/sab.cjs build h2b-global --brand "#0F766E" --out thu-mau
+node mini-app-builder/tools/sab.cjs check-feature offers                  # kiểm tra tờ khai
+node --test mini-app-builder/tests/sab.test.cjs                           # kiểm thử toàn bộ
+node mini-app-builder/tools/shots.cjs <index.html> <thư mục ảnh> 390 home "offers>Lưu"
+```
+
+Lệnh `build` tự bấm thử mọi nút rồi mới ghi gói. Còn tính năng Nháp (`"status": "draft"`) thì gói có đuôi `-xem-thu`, chưa dùng để giao.

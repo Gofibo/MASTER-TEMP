@@ -1,0 +1,176 @@
+'use strict';
+// Chạy: node --test mini-app-builder/tests/sab.test.cjs
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const os = require('node:os');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const { HOME, loadClient, loadFeature, listFeatures, bundle, writeOut, themeOf, contrast, rgb, scopeCss } = require('../tools/build.cjs');
+const { checkBundle, checkManifest, textOf } = require('../tools/check.cjs');
+
+// Khách trung tính dùng dữ liệu mẫu của từng tính năng.
+const client = (features, more = {}) => ({ slug: 'mau', folder: path.join(HOME, 'clients/mau'),
+  client: { brand: { name: 'Thương hiệu Mẫu' }, member: { name: 'Khách Mẫu', phone: '0900 000 000', birth: '2000-01-15' }, contact: { hotline: '1900 0000' }, features, ...more },
+  data: Object.fromEntries(features.filter((id) => listFeatures().includes(id)).map((id) => [id, JSON.parse(fs.readFileSync(path.join(HOME, 'features', id, 'sample.json'), 'utf8'))])) });
+
+// Tính năng giả lập, chỉ để thử cách nối.
+const fake = (id, name, handles, requires = []) => ({ id, css: '', check: () => ({ errors: [], warnings: [] }),
+  manifest: { id, name, icon: 'box', status: 'approved', requires, handles, panel: { intro: 'a', purpose: 'b', steps: 'c' } },
+  js: `SAB.feature('${id}', { initial: () => ({ got: [] }), screens: { '${id}': () => ({ title: '${name}', body: '<p>Đã nhận ' + SAB.my('${id}').got.length + '</p>' }) }, handles: { ${handles.map((intent) => `'${intent}': (value) => { SAB.my('${id}').got.push(value); SAB.go('${id}'); }`).join(', ')} } });` });
+const CART = () => fake('cart', 'Giỏ', ['cart.add']), CHECKOUT = () => fake('checkout', 'Trả tiền', ['buy.now']);
+
+function open(source, features = source.client.features.map((id) => loadFeature(id))) {
+  const result = bundle(source, features), window = {};
+  assert.deepEqual(result.errors, []);
+  vm.runInNewContext(result.files.get('demo.js'), { window });
+  const demo = window.cnvMiniDemo, state = demo.initial();
+  let html = demo.render('home', state);
+  const buttons = () => [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(([, tag, label]) => ({ tag, text: textOf(label) || (tag.match(/aria-label="([^"]*)"/) || [])[1] }));
+  return { demo, state, result, buttons: () => buttons().map(({ text }) => text), text: () => textOf(html),
+    show(id) { html = demo.render(id, state); },
+    press(text, form = {}) {
+      const found = buttons().findLast((button) => button.text === text);
+      assert.ok(found, `Không thấy nút "${text}" trong: ${buttons().map((button) => button.text).join(' | ')}`);
+      const value = (name) => { const match = found.tag.match(new RegExp(`data-${name}="([^"]*)"`)); return match && match[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&'); };
+      const inputs = Object.entries(form).map(([bind, input]) => ({ dataset: { bind }, value: input }));
+      demo.act({ dataset: { action: value('action'), value: value('value') ?? undefined }, closest: () => ({ querySelectorAll: (query) => query === '[data-bind]' ? inputs : [] }) }, state);
+      html = demo.render('home', state);
+    } };
+}
+
+test('Tờ khai khớp với tính năng thật', () => { for (const id of listFeatures()) assert.deepEqual(checkManifest(loadFeature(id)), [], id); });
+
+test('Mọi tổ hợp bật tắt đều sạch và nạp được vào Proposal Builder', () => {
+  const all = listFeatures();
+  const sets = [[], all, ...all.map((id) => [id]), ...all.map((id) => all.filter((other) => other !== id))];
+  for (const set of sets) { const source = client(set); assert.deepEqual(checkBundle(bundle(source), source).errors, [], `bật: ${set.join(', ') || 'không gì'}`); }
+});
+
+test('Nút mua đổi theo Giỏ hàng và Thanh toán', () => {
+  const cases = [[[], ['Liên hệ tư vấn']], [[CART()], ['Thêm vào giỏ hàng', 'Liên hệ tư vấn']], [[CHECKOUT()], ['Chat ngay', 'Mua ngay']], [[CART(), CHECKOUT()], ['Chat ngay', 'Thêm vào giỏ hàng', 'Mua ngay']]];
+  for (const [extra, want] of cases) {
+    const app = open(client(['products', ...extra.map(({ id }) => id)]), [loadFeature('products'), ...extra]);
+    app.show('product-detail');
+    assert.deepEqual(app.buttons().filter((text) => ['Chat ngay', 'Thêm vào giỏ hàng', 'Mua ngay', 'Liên hệ tư vấn'].includes(text)), want);
+  }
+});
+
+test('Sản phẩm chưa có giá thì không mua được', () => {
+  const app = open(client(['products', 'cart', 'checkout']), [loadFeature('products'), CART(), CHECKOUT()]);
+  app.show('products');
+  app.press('Món mẫu chưa có giá Giá liên hệ');
+  assert.ok(app.text().includes('Giá liên hệ'));
+  assert.ok(!app.buttons().includes('Mua ngay') && !app.buttons().includes('Thêm vào giỏ hàng') && app.buttons().includes('Liên hệ tư vấn'));
+});
+
+test('Khách chưa đăng ký bấm mua: đăng ký xong thì làm tiếp việc đang dở', () => {
+  const app = open(client(['products', 'checkout']), [loadFeature('products'), CHECKOUT()]);
+  app.show('product-detail'); app.state.shared.member = null;
+  app.press('Mua ngay'); app.press('Cho phép'); app.press('+'); app.press('Xác nhận');
+  assert.equal(JSON.stringify(app.state.features.checkout.got), '[{"id":"mau-01","quantity":2}]');
+});
+
+test('Từ chối đăng ký thì không tự làm tiếp việc cũ về sau', () => {
+  const app = open(client(['offers']));
+  app.show('account'); app.state.shared.member = null;
+  app.press('Ưu đãi'); app.press('Từ chối');
+  assert.equal(app.state.resume, null);
+});
+
+test('Voucher: lưu, dùng tại cửa hàng một lần; chữ trạng thái đổi theo', () => {
+  const app = open(client(['offers']));
+  app.show('offers'); app.press('Lưu'); app.press('Dùng ngay'); app.press('Giả lập: nhân viên xác nhận');
+  assert.ok(app.text().includes('Đã dùng') && !app.buttons().includes('Dùng ngay'));
+  assert.equal(app.state.shared.usedVouchers.length, 1);
+});
+
+test('Voucher có bán qua app thì Dùng ngay mở danh sách sản phẩm; voucher sinh nhật chỉ dùng trong tháng sinh', () => {
+  const source = client(['products', 'offers', 'checkout']), other = (new Date().getMonth() + 1) % 12 + 1;
+  source.data.offers.vouchers = [{ ...source.data.offers.vouchers[1] }, { ...source.data.offers.vouchers[1], id: 'sn', condition: 'birthday-month' }];
+  source.client.member.birth = `2000-${String(other).padStart(2, '0')}-10`;
+  const app = open(source, [loadFeature('products'), loadFeature('offers'), CHECKOUT()]);
+  app.show('offers'); app.press('Lưu');
+  assert.ok(app.text().includes(`Dùng trong tháng ${other}`));
+  app.press('Lưu'); app.press('Dùng ngay');
+  assert.equal(app.state.nav.screen, 'products');
+});
+
+test('Tắt tính năng thì tính năng cần nó tự tắt, có báo', () => {
+  const result = bundle(client(['cart']), [{ ...CART(), manifest: { ...CART().manifest, requires: ['products'] } }]);
+  assert.equal(result.list.length, 0);
+  assert.ok(result.warnings.some((text) => text.includes('"cart"') && text.includes('"products"')));
+});
+
+test('Hai tính năng cùng nhận một việc thì không cho xuất', () => {
+  assert.ok(bundle(client(['a', 'b']), [fake('a', 'A', ['buy.now']), fake('b', 'B', ['buy.now'])]).errors.some((text) => text.includes('cùng nhận việc')));
+});
+
+test('Bộ kiểm tra bắt được nút chết, chữ lỗi, giá 0đ, màn hình trống và mã sai', () => {
+  const broken = (body) => { const feature = fake('loi', 'Lỗi', []); feature.js = `SAB.feature('loi', { screens: { loi: () => ({ title: 'Lỗi', body: ${JSON.stringify(body)} }) }, actions: { none() {} } });`; const source = client(['loi']); return checkBundle(bundle(source, [feature]), source).errors.join('\n'); };
+  assert.match(broken('<button type="button" data-action="loi:none">Nút chết</button>'), /không có gì xảy ra/);
+  assert.match(broken('<button type="button" data-action="loi:khac">Nút lạc</button>'), /Bấm bị lỗi/);
+  assert.match(broken('<p>NaNđ</p>'), /chữ lỗi/);
+  assert.match(broken('<p>Giá 0đ</p>'), /0đ/);
+  assert.match(broken(''), /trống/);
+  const source = client(['products']); source.data.products.products[0].id = 1;
+  assert.match(bundle(source).errors.join(), /mã phải là chữ/);
+});
+
+test('Không bán qua app mà thiếu hotline thì không cho xuất', () => {
+  const source = client(['products'], { contact: {} });
+  assert.match(checkBundle(bundle(source), source).errors.join(), /hotline/);
+});
+
+test('Dữ liệu khách có ký tự lạ không làm hỏng trang', () => {
+  const source = client(['products'], { brand: { name: 'A & B "Shop"' } });
+  source.data.products.products[0].name = '</script><img src=x onerror=alert(1)>';
+  const app = open(source); app.show('products');
+  assert.ok(!app.result.files.get('demo.js').includes('</script>') && app.text().includes('<img src=x'));
+});
+
+test('Màu thương hiệu nào cũng đọc được', () => {
+  for (const brand of ['#111111', '#ffffff', '#f2c230', '#f5e9d8', '#e8365d', '#808080', '#00a86b', '#1a3cff']) {
+    const theme = themeOf({ theme: { brand } });
+    assert.ok(contrast(rgb(theme.brand), rgb(theme.onBrand)) >= 4.5, `chữ trên nền ${brand}`);
+    for (const back of ['#ffffff', theme.soft]) assert.ok(contrast(rgb(theme.brandText), rgb(back)) >= 4.5, `chữ nhấn ${brand} trên ${back}`);
+  }
+});
+
+test('CSS của tính năng không lọt ra ngoài điện thoại', () => {
+  assert.equal(scopeCss('.a, .b:is(.c, .d) { color: red; } @media (max-width:1px) { .e { top: 0; } } @keyframes k { from { top: 0; } }').replace(/\s+/g, ' ').trim(),
+    '.mini .sab .a, .mini .sab .b:is(.c, .d) { color: red; } @media (max-width:1px) { .mini .sab .e { top: 0; } } @keyframes k { from { top: 0; } }');
+});
+
+test('Lõi và tính năng không chứa tên khách nào', () => {
+  const names = fs.readdirSync(path.join(HOME, 'clients')).flatMap((slug) => { const { brand } = loadClient(slug).client; return [brand.name, brand.shortName].filter(Boolean); });
+  const walk = (folder) => fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? walk(path.join(folder, entry.name)) : [path.join(folder, entry.name)]);
+  for (const file of ['core', 'features', 'frame'].flatMap((name) => walk(path.join(HOME, name)))) { const text = fs.readFileSync(file, 'utf8'); for (const name of names) assert.ok(!text.includes(name), `${file} còn "${name}"`); }
+});
+
+test('Trình duyệt thật: tìm bằng Enter, đồng bộ danh sách, toàn màn hình giữ trạng thái, Reset', async (t) => {
+  const { openBrowser, press, overflow } = require('../tools/shots.cjs');
+  let browser;
+  try { browser = await openBrowser(); } catch (error) { return t.skip(error.message); }
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'sab-goi-'));
+  try {
+    writeOut(bundle(client(['products', 'offers'])).files, folder);
+    for (const width of [1440, 390, 320]) {
+      await browser.go(path.join(folder, 'index.html'), width, 900);
+      assert.ok(await browser.run('document.documentElement.scrollWidth <= innerWidth'), `trang tràn ở ${width}`);
+      for (const tab of ['Sản phẩm', 'Ưu đãi', 'Tài khoản']) { await browser.run(press(tab)); assert.deepEqual(await browser.run(overflow), [], `${tab} tràn ở ${width}`); }
+    }
+    await browser.go(path.join(folder, 'index.html'), 1440, 1000);
+    await browser.run(press('Sản phẩm'));
+    assert.equal(await browser.run('document.querySelector(".feature.is-active").innerText.replace(/\\s+/g, " ").trim()'), '2 Sản phẩm');
+    await browser.run(`(() => { const input = document.querySelector('[data-enter]'); input.value = 'chưa có giá'; input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()`);
+    assert.equal(await browser.run('document.querySelectorAll(".pr-card").length'), 1);
+    await browser.run('document.querySelector("#expand").click()');
+    assert.ok(await browser.run('document.querySelector("#fullscreen").open && document.querySelectorAll("#fullscreen .pr-card").length === 1'));
+    await browser.run('document.querySelector("#exit").click(); new Promise((done) => setTimeout(done, 50))');
+    assert.ok(await browser.run('!document.querySelector("#fullscreen").open && document.querySelectorAll("#preview-slot .pr-card").length === 1'));
+    await browser.run('document.querySelector("#reset").click()');
+    assert.ok(await browser.run('document.querySelector("#screen .bnr") !== null'));
+    assert.deepEqual(browser.problems, []);
+  } finally { browser.close(); fs.rmSync(folder, { recursive: true, force: true }); }
+});
