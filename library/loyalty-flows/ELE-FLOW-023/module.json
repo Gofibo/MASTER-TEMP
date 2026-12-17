@@ -1,0 +1,12 @@
+{
+  "id": "ELE-FLOW-023",
+  "name": "Hành trình tích điểm trên sản phẩm",
+  "description": "Hai nhánh xác nhận giao dịch: Website hoặc cửa hàng qua CRM, Shopee Mall qua QR trên sản phẩm. Cả hai dẫn đến ghi nhận điểm, thông báo Zalo và lịch sử trong Mini App.",
+  "tags": [
+    "LOY-automation.order_points_update"
+  ],
+  "version": "1.0.0",
+  "status": "draft",
+  "html": "flow.html",
+  "type": "Static Image"
+}

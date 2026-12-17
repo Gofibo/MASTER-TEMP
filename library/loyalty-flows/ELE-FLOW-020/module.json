@@ -1,0 +1,10 @@
+{
+  "id": "ELE-FLOW-020",
+  "name": "Các hình thức áp dụng Affiliate",
+  "description": "Share, QR Code, Link và Chat cùng bốn ảnh minh họa về chia sẻ sản phẩm, hoa hồng, thành viên và lịch sử tương tác.",
+  "tags": [],
+  "version": "1.0.0",
+  "status": "draft",
+  "html": "flow.html",
+  "type": "Static Image"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "ELE-FLOW-018",
+  "name": "Các tính năng hỗ trợ bán hàng trên Zalo Mini App",
+  "description": "Bốn ảnh minh họa độc lập về chọn chi nhánh, Flash Sale, giá sỉ theo số lượng và mua X tặng Y. Ảnh Multi-store giữ trọn danh sách chi nhánh.",
+  "tags": [],
+  "version": "1.0.0",
+  "status": "draft",
+  "html": "flow.html",
+  "type": "Static Image"
+}

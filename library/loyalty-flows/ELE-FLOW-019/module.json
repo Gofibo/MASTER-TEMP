@@ -1,0 +1,10 @@
+{
+  "id": "ELE-FLOW-019",
+  "name": "Chia sẻ sản phẩm gắn affiliate qua Zalo",
+  "description": "Từ chi tiết sản phẩm trong Mini App, người giới thiệu lấy link affiliate, gửi thẻ sản phẩm qua Zalo và người nhận mở thẻ để xem.",
+  "tags": [],
+  "version": "1.0.0",
+  "status": "draft",
+  "html": "flow.html",
+  "type": "Mobile Journey"
+}

@@ -1,0 +1,180 @@
+/* KHUNG CHUẨN LUỒNG LOYALTY · bản 1.1
+   Dùng nguyên file này cho luồng mới. Builder luôn nạp bản chuẩn khi nhập.
+   Nội dung trong màn hình điện thoại viết ở flow.css. */
+
+/* 1. MÀU VÀ CỠ */
+.cf-flow {
+  --cf-primary: #E8365D;
+  --cf-primary-dark: #C91E50;
+  --cf-secondary: #6B5CE7;
+  --cf-heading: #17192D;
+  --cf-body: #475569;
+  --cf-muted: #64748B;
+  --cf-border: #E5E7EB;
+  --cf-grey: #F5F6FA;
+  --cf-pink: #FFF3F7;
+  --cf-violet: #F3EFFF;
+  --cf-scale: .44; /* cỡ điện thoại: máy cao khoảng 392px */
+  --cf-gap: 44px;  /* chỗ cho mũi tên giữa hai bước */
+}
+
+/* 2. KHỐI NGOÀI */
+body { margin: 0; }
+.cf-flow, .cf-flow *, .cf-flow *::before, .cf-flow *::after { box-sizing: border-box; }
+.cf-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--cf-body);
+  font: 400 15px/1.6 'Be Vietnam Pro', Arial, sans-serif;
+  overflow-wrap: break-word;
+}
+.cf-flow :is(h1, h2, h3, h4, p, ol, ul, figure) { margin: 0; }
+.cf-flow :is(h1, h2, h3, h4) { color: var(--cf-heading); line-height: 1.35; }
+.cf-flow img, .cf-flow video { display: block; max-width: 100%; height: auto; }
+
+/* Nền tối, quầng sáng và đường cong theo quy chuẩn Section Loyalty. */
+.cf-head {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 28px 32px;
+  border-radius: var(--cnv-radius-card, 16px);
+  background:
+    radial-gradient(ellipse at 0 0, #E8365D2B, transparent 48%),
+    radial-gradient(ellipse at 100% 100%, #A78BFA38, transparent 44%),
+    var(--cnv-gradient-dark, linear-gradient(135deg, #101322 0%, #1B1D35 60%, #352152 100%));
+}
+.cf-head::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: min(100%, 680px);
+  border-radius: inherit;
+  background: repeating-radial-gradient(ellipse at 115% 130%, transparent 0 27px, #A78BFA29 28px 29px, transparent 30px 38px);
+  mask-image: linear-gradient(90deg, transparent, #000 70%);
+  pointer-events: none;
+}
+.cf-head h1 {
+  color: var(--cnv-on-dark, #FFFFFF);
+  font-size: var(--cnv-text-component, 24px);
+  font-weight: var(--cnv-fw-bold, 700);
+}
+.cf-head p {
+  max-width: 68ch;
+  color: var(--cnv-on-dark-muted, #CBD5E1);
+  font-size: 15px;
+}
+.cf-origin { padding: 4px 12px; border-radius: 999px; background: var(--cf-pink); color: var(--cf-primary-dark); font-size: 12px; font-weight: 600; }
+.cf-origin.is-case { background: var(--cf-violet); color: var(--cf-body); }
+
+/* 3. NHÓM BƯỚC: lưới mảnh trên nền xám sáng */
+.cf-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cnv-radius-card, 16px);
+  background-color: var(--cnv-soft-grey, var(--cf-grey));
+  background-image:
+    linear-gradient(var(--cnv-grid-line, #17192D0B) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cnv-grid-line, #17192D0B) 1px, transparent 1px);
+  background-size: var(--cnv-grid-size, 56px) var(--cnv-grid-size, 56px);
+}
+.cf-group-head { display: grid; justify-items: start; gap: 4px; }
+.cf-group > h2, .cf-group-head h2 { font-size: 18px; font-weight: 700; }
+.cf-group-head p { color: var(--cf-muted); font-size: 14px; }
+.cf-group-tag { padding: 3px 12px; border-radius: 999px; background: linear-gradient(135deg, #C91E50, #E8365D 50%, #6B5CE7); color: #fff; font-size: 12px; font-weight: 600; }
+
+/* 4. CÁC BƯỚC: dàn ngang, hết chỗ thì tự xuống hàng */
+.cf-steps { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 32px var(--cf-gap); padding: 0; list-style: none; }
+.cf-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: min-content; min-width: 216px; text-align: center; }
+.cf-num { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--cf-primary-dark); color: #fff; font-size: 13px; font-weight: 600; }
+.cf-name { display: grid; align-items: center; min-height: 40px; color: var(--cf-heading); font-size: 14px; font-weight: 600; line-height: 1.4; }
+.cf-action { margin-top: 8px !important; color: var(--cf-heading); font-size: 14px; font-weight: 600; }
+.cf-desc { font-size: 13px; line-height: 1.55; }
+/* Mũi tên nằm trước mỗi bước, trừ bước đầu. */
+.cf-step + .cf-step::before { content: ''; position: absolute; top: 280px; left: calc(var(--cf-gap) * -1 + 9px); width: 26px; height: 14px; background: var(--cf-primary-dark); clip-path: polygon(0 43%, 24% 43%, 24% 57%, 0 57%, 0 43%, 36% 43%, 86% 43%, 64% 8%, 70% 0, 100% 50%, 70% 100%, 64% 92%, 86% 57%, 36% 57%, 36% 43%); }
+
+/* 5. ĐIỆN THOẠI: mọi máy cùng cỡ. Bên trong vẽ ở cỡ thật 393 × 852px rồi tự thu nhỏ. */
+.cf-screens { display: flex; gap: 10px; }
+.cf-phone { position: relative; flex: none; width: calc(433px * var(--cf-scale)); height: calc(892px * var(--cf-scale)); border-radius: calc(66px * var(--cf-scale)); background: #17192D; box-shadow: 0 8px 20px rgba(16, 19, 34, .18); overflow: hidden; text-align: left; }
+.cf-screen { position: absolute; top: calc(20px * var(--cf-scale)); left: calc(20px * var(--cf-scale)); width: 393px; height: 852px; border-radius: 48px; background: #fff; color: #17192D; font-size: 17px; line-height: 1.45; overflow: hidden; transform: scale(var(--cf-scale)); transform-origin: 0 0; }
+.cf-screen > img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.cf-phone::before { content: ''; position: absolute; z-index: 2; top: calc(32px * var(--cf-scale)); left: 50%; width: calc(116px * var(--cf-scale)); height: calc(32px * var(--cf-scale)); border-radius: 999px; background: #0B0C14; transform: translateX(-50%); }
+
+/* 6. RẼ NHÁNH: một bước mở đầu, rồi các nhánh xếp dọc bên phải */
+.cf-branch { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 64px; }
+.cf-lanes { position: relative; display: grid; gap: 20px; }
+.cf-lanes::before { content: ''; position: absolute; top: 50%; left: -64px; width: 32px; border-top: 2px dashed var(--cf-primary); }
+.cf-lane { position: relative; min-width: 0; padding: 20px; border: 1px solid var(--cf-border); border-radius: 16px; background: #fff; }
+.cf-lane::before { content: ''; position: absolute; top: calc(50% - 1px); left: -33px; width: 24px; border-top: 2px dashed var(--cf-primary); }
+.cf-lane::after { content: ''; position: absolute; top: calc(50% - 5px); left: -11px; border: 5px solid transparent; border-left: 8px solid var(--cf-primary); }
+.cf-lane-line { position: absolute; top: -11px; bottom: -11px; left: -34px; border-left: 2px dashed var(--cf-primary); }
+.cf-lane:first-child .cf-lane-line { top: 50%; }
+.cf-lane:last-child .cf-lane-line { bottom: 50%; }
+.cf-lane-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.cf-lane-head h3 { font-size: 16px; font-weight: 600; }
+.cf-lane-tag { flex: none; padding: 3px 10px; border-radius: 999px; background: var(--cf-secondary); color: #fff; font-size: 12px; font-weight: 700; }
+.cf-swipe { display: none; }
+
+/* 7. SƠ ĐỒ ĐIỀU KIỆN VÀ PHẦN DIỄN GIẢI: luôn nằm dưới hành trình */
+.cf-logic { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; padding: 0; list-style: none; counter-reset: rule; }
+.cf-logic > li { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--cf-border); border-radius: 12px; background: #fff; color: var(--cf-heading); font-size: 14px; font-weight: 600; counter-increment: rule; }
+.cf-logic > li::before { content: counter(rule); display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 8px; background: var(--cf-primary-dark); color: #fff; font-weight: 700; }
+.cf-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.cf-note { padding: 20px; border: 1px solid var(--cf-border); border-radius: 12px; background: var(--cf-grey); }
+.cf-note.is-pink { background: var(--cf-pink); }
+.cf-note.is-violet { background: var(--cf-violet); }
+.cf-note.is-empty { border: 1px dashed var(--cf-primary); background: #fff; }
+.cf-note h3 { margin-bottom: 10px; font-size: 18px; font-weight: 600; }
+.cf-note :is(ul, ol) { display: grid; gap: 8px; padding-left: 20px; }
+.cf-flow .cf-tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+.cf-tags > li { padding: 6px 14px; border: 1px solid var(--cf-border); border-radius: 999px; background: #fff; color: var(--cf-heading); font-size: 13px; font-weight: 600; }
+.cf-media { padding: 16px; border: 1px solid var(--cf-border); border-radius: 16px; background: var(--cf-grey); }
+.cf-media :is(img, video) { width: 100%; border-radius: 12px; }
+.cf-hint { color: var(--cf-muted); font-size: 13px; }
+
+/* 8. MÁY TÍNH BẢNG: rẽ nhánh chuyển thành trên dưới */
+@media (max-width: 1099px) {
+  .cf-branch { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 44px; }
+  .cf-lanes { width: 100%; }
+  .cf-lanes::before { top: -38px; left: 50%; width: 0; height: 30px; border-top: 0; border-left: 2px dashed var(--cf-primary); }
+  .cf-lane::before, .cf-lane::after, .cf-lane-line { display: none; }
+}
+
+/* 9. ĐIỆN THOẠI: các bước xếp dọc. Bước hoặc nhánh có nhiều màn hình thì vuốt ngang riêng. */
+@media (max-width: 699px) {
+  .cf-flow { --cf-scale: .46; gap: 20px; padding: 16px; }
+  .cf-head { padding: 20px 16px; }
+  .cf-head h1 { font-size: 20px; }
+  .cf-group { padding: 16px 12px; }
+  .cf-steps { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 48px; }
+  .cf-step { width: 100%; min-width: 0; }
+  .cf-name { min-height: 0; }
+  .cf-step > :is(.cf-action, .cf-desc) { max-width: 300px; }
+  .cf-step + .cf-step::before { top: -32px; left: calc(50% - 13px); transform: rotate(90deg); }
+  .cf-screens { max-width: 100%; padding: 4px 12px 24px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+  .cf-screens > .cf-phone { scroll-snap-align: center; }
+  .cf-swipe { display: block; margin-bottom: 8px !important; color: var(--cf-muted); font-size: 12px; }
+  .cf-lane { padding: 16px 12px; }
+  .cf-lane .cf-steps { --cf-scale: .42; flex-direction: row; justify-content: flex-start; align-items: flex-start; gap: 34px; padding: 4px 12px 24px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+  .cf-lane .cf-step { flex: none; width: min-content; min-width: 186px; scroll-snap-align: start; scroll-margin-left: 12px; }
+  .cf-lane .cf-step .cf-swipe { display: none; }
+  .cf-lane .cf-screens { padding-inline: 0; overflow: visible; }
+  .cf-lane .cf-step + .cf-step::before { top: 250px; left: -30px; transform: none; }
+  .cf-note { padding: 16px; }
+  .cf-note h3 { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-flow *, .cf-flow *::before, .cf-flow *::after { animation: none !important; transition: none !important; }
+}

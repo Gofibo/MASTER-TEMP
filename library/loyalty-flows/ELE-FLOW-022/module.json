@@ -1,0 +1,10 @@
+{
+  "id": "ELE-FLOW-022",
+  "name": "Từ Zalo Video đến sản phẩm BEMINE",
+  "description": "Khám phá nội dung BEMINE trên Zalo Video và dùng nút Xem thêm thông tin để mở trang sản phẩm trong Mini App.",
+  "tags": [],
+  "version": "1.0.0",
+  "status": "draft",
+  "html": "flow.html",
+  "type": "Mobile Journey"
+}
