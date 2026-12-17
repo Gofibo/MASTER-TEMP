@@ -1,5 +1,5 @@
 'use strict';
-// LUẬT NHẬP TỔNG QUAN: cùng danh sách "Điều kiện bắt buộc" trong templates/modules/overview/HUONG_DAN_THIET_KE_TONG_QUAN.md.
+// LUẬT NHẬP TỔNG QUAN: cùng danh sách "Điều kiện bắt buộc" trong docs/SECTION_01_OVERVIEW.md.
 // Trả về mọi lỗi một lần để người dùng dán lại cho AI sửa.
 const { selectors } = require('./flow-rules.cjs');
 

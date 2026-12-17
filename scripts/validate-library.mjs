@@ -44,14 +44,14 @@ function checkDocument(directory, value, file, field, isFlow = false) {
 }
 
 // Luồng theo khung chuẩn phải đạt đủ điều kiện như khi nhập vào Builder. Luồng cũ chỉ báo nhắc.
-const flowBase = fs.readFileSync(path.join(root, 'templates', 'modules', 'flow', flowRules.BASE), 'utf8');
+const flowBase = fs.readFileSync(path.join(root, 'proposal-builder', 'templates', 'modules', 'flow', flowRules.BASE), 'utf8');
 function checkFlowRules(directory, entryHtml, metadataFile) {
   const entry = path.join(directory, entryHtml || '');
   if (!fs.existsSync(entry) || !flowRules.isKitFlow(fs.readFileSync(entry, 'utf8'))) { warning(metadataFile, 'Luồng cũ, chưa theo khung chuẩn.'); return; }
   const names = fs.readdirSync(directory, { recursive: true }).map((name) => name.split(path.sep).join('/'));
   const files = new Map(names.filter((name) => /\.(html|css)$/i.test(name)).map((name) => [name, fs.readFileSync(path.join(directory, name), 'utf8')]));
   for (const message of flowRules.checkFlow(files, names)) error(metadataFile, message);
-  if (files.get(flowRules.BASE) !== flowBase) error(metadataFile, 'flow-base.css khác bản chuẩn trong templates/modules/flow.');
+  if (files.get(flowRules.BASE) !== flowBase) error(metadataFile, 'flow-base.css khác bản chuẩn trong proposal-builder/templates/modules/flow.');
 }
 
 // Trang Tổng quan: file khung phải đúng bản chuẩn; bản của từng khách phải đạt đủ điều kiện nhập.
@@ -59,7 +59,7 @@ function checkOverviewRules(directory, meta, metadataFile) {
   const names = fs.readdirSync(directory, { recursive: true }).map((name) => name.split(path.sep).join('/'));
   const files = new Map(names.filter((name) => /\.(html|css|js)$/i.test(name)).map((name) => [name, fs.readFileSync(path.join(directory, name), 'utf8')]));
   for (const base of overviewRules.BASES) {
-    if (files.get(base) !== fs.readFileSync(path.join(root, 'templates', 'modules', 'overview', base), 'utf8')) error(metadataFile, `${base} khác bản chuẩn trong templates/modules/overview.`);
+    if (files.get(base) !== fs.readFileSync(path.join(root, 'proposal-builder', 'templates', 'modules', 'overview', base), 'utf8')) error(metadataFile, `${base} khác bản chuẩn trong proposal-builder/templates/modules/overview.`);
   }
   if (meta.frame) return; // Trang mẫu còn nguyên nội dung mẫu.
   const sample = fs.readFileSync(path.join(root, 'library', 'sections', 'overview', overviewRules.ENTRY), 'utf8');

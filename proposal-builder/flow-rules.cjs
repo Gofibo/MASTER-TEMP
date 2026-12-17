@@ -1,5 +1,5 @@
 'use strict';
-// LUẬT NHẬP LUỒNG: cùng danh sách "Điều kiện bắt buộc" trong templates/modules/flow/HUONG_DAN_THIET_KE_LUONG.md.
+// LUẬT NHẬP LUỒNG: cùng danh sách "Điều kiện bắt buộc" trong docs/LOYALTY_FLOW_GUIDELINE.md, mục 13.3.
 // Trả về mọi lỗi một lần để người dùng dán lại cho AI sửa.
 
 const BASE = 'flow-base.css';

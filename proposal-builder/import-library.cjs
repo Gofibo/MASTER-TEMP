@@ -94,10 +94,10 @@ function checkPackage(root, { type, id, files: list }) {
   if (kind === 'FLOW') {
     html = 'flow.html';
     errors.push(...checkFlow(readText(), names));
-    files.set(BASE, standard('templates/modules/flow', BASE));
+    files.set(BASE, standard('proposal-builder/templates/modules/flow', BASE));
   } else if (kind === 'MINIAPP') {
     errors.push(...checkMiniApp(readText(), names));
-    wrapMiniApp(files, (name) => standard('templates/modules/mini-app/frame', name));
+    wrapMiniApp(files, (name) => standard('proposal-builder/templates/modules/mini-app/frame', name));
   } else errors.push(...checkSection(readText(), names));
 
   // Tự nối bảng màu chung nếu gói chưa có.

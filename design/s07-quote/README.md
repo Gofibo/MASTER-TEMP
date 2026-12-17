@@ -1,13 +1,6 @@
 # Section 07 · Báo giá — design reference
 
-Khi dựng lại mẫu S07, làm báo giá theo khách hoặc tích hợp vào Proposal Builder, đọc [Hướng dẫn thiết kế Báo giá](../../templates/modules/quote/HUONG_DAN_THIET_KE_BAO_GIA.md). Tài liệu mô tả visual token, nguồn giá, ưu đãi tháng, package section, bản in và các phần cần bổ sung vào Builder hiện tại.
-
-This is a design mockup created in a visual design tool, exported as a
-standalone page. Treat it as a REFERENCE MOCKUP, not production code:
-the markup and inline styles carry the design's precise values — colors,
-font sizes, spacing, radii, shadows, layout — which an implementation
-should replicate faithfully in its own components and styling system
-rather than copy wholesale.
+Khi dựng lại mẫu S07, làm báo giá theo khách hoặc tích hợp vào Proposal Builder, đọc [docs/SECTION_07_QUOTE.md](../../docs/SECTION_07_QUOTE.md). Tài liệu mô tả visual token, nguồn giá, ưu đãi tháng, package section và các phần cần bổ sung vào Builder hiện tại.
 
 ## Contents
 

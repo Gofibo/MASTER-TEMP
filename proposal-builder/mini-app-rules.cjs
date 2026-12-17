@@ -1,5 +1,5 @@
 'use strict';
-// LUẬT NHẬP MINI APP: cùng danh sách "Điều kiện bắt buộc" (mục 6) trong templates/modules/mini-app/HUONG_DAN_THIET_KE_MINI_APP.md.
+// LUẬT NHẬP MINI APP: cùng danh sách "Điều kiện bắt buộc" (mục 16.6) trong docs/SECTION_02_ZALO_MINI_APP.md.
 // Trả về mọi lỗi một lần để người dùng dán lại cho AI sửa.
 const vm = require('node:vm');
 const { selectors } = require('./flow-rules.cjs');

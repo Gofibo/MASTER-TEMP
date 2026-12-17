@@ -27,7 +27,7 @@ Sửa file của **luồng Loyalty** hoặc đổi thứ tự, tên tab, logo th
 
 ## Thêm nội dung vào thư viện
 
-1. Đưa AI file hướng dẫn của loại cần làm trong `templates/modules/`, kèm brief. AI giao lại một thư mục.
+1. Đưa AI file guideline của loại cần làm trong `docs/` (ví dụ `docs/SECTION_06_CRM.md`), kèm brief. AI giao lại một thư mục.
 2. Màn **Thư viện** → **+ Nhập module** → chọn loại → chọn thư mục. Builder tự kiểm tra.
 3. Có lỗi: bấm **Chép danh sách để gửi lại AI**. Đạt: xem trước, điền tên, mô tả, thẻ, rồi **Lưu vào thư viện**. Mã tự có.
 4. Bấm **Duyệt** khi nội dung đã đúng.

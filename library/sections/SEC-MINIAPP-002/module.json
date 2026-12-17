@@ -7,5 +7,6 @@
   ],
   "version": "1.2.0",
   "status": "approved",
-  "html": "index.html"
+  "html": "index.html",
+  "guideline": "../../../docs/SECTION_02_ZALO_MINI_APP.md"
 }
