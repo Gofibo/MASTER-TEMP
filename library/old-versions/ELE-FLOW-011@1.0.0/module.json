@@ -1,0 +1,13 @@
+{
+  "id": "ELE-FLOW-011",
+  "name": "Hành trình khách hàng trên Zalo",
+  "description": "Tiếp cận qua Zalo Ads và Video, đăng ký hội viên từ OA, xác nhận qua ZNS và tích điểm từ đơn đầu tiên trong Mini App.",
+  "tags": [
+    "LOY-automation.order_points_update",
+    "MES-member_welcome"
+  ],
+  "version": "1.0.0",
+  "status": "draft",
+  "html": "flow.html",
+  "type": "Mobile Journey"
+}

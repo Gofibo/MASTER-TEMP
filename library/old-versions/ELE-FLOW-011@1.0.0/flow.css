@@ -1,0 +1,263 @@
+/* Màu kênh Zalo và nhận diện quán trà, chỉ dùng trong màn hình minh họa. */
+.cf-screen {
+  --zalo-blue: #0068ff;
+  --chat-surface: #e9eef5;
+  --tea-green: #195047;
+  --tea-dark: #143b35;
+  --tea-mint: #e4f1e9;
+  --tea-cream: #fff3d8;
+  background: #f3f5f7;
+  font-weight: var(--cnv-fw-regular, 400);
+}
+
+.cf-screen .channel {
+  padding: 68px 24px 18px;
+  background: #fff;
+  font-size: 25px;
+  font-weight: var(--cnv-fw-bold, 700);
+}
+
+.cf-screen .screen-body {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+.cf-screen .panel {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.cf-screen .brand,
+.cf-screen .product,
+.cf-screen .benefit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cf-screen .brand strong,
+.cf-screen .brand span,
+.cf-screen .product strong,
+.cf-screen .product span {
+  display: block;
+}
+
+.cf-screen .brand .brand-mark {
+  display: grid;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tea-green);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.cf-screen .art {
+  display: grid;
+  min-height: 250px;
+  gap: 16px;
+  align-content: center;
+  justify-items: center;
+  padding: 20px 12px;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 26px;
+}
+
+.cf-screen .ad-art {
+  background: radial-gradient(circle at 50% 34%, #fff7e8 25%, var(--tea-cream) 70%);
+  color: var(--tea-dark);
+}
+
+.cf-screen .art-icon {
+  width: 112px;
+  height: 112px;
+}
+
+.cf-screen .screen-cta,
+.cf-screen .message-cta {
+  padding: 15px 12px;
+  border-radius: 12px;
+  background: var(--zalo-blue);
+  color: #fff;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.cf-screen .screen-cta {
+  position: absolute;
+  right: 20px;
+  bottom: 44px;
+  left: 20px;
+}
+
+.cf-screen .dark-channel {
+  background: var(--tea-dark);
+  color: #fff;
+}
+
+.cf-screen .video-poster {
+  position: relative;
+  display: grid;
+  height: 604px;
+  place-items: center;
+  background: radial-gradient(circle at 48% 39%, #427b66, var(--tea-dark) 63%);
+  color: var(--tea-cream);
+}
+
+.cf-screen .video-poster > .art-icon {
+  width: 208px;
+  height: 208px;
+  margin-bottom: 88px;
+  opacity: .75;
+}
+
+.cf-screen .play-symbol {
+  position: absolute;
+  top: 52%;
+  display: grid;
+  place-items: center;
+}
+
+.cf-screen .play-symbol .art-icon {
+  width: 60px;
+  height: 60px;
+}
+
+.cf-screen .video-copy {
+  position: absolute;
+  right: 24px;
+  bottom: 32px;
+  left: 24px;
+  display: grid;
+  gap: 8px;
+}
+
+.cf-screen .video-copy strong {
+  font-size: 26px;
+  line-height: 1.25;
+}
+
+.cf-screen .oa-cover {
+  display: grid;
+  height: 234px;
+  place-items: center;
+  background: radial-gradient(circle at 50% 48%, #427b66, var(--tea-green));
+  color: var(--tea-mint);
+}
+
+.cf-screen .oa-body {
+  position: relative;
+  margin-top: -44px;
+}
+
+.cf-screen .status,
+.cf-screen .message-label {
+  justify-self: start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #e8f1ff;
+  color: #164b95;
+  font-weight: 600;
+}
+
+.cf-screen .chat-channel {
+  background: var(--zalo-blue);
+  color: #fff;
+}
+
+.cf-screen .chat-body {
+  min-height: 688px;
+  align-content: start;
+  background: var(--chat-surface);
+}
+
+.cf-screen .chat-time {
+  text-align: center;
+  color: #475569;
+}
+
+.cf-screen .message-title {
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.cf-screen .member-id,
+.cf-screen .wallet {
+  display: grid;
+  padding: 18px;
+  border-radius: 14px;
+}
+
+.cf-screen .member-id {
+  background: #e8f1ff;
+  color: #164b95;
+}
+
+.cf-screen .member-id strong,
+.cf-screen .wallet strong {
+  font-size: 42px;
+  line-height: 1.2;
+}
+
+.cf-screen .screen-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 6px;
+  border-bottom: 1px solid #dbe3ec;
+}
+
+.cf-screen .composer {
+  position: absolute;
+  right: 20px;
+  bottom: 44px;
+  left: 20px;
+  padding: 15px;
+  border-radius: 24px;
+  background: #fff;
+  color: #475569;
+}
+
+.cf-screen .mini-channel,
+.cf-screen .wallet,
+.cf-screen .mini-cta {
+  background: var(--tea-green);
+  color: #fff;
+}
+
+.cf-screen .wallet {
+  gap: 10px;
+  padding: 24px 20px;
+}
+
+.cf-screen .product-art {
+  display: grid;
+  flex: 0 0 76px;
+  width: 76px;
+  height: 76px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--tea-cream);
+  color: var(--tea-green);
+}
+
+.cf-screen .product-art .art-icon,
+.cf-screen .ticket-icon {
+  flex: none;
+  width: 42px;
+  height: 42px;
+}
+
+.cf-screen .benefit {
+  background: var(--tea-mint);
+  color: var(--tea-dark);
+}

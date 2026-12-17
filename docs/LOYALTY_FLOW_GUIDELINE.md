@@ -273,6 +273,8 @@ Tên luồng/
 
 Khung, màu, mũi tên, cỡ điện thoại và cách co giãn trên mọi màn hình đã có sẵn trong `flow-base.css`. Việc còn lại là **nội dung**: chia bước, viết chữ, vẽ từng màn hình.
 
+Khung 1.1 áp dụng mặc định khi nhập luồng mới hoặc cập nhật một luồng. Tiêu đề trắng đặt trên Dark Gradient, với quầng sáng hồng tím và đường cong mờ. Nhóm màn hình dùng nền sáng có lưới mảnh. Các họa tiết nằm trong khung chung và được dựng bằng CSS.
+
 Không làm những việc sau, vì hệ thống tự làm: tờ khai (`module.json`), gắn thẻ, thẻ tóm tắt, nút xem toàn màn hình, số thứ tự luồng.
 
 **Cách làm:**
@@ -466,8 +468,8 @@ Chỉ dùng các khối dưới đây ở ngoài màn hình điện thoại. Kh�
 ### 13.8. `flow-base.css`: chép nguyên văn
 
 ```css
-/* KHUNG CHUẨN LUỒNG LOYALTY · bản 1.0
-   File này giống hệt nhau ở mọi luồng. Không sửa. Builder luôn thay bằng bản chuẩn khi nhập.
+/* KHUNG CHUẨN LUỒNG LOYALTY · bản 1.1
+   Dùng nguyên file này cho luồng mới. Builder luôn nạp bản chuẩn khi nhập.
    Nội dung trong màn hình điện thoại viết ở flow.css. */
 
 /* 1. MÀU VÀ CỠ */
@@ -506,14 +508,58 @@ body { margin: 0; }
 .cf-flow :is(h1, h2, h3, h4) { color: var(--cf-heading); line-height: 1.35; }
 .cf-flow img, .cf-flow video { display: block; max-width: 100%; height: auto; }
 
-.cf-head { display: grid; justify-items: start; gap: 6px; padding-bottom: 20px; border-bottom: 1px solid var(--cf-border); }
-.cf-head h1 { font-size: 24px; font-weight: 700; }
-.cf-head p { font-size: 15px; }
+/* Nền tối, quầng sáng và đường cong theo quy chuẩn Section Loyalty. */
+.cf-head {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 28px 32px;
+  border-radius: var(--cnv-radius-card, 16px);
+  background:
+    radial-gradient(ellipse at 0 0, #E8365D2B, transparent 48%),
+    radial-gradient(ellipse at 100% 100%, #A78BFA38, transparent 44%),
+    var(--cnv-gradient-dark, linear-gradient(135deg, #101322 0%, #1B1D35 60%, #352152 100%));
+}
+.cf-head::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: min(100%, 680px);
+  border-radius: inherit;
+  background: repeating-radial-gradient(ellipse at 115% 130%, transparent 0 27px, #A78BFA29 28px 29px, transparent 30px 38px);
+  mask-image: linear-gradient(90deg, transparent, #000 70%);
+  pointer-events: none;
+}
+.cf-head h1 {
+  color: var(--cnv-on-dark, #FFFFFF);
+  font-size: var(--cnv-text-component, 24px);
+  font-weight: var(--cnv-fw-bold, 700);
+}
+.cf-head p {
+  max-width: 68ch;
+  color: var(--cnv-on-dark-muted, #CBD5E1);
+  font-size: 15px;
+}
 .cf-origin { padding: 4px 12px; border-radius: 999px; background: var(--cf-pink); color: var(--cf-primary-dark); font-size: 12px; font-weight: 600; }
 .cf-origin.is-case { background: var(--cf-violet); color: var(--cf-body); }
 
-/* 3. NHÓM BƯỚC: khối xám chứa một đoạn của hành trình */
-.cf-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 24px; border: 1px solid var(--cf-border); border-radius: 16px; background: var(--cf-grey); }
+/* 3. NHÓM BƯỚC: lưới mảnh trên nền xám sáng */
+.cf-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cnv-radius-card, 16px);
+  background-color: var(--cnv-soft-grey, var(--cf-grey));
+  background-image:
+    linear-gradient(var(--cnv-grid-line, #17192D0B) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cnv-grid-line, #17192D0B) 1px, transparent 1px);
+  background-size: var(--cnv-grid-size, 56px) var(--cnv-grid-size, 56px);
+}
 .cf-group-head { display: grid; justify-items: start; gap: 4px; }
 .cf-group > h2, .cf-group-head h2 { font-size: 18px; font-weight: 700; }
 .cf-group-head p { color: var(--cf-muted); font-size: 14px; }
@@ -579,6 +625,7 @@ body { margin: 0; }
 /* 9. ĐIỆN THOẠI: các bước xếp dọc. Bước hoặc nhánh có nhiều màn hình thì vuốt ngang riêng. */
 @media (max-width: 699px) {
   .cf-flow { --cf-scale: .46; gap: 20px; padding: 16px; }
+  .cf-head { padding: 20px 16px; }
   .cf-head h1 { font-size: 20px; }
   .cf-group { padding: 16px 12px; }
   .cf-steps { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 48px; }

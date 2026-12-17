@@ -1,0 +1,14 @@
+{
+  "id": "ELE-FLOW-016",
+  "name": "E-commerce trên Zalo Mini App",
+  "description": "Từ ưu đãi trên Zalo OA, khách chọn sản phẩm và đặt hàng trong Mini App, rồi nhận tin giao thành công và lời mời đánh giá.",
+  "tags": [
+    "LOY-automation.birthday_reward",
+    "MES-delivery_success",
+    "MES-review_request"
+  ],
+  "version": "1.0.0",
+  "status": "draft",
+  "html": "flow.html",
+  "type": "Mobile Journey"
+}

@@ -71,7 +71,7 @@
       const flowURL = flow.url;
       const doc = new DOMParser().parseFromString(flow.html,'text/html');
       const phones = [...doc.querySelectorAll(PHONES)];
-      const steps = doc.querySelectorAll('.cf-step').length;
+      const steps = doc.querySelectorAll('.cf-step > .cf-num').length;
       record.name = flow.name;
       record.flowURL = flowURL;
 
@@ -84,12 +84,17 @@
       const caseStudy = origin?.classList.contains('is-case');
       labels.append(el('span',caseStudy ? 'is-case' : 'is-new', origin?.textContent.trim() || 'Minh họa'));
       if (phones.length) labels.append(el('span','',phones.length+' màn hình'));
+      else {
+        const images = doc.querySelectorAll('.cf-media img').length;
+        if (images) labels.append(el('span','',images+' ảnh'));
+      }
       card.append(labels);
       if (phones.length) card.append(preview(doc, phones, flowURL));
       if (flow.description) card.append(el('p','flow-summary',flow.description));
 
-      const control = button('Xem toàn bộ luồng','expand','pill-brand');
-      control.setAttribute('aria-label','Xem toàn bộ luồng · '+flow.name);
+      const label = flow.type === 'Static Image' ? 'Xem hình minh họa' : 'Xem toàn bộ luồng';
+      const control = button(label,'expand','pill-brand');
+      control.setAttribute('aria-label',label+' · '+flow.name);
       control.addEventListener('click', () => open(record));
       record.control = control;
       card.append(control);

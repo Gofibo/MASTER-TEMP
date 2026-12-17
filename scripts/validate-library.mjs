@@ -2,6 +2,7 @@
 // KIỂM TRA THƯ VIỆN: mọi module trong library/ có tờ khai module.json đúng, đủ file và đạt luật của loại đó.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import library from '../proposal-builder/library.cjs';
 import flowRules from '../proposal-builder/flow-rules.cjs';
@@ -45,13 +46,17 @@ function checkDocument(directory, value, file, field, isFlow = false) {
 
 // Luồng theo khung chuẩn phải đạt đủ điều kiện như khi nhập vào Builder. Luồng cũ chỉ báo nhắc.
 const flowBase = fs.readFileSync(path.join(root, 'proposal-builder', 'templates', 'modules', 'flow', flowRules.BASE), 'utf8');
+// Bản khung 1.0 đã lưu trong các luồng cũ, trước khi đổi thiết kế đầu luồng.
+const flowBaseV1Hash = '19a317a075bd3283bd3c5e7bd5480450c23f19a951dd73b087eb9f0024c9dd7b';
 function checkFlowRules(directory, entryHtml, metadataFile) {
   const entry = path.join(directory, entryHtml || '');
   if (!fs.existsSync(entry) || !flowRules.isKitFlow(fs.readFileSync(entry, 'utf8'))) { warning(metadataFile, 'Luồng cũ, chưa theo khung chuẩn.'); return; }
   const names = fs.readdirSync(directory, { recursive: true }).map((name) => name.split(path.sep).join('/'));
   const files = new Map(names.filter((name) => /\.(html|css)$/i.test(name)).map((name) => [name, fs.readFileSync(path.join(directory, name), 'utf8')]));
   for (const message of flowRules.checkFlow(files, names)) error(metadataFile, message);
-  if (files.get(flowRules.BASE) !== flowBase) error(metadataFile, 'flow-base.css khác bản chuẩn trong proposal-builder/templates/modules/flow.');
+  const base = files.get(flowRules.BASE);
+  const isPreviousBase = base && createHash('sha256').update(base.replaceAll('\r\n', '\n')).digest('hex') === flowBaseV1Hash;
+  if (base !== flowBase && !isPreviousBase) error(metadataFile, 'flow-base.css không khớp với phiên bản khung chuẩn đã phát hành.');
 }
 
 // Trang Tổng quan: file khung phải đúng bản chuẩn; bản của từng khách phải đạt đủ điều kiện nhập.

@@ -1,1 +1,5 @@
-/* Màn hình sử dụng ảnh tham khảo và khung mặc định. */
+/* Giữ nguyên tỷ lệ và toàn bộ nội dung của ảnh cắt từ slide. */
+.cf-screen > img {
+  object-fit: contain;
+  object-position: center;
+}

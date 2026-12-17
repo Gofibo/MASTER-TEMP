@@ -1,10 +1,12 @@
 {
   "id": "ELE-FLOW-007",
-  "name": "REFERAL",
-  "description": "",
-  "tags": [],
-  "version": "1.0.0",
-  "status": "approved",
+  "name": "Referral Marketing · Rechic",
+  "description": "Hội viên chia sẻ link hoặc QR qua Zalo. Bạn bè mở Mini App và đăng ký đủ điều kiện để cả hai nhận điểm.",
+  "tags": [
+    "LOY-automation.member_referral"
+  ],
+  "version": "1.1.0",
+  "status": "draft",
   "html": "flow.html",
   "type": "Mobile Journey"
 }

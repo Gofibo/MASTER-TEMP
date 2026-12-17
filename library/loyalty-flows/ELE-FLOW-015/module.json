@@ -1,0 +1,10 @@
+{
+  "id": "ELE-FLOW-015",
+  "name": "Quảng bá Mini App online và offline",
+  "description": "Bộ ảnh 6 ví dụ chiến dịch quảng bá Mini App: bảng tại điểm bán, standee, bài đăng mạng xã hội, banner trong Mini App và tin Zalo OA.",
+  "tags": [],
+  "version": "1.0.0",
+  "status": "draft",
+  "html": "flow.html",
+  "type": "Static Image"
+}

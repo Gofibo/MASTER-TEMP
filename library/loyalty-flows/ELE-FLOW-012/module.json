@@ -1,0 +1,10 @@
+{
+  "id": "ELE-FLOW-012",
+  "name": "Zalo Mini App là gì?",
+  "description": "Sơ đồ nối trực tiếp từ các nút trên OA Công Nghệ Việt đến giao diện Mini App, thẻ tích điểm và danh sách ưu đãi.",
+  "tags": [],
+  "version": "1.1.0",
+  "status": "draft",
+  "html": "flow.html",
+  "type": "Static Image"
+}
