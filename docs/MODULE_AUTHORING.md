@@ -33,8 +33,8 @@ Cách thường dùng: đưa AI file guideline của loại module trong `docs/`
 |---|---|
 | Luồng | `proposal-builder/flow-rules.cjs` |
 | Tổng quan | `proposal-builder/overview-rules.cjs` |
-| Mini App | `proposal-builder/mini-app-rules.cjs`, ghép vào khung `proposal-builder/templates/modules/mini-app/frame/` |
-| CRM, CDP, POS | `checkSection` trong `proposal-builder/import-library.cjs` |
+| Mini App không có `index.html` (kiểu cũ) | `proposal-builder/mini-app-rules.cjs`, ghép vào khung `proposal-builder/templates/modules/mini-app/frame/` |
+| Mini App có `index.html`, CRM, CDP, POS | `checkSection` trong `proposal-builder/import-library.cjs` |
 
 Proposal mở bằng nhấp đúp từ ổ đĩa, nên section không dùng `fetch`, `type="module"`, không đọc trang cha và không tải gì từ mạng.
 

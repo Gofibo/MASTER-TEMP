@@ -164,13 +164,22 @@ test('Nhập luồng, Mini App, section: kiểm tra không ghi gì, lỗi báo �
   assert.match(badCrm, /type="module"[\s\S]*fetch[\s\S]*crm\.css[\s\S]*Không tải gì từ mạng/);
 
   const goodFlow = checkPackage(temp, { type: 'FLOW', files: pack(flow) });
-  const goodMini = checkPackage(temp, { type: 'MINIAPP', files: pack({ 'demo.js': miniDemo, 'client.css': '.mini .phone { --client-brand: #123456; }', 'index.html': '<p>Standalone preview</p>' }) });
+  const goodMini = checkPackage(temp, { type: 'MINIAPP', files: pack({ 'demo.js': miniDemo, 'client.css': '.mini .phone { --client-brand: #E8365D; --client-brand-text: #fff; --client-radius: 12px; } .mini .app-content { color: var(--cnv-primary); }', 'mini-app.css': '/* khung cũ */', 'mini-app.js': '/* khung cũ */' }) });
+  for (const name of ['mini-app.css', 'mini-app.js']) assert.doesNotMatch(goodMini.files.get(name).toString('utf8'), /khung cũ/);
+  assert.match(checkPackage(temp, { type: 'MINIAPP', files: pack({ 'demo.js': miniDemo, 'client.css': '.mini .phone { --client-brand: #123456; width: 1px; }' }) }).errors.join('\n'), /Bỏ: width/);
   assert.equal(goodMini.files.get('demo.js').toString('utf8'), miniDemo);
   const miniFrame = goodMini.files.get('index.html').toString('utf8');
   assert.match(miniFrame, /id="screen"/);
-  assert.doesNotMatch(miniFrame, /Standalone preview|app-header|app-nav|Tiệm thành viên/);
+  assert.doesNotMatch(miniFrame, /app-header|app-nav|Tiệm thành viên/);
+  // Mini App có index.html: trang hoàn chỉnh, tự do giao diện và tính năng. Builder chỉ kiểm tra, không sửa.
+  const miniPage = { 'index.html': '<!doctype html><html><head><link rel="stylesheet" href="app.css"></head><body><main><p class="eyebrow">MINI APP</p><img src="assets/a.svg"></main><script src="app.js"></script></body></html>', 'app.css': '.phone { width: 300px; position: fixed } .x { color: #E8365D }', 'app.js': 'window.ready = true;', 'assets/a.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>' };
+  const fullMini = checkPackage(temp, { type: 'MINIAPP', files: pack(miniPage) });
+  for (const [name, text] of Object.entries(miniPage)) assert.equal(fullMini.files.get(name).toString('utf8'), text);
+  assert.equal(fullMini.files.size, Object.keys(miniPage).length);
+  const { 'app.js': omitted, ...missingJs } = miniPage;
+  assert.match(checkPackage(temp, { type: 'MINIAPP', files: pack(missingJs) }).errors.join('\n'), /Thiếu file app\.js/);
   const goodCrm = checkPackage(temp, { type: 'CRM', files: pack({ 'index.html': page, 'crm.css': read('sections/crm/crm.css'), 'print.html': 'bỏ' }) });
-  for (const checked of [goodFlow, goodMini, goodCrm]) assert.deepEqual(checked.errors, []);
+  for (const checked of [goodFlow, goodMini, fullMini, goodCrm]) assert.deepEqual(checked.errors, []);
   assert.deepEqual(listFiles(path.join(temp, 'library')), before, 'kiểm tra và xem trước không để lại gì');
 
   const tag = 'LOY-automation.birthday_reward';
@@ -181,6 +190,8 @@ test('Nhập luồng, Mini App, section: kiểm tra không ghi gì, lỗi báo �
   const nextMiniId = library.nextId(temp, 'MINIAPP');
   assert.equal(saveModule(temp, goodMini, { name: 'Mini App', tags: [] }).id, nextMiniId);
   assert.match(read(`sections/${nextMiniId}/index.html`), /mini-app\.css"><link rel="stylesheet" href="client\.css">/);
+  const fullMiniId = saveModule(temp, fullMini, { name: 'Mini App hoàn chỉnh', tags: [] }).id;
+  assert.equal(read(`sections/${fullMiniId}/index.html`), miniPage['index.html']);
   assert.equal(saveModule(temp, goodCrm, { name: 'CRM', tags: [] }).id, 'SEC-CRM-003');
 
   // Cập nhật: giữ mã, tăng phiên bản, về Nháp, giữ bản cũ; proposal đang dùng không đổi và vẫn tính là đã duyệt.

@@ -13,14 +13,13 @@ const TOKENS = '../../../master/tokens.css';
 const unsafePath = (value) => typeof value !== 'string' || !value || value.length > 240 || value.includes('\\')
   || value.split('/').some((part) => !part || part.startsWith('.') || /[<>:"|?*\x00-\x1f]/.test(part) || /[. ]$/.test(part) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part));
 
-function readFiles(list, errors, kind) {
+function readFiles(list, errors) {
   if (!Array.isArray(list) || !list.length || list.length > 2000) fail('Thư mục cần có từ 1 đến 2000 file.');
   const files = new Map(), lower = new Set();
   let bytes = 0;
   for (const { path: name, data } of list) {
     if (unsafePath(name)) { errors.push(`Tên file không dùng được: ${String(name).slice(0, 120)}`); continue; }
     if (/(^|\/)(module|metadata)\.json$/i.test(name)) continue; // Tờ khai do Builder tự tạo.
-    if (kind === 'MINIAPP' && name === 'index.html') continue; // Chỉ để xem trước, Builder không dùng.
     if (!EXT.has(path.extname(name).toLowerCase())) { errors.push(`Loại file chưa hỗ trợ: ${name}`); continue; }
     if (lower.has(name.toLowerCase())) { errors.push(`Trùng tên file: ${name}`); continue; }
     if (typeof data !== 'string' || data.length % 4 || !/^[A-Za-z0-9+/]*={0,2}$/.test(data)) fail(`Không đọc được file: ${name}`);
@@ -33,7 +32,7 @@ function readFiles(list, errors, kind) {
   return files;
 }
 
-// Trang section tự do (CRM, CDP, POS): một trang index.html chạy được khi mở từ ổ đĩa.
+// Trang section tự do (Mini App, CRM, CDP, POS, Báo giá): một trang index.html chạy được khi mở từ ổ đĩa.
 function checkSection(text, names) {
   const errors = [];
   const html = text.get('index.html');
@@ -81,7 +80,7 @@ function checkPackage(root, { type, id, files: list }) {
   const kind = updating ? updating.type : type;
   if (!TYPES[kind]?.upload) fail('Hãy chọn loại module.');
   const errors = [];
-  const files = readFiles(list, errors, kind);
+  const files = readFiles(list, errors);
   if (['CRM', 'CDP', 'POS', 'QUOTE'].includes(kind)) { // Bản in không còn dùng.
     const main = files.get('index.html')?.toString('utf8') || '';
     for (const name of ['print.html', 'print.css']) if (!main.includes(name)) files.delete(name);
@@ -95,14 +94,15 @@ function checkPackage(root, { type, id, files: list }) {
     html = 'flow.html';
     errors.push(...checkFlow(readText(), names));
     files.set(BASE, standard('proposal-builder/templates/modules/flow', BASE));
-  } else if (kind === 'MINIAPP') {
+  } else if (kind === 'MINIAPP' && !files.has('index.html')) { // Gói kiểu cũ chỉ có phần trong điện thoại: ghép vào khung mẫu.
     errors.push(...checkMiniApp(readText(), names));
     wrapMiniApp(files, (name) => standard('proposal-builder/templates/modules/mini-app/frame', name));
   } else errors.push(...checkSection(readText(), names));
 
   // Tự nối bảng màu chung nếu gói chưa có.
   const page = files.get(html)?.toString('utf8');
-  if (page && !page.includes(TOKENS)) files.set(html, Buffer.from(page.replace(anchor, `$1<link rel="stylesheet" href="${TOKENS}">\n$&`)));
+  const complete = kind === 'MINIAPP' && names.includes('index.html'); // Mini App có trang riêng: giữ nguyên, không chèn gì.
+  if (page && !complete && !page.includes(TOKENS)) files.set(html, Buffer.from(page.replace(anchor, `$1<link rel="stylesheet" href="${TOKENS}">\n$&`)));
   for (const error of checkReferences(root, kind, readText(), files)) if (!errors.includes(error)) errors.push(error);
   return { type: kind, id: updating?.id, html, files, errors };
 }

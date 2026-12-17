@@ -1,5 +1,6 @@
 'use strict';
-// LUẬT NHẬP MINI APP: cùng danh sách "Điều kiện bắt buộc" (mục 16.6) trong docs/SECTION_02_ZALO_MINI_APP.md.
+// LUẬT CHO GÓI MINI APP KIỂU CŨ (không có index.html): mục 16.6 trong docs/SECTION_02_ZALO_MINI_APP.md.
+// Gói có index.html là trang hoàn chỉnh, chỉ qua checkSection trong import-library.cjs.
 // Trả về mọi lỗi một lần để người dùng dán lại cho AI sửa.
 const vm = require('node:vm');
 const { selectors } = require('./flow-rules.cjs');
@@ -57,8 +58,8 @@ function probe(source) {
 function checkMiniApp(files, names) {
   const errors = [];
   const source = files.get('demo.js');
-  const extra = names.filter((name) => /\.(html?|css|m?js)$/i.test(name) && !['demo.js', 'client.css'].includes(name));
-  if (extra.length) errors.push(`Chỉ giao demo.js, client.css và thư mục assets. Bỏ: ${extra.join(', ')}.`);
+  const extra = names.filter((name) => /\.(html?|css|m?js)$/i.test(name) && !['demo.js', 'client.css', ...FRAME].includes(name)); // File khung đi kèm được nhận, lúc ghép Builder thay bằng khung chuẩn.
+  if (extra.length) errors.push(`Gói không có index.html chỉ nhận demo.js, client.css và thư mục assets. Bỏ: ${extra.join(', ')}.`);
   if (!source) return [...errors, 'Thiếu file demo.js ở ngoài cùng thư mục.'];
   if (/<script|\son[a-z]+\s*=\s*\\?["']/i.test(source)) errors.push('demo.js không được chèn <script> hay onclick. Dùng data-go, data-action hoặc data-use.');
   if (/\b(?:fetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage|import\s*\(|document\.cookie)/.test(source)) errors.push('demo.js không được gọi mạng hay lưu dữ liệu.');
@@ -67,13 +68,12 @@ function checkMiniApp(files, names) {
 
   const css = files.get('client.css') || '';
   if (/@import|url\(\s*["']?\s*(?:https?:)?\/\//i.test(css)) errors.push('client.css không được dùng @import hay tải gì từ mạng.');
-  if (/--cnv-|#(?:E8365D|C91E50|6B5CE7|FF7AA8|A78BFA)\b/i.test(css)) errors.push('client.css không dùng màu của CNV. Màu trong điện thoại là màu thương hiệu khách.');
   if (/position\s*:\s*fixed/i.test(css)) errors.push('client.css không dùng position: fixed.');
   const wrong = selectors(css).filter((item) => item !== '.mini .phone' && !new RegExp(`^\\.mini\\s+(?:\\.phone\\s+)?\\.(?:${PARTS})(?![\\w-])`).test(item));
   if (wrong.length) errors.push(`Trong client.css, mọi bộ chọn phải nằm trong .mini .app-content (hoặc .mini .phone để đổi màu). Đang sai: ${wrong.slice(0, 5).join(' · ')}`);
   for (const match of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\.mini\s+\.phone\s*\{([^}]*)\}/g)) {
-    const other = match[1].split(';').map((line) => line.split(':')[0].trim()).filter((name) => name && !/^--client-(?:brand|brand-soft|screen-bg)$/.test(name));
-    if (other.length) errors.push(`.mini .phone chỉ được đổi ba màu --client-*. Bỏ: ${other.join(', ')}.`);
+    const other = match[1].split(';').map((line) => line.split(':')[0].trim()).filter((name) => name && !/^--client-[\w-]+$/.test(name));
+    if (other.length) errors.push(`.mini .phone chỉ được khai báo biến --client-* (không giới hạn số lượng). Bỏ: ${other.join(', ')}.`);
   }
   return errors;
 }

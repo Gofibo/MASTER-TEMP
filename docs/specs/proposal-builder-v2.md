@@ -7,7 +7,7 @@ Chốt với người dùng ngày 2026-12-16 (quyết định 22–33 trong `ROA
 | Loại | Gồm | Cách nhập |
 |---|---|---|
 | **Section** | Tổng quan | Nội dung do AI soạn, khung khóa |
-| | Mini App | `demo.js` + `client.css`, Builder tự ghép vào khung chuẩn |
+| | Mini App | Trang hoàn chỉnh có `index.html`, Builder chỉ kiểm tra và giữ nguyên (`docs/MINIAPP_UPLOAD_SPEC.md`). Gói kiểu cũ `demo.js` + `client.css` vẫn nhận và ghép vào khung mẫu |
 | | CRM, CDP, POS | Trang HTML theo file hướng dẫn của loại đó |
 | | Tiến độ & Báo giá | Trang HTML theo file hướng dẫn của loại đó, giống CRM/CDP/POS. Tiến độ và báo giá viết cứng vào trang lúc soạn (giá đối chiếu `library/pricing/` tại thời điểm soạn), không có ô nhập hay công thức tính trong Builder |
 | | Loyalty | Khung cố định có sẵn, không nhập. Chứa các luồng |

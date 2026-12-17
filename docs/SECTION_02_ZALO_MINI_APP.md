@@ -4,6 +4,8 @@
 
 > **Thay đổi so với V1.1:** thêm mục 1A (Module ID và thẻ gắn); điều chỉnh tỷ lệ ba cột theo mục 2; Section Header canh trái, có **ô logo khách hàng** ngang dòng eyebrow; breakpoint desktop 1100px và hành vi tablet theo bản dựng mẫu (đã dựng HTML/CSS, cần Project Owner duyệt); tiêu đề mặc định "Trải Nghiệm Zalo Mini App".
 
+> **Từ 2026-12-17:** Mini App được nạp dưới dạng **trang hoàn chỉnh có `index.html`**, tự quyết khung, giao diện và tính năng. Proposal Builder chỉ kiểm tra, nạp vào thư viện và ghép vào proposal, theo [MINIAPP_UPLOAD_SPEC.md](MINIAPP_UPLOAD_SPEC.md). Các mục 1–15 là **mẫu mặc định nên theo**, không phải điều kiện nạp. Mục 16 chỉ áp dụng cho gói kiểu cũ (`demo.js` + `client.css`, không có `index.html`).
+
 ## 1. Mục tiêu và phạm vi
 
 Xây dựng section mô phỏng Zalo Mini App có thể thao tác trực tiếp để khách hàng trải nghiệm giao diện, tính năng và luồng nghiệp vụ được đề xuất. Section tái sử dụng cho nhiều khách hàng theo mô hình **Hybrid Template**: khung giao diện và cơ chế tương tác cố định; nội dung, giao diện Mini App, dữ liệu và nghiệp vụ linh hoạt.
@@ -266,6 +268,8 @@ Cung cấp danh sách file tạo/sửa, kiến trúc tích hợp, cơ chế tr�
 
 ## 16. Gói nội dung cho từng khách (`demo.js` / `client.css`)
 
+> Áp dụng cho gói kiểu cũ, không có `index.html`. Gói có `index.html` theo [MINIAPP_UPLOAD_SPEC.md](MINIAPP_UPLOAD_SPEC.md).
+
 Mục này hướng dẫn dựng **nội dung Mini App cho từng khách hàng** — phần việc của AI khi nhận brief một khách, khác với khung dùng chung ở mục 1–15. Proposal Builder ghép gói khách hàng với khung ở `proposal-builder/templates/modules/mini-app/frame/` khi nhập. Khung quản lý bố cục, màu ngoài điện thoại, Reset và Fullscreen. Gói chỉ cung cấp dữ liệu tính năng, màn hình và hành vi bên trong điện thoại theo nhận diện khách hàng.
 
 ### 16.1. Việc của AI
@@ -340,7 +344,7 @@ Header và thanh tab trong điện thoại thuộc `render()`. Mỗi màn hình 
 ### 16.3. `client.css`: giao diện bên trong điện thoại
 
 Chỉ được chứa:
-1. Khai báo lại ba biến màu trên `.mini .phone`: `--client-brand`, `--client-brand-soft`, `--client-screen-bg`.
+1. Khai báo biến `--client-*` trên `.mini .phone`, không giới hạn số lượng. Ba biến khung dùng sẵn: `--client-brand`, `--client-brand-soft`, `--client-screen-bg`.
 2. Kiểu trong `.app-content` cho giao diện của khách, gồm header, nội dung và tab dưới. Mọi bộ chọn phải nằm trong `.mini .app-content ...` hoặc gắn thêm trên các class khung đã có (`.member-card`, `.ticket`, `.app-row`…). Kích thước, bo góc, vị trí thân máy và thanh trạng thái thiết bị do Builder quản lý.
 
 Có thể dùng `.app-header`, `.app-page` và `.app-nav` làm ba phần trực tiếp trong `.app-content` để cuộn nội dung giữa header và thanh tab. Gói khách hàng có thể tự bố trí và đặt class riêng.
@@ -350,7 +354,7 @@ Có thể dùng `.app-header`, `.app-page` và `.app-nav` làm ba phần trực 
 .mini .app-content .promo-banner { /* ví dụ thêm một khối riêng cho khách này */ }
 ```
 
-Không tải font, ảnh `https://` hay thư viện ngoài. Màu Visual Guideline của CNV (hồng, tím, nền tối) **không** dùng trong `client.css` — màu trong điện thoại là màu thương hiệu khách.
+Không tải font, ảnh `https://` hay thư viện ngoài. Màu trong điện thoại lấy theo thương hiệu khách; được dùng mọi màu, kể cả màu trùng với màu CNV.
 
 ### 16.4. Kích thước thiết kế và cỡ chữ
 
@@ -388,12 +392,12 @@ Một tính năng có nhiều màn hình/kịch bản phụ (ví dụ "Tích đi
 
 ### 16.6. ĐIỀU KIỆN BẮT BUỘC ĐỂ GHÉP ĐƯỢC VÀO BUILDER
 
-1. Đặt `demo.js` và `client.css` (nếu dùng) ở ngoài cùng thư mục. Có thể kèm `index.html` để xem trước tại máy. Builder bỏ qua file xem trước và từ chối các file HTML, CSS hoặc JS khác.
+1. Đặt `demo.js` và `client.css` (nếu dùng) ở ngoài cùng thư mục. **Không kèm `index.html`**: có file này thì Builder hiểu là trang hoàn chỉnh và không ghép khung. Các file HTML, CSS hoặc JS khác bị từ chối.
 2. `demo.js` gán đúng một đối tượng `window.cnvMiniDemo` với đủ 5 khoá `features, icon, initial, render, act`.
 3. Mọi `id` trong `features` và trong `subs` là duy nhất trong toàn bộ file.
 4. `render` trả về chuỗi HTML hợp lệ cho **mọi** `id` tính năng cấp 1 và **mọi** `id` trong `subs`; không bỏ sót case nào.
 5. `demo.js` chỉ chuẩn bị dữ liệu khi nạp: không đụng tới `document` ở ngoài hàm. Không tự thêm `<script>` khác, không `onclick`, không gọi API bên ngoài, không lưu/gửi dữ liệu thật.
-6. `client.css` không đổi khung ngoài điện thoại, không dùng màu Visual Guideline CNV, không `@import`, không tải mạng.
+6. `client.css` không đổi khung ngoài điện thoại, không `@import`, không tải mạng.
 7. Vùng bấm bên trong màn hình tối thiểu 44×44 CSS px. Các nút mẫu `.app-action`, `.app-row` và tab mẫu trong `.app-nav` có sẵn kích thước này.
 8. Không bịa số liệu, giá, kết quả kinh doanh. Thiếu thì dùng số mẫu hợp lý và ghi "Cần xác nhận" khi giao.
 9. Mở bản xem trước khi nhập gói bằng Builder. Kiểm tra lỗi console, thử từng tính năng và kiểm tra Reset có khôi phục đúng `initial()`.
