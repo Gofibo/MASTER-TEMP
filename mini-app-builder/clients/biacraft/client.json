@@ -1,0 +1,52 @@
+{
+  "brand": {
+    "name": "BIACRAFT",
+    "industry": "F&B",
+    "logo": "assets/logo-53e08129.webp",
+    "banner": "assets/banner-fca5be96.png",
+    "intro": "We started BiaCraft because beer deserved better.\nBetter taps.\nBetter food.\nBetter vibes.\nWe're here for discovery, for community, and for people who like their nights interesting.\nFirst brewing in Saigon in 2014. We didn't just watch Vietnam's craft beer scene grow — we built it."
+  },
+  "theme": {
+    "brand": "#111111",
+    "soft": "#efefef",
+    "background": "#D6D6D6",
+    "font": "Inter, -apple-system, 'Segoe UI', Arial, sans-serif",
+    "corners": "soft"
+  },
+  "contact": {
+    "hotline": "+84 28 3744 2588",
+    "address": "300-302-304 Trường Sa, P. Cầu Kiệu, TP. Hồ Chí Minh"
+  },
+  "member": {
+    "name": "Nguyễn Minh Anh",
+    "phone": "0912 345 456",
+    "birth": "1995-08-20",
+    "gender": "Nữ",
+    "email": ""
+  },
+  "features": [
+    "products",
+    "cart",
+    "checkout",
+    "flash-sale",
+    "offers",
+    "points",
+    "tiers",
+    "news"
+  ],
+  "shortcuts": [
+    "offers",
+    "flash-sale",
+    "news",
+    "account"
+  ],
+  "options": {},
+  "needsConfirm": [
+    "Nội dung và ảnh: đang sao chép từ khách khác, cần thay bằng của khách này",
+    "offers.vouchers: mức ưu đãi là dữ liệu minh họa",
+    "checkout: phí giao hàng và tài khoản nhận tiền là dữ liệu minh họa",
+    "flash-sale: giá và số lượng là dữ liệu minh họa",
+    "points, tiers: tỷ lệ điểm, mốc hạng và quyền lợi là dữ liệu minh họa",
+    "news: nội dung bài viết là dữ liệu minh họa"
+  ]
+}
