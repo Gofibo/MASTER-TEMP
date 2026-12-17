@@ -16,16 +16,6 @@
       "enabled": true
     },
     {
-      "dir": "mini-app",
-      "type": "MINIAPP",
-      "module": "SEC-MINIAPP-002",
-      "version": "1.2.0",
-      "html": "index.html",
-      "hash": "960e7bb0d293377c54666b3de6a12f00fd230684",
-      "label": "Mô phỏng Zalo Mini App",
-      "enabled": true
-    },
-    {
       "dir": "loyalty",
       "type": "LOYALTY",
       "module": "SEC-LOYALTY-001",
@@ -75,17 +65,17 @@
           "hash": "f7535387646b939ac032361c40c7b008bcacdcf0"
         },
         {
-          "dir": "luong-4",
+          "dir": "luong-5",
           "module": "ELE-FLOW-008",
-          "version": "1.0.0",
-          "name": "CASHBACK & THANH TOÁN TOPUP",
-          "description": "",
+          "version": "1.1.0",
+          "name": "Cashback và thanh toán bằng Topup",
+          "description": "Tin nhắc số dư trên Zalo OA dẫn khách đến kiểm tra khoản được cộng, quản lý Topup và chọn Thẻ trả trước (Topup) khi thanh toán.",
           "type": "Mobile Journey",
           "tags": [
             "LOY-automation.topup_cashback"
           ],
           "html": "flow.html",
-          "hash": "b39ae40cf4a82993d6297265303ebf40c277b1c0"
+          "hash": "2eaa80e550c7f17d130125d99ba0ba328fc41ef2"
         }
       ]
     },
@@ -108,8 +98,18 @@
       "hash": "5c71fa24904b7b38fbf72673611e03c69d0a0384",
       "label": "CRM",
       "enabled": true
+    },
+    {
+      "dir": "mini-app-2",
+      "type": "MINIAPP",
+      "module": "SEC-MINIAPP-004",
+      "version": "1.0.0",
+      "html": "index.html",
+      "hash": "b7da1b5cc006e3f171b1211b50361a3bb87fe551",
+      "label": "Mô phỏng Zalo Mini App",
+      "enabled": true
     }
   ],
-  "updatedAt": "2026-12-16T10:25:46.468Z",
+  "updatedAt": "2026-12-17T10:02:42.203Z",
   "exportedAt": "2026-12-16T10:25:46.468Z"
 }

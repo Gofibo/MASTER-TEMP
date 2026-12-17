@@ -1,0 +1,9 @@
+{
+  "id": "SEC-MINIAPP-004",
+  "name": "Mini App Quán Ụt Ụt",
+  "description": "Mô phỏng Zalo Mini App: Sản phẩm, Tin tức, Zalo OA, Ưu đãi.",
+  "tags": [],
+  "version": "1.0.0",
+  "status": "approved",
+  "html": "index.html"
+}
