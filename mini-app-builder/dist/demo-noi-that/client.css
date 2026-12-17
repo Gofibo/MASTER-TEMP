@@ -36,7 +36,12 @@
 .mini .sab .sec svg { vertical-align: -1px; }
 .mini .sab .about { margin: 12px; padding: 18px 16px; border-radius: var(--r-l); background: #fff; }
 .mini .sab .about h2 { font-size: var(--fs-xl); }
+.mini .sab .about small { color: var(--muted); }
 .mini .sab .about p { margin: 8px 0 14px; color: #444; line-height: 1.55; }
+.mini .sab .about .line { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 0; text-align: left; }
+.mini .sab .about button.line { min-height: 44px; color: var(--brand-text); font-weight: 600; }
+.mini .sab .about .line svg { flex: none; }
+.mini .sab .about .btn { margin-top: 10px; }
 .mini .sab .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: var(--r-m); background: var(--brand); color: var(--on-brand); font-weight: 700; }
 .mini .sab .bigbtn { display: block; flex: 1; width: 100%; min-height: 48px; padding: 8px 14px; border-radius: var(--r-s); background: var(--brand); color: var(--on-brand); font-size: var(--fs-l); font-weight: 600; text-align: center; }
 .mini .sab :is(.bo, .bf) { flex: 1; min-height: 46px; padding: 8px 4px; border: 1.5px solid var(--brand); border-radius: var(--r-s); font-weight: 600; }
@@ -228,7 +233,7 @@
 .mini .sab .oa-info b { font-size: var(--fs-xl); }
 .mini .sab .oa-info p { margin-top: 8px; color: #444; }
 .mini .sab .oa-info svg { vertical-align: -4px; }
-.mini .sab .oa-text { align-self: flex-start; max-width: 82%; padding: 9px 12px; border-radius: 12px; background: #fff; overflow-wrap: anywhere; }
+.mini .sab .oa-text { align-self: flex-start; max-width: 82%; padding: 9px 12px; border-radius: 12px; background: #fff; overflow-wrap: break-word; }
 .mini .sab .oa-text.me { align-self: flex-end; background: #d4e8ff; }
 .mini .sab .oa-type { display: flex; flex: none; align-items: center; gap: 8px; padding: 8px 12px 20px; background: #fff; }
 .mini .sab .oa-type input { flex: 1; min-width: 0; border-color: transparent; background: #f3f5f7; }
@@ -241,6 +246,7 @@
 .mini .sab .oa-card p { margin-bottom: 8px; color: #333; }
 .mini .sab .oa-card dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 12px 0 4px; }
 .mini .sab .oa-card dt { color: var(--muted); }
-.mini .sab .oa-card dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; text-align: right; }
+.mini .sab .oa-card dd { margin: 0; font-weight: 600; overflow-wrap: break-word; text-align: right; }
 .mini .sab .oa-card button { display: block; width: 100%; min-height: 46px; margin-top: 12px; border-radius: 8px; background: #0062f0; color: #fff; font-weight: 600; }
 .mini .sab .oa-card .alt { margin-top: 8px; background: #eef1f5; color: var(--ink); }
+.mini .sab .oa-card dl { grid-template-columns: minmax(0, 1fr) fit-content(62%); }

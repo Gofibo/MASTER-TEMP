@@ -16,7 +16,7 @@
 .oa-info b { font-size: var(--fs-xl); }
 .oa-info p { margin-top: 8px; color: #444; }
 .oa-info svg { vertical-align: -4px; }
-.oa-text { align-self: flex-start; max-width: 82%; padding: 9px 12px; border-radius: 12px; background: #fff; overflow-wrap: anywhere; }
+.oa-text { align-self: flex-start; max-width: 82%; padding: 9px 12px; border-radius: 12px; background: #fff; overflow-wrap: break-word; }
 .oa-text.me { align-self: flex-end; background: #d4e8ff; }
 .oa-type { display: flex; flex: none; align-items: center; gap: 8px; padding: 8px 12px 20px; background: #fff; }
 .oa-type input { flex: 1; min-width: 0; border-color: transparent; background: #f3f5f7; }
@@ -29,6 +29,7 @@
 .oa-card p { margin-bottom: 8px; color: #333; }
 .oa-card dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 12px 0 4px; }
 .oa-card dt { color: var(--muted); }
-.oa-card dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; text-align: right; }
+.oa-card dd { margin: 0; font-weight: 600; overflow-wrap: break-word; text-align: right; }
 .oa-card button { display: block; width: 100%; min-height: 46px; margin-top: 12px; border-radius: 8px; background: #0062f0; color: #fff; font-weight: 600; }
 .oa-card .alt { margin-top: 8px; background: #eef1f5; color: var(--ink); }
+.oa-card dl { grid-template-columns: minmax(0, 1fr) fit-content(62%); }

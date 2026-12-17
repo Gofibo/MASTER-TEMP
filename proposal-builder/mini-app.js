@@ -3,6 +3,7 @@
 // Dùng chung tiện ích với builder.js (h, button, api, attempt, toast, deviceView…).
 let mini = null;         // Khách đang mở.
 let miniUnit = '';       // Mục đang xem trong khung xem trước.
+let miniEnd = false;     // Đang khai các mục hiện ở cuối Trang chủ: khung xem trước cuộn tới đó.
 let miniIssues = [];     // Lỗi máy tìm thấy ở lần xuất gần nhất.
 let miniTimer = null, miniSaving = Promise.resolve(), miniError = '', miniDraft = null;
 
@@ -85,9 +86,9 @@ $('mini-stage').append(miniStage.element);
 let miniCount = 0;
 function reloadMini() {
   $('mini-alone').href = `/mini/${mini.slug}/`;
-  miniStage.show(`/mini/${mini.slug}/?v=${++miniCount}#${encodeURIComponent(miniUnit)}`);
+  miniStage.show(`/mini/${mini.slug}/?v=${++miniCount}#${encodeURIComponent(miniEnd ? 'feature:home|cuoi' : miniUnit)}`);
 }
-addEventListener('message', ({ data, source }) => { if (data?.type === 'cnv:mini' && source === $('mini-stage').querySelector('iframe')?.contentWindow) miniUnit = String(data.unit); });
+addEventListener('message', ({ data, source }) => { if (data?.type === 'cnv:mini' && source === $('mini-stage').querySelector('iframe')?.contentWindow) { miniUnit = String(data.unit); miniEnd = false; } });
 // Nội dung được sửa từ bên ngoài (ví dụ nhờ AI) thì màn này tự cập nhật.
 setInterval(async () => {
   if (!mini || $('mini').hidden || document.hidden || miniDraft) return;
@@ -97,7 +98,8 @@ setInterval(async () => {
 
 /* ---------- THÔNG TIN KHÁCH ---------- */
 function buildMiniForm() {
-  const text = (label, part, key, props = {}) => h('label', { class: 'field' }, label, h(props.long ? 'textarea' : 'input', { value: mini.client[part]?.[key] || '', maxLength: props.max || 160, placeholder: props.hint || '', 'data-mini': `${part}.${key}`, oninput: (event) => miniChange(part, key, event.target.value) }));
+  const text = (label, part, key, props = {}) => h('label', { class: 'field' }, label, h(props.long ? 'textarea' : 'input', { value: mini.client[part]?.[key] || '', maxLength: props.max || 160, placeholder: props.hint || '', 'data-mini': `${part}.${key}`, 
+    onfocus: () => { if (Boolean(props.end) !== miniEnd) { miniEnd = Boolean(props.end); if (miniEnd) { miniUnit = 'feature:home'; reloadMini(); } } }, oninput: (event) => miniChange(part, key, event.target.value) }));
   const color = (label, key, fallback) => {
     const value = mini.client.theme?.[key] || fallback;
     const code = h('input', { value: value.toUpperCase(), maxLength: 7, 'data-mini': `theme.${key}`, 'aria-label': `${label}, mã màu`, oninput: (event) => { if (/^#[0-9a-f]{6}$/i.test(event.target.value)) { picker.value = event.target.value; miniChange('theme', key, event.target.value); } } });
@@ -118,10 +120,11 @@ function buildMiniForm() {
         text('Câu giới thiệu ngắn', 'brand', 'tagline', { hint: 'Ví dụ: Một giờ cho riêng bạn' }),
         h('div', { class: 'pair' }, color('Màu thương hiệu', 'brand', '#2f5d50'), color('Màu nền app', 'background', '#f4f5f6')),
         h('div', { class: 'field' }, 'Kiểu góc', h('div', { class: 'segment', id: 'mini-corners', role: 'group', 'aria-label': 'Kiểu góc' }, [['sharp', 'Vuông'], ['soft', 'Bo vừa'], ['round', 'Bo tròn']].map(([id, name]) => button(name, () => { miniChange('theme', 'corners', id, 50); renderMini(); }, '', { 'data-corner': id })))),
-        h('div', { class: 'pair' }, text('Hotline', 'contact', 'hotline', { max: 40, hint: 'Cần xác nhận' }), text('Ngành hàng', 'brand', 'industry', { max: 120 })),
-        text('Địa chỉ', 'contact', 'address', { max: 240 }),
-        text('Giới thiệu', 'brand', 'intro', { max: 600, long: true }),
-        text('Người dùng mẫu trong app', 'member', 'name', { max: 80 }))),
+        text('Người dùng mẫu trong app', 'member', 'name', { max: 80 }),
+        h('div', { class: 'group' }, h('h3', {}, 'Giới thiệu cửa hàng'), h('p', { class: 'row__note' }, 'Hiện ở cuối Trang chủ. Mục nào để trống thì ẩn.')),
+        h('div', { class: 'pair' }, text('Hotline', 'contact', 'hotline', { max: 40, end: true }), text('Ngành hàng', 'brand', 'industry', { max: 120, end: true })),
+        text('Địa chỉ', 'contact', 'address', { max: 240, end: true }),
+        text('Giới thiệu', 'brand', 'intro', { max: 600, long: true, end: true }))),
     h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Tính năng'), h('span', { class: 'muted', id: 'mini-total' })), h('ul', { class: 'rows', id: 'mini-features' })),
     h('section', { class: 'block', id: 'mini-notes' }));
   $('mini-form').scrollTop = 0;
@@ -142,6 +145,7 @@ function toggleFeature(feature, turnOn) {
     add(feature.id);
     for (const other of mini.features) if (other.replaces === feature.id || feature.replaces === other.id) wanted.delete(other.id);
     miniUnit = `feature:${feature.id}`;
+    miniEnd = false;
   } else wanted.delete(feature.id);
   miniChange('features', null, [...wanted], 50);
   const now = activeFeatures();
@@ -156,7 +160,7 @@ function featureRow(feature, on) {
   const set = (key, value) => miniChange('options', feature.id, { ...mini.client.options?.[feature.id], [key]: value });
   const options = active ? Object.entries(feature.options).map(([key, rule]) => rule.type === 'boolean'
     ? h('label', { class: 'check check--wide' }, h('input', { type: 'checkbox', checked: mini.client.options?.[feature.id]?.[key] ?? rule.default, onchange: (event) => set(key, event.target.checked) }), h('span', {}, rule.note))
-    : h('label', { class: 'field' }, rule.note, h('input', { type: rule.type === 'number' ? 'number' : 'text', min: 1, max: 50, maxLength: 60, value: mini.client.options?.[feature.id]?.[key] ?? rule.default, 'data-mini': `options.${feature.id}.${key}`,
+    : h('label', { class: 'field', title: rule.note }, rule.label || rule.note, h('input', { type: rule.type === 'number' ? 'number' : 'text', min: 1, max: 50, maxLength: 60, value: mini.client.options?.[feature.id]?.[key] ?? rule.default, 'data-mini': `options.${feature.id}.${key}`,
     oninput: (event) => set(key, event.target.value) }))) : [];
   return h('li', { class: `row${active ? '' : ' is-off'}` },
     h('div', { class: 'row__top' }, h('strong', {}, feature.name), !feature.approved && badge('Nháp', 'wait'),

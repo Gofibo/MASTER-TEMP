@@ -17,8 +17,11 @@ SAB.feature(ID, {
   slots: {
     'home.shortcut': () => ({ icon: 'flash', label: 'Flash Sale', action: 'flash-sale:open', order: 30 }),
     'product.price': (product) => { const item = offerOf(product); return item ? { price: item.price } : null; },
-    'product.badge': (product) => { const item = offerOf(product); return item ? { html: `<span class="fl-badge">${icon('flash', 11, 2.4)} Flash Sale ${cut(item, product)}</span>` } : null; }
+    'product.badge': (product) => { const item = offerOf(product); return item ? { html: `<span class="fl-badge">${icon('flash', 11, 2.4)} Flash Sale ${cut(item, product)}</span>` } : null; },
+    'oa.message': () => ({ list: [{ id: 'flash-sale', view: () => ({ title: 'Flash Sale đang diễn ra', time: 'Hôm nay', lines: [`Xin chào <b>${esc((SAB.shared.member || SAB.client.member).name)}</b>,`, `${esc(SAB.client.brand.name)} đang giảm giá một số sản phẩm, số lượng có hạn.`],
+      fields: items.slice(0, 3).map((item) => [SAB.read('product', item.id).name, money(item.price)]), buttons: [{ label: 'Xem Flash Sale', action: 'flash-sale:open' }, { label: 'Truy cập Mini App', action: 'core:home' }] }) }] })
   },
+  open: { 'msg-flash-sale': () => SAB.do('oa.show', 'flash-sale') },
   screens: {
     'flash-sale'() {
       if (!running()) return { title: 'Flash Sale', body: SAB.ui.empty({ icon: 'clock', title: 'Chương trình đã kết thúc', text: 'Giá các sản phẩm đã trở về giá thường.', button: `<button type="button" class="btn" ${act('do:product.browse')}>Xem tất cả</button>` }) };

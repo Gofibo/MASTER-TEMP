@@ -75,9 +75,14 @@ test('Bật tắt: bật từng tính năng cho từng khách đều xuất đư
   minis.save(temp, { slug: 'demo-spa', features: ['news'] });
   minis.save(temp, { slug: 'demo-spa', features: ['news', 'products', 'zalo-oa'] });
   assert.equal(fs.readFileSync(file, 'utf8'), before);
-  // Tắt Zalo OA thì Đặt lịch tắt theo.
-  minis.save(temp, { slug: 'demo-spa', features: ['products', 'booking'] });
-  assert.deepEqual(minis.describe(temp, 'demo-spa').active, ['products']);
+  // Tắt Zalo OA không kéo tính năng nào khác tắt theo.
+  const others = all.map(({ id }) => id).filter((id) => id !== 'zalo-oa');
+  minis.save(temp, { slug: 'h2b-global', features: others });
+  assert.deepEqual(minis.describe(temp, 'h2b-global').active.sort(), [...others].sort());
+  minis.exportClient(temp, { slug: 'h2b-global' });
+  // Thiếu thứ bắt buộc thì vẫn tắt theo: Giỏ hàng cần Sản phẩm.
+  minis.save(temp, { slug: 'demo-spa', features: ['news', 'cart'] });
+  assert.deepEqual(minis.describe(temp, 'demo-spa').active, ['news']);
   assert.throws(() => minis.save(temp, { slug: 'demo-spa', features: ['khong-co'] }), refuses(/thư viện/));
 });
 

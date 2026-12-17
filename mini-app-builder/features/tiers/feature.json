@@ -2,14 +2,14 @@
   "id": "tiers",
   "name": "Hạng thành viên",
   "icon": "gift",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "approved",
   "requires": ["points"],
-  "uses": ["checkout", "offers"],
+  "uses": ["checkout", "offers", "zalo-oa"],
   "replaces": null,
   "options": {},
   "screens": ["tiers"],
-  "slots": ["points.card", "points.factor", "checkout.shipping"],
+  "slots": ["points.card", "points.factor", "checkout.shipping", "oa.message"],
   "opens": [],
   "handles": [],
   "provides": [],
@@ -19,6 +19,9 @@
   "panel": {
     "intro": "Hạng của khách và quyền lợi từng hạng, tính theo điểm tích lũy.",
     "purpose": "Cho khách thấy còn bao nhiêu điểm nữa thì lên hạng và được thêm gì.",
-    "steps": "Chọn từng hạng để xem quyền lợi. Đủ điểm thì hạng tự lên."
+    "steps": "Chọn từng hạng để xem quyền lợi. Đủ điểm thì hạng tự lên.",
+    "subsFor": { "zalo-oa": [
+      { "id": "msg-tier", "icon": "star", "name": "Tin lên hạng", "intro": "Tin Zalo OA chúc mừng khi khách lên hạng.", "purpose": "Cho khách thấy quyền lợi mới và có lý do quay lại.", "steps": "Bấm Xem quyền lợi để mở Hạng thành viên. Khách còn ở hạng đầu thì hiện tin mẫu." }
+    ] }
   }
 }

@@ -10,8 +10,12 @@ SAB.feature(ID, {
   slots: {
     tab: () => ({ icon: 'news', label: 'Tin tức', screen: 'news', action: 'news:open' }),
     'home.shortcut': () => ({ icon: 'news', label: 'Tin tức', action: 'news:open', order: 40 }),
-    'home.block': () => ({ order: 40, html: `<div class="sec"><b>Tin tức mới nhất</b><button type="button" ${act('news:open')}>Xem tất cả ${icon('chev', 12, 2)}</button></div><div class="ne-grid home">${articles.slice(0, 2).map(card).join('')}</div>` })
+    'home.block': () => ({ order: 40, html: `<div class="sec"><b>Tin tức mới nhất</b><button type="button" ${act('news:open')}>Xem tất cả ${icon('chev', 12, 2)}</button></div><div class="ne-grid home">${articles.slice(0, 2).map(card).join('')}</div>` }),
+    'oa.message': () => ({ list: [{ id: 'news', view: () => ({ title: articles[0].title, time: 'Hôm nay',
+      lines: [`Gửi bạn <b>${esc((SAB.shared.member || SAB.client.member).name)}</b>,`, `${esc(SAB.client.brand.name)} vừa có bài viết mới dành cho bạn.`],
+      fields: [['Chuyên mục', articles[0].category], ['Ngày đăng', articles[0].date]], buttons: [{ label: 'Đọc bài viết', action: 'news:fromOa', value: articles[0].id }, { label: 'Truy cập Mini App', action: 'core:home' }] }) }] })
   },
+  open: { 'msg-news': () => SAB.do('oa.show', 'news') },
   screens: {
     news() {
       const { category } = SAB.my(ID), list = articles.filter((article) => !category || article.category === categories[category - 1]);
@@ -26,6 +30,7 @@ SAB.feature(ID, {
   actions: {
     open: () => SAB.root('news'),
     category(index) { SAB.my(ID).category = index; },
+    fromOa(id) { SAB.root('news'); SAB.go('article', { id }); },
     read: (id) => SAB.go('article', { id })
   }
 });

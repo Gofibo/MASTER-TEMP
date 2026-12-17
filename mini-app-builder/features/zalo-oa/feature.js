@@ -1,6 +1,7 @@
 const { esc, icon, act, brandMark } = SAB.ui;
 const ID = 'zalo-oa';
 const oa = SAB.data(ID);
+const category = SAB.client.brand.industry || oa.category, intro = oa.intro || SAB.client.brand.intro;
 const messages = () => SAB.slot('oa.message').flatMap((part) => part.list);
 const tick = () => `<i class="oa-tick">${icon('check', 9, 4)}</i>`;
 const head = () => `<header class="oa-head"><button type="button" class="x" ${act('core:close')} aria-label="Quay lại">${icon('back', 24)}</button><div><b>${esc(oa.name)} ${tick()}</b><small>Tài khoản OA</small></div></header>`;
@@ -23,7 +24,7 @@ SAB.feature(ID, {
   overlays: {
     'oa-chat'() {
       const { log } = SAB.my(ID);
-      return `<div class="oa-full">${head()}<div class="oa-chat" data-scroll="oa-chat"><section class="oa-info">${brandMark('lg')}<b>${esc(oa.name)}</b>${oa.category ? `<p>${icon('brief', 18, 1.6)} ${esc(oa.category)}</p>` : ''}${oa.intro ? `<p>${esc(oa.intro)}</p>` : ''}</section>
+      return `<div class="oa-full">${head()}<div class="oa-chat" data-scroll="oa-chat"><section class="oa-info">${brandMark('lg')}<b>${esc(oa.name)}</b>${category ? `<p>${icon('brief', 18, 1.6)} ${esc(category)}</p>` : ''}${intro ? `<p>${esc(intro)}</p>` : ''}</section>
         <p class="oa-text">Xin chào ${esc(SAB.shared.member?.name || 'bạn')}! ${esc(oa.welcome)}</p>${log.map((text) => `<p class="oa-text me">${esc(text)}</p><p class="oa-text">${esc(oa.reply)}</p>`).join('')}</div>
         <div class="oa-type"><input data-bind="oa.text" data-enter="oa-send" value="${esc(SAB.form['oa.text'])}" placeholder="Tin nhắn" aria-label="Tin nhắn"><button type="button" id="oa-send" ${act('zalo-oa:send')} aria-label="Gửi">${icon('send', 26, 1.6)}</button></div></div>`;
     },

@@ -53,8 +53,9 @@ function previewFile(root, slug, name) {
   if (content === undefined) return null;
   // Chỉ trong lúc xem trước: giữ nguyên màn hình đang xem mỗi khi khung tải lại; ở cỡ điện thoại chỉ hiện chiếc điện thoại.
   return name === 'index.html' ? content.replace('</head>', `<style>@media (max-width: 767px) { html.is-frame :is(.intro, .pager, #expand, #reset) { display: none !important; } html.is-frame .section-inner { padding-block: 12px !important; } html.is-frame .workspace { margin-top: 0 !important; gap: 12px !important; } }</style><script>if (parent !== window) document.documentElement.classList.add('is-frame')</script></head>`).replace('</body>', `<script>(() => {
-    const at = decodeURIComponent(location.hash.slice(1));
+    const [at, spot] = decodeURIComponent(location.hash.slice(1)).split('|');
     if (at) document.querySelector('.feature-nav [data-unit="' + CSS.escape(at) + '"]')?.click();
+    if (spot) requestAnimationFrame(() => { const body = document.querySelector('#screen .body'); if (body) body.scrollTop = body.scrollHeight; });
     addEventListener('click', ({ target }) => { const unit = target.closest?.('[data-unit^="feature:"]')?.dataset.unit; if (unit && parent !== window) parent.postMessage({ type: 'cnv:mini', unit }, '*'); });
   })();</script></body>`) : content;
 }
@@ -70,10 +71,10 @@ function listClients(root) {
 }
 function listFeatures(root) {
   const { listFeatures: all, loadFeature } = engine(root);
-  const order = ['products', 'cart', 'checkout', 'flash-sale', 'offers', 'points', 'tiers', 'booking', 'news', 'zalo-oa'];
+  const order = ['zalo-oa', 'products', 'cart', 'checkout', 'flash-sale', 'offers', 'points', 'tiers', 'booking', 'news'];
   const rank = (id) => (order.includes(id) ? order.indexOf(id) : order.length);
   return all().map((id) => loadFeature(id).manifest).sort((a, b) => rank(a.id) - rank(b.id))
-    .map(({ id, name, version, status, requires = [], replaces, options = {}, panel }) => ({ id, name, version, approved: status === 'approved', requires, replaces: replaces || null, options, about: panel.purpose }));
+    .map(({ id, name, version, status, requires = [], replaces, options = {}, panel, hint }) => ({ id, name, version, approved: status === 'approved', requires, replaces: replaces || null, options, about: hint || panel.purpose }));
 }
 function describe(root, slug) {
   const folder = folderOf(root, slug), client = readJson(clientFile(folder)), status = readStatus(folder);
@@ -101,7 +102,7 @@ function ensureData(root, folder, client, ids) {
     if (item && id !== 'products') text = text.replaceAll('"mau-01"', () => JSON.stringify(item.id));
     const data = JSON.parse(text);
     if (id === 'flash-sale') data.items = item?.price > 0 ? [{ ...data.items[0], price: Math.max(1, Math.round(item.price * .75 / 1000) * 1000) }] : [];
-    if (id === 'zalo-oa') Object.assign(data, { name: client.brand.name, category: client.brand.industry || '', intro: client.brand.intro || '' });
+    if (id === 'zalo-oa') { data.name = client.brand.name; delete data.category; delete data.intro; } // Ngành hàng, giới thiệu lấy thẳng từ Thông tin khách.
     fs.mkdirSync(path.join(folder, 'data'), { recursive: true });
     writeJson(dataFile(folder, id), data);
     if (Object.keys(data).length && data.items?.length !== 0) client.needsConfirm = [...(client.needsConfirm || []).filter((note) => note !== `${id}: ${NOTE}`), `${id}: ${NOTE}`];

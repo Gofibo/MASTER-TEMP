@@ -9,9 +9,15 @@ SAB.feature(ID, {
   slots: {
     'points.card': () => ({ label: tiers[level()].name, icon: 'star', action: 'tiers:open' }),
     'points.factor': () => ({ factor: tiers[level()].factor }),
-    'checkout.shipping': () => SAB.shared.member && tiers[level()].freeShipping ? { free: true, label: `Quyền lợi hạng ${tiers[level()].name}` } : null
+    'checkout.shipping': () => SAB.shared.member && tiers[level()].freeShipping ? { free: true, label: `Quyền lợi hạng ${tiers[level()].name}` } : null,
+    'oa.message': () => ({ list: [{ id: 'tier', view() {
+      // Khách còn ở hạng đầu thì tin mẫu báo lên hạng kế tiếp.
+      const tier = tiers[level()] === tiers[0] ? tiers[1] || tiers[0] : tiers[level()];
+      return { title: `Chúc mừng bạn lên hạng ${tier.name}`, time: 'Hôm nay', lines: [`Xin chào <b>${esc((SAB.shared.member || SAB.client.member).name)}</b>,`, `Bạn đã đủ điểm lên hạng <b>${esc(tier.name)}</b> tại ${esc(SAB.client.brand.name)}.`],
+        fields: [['Mốc lên hạng', `${number(tier.min)} điểm`], ...tier.benefits.slice(0, 2).map(({ text }) => ['Quyền lợi', text])], buttons: [{ label: 'Xem quyền lợi', action: 'tiers:fromOa' }, { label: 'Truy cập Mini App', action: 'core:home' }] };
+    } }] })
   },
-  open: { tiers() { SAB.root('account'); if (!SAB.needMember('tiers:open')) { SAB.my(ID).tab = null; SAB.go('tiers'); } } },
+  open: { 'msg-tier': () => SAB.do('oa.show', 'tier'), tiers() { SAB.root('account'); if (!SAB.needMember('tiers:open')) { SAB.my(ID).tab = null; SAB.go('tiers'); } } },
   screens: {
     tiers() {
       const at = level(), have = points(), next = tiers[at + 1], tab = SAB.my(ID).tab ?? at, share = next ? (have - tiers[at].min) / (next.min - tiers[at].min) * 100 : 100;
@@ -21,6 +27,7 @@ SAB.feature(ID, {
     }
   },
   actions: {
+    fromOa() { SAB.root('account'); if (SAB.needMember('tiers:open')) return; SAB.my(ID).tab = null; SAB.go('tiers'); },
     open() { if (SAB.needMember('tiers:open')) return; SAB.my(ID).tab = null; SAB.go('tiers'); },
     tab(index) { SAB.my(ID).tab = index; }
   }

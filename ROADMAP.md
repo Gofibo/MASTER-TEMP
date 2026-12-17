@@ -56,6 +56,7 @@ Chi tiết: `docs/specs/proposal-builder-v2.md`.
 | 38 | **SAB: mỗi tính năng là một gói rời** (2026-12-17), nạp vào thư viện tính năng rồi bật tắt theo khách. Dữ liệu khách do AI tạo, mọi tính năng tham chiếu tới. Tính năng không gọi thẳng nhau, chỉ nối qua lõi. Các app được phép giống nhau về bố cục. Tách từng tính năng ngay từ đầu, thay kiến trúc ở mục 5.1. Giỏ hàng và Thanh toán là hai tính năng độc lập. Spec đã duyệt 2026-12-17: `docs/specs/sab-v0.2-spec.md` |
 | 39 | **Đặt lịch chỉ là đặt lịch** (2026-12-17): bấm nút → form ngày, giờ, ghi chú → gửi → tin Zalo OA xác nhận lịch hẹn. Không có chọn dịch vụ, chi nhánh, đổi hay hủy lịch. Khách dùng dịch vụ và trả tiền tại cửa hàng thì hệ thống tự cộng điểm, hiện trong app |
 | 40 | **Mini App Builder nằm trong Proposal Builder** (2026-12-17), là một nút trên thanh trên cùng. Sản phẩm có hai đường ra: đưa thẳng vào thư viện proposal, hoặc xuất thành thư mục riêng gửi khách xem mà không cần proposal |
+| 41 | **Zalo OA không kéo tính năng khác theo** (2026-12-17). OA mặc định bật, chỉ tắt khi khách mua riêng gói Mini App. Đơn hàng, Ưu đãi, Flash Sale, Tích điểm, Hạng thành viên, Đặt lịch, Tin tức đều gửi tin qua OA khi OA bật; OA tắt thì các tính năng đó vẫn chạy, chỉ bớt phần tin nhắn. Đặt lịch khi không có OA thì xác nhận ngay trong app (bổ sung quyết định 39) |
 
 ---
 
