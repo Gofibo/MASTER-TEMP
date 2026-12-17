@@ -176,12 +176,12 @@ test('Nhập luồng, Mini App, section: kiểm tra không ghi gì, lỗi báo �
   const tag = 'LOY-automation.birthday_reward';
   assert.throws(() => saveModule(temp, goodFlow, { name: 'Luồng', tags: ['LOY-automation.khong_co'] }), refuses(/danh mục/));
   const saved = saveModule(temp, goodFlow, { name: 'An Biên Bảo Hành', description: '', tags: [tag] });
-  assert.deepEqual(saved, { id: 'ELE-FLOW-007', version: '1.0.0', name: 'An Biên Bảo Hành' });
-  assert.equal(read('loyalty-flows/ELE-FLOW-007/flow-base.css'), fs.readFileSync(path.join(temp, 'proposal-builder/templates/modules/flow/flow-base.css'), 'utf8'));
+  assert.deepEqual(saved, { id: 'ELE-FLOW-011', version: '1.0.0', name: 'An Biên Bảo Hành' });
+  assert.equal(read('loyalty-flows/ELE-FLOW-011/flow-base.css'), fs.readFileSync(path.join(temp, 'proposal-builder/templates/modules/flow/flow-base.css'), 'utf8'));
   const nextMiniId = library.nextId(temp, 'MINIAPP');
   assert.equal(saveModule(temp, goodMini, { name: 'Mini App', tags: [] }).id, nextMiniId);
   assert.match(read(`sections/${nextMiniId}/index.html`), /mini-app\.css"><link rel="stylesheet" href="client\.css">/);
-  assert.equal(saveModule(temp, goodCrm, { name: 'CRM', tags: [] }).id, 'SEC-CRM-002');
+  assert.equal(saveModule(temp, goodCrm, { name: 'CRM', tags: [] }).id, 'SEC-CRM-003');
 
   // Cập nhật: giữ mã, tăng phiên bản, về Nháp, giữ bản cũ; proposal đang dùng không đổi và vẫn tính là đã duyệt.
   library.approve(temp, { id: saved.id, version: '1.0.0' });
@@ -190,8 +190,8 @@ test('Nhập luồng, Mini App, section: kiểm tra không ghi gì, lỗi báo �
   const copied = path.join(temp, 'output', id, 'sections', 'loyalty', 'flows', 'luong', 'flow.html');
   const old = fs.readFileSync(copied, 'utf8');
   const update = checkPackage(temp, { id: saved.id, files: pack({ ...flow, 'flow.html': html.replace('</h1>', ' bản mới</h1>') }) });
-  assert.deepEqual(saveModule(temp, update, { name: 'An Biên', tags: [tag] }), { id: 'ELE-FLOW-007', version: '1.1.0', name: 'An Biên' });
-  assert.ok(fs.existsSync(path.join(temp, 'library', 'old-versions', 'ELE-FLOW-007@1.0.0', 'flow.html')));
+  assert.deepEqual(saveModule(temp, update, { name: 'An Biên', tags: [tag] }), { id: 'ELE-FLOW-011', version: '1.1.0', name: 'An Biên' });
+  assert.ok(fs.existsSync(path.join(temp, 'library', 'old-versions', 'ELE-FLOW-011@1.0.0', 'flow.html')));
   assert.ok(!library.isApproved(temp, saved.id, '1.1.0'));
   assert.equal(fs.readFileSync(copied, 'utf8'), old);
   const used = proposals.describe(temp, id).sections[1].flows[0];
@@ -199,7 +199,7 @@ test('Nhập luồng, Mini App, section: kiểm tra không ghi gì, lỗi báo �
 
   // Mã đã cấp không dùng lại, kể cả khi module bị xóa.
   fs.rmSync(path.join(temp, 'library', 'loyalty-flows', saved.id), { recursive: true });
-  assert.equal(library.nextId(temp, 'FLOW'), 'ELE-FLOW-008');
+  assert.equal(library.nextId(temp, 'FLOW'), 'ELE-FLOW-012');
 });
 
 test('Nhập trang Tổng quan: trang tự do như CRM/CDP/POS, khung chuẩn hệ thống vẫn được giữ', (t) => {
