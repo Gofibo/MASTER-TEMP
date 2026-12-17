@@ -14,9 +14,7 @@
       var ping = function () { fetch('/api/__ping', { cache: 'no-store' }).catch(function () {}); };
       ping();
       setInterval(ping, 15000);
-      window.addEventListener('pagehide', function () {
-        try { navigator.sendBeacon('/api/__bye'); } catch (e) {}
-      });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) ping(); });
     })();
   </script>
 </head>
