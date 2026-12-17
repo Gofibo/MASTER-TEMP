@@ -9,6 +9,16 @@
   <link rel="stylesheet" href="builder.css">
   <script defer src="builder.js"></script>
   <script defer src="mini-app.js"></script>
+  <script>
+    (function () {
+      var ping = function () { fetch('/api/__ping', { cache: 'no-store' }).catch(function () {}); };
+      ping();
+      setInterval(ping, 15000);
+      window.addEventListener('pagehide', function () {
+        try { navigator.sendBeacon('/api/__bye'); } catch (e) {}
+      });
+    })();
+  </script>
 </head>
 <body>
   <header class="bar">

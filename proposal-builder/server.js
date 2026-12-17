@@ -137,6 +137,10 @@ function handleApi(request, response, url) {
   });
 }
 
+// Tắt theo cửa sổ: trang mở gửi nhịp đều đặn, mất nhịp hoặc đóng trang là tự thoát.
+let lastPing = null;
+setInterval(() => { if (lastPing !== null && Date.now() - lastPing > 40000) process.exit(0); }, 5000).unref();
+
 const server = http.createServer((request, response) => {
   if (request.headers.host !== `127.0.0.1:${port}`) {
     response.writeHead(403).end('Host not allowed');
@@ -144,6 +148,8 @@ const server = http.createServer((request, response) => {
   }
   let url;
   try { url = new URL(request.url, `http://127.0.0.1:${port}`); } catch { response.writeHead(400).end(); return; }
+  if (url.pathname === '/api/__ping') { lastPing = Date.now(); response.writeHead(200).end('ok'); return; }
+  if (url.pathname === '/api/__bye') { response.writeHead(200).end('ok'); setTimeout(() => process.exit(0), 50); return; }
   if (url.pathname.startsWith('/api/')) return handleApi(request, response, url);
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end();
