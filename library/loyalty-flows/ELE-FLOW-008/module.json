@@ -1,12 +1,12 @@
 {
   "id": "ELE-FLOW-008",
-  "name": "CASHBACK & THANH TOÁN TOPUP",
-  "description": "",
+  "name": "Cashback và thanh toán bằng Topup",
+  "description": "Tin nhắc số dư trên Zalo OA dẫn khách đến kiểm tra khoản được cộng, quản lý Topup và chọn Thẻ trả trước (Topup) khi thanh toán.",
   "tags": [
     "LOY-automation.topup_cashback"
   ],
-  "version": "1.0.0",
-  "status": "approved",
+  "version": "1.1.0",
+  "status": "draft",
   "html": "flow.html",
   "type": "Mobile Journey"
 }

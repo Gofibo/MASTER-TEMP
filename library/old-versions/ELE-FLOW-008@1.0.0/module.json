@@ -1,0 +1,12 @@
+{
+  "id": "ELE-FLOW-008",
+  "name": "CASHBACK & THANH TOÁN TOPUP",
+  "description": "",
+  "tags": [
+    "LOY-automation.topup_cashback"
+  ],
+  "version": "1.0.0",
+  "status": "approved",
+  "html": "flow.html",
+  "type": "Mobile Journey"
+}
