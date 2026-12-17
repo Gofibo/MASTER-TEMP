@@ -1,0 +1,33 @@
+{
+  "brand": {
+    "name": "Ụt Ụt",
+    "banner": "assets/news-khach-an-88c11f3c.png"
+  },
+  "theme": {
+    "brand": "#2F5D50",
+    "background": "#F4F5F6",
+    "corners": "soft"
+  },
+  "contact": {
+    "hotline": "070 306 0247",
+    "address": "Ụt Ụt Võ Văn Kiệt: 168 Võ Văn Kiệt, P. Bến Thành · Ụt Ụt Thảo Điền: 47 Xuân Thủy, P. An Khánh"
+  },
+  "member": {
+    "name": "Khách Mẫu",
+    "phone": "0900 000 000",
+    "birth": "2000-01-15",
+    "gender": "Nữ",
+    "email": ""
+  },
+  "features": [
+    "products",
+    "news",
+    "zalo-oa",
+    "offers"
+  ],
+  "options": {},
+  "needsConfirm": [
+    "zalo-oa: đang dùng nội dung mẫu, cần thay bằng nội dung của khách",
+    "news: ngày đăng các bài là ước tính theo bối cảnh (Black Friday, 20/10...), cần cậu xác nhận lại ngày thật"
+  ]
+}

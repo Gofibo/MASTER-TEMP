@@ -1,0 +1,56 @@
+{
+  "categories": [
+    "Sự kiện",
+    "Ưu đãi"
+  ],
+  "articles": [
+    {
+      "id": "tin-cay-thong-noel",
+      "title": "Cây thông Noel làm từ hộp giao sườn",
+      "category": "Sự kiện",
+      "image": "assets/news-noel-hop-a7d86172.png",
+      "date": "15/12/2026",
+      "body": [
+        "Chỉ cần một chồng hộp carton, thêm vài món đồ trang trí, là Ụt Ụt có ngay một cây thông Noel khác biệt ngay tại quán.",
+        "Những chiếc hộp này thường chở sườn, thịt heo xé và các món ngon đi khắp nơi — lần này được giao thêm nhiệm vụ mới: làm cây thông Giáng sinh.",
+        "Ghé Quán Ụt Ụt ăn ngon, uống vui và cùng đón không khí Giáng sinh nhé!"
+      ]
+    },
+    {
+      "id": "tin-black-friday",
+      "title": "Black Friday: chỉ có lò hun khói là màu đen",
+      "category": "Ưu đãi",
+      "image": "assets/news-black-friday-3045339c.png",
+      "date": "27/11/2026",
+      "body": [
+        "Màu đen duy nhất Quán Ụt Ụt để tâm trong mùa Black Friday là chiếc lò hun khói, luôn đảm bảo từng tảng thịt được làm chín cẩn thận theo phương pháp Low & Slow.",
+        "Black Friday người người săn sale, Ụt Ụt thì canh lò đợi khách đi săn sale về là nhập tiệc luôn.",
+        "Đặt bàn sớm từ hôm nay để giữ chỗ đẹp cho cả nhóm. Hotline: 070 306 0247."
+      ]
+    },
+    {
+      "id": "tin-tiec-cuoi-nam",
+      "title": "Mùa tiệc cuối năm: Bia truck Ụt Ụt chạy đến tận nơi",
+      "category": "Sự kiện",
+      "image": "assets/news-biatruck-17a5504b.png",
+      "date": "05/12/2026",
+      "body": [
+        "Bia truck Ụt Ụt chạy tới tận nơi, chở theo sườn smoke và bia thủ công lạnh. Dù là tiệc công ty, year-end party, sinh nhật hay sự kiện theo yêu cầu, hoặc muốn tụ họp ngay tại quán cũng được.",
+        "Sườn smoke chuẩn BBQ Mỹ ướp đậm đà, slow-smoked hàng giờ; bia thủ công nhiều loại để cả bàn tự chọn theo gu; không gian rộng có khu ngoài trời và phòng máy lạnh riêng; tiệc trọn gói từ menu, setup đến phục vụ.",
+        "Slot tiệc cuối năm đang đầy dần, liên hệ sớm để chốt ngày và nhận ưu đãi. Hotline: 070 306 0247."
+      ]
+    },
+    {
+      "id": "tin-20-10",
+      "title": "Ưu đãi mừng Ngày Phụ nữ Việt Nam 20/10",
+      "category": "Ưu đãi",
+      "image": "assets/news-phu-nu-vn-9360d16a.png",
+      "date": "20/10/2026",
+      "body": [
+        "Ụt Ụt chúc các chị em xinh hoài, vui hoài, nhận được nhiều yêu thương hoài.",
+        "Đặc biệt: mỗi bàn có từ 3 chị em trở lên được mời 1 Tháp Bia Thủ Công (chọn 1 trong 6 vị), chỉ trong ngày 20/10.",
+        "Hotline: 070 306 0247."
+      ]
+    }
+  ]
+}
