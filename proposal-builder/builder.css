@@ -79,6 +79,11 @@ p, .muted { color: var(--cnv-body); }
 .logo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .logo img { display: block; max-width: 116px; max-height: 64px; object-fit: contain; }
 
+/* Nội dung: sản phẩm, Flash Sale, voucher, bài viết */
+.content-block + .content-block { margin-top: 24px; }
+.content-block h3 { margin: 0 0 10px; }
+.content-row { display: grid; gap: 10px; padding: 14px; margin-top: 10px; border: 1px solid var(--cnv-border); border-radius: 14px; background: var(--cnv-white); }
+
 /* Từng phần */
 .rows { list-style: none; display: grid; gap: 10px; margin-top: 14px; }
 .row { padding: 10px 12px; border: 1px solid var(--cnv-border); border-radius: 14px; background: var(--cnv-white); }

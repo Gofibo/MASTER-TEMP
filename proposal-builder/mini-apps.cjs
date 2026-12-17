@@ -11,6 +11,8 @@ const { fail, readJson, writeJson } = library;
 const IMAGE = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
 const START = ['products', 'news', 'zalo-oa']; // Khách tạo mới từ đầu bắt đầu với ba tính năng này.
 const TEXT = { brand: { name: 120, tagline: 160, industry: 120, intro: 600 }, contact: { hotline: 40, address: 240 }, member: { name: 80 } };
+// Tính năng có nội dung sửa được ở màn "Nội dung", với tên mảng chứa các món và trường ảnh của mỗi món.
+const DATA_FEATURES = { products: { list: 'products', image: 'image' }, 'flash-sale': { list: 'items' }, offers: { list: 'vouchers' }, news: { list: 'articles', image: 'image' } };
 
 const homeOf = (root) => path.join(root, 'mini-app-builder');
 // Phần ghép app vừa được cập nhật (ví dụ mới pull về) thì nạp lại, không phải mở lại Builder.
@@ -86,7 +88,9 @@ function listFeatures(root) {
 }
 function describe(root, slug) {
   const folder = folderOf(root, slug), client = readJson(clientFile(folder)), status = readStatus(folder);
-  const answer = { slug, client, features: listFeatures(root), stamp: stampOf(root, slug), updatedAt: fs.statSync(clientFile(folder)).mtime.toISOString(), errors: [], exported: null, library: null };
+  const data = {};
+  for (const id of client.features) if (DATA_FEATURES[id] && fs.existsSync(dataFile(folder, id))) data[id] = readJson(dataFile(folder, id));
+  const answer = { slug, client, features: listFeatures(root), data, stamp: stampOf(root, slug), updatedAt: fs.statSync(clientFile(folder)).mtime.toISOString(), errors: [], exported: null, library: null };
   let hash = '';
   try { const { result, hash: now } = build(root, slug); answer.errors = result.errors; answer.active = result.list.map(({ id }) => id); hash = now; } catch (error) { answer.errors = [error.message]; answer.active = client.features; }
   if (status.exported) answer.exported = { at: status.exported.at, draft: status.exported.draft, same: status.exported.hash === hash, exists: fs.existsSync(path.join(homeOf(root), 'dist', status.exported.dir)) };
@@ -209,6 +213,43 @@ function save(root, input) {
   return { slug: input.slug };
 }
 
+/* NỘI DUNG: sản phẩm, Flash Sale, voucher, bài viết — mỗi tính năng tự lưu nguyên khối dữ liệu của mình. */
+function saveData(root, { slug, id, data }) {
+  const shape = DATA_FEATURES[id];
+  if (!shape) fail('Tính năng này không có nội dung để sửa ở đây.');
+  const folder = folderOf(root, slug), client = readJson(clientFile(folder));
+  if (!client.features.includes(id)) fail('Hãy bật tính năng này trước.');
+  if (!data || typeof data !== 'object' || !Array.isArray(data[shape.list])) fail('Dữ liệu không đúng khuôn.');
+  if (Buffer.byteLength(JSON.stringify(data)) > 2 * 1024 * 1024) fail('Nội dung quá lớn.');
+  fs.mkdirSync(path.join(folder, 'data'), { recursive: true });
+  writeJson(dataFile(folder, id), data);
+  const note = `${id}: ${NOTE}`;
+  if (client.needsConfirm?.includes(note)) { client.needsConfirm = client.needsConfirm.filter((item) => item !== note); writeJson(clientFile(folder), client); }
+  return { slug };
+}
+function setDataImage(root, { slug, id, itemId, type, data }) {
+  const shape = DATA_FEATURES[id];
+  if (!shape?.image) fail('Tính năng này không có ảnh để sửa.');
+  const folder = folderOf(root, slug), client = readJson(clientFile(folder));
+  if (!client.features.includes(id)) fail('Hãy bật tính năng này trước.');
+  if (!fs.existsSync(dataFile(folder, id))) fail('Chưa có nội dung để gắn ảnh.');
+  const content = readJson(dataFile(folder, id)), item = content[shape.list]?.find((row) => row.id === itemId);
+  if (!item) fail('Không tìm thấy món này.');
+  const old = item[shape.image];
+  if (data === null) { delete item[shape.image]; } else {
+    if (!IMAGE[type] || typeof data !== 'string') fail('Cần ảnh PNG, JPG, WEBP hoặc SVG.');
+    const content2 = Buffer.from(data, 'base64');
+    if (!content2.length || content2.length > 5 * 1024 * 1024) fail('Ảnh cần dưới 5 MB.');
+    const name = `assets/${id}-${itemId}-${crypto.createHash('sha1').update(content2).digest('hex').slice(0, 8)}.${IMAGE[type]}`;
+    fs.mkdirSync(path.join(folder, 'assets'), { recursive: true });
+    fs.writeFileSync(path.join(folder, name), content2);
+    item[shape.image] = name;
+  }
+  if (old && old !== item[shape.image] && new RegExp(`^assets/${id}-[^/]+-[0-9a-f]{8}\\.\\w+$`).test(old)) fs.rmSync(path.join(folder, old), { force: true });
+  writeJson(dataFile(folder, id), content);
+  return { slug };
+}
+
 function setImage(root, { slug, kind, type, data }) {
   if (!['logo', 'banner'].includes(kind)) fail('Không rõ ảnh này dùng ở đâu.');
   const folder = folderOf(root, slug), client = readJson(clientFile(folder)), old = client.brand[kind];
@@ -261,4 +302,4 @@ function exportedFolder(root, { slug }) {
   return target;
 }
 
-module.exports = { listClients, describe, create, save, setImage, exportClient, toLibrary, exportedFolder, previewFile, stampOf };
+module.exports = { listClients, describe, create, save, setImage, saveData, setDataImage, exportClient, toLibrary, exportedFolder, previewFile, stampOf };

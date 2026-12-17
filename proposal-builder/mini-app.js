@@ -5,6 +5,7 @@ let mini = null;         // Khách đang mở.
 let miniUnit = '';       // Mục đang xem trong khung xem trước.
 let miniIssues = [];     // Lỗi máy tìm thấy ở lần xuất gần nhất.
 let miniTimer = null, miniSaving = Promise.resolve(), miniError = '', miniDraft = null;
+let dataDraft = {}, dataTimers = {}; // Nội dung (sản phẩm, Flash Sale, voucher, bài viết) đang chờ lưu, theo mã tính năng.
 
 /* ---------- DANH SÁCH KHÁCH ---------- */
 let minis = [];
@@ -13,7 +14,7 @@ const miniMark = (item) => (item.logo ? h('img', { class: 'mini-mark', src: `/mi
 async function openMini(slug) {
   if (miniDraft && miniDraft.slug !== slug) { toast(`Phần vừa gõ chưa lưu được: ${miniError}`); miniDraft = null; }
   if (!slug) { mini = null; minis = await api('minis'); return show('minis'); }
-  if (mini?.slug !== slug) { miniUnit = ''; miniIssues = []; miniError = ''; }
+  if (mini?.slug !== slug) { miniUnit = ''; miniIssues = []; miniError = ''; dataDraft = {}; }
   try { mini = await api(`mini?slug=${encodeURIComponent(slug)}`); } catch (error) { mini = null; toast(error.message); location.hash = 'mini-app'; return; }
   buildMiniForm();
   show('mini');
@@ -64,10 +65,37 @@ async function miniFlush() {
   }
   return miniSaving;
 }
-addEventListener('pagehide', () => { if (miniDraft) fetch('/api/mini-save', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(miniDraft) }); });
+// Nội dung (sản phẩm, Flash Sale, voucher, bài viết): mỗi tính năng tự lưu nguyên khối dữ liệu của mình.
+function dataChange(id, next) {
+  mini.data[id] = next;
+  dataDraft[id] = next;
+  clearTimeout(dataTimers[id]);
+  dataTimers[id] = setTimeout(() => dataFlush(id), 500);
+  renderMiniFoot();
+}
+async function dataFlush(id) {
+  clearTimeout(dataTimers[id]);
+  delete dataTimers[id];
+  if (dataDraft[id] === undefined) return;
+  const data = dataDraft[id], slug = mini.slug;
+  delete dataDraft[id];
+  miniSaving = miniSaving.then(async () => {
+    try { await api('mini-data-save', { slug, id, data }); miniError = ''; }
+    catch (error) {
+      miniError = error.message;
+      if (dataDraft[id] === undefined && mini?.slug === slug) dataDraft[id] = data;
+      renderMiniFoot();
+    }
+  });
+  return miniSaving;
+}
+addEventListener('pagehide', () => {
+  if (miniDraft) fetch('/api/mini-save', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(miniDraft) });
+  for (const [id, data] of Object.entries(dataDraft)) fetch('/api/mini-data-save', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: mini.slug, id, data }) });
+});
 async function miniReload() {
   const next = await api(`mini?slug=${encodeURIComponent(mini.slug)}`);
-  if (miniDraft || mini?.slug !== next.slug) return;
+  if (miniDraft || Object.keys(dataDraft).length || mini?.slug !== next.slug) return;
   mini = next;
   miniIssues = [];
   renderMini();
@@ -76,6 +104,7 @@ async function miniReload() {
 // Lưu phần đang gõ trước, rồi mới làm việc khác.
 async function miniReady() {
   await miniFlush();
+  for (const id of Object.keys(dataDraft)) await dataFlush(id);
   if (miniError) throw new Error(`Chưa lưu được: ${miniError}`);
 }
 
@@ -122,7 +151,8 @@ function buildMiniForm() {
         h('div', { class: 'field' }, 'Kiểu góc', h('div', { class: 'segment', id: 'mini-corners', role: 'group', 'aria-label': 'Kiểu góc' }, [['sharp', 'Vuông'], ['soft', 'Bo vừa'], ['round', 'Bo tròn']].map(([id, name]) => button(name, () => { miniChange('theme', 'corners', id, 50); renderMini(); }, '', { 'data-corner': id })))),
         text('Người dùng mẫu trong app', 'member', 'name', { max: 80 }))),
     h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Tính năng'), h('span', { class: 'muted', id: 'mini-total' })), h('ul', { class: 'rows', id: 'mini-features' })),
-    h('section', { class: 'block', id: 'mini-notes' }));
+    h('section', { class: 'block', id: 'mini-notes' }),
+    h('section', { class: 'block', id: 'mini-content' }));
   $('mini-form').scrollTop = 0;
 }
 
@@ -187,6 +217,7 @@ function renderMini() {
   $('mini-notes').hidden = !notes.length;
   $('mini-notes').replaceChildren(h('h2', {}, `Nhắc việc trước khi gửi khách (${notes.length})`), h('p', {}, 'Những chỗ trong app còn dùng nội dung mẫu, chưa phải của khách này. Danh sách chỉ mình cậu thấy, không hiện trong app và không chặn xuất. Thay xong hoặc thấy để vậy được thì bấm Bỏ nhắc.'),
     ...notes.map((note) => h('div', { class: 'issue issue--note' }, noteText(note), button('Bỏ nhắc', attempt(async () => { await miniReady(); await api('mini-save', { slug: mini.slug, confirmed: note }); await miniReload(); }), 'btn btn--small'))));
+  renderMiniContent();
   renderMiniFoot();
 }
 // Lời nhắc ghi kèm mã tính năng; hiện ra thì đổi thành tên.
@@ -195,6 +226,123 @@ function noteText(note) {
   if (at < 0) return note;
   const names = note.slice(0, at).split(',').map((part) => { const id = part.trim().split('.')[0]; return id === 'contact' ? 'Hotline' : featureOf(id)?.name || part.trim(); });
   return `${[...new Set(names)].join(', ')}: ${note.slice(at + 1).trim()}`;
+}
+
+/* ---------- NỘI DUNG (sản phẩm, Flash Sale, voucher, bài viết) ---------- */
+function dataImageField(id, item, label = 'Ảnh') {
+  const send = attempt(async (payload) => { await miniReady(); await api('mini-data-image', { slug: mini.slug, id, itemId: item.id, ...payload }); await miniReload(); });
+  const pick = async (file) => { if (file) await send({ type: file.type, data: file.size ? await readBase64(file) : '' }); };
+  const box = h('label', { class: 'logo logo--data' }, h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/svg+xml', 'aria-label': `Chọn ${label}`, onchange: (event) => { pick(event.target.files[0]); event.target.value = ''; } }),
+    h('span', {}, item.image ? h('img', { src: `/mini/${mini.slug}/${item.image}`, alt: '' }) : 'Kéo thả ảnh vào đây hoặc bấm để chọn'));
+  for (const name of ['dragover', 'dragleave', 'drop']) box.addEventListener(name, (event) => { event.preventDefault(); box.classList.toggle('is-over', name === 'dragover'); if (name === 'drop') pick(event.dataTransfer.files[0]); });
+  return h('div', { class: 'field' }, label, box, item.image && button('Bỏ ảnh', () => send({ data: null }), 'link'));
+}
+const newId = (prefix) => `${prefix}-${Date.now().toString(36)}`;
+
+function productsEditor() {
+  const data = mini.data.products || { categories: [], products: [] };
+  const set = (next) => dataChange('products', next);
+  const row = (product, index) => {
+    const upd = (key, value) => { const next = [...data.products]; next[index] = { ...product, [key]: value }; set({ ...data, products: next }); };
+    return h('div', { class: 'content-row' },
+      h('div', { class: 'pair' },
+        h('label', { class: 'field' }, 'Tên', h('input', { value: product.name || '', maxLength: 120, oninput: (event) => upd('name', event.target.value) })),
+        h('label', { class: 'field' }, 'Nhóm hàng', h('select', { onchange: (event) => upd('category', event.target.value) }, data.categories.map((name) => h('option', { value: name, selected: name === product.category }, name))))),
+      h('div', { class: 'pair' },
+        h('label', { class: 'field' }, 'Giá', h('input', { type: 'number', min: 0, value: product.price ?? '', placeholder: 'Chưa rõ giá', oninput: (event) => upd('price', event.target.value === '' ? null : Number(event.target.value)) })),
+        h('label', { class: 'field' }, 'Giá gốc (nếu đang giảm)', h('input', { type: 'number', min: 0, value: product.oldPrice ?? '', oninput: (event) => upd('oldPrice', event.target.value === '' ? null : Number(event.target.value)) })),
+        h('label', { class: 'field' }, 'Tồn kho', h('input', { type: 'number', min: 0, value: product.stock ?? '', placeholder: 'Không giới hạn', oninput: (event) => upd('stock', event.target.value === '' ? null : Number(event.target.value)) }))),
+      h('label', { class: 'field' }, 'Mô tả ngắn', h('textarea', { maxLength: 400, value: product.description || '', oninput: (event) => upd('description', event.target.value) })),
+      dataImageField('products', product),
+      button('Xoá sản phẩm', () => set({ ...data, products: data.products.filter((_, j) => j !== index) }), 'link'));
+  };
+  return h('div', { class: 'content-block' }, h('h3', {}, 'Sản phẩm'),
+    h('label', { class: 'field' }, 'Nhóm hàng (cách nhau bằng dấu phẩy)', h('input', { value: (data.categories || []).join(', '), oninput: (event) => set({ ...data, categories: event.target.value.split(',').map((item) => item.trim()).filter(Boolean) }) })),
+    h('div', { class: 'rows' }, data.products.map(row)),
+    button('Thêm sản phẩm', () => set({ ...data, products: [...data.products, { id: newId('sp'), name: '', category: data.categories[0] || '', price: null, oldPrice: null, stock: null, image: '', description: '', attributes: [] }] }), 'btn btn--small'));
+}
+
+function flashSaleEditor() {
+  const data = mini.data['flash-sale'] || { illustrative: true, minutes: 135, items: [] };
+  const set = (next) => dataChange('flash-sale', next);
+  const products = mini.data.products?.products || [];
+  const row = (item, index) => {
+    const product = products.find((candidate) => candidate.id === item.id);
+    const upd = (key, value) => { const next = [...data.items]; next[index] = { ...item, [key]: value }; set({ ...data, items: next }); };
+    return h('div', { class: 'content-row' },
+      h('div', { class: 'pair' },
+        h('label', { class: 'field' }, 'Sản phẩm', h('select', { onchange: (event) => upd('id', event.target.value) }, products.map((candidate) => h('option', { value: candidate.id, selected: candidate.id === item.id }, candidate.name || candidate.id)))),
+        h('label', { class: 'field' }, 'Giá Flash Sale', h('input', { type: 'number', min: 0, value: item.price ?? '', oninput: (event) => upd('price', Number(event.target.value) || 0) }))),
+      h('div', { class: 'pair' },
+        h('label', { class: 'field' }, 'Tổng số suất', h('input', { type: 'number', min: 1, value: item.total ?? '', oninput: (event) => upd('total', Number(event.target.value) || 0) })),
+        h('label', { class: 'field' }, 'Đã bán', h('input', { type: 'number', min: 0, value: item.sold ?? 0, oninput: (event) => upd('sold', Number(event.target.value) || 0) }))),
+      product && h('p', { class: 'tagline' }, `Giá thường: ${product.price ? product.price.toLocaleString('vi-VN') + 'đ' : 'chưa có'}`),
+      button('Xoá', () => set({ ...data, items: data.items.filter((_, j) => j !== index) }), 'link'));
+  };
+  return h('div', { class: 'content-block' }, h('h3', {}, 'Flash Sale'),
+    h('label', { class: 'field' }, 'Còn lại (phút)', h('input', { type: 'number', min: 1, value: data.minutes || '', oninput: (event) => set({ ...data, minutes: Number(event.target.value) || 0 }) })),
+    h('div', { class: 'rows' }, data.items.map(row)),
+    button('Thêm sản phẩm giảm giá', () => {
+      const first = products.find((item) => item.price > 0);
+      if (!first) return toast('Cần có sản phẩm đã có giá trước.');
+      set({ ...data, items: [...data.items, { id: first.id, price: Math.max(1, Math.round(first.price * .75 / 1000) * 1000), total: 50, sold: 0 }] });
+    }, 'btn btn--small'));
+}
+
+function offersEditor() {
+  const data = mini.data.offers || { illustrative: true, vouchers: [] };
+  const set = (next) => dataChange('offers', next);
+  const row = (voucher, index) => {
+    const upd = (key, value) => { const next = [...data.vouchers]; next[index] = { ...voucher, [key]: value }; set({ ...data, vouchers: next }); };
+    return h('div', { class: 'content-row' },
+      h('div', { class: 'pair' },
+        h('label', { class: 'field' }, 'Mã nhập', h('input', { value: voucher.code || '', maxLength: 20, oninput: (event) => upd('code', event.target.value.toUpperCase()) })),
+        h('label', { class: 'field' }, 'Kiểu giảm', h('select', { onchange: (event) => upd('type', event.target.value) }, [['percent', 'Phần trăm'], ['amount', 'Số tiền']].map(([value, name]) => h('option', { value, selected: value === voucher.type }, name)))),
+        h('label', { class: 'field' }, 'Mức giảm', h('input', { type: 'number', min: 1, value: voucher.value ?? '', oninput: (event) => upd('value', Number(event.target.value) || 0) }))),
+      h('label', { class: 'field' }, 'Tên hiển thị', h('input', { value: voucher.title || '', maxLength: 120, oninput: (event) => upd('title', event.target.value) })),
+      h('label', { class: 'field' }, 'Mô tả', h('input', { value: voucher.description || '', maxLength: 200, oninput: (event) => upd('description', event.target.value) })),
+      h('div', { class: 'pair' },
+        h('label', { class: 'field' }, 'Đơn tối thiểu', h('input', { type: 'number', min: 0, value: voucher.min ?? 0, oninput: (event) => upd('min', Number(event.target.value) || 0) })),
+        h('label', { class: 'field' }, 'Số ngày hiệu lực', h('input', { type: 'number', min: 1, value: voucher.validDays ?? 30, oninput: (event) => upd('validDays', Number(event.target.value) || 0) }))),
+      button('Xoá voucher', () => set({ ...data, vouchers: data.vouchers.filter((_, j) => j !== index) }), 'link'));
+  };
+  return h('div', { class: 'content-block' }, h('h3', {}, 'Ưu đãi'),
+    h('div', { class: 'rows' }, data.vouchers.map(row)),
+    button('Thêm voucher', () => set({ ...data, vouchers: [...data.vouchers, { id: newId('vc'), code: '', type: 'percent', value: 10, min: 0, title: '', description: '', validDays: 30 }] }), 'btn btn--small'));
+}
+
+function newsEditor() {
+  const data = mini.data.news || { illustrative: true, categories: [], articles: [] };
+  const set = (next) => dataChange('news', next);
+  const products = mini.data.products?.products || [];
+  const row = (article, index) => {
+    const upd = (key, value) => { const next = [...data.articles]; next[index] = { ...article, [key]: value }; set({ ...data, articles: next }); };
+    return h('div', { class: 'content-row' },
+      h('label', { class: 'field' }, 'Tiêu đề', h('input', { value: article.title || '', maxLength: 160, oninput: (event) => upd('title', event.target.value) })),
+      h('div', { class: 'pair' },
+        h('label', { class: 'field' }, 'Nhóm tin', h('select', { onchange: (event) => upd('category', event.target.value) }, data.categories.map((name) => h('option', { value: name, selected: name === article.category }, name)))),
+        h('label', { class: 'field' }, 'Ngày', h('input', { value: article.date || '', maxLength: 10, placeholder: 'dd/mm/yyyy', oninput: (event) => upd('date', event.target.value) }))),
+      h('label', { class: 'field' }, 'Gắn với sản phẩm (không bắt buộc)', h('select', { onchange: (event) => upd('product', event.target.value || undefined) },
+        h('option', { value: '', selected: !article.product }, '— Không gắn —'), ...products.map((item) => h('option', { value: item.id, selected: item.id === article.product }, item.name || item.id)))),
+      h('label', { class: 'field' }, 'Nội dung (mỗi đoạn cách nhau một dòng trống)', h('textarea', { rows: 5, value: (article.body || []).join('\n\n'), oninput: (event) => upd('body', event.target.value.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean)) })),
+      dataImageField('news', article),
+      button('Xoá bài viết', () => set({ ...data, articles: data.articles.filter((_, j) => j !== index) }), 'link'));
+  };
+  return h('div', { class: 'content-block' }, h('h3', {}, 'Tin tức'),
+    h('label', { class: 'field' }, 'Nhóm tin (cách nhau bằng dấu phẩy)', h('input', { value: (data.categories || []).join(', '), oninput: (event) => set({ ...data, categories: event.target.value.split(',').map((item) => item.trim()).filter(Boolean) }) })),
+    h('div', { class: 'rows' }, data.articles.map(row)),
+    button('Thêm bài viết', () => set({ ...data, articles: [...data.articles, { id: newId('bai'), title: '', category: data.categories[0] || '', date: '', body: [] }] }), 'btn btn--small'));
+}
+
+function renderMiniContent() {
+  if (!mini) return;
+  const box = $('mini-content');
+  const active = document.activeElement;
+  if (box.contains(active) && /^(INPUT|TEXTAREA)$/.test(active.tagName) && active.type !== 'checkbox') return; // Đang gõ thì không vẽ lại, tránh mất focus.
+  const on = activeFeatures();
+  const parts = [on.has('products') && productsEditor(), on.has('flash-sale') && flashSaleEditor(), on.has('offers') && offersEditor(), on.has('news') && newsEditor()].filter(Boolean);
+  box.replaceChildren(h('div', { class: 'block__head' }, h('h2', {}, 'Nội dung')),
+    ...(parts.length ? parts : [h('p', { class: 'muted' }, 'Bật Sản phẩm, Flash Sale, Ưu đãi hoặc Tin tức để sửa nội dung ở đây.')]));
 }
 
 /* ---------- HAI ĐƯỜNG RA ---------- */
