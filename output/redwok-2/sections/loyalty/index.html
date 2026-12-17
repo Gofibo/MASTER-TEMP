@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Loyalty · Hành trình khách hàng</title>
+  <link rel="stylesheet" href="../../master/tokens.css"><link rel="stylesheet" href="../../master/shared/section.css"><link rel="stylesheet" href="loyalty.css">
+<script src="../../master/section.js"></script>
+</head>
+<body class="cnv-section loyalty">
+  <main class="dark-section"><div class="section-inner">
+    <header class="section-heading"><p class="eyebrow" id="sequence">LOYALTY</p><h1>HÀNH TRÌNH KHÁCH HÀNG</h1><p>Tham khảo hành trình khách hàng qua các luồng minh họa bên dưới</p></header>
+    <nav class="programs" aria-label="Phân loại luồng Loyalty"></nav>
+    <p id="status" role="status"></p>
+    <noscript><p>Hãy bật JavaScript để chọn chương trình và mở các luồng trong thư viện.</p></noscript>
+    <div class="gallery" role="region" aria-label="Các luồng Loyalty"></div>
+    <dialog class="viewer" id="viewer">
+      <div class="viewer-bar">
+        <button type="button" data-step="-1" aria-label="Luồng trước"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" data-step="1" aria-label="Luồng sau"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <p id="viewer-position" aria-live="polite"></p>
+        <button type="button" id="close-viewer" aria-label="Đóng"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="viewer-stage"></div>
+      <div class="zoom" id="zoom" role="group" aria-label="Phóng to màn hình" hidden>
+        <div class="viewer-bar">
+          <button type="button" data-zoom="-1" aria-label="Màn hình trước"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button type="button" data-zoom="1" aria-label="Màn hình sau"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <p id="zoom-title" aria-live="polite"></p>
+          <button type="button" id="close-zoom" aria-label="Đóng ảnh phóng to"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="zoom-stage"><img id="zoom-image" alt=""></div>
+      </div>
+    </dialog>
+  </div></main>
+  <script src="../../master/shared/dialog.js"></script><script src="gallery.js"></script>
+</body></html>

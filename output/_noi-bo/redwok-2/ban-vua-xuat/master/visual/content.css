@@ -1,0 +1,23 @@
+/* VÙNG NỘI DUNG: nơi đặt section đang xem, khung báo trống. */
+.section-host { flex: 1 0 auto; width: 100%; }
+.section-panel iframe { display: block; width: 100%; min-height: 480px; border: 0; }
+/* Section đang phóng to toàn màn hình */
+.section-panel iframe.is-immersive { position: fixed; inset: 0; z-index: 1000; height: 100dvh !important; }
+
+/* Báo khi chưa có nội dung */
+.section-empty {
+  width: min(100% - 32px, 720px);
+  margin: 96px auto;
+  padding: 36px;
+  color: var(--cnv-body);
+  background: var(--cnv-soft-grey);
+  border: 1px solid var(--cnv-border);
+  border-radius: var(--cnv-radius-card);
+  text-align: center;
+}
+.section-empty strong { display: block; margin-bottom: 8px; color: var(--cnv-heading); font-size: 20px; }
+
+/* Điện thoại */
+@media (max-width: 767px) {
+  .section-empty { margin-block: 48px; padding: 24px; }
+}

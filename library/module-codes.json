@@ -4,7 +4,7 @@
   "SEC-LOYALTY": 1,
   "SEC-POS": 1,
   "SEC-CDP": 1,
-  "SEC-CRM": 1,
+  "SEC-CRM": 2,
   "SEC-QUOTE": 1,
-  "ELE-FLOW": 6
+  "ELE-FLOW": 10
 }

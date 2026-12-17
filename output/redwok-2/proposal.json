@@ -2,11 +2,11 @@
   "id": "redwok-2",
   "customer": {
     "name": "REDWOK",
-    "logo": ""
+    "logo": "assets/logo.webp"
   },
   "sections": [
     {
-      "dir": "overview",
+      "dir": "overview-2",
       "type": "OVERVIEW",
       "module": "SEC-OVERVIEW-001",
       "version": "1.0.0",
@@ -14,7 +14,102 @@
       "hash": "ceb4b056b03c892fef6362f9750d54f14e21d504",
       "label": "Tổng quan",
       "enabled": true
+    },
+    {
+      "dir": "mini-app",
+      "type": "MINIAPP",
+      "module": "SEC-MINIAPP-002",
+      "version": "1.2.0",
+      "html": "index.html",
+      "hash": "960e7bb0d293377c54666b3de6a12f00fd230684",
+      "label": "Mô phỏng Zalo Mini App",
+      "enabled": true
+    },
+    {
+      "dir": "loyalty",
+      "type": "LOYALTY",
+      "module": "SEC-LOYALTY-001",
+      "version": "1.0.0",
+      "html": "index.html",
+      "hash": "f32e219c4fff27ef813354de277d78d5d69bd2e0",
+      "label": "Loyalty",
+      "enabled": true,
+      "flows": [
+        {
+          "dir": "luong",
+          "module": "ELE-FLOW-004",
+          "version": "0.1.0",
+          "name": "REDWOK Gamification Rewards",
+          "description": "Christmas Game 2026 — 02 lượt chơi miễn phí, voucher 20%, dữ liệu minh họa RedWok.",
+          "type": "Mobile Journey",
+          "tags": [
+            "LOY-automation.minigame_activation",
+            "LOY-automation.minigame_reward"
+          ],
+          "html": "flow.html",
+          "hash": "19471acac414f96d020319a4e1a12536484560b6"
+        },
+        {
+          "dir": "luong-2",
+          "module": "ELE-FLOW-006",
+          "version": "0.1.0",
+          "name": "REDWOK Welcome Gift",
+          "description": "Ưu đãi chi tiêu lần đầu tại Wrap&Roll; dữ liệu minh họa theo HTML nguồn.",
+          "type": "Mobile Journey",
+          "tags": [
+            "LOY-automation.welcome_new_customer",
+            "MES-member_welcome"
+          ],
+          "html": "flow.html",
+          "hash": "cea08598cc0edb0c2c79de23a3dc5e6c9bd52aa6"
+        },
+        {
+          "dir": "luong-3",
+          "module": "ELE-FLOW-010",
+          "version": "1.0.0",
+          "name": "AJINOMOTO ĐĂNG KÝ ĐẠI LÝ",
+          "description": "",
+          "type": "Mobile Journey",
+          "tags": [],
+          "html": "flow.html",
+          "hash": "f7535387646b939ac032361c40c7b008bcacdcf0"
+        },
+        {
+          "dir": "luong-4",
+          "module": "ELE-FLOW-008",
+          "version": "1.0.0",
+          "name": "CASHBACK & THANH TOÁN TOPUP",
+          "description": "",
+          "type": "Mobile Journey",
+          "tags": [
+            "LOY-automation.topup_cashback"
+          ],
+          "html": "flow.html",
+          "hash": "b39ae40cf4a82993d6297265303ebf40c277b1c0"
+        }
+      ]
+    },
+    {
+      "dir": "pos",
+      "type": "POS",
+      "module": "SEC-POS-001",
+      "version": "1.0.0",
+      "html": "index.html",
+      "hash": "adf1da74580d5392ca06ab9c2c500d920d6246ab",
+      "label": "Kết nối POS",
+      "enabled": true
+    },
+    {
+      "dir": "crm-2",
+      "type": "CRM",
+      "module": "SEC-CRM-002",
+      "version": "1.0.0",
+      "html": "index.html",
+      "hash": "5c71fa24904b7b38fbf72673611e03c69d0a0384",
+      "label": "CRM",
+      "enabled": true
     }
   ],
-  "updatedAt": "2026-12-16T10:05:14.862Z"
+  "updatedAt": "2026-12-16T10:25:46.468Z",
+  "exportedAt": "2026-12-16T10:25:46.468Z"
 }
