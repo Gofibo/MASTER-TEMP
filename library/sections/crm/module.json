@@ -2,7 +2,7 @@
   "id": "SEC-CRM-001",
   "name": "CRM mẫu",
   "version": "1.0.0",
-  "status": "approved",
+  "status": "draft",
   "description": "Mô phỏng việc bàn giao yêu cầu đổi hàng giữa hai ca chăm sóc khách hàng.",
   "tags": [
     "integration.pos_erp_sync"

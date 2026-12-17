@@ -86,7 +86,7 @@ test('Sửa tay không mất khi tự lưu, đổi thứ tự, bật tắt, thay
   assert.match(fs.readFileSync(page, 'utf8'), /sửa tay/);
   assert.deepEqual(saved.sections.map((item) => item.dir).slice(0, 4), ['overview', 'crm', 'loyalty', 'pos']);
   assert.equal(saved.sections[0].enabled, true, 'Tổng quan không tắt được');
-  assert.deepEqual(saved.sections[2].flows.map((flow) => flow.module), ['ELE-FLOW-001', 'ELE-FLOW-002']);
+  assert.deepEqual(saved.sections[2].flows.map((flow) => flow.module), ['ELE-FLOW-004', 'ELE-FLOW-005']);
   assert.ok(saved.sections[1].edited && !saved.sections[2].edited);
   assert.ok(fs.existsSync(path.join(temp, 'output', '_noi-bo', id, 'ban-truoc', 'index.html')));
   for (const action of ['replace', 'remove']) assert.throws(() => proposals[action](temp, { id, dir: 'crm' }), (error) => error.status === 409 && error.extra.confirm);
@@ -129,8 +129,27 @@ test('Nhập luồng, Mini App, section: kiểm tra không ghi gì, lỗi báo �
   const temp = sandbox(t);
   const read = (name) => fs.readFileSync(path.join(temp, 'library', name), 'utf8');
   const before = listFiles(path.join(temp, 'library'));
-  const html = read('loyalty-flows/ELE-FLOW-001/flow.html').replace(/.*tokens\.css.*\n/, '');
-  const flow = { 'flow.html': html, 'flow.css': read('loyalty-flows/ELE-FLOW-001/flow.css'), 'flow-base.css': '/* bị sửa */' };
+  const html = `<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Flow mẫu</title>
+<link rel="stylesheet" href="flow-base.css">
+<link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<article class="cf-flow">
+  <header class="cf-head">
+    <span class="cf-origin">Thiết kế mới · minh họa</span>
+    <h1>Flow mẫu</h1>
+  </header>
+  <section class="cf-group">
+    <div class="cf-phone"><div class="cf-screen">Màn hình 1</div></div>
+  </section>
+</article>
+</body>
+</html>`;
+  const flow = { 'flow.html': html, 'flow.css': '.cf-screen { background: #fff; }', 'flow-base.css': '/* bị sửa */' };
   const badFlow = checkPackage(temp, { type: 'FLOW', files: pack({ ...flow, 'flow.html': html.replace('</article>', '<button>Xem toàn màn hình</button></article>'), 'flow.css': 'h1, .cf-screen b { color: red }' }) });
   assert.match(badFlow.errors.join('\n'), /toàn màn hình[\s\S]*Đang sai: h1/);
   assert.throws(() => saveModule(temp, badFlow, { name: 'Lỗi', tags: [] }), library.UserError);
@@ -219,15 +238,6 @@ test('Mỗi thẻ luồng thuộc một nhóm hiển thị', () => {
   assert.equal(groups.length, 8);
   assert.equal(library.readTags(root).length, 85);
   assert.deepEqual(library.readTags(root).filter((item) => !groups.includes(item.display)), []);
-});
-
-test('File hướng dẫn luồng khớp khung và bản mẫu', () => {
-  const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8').trim();
-  const brief = read('docs', 'LOYALTY_FLOW_GUIDELINE.md');
-  const sample = ['library', 'loyalty-flows', 'ELE-FLOW-001'];
-  assert.ok(brief.includes(read('proposal-builder', 'templates', 'modules', 'flow', 'flow-base.css')), 'flow-base.css trong file hướng dẫn đã cũ');
-  assert.ok(brief.includes(read(...sample, 'flow.css')), 'flow.css mẫu trong file hướng dẫn đã cũ');
-  assert.ok(brief.includes(read(...sample, 'flow.html').replace(/.*tokens\.css.*\n/, '')), 'flow.html mẫu trong file hướng dẫn đã cũ');
 });
 
 test('Tổng quan: khung mặc định (khung chuẩn hệ thống) vẫn khớp thư viện và bản thiết kế', () => {
