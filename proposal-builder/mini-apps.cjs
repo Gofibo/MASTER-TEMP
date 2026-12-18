@@ -59,15 +59,34 @@ function build(root, slug) {
   built.set(slug, next);
   return next;
 }
-function previewFile(root, slug, name) {
-  const content = build(root, slug).result.files.get(name);
-  if (content === undefined) return null;
-  // Chỉ trong lúc xem trước: giữ nguyên màn hình đang xem mỗi khi khung tải lại; ở cỡ điện thoại chỉ hiện chiếc điện thoại.
-  return name === 'index.html' ? content.replace('</head>', `<style>@media (max-width: 767px) { html.is-frame :is(.intro, .pager, #expand, #reset) { display: none !important; } html.is-frame .section-inner { padding-block: 12px !important; } html.is-frame .workspace { margin-top: 0 !important; gap: 12px !important; } }</style><script>if (parent !== window) document.documentElement.classList.add('is-frame')</script></head>`).replace('</body>', `<script>(() => {
+// Chỉ trong lúc xem trước: giữ nguyên màn hình đang xem mỗi khi khung tải lại; ở cỡ điện thoại chỉ hiện chiếc điện thoại.
+function frameWrap(content) {
+  return content.replace('</head>', `<style>@media (max-width: 767px) { html.is-frame :is(.intro, .pager, #expand, #reset) { display: none !important; } html.is-frame .section-inner { padding-block: 12px !important; } html.is-frame .workspace { margin-top: 0 !important; gap: 12px !important; } }</style><script>if (parent !== window) document.documentElement.classList.add('is-frame')</script></head>`).replace('</body>', `<script>(() => {
     const at = decodeURIComponent(location.hash.slice(1));
     if (at) document.querySelector('.feature-nav [data-unit="' + CSS.escape(at) + '"]')?.click();
     addEventListener('click', ({ target }) => { const unit = target.closest?.('[data-unit^="feature:"]')?.dataset.unit; if (unit && parent !== window) parent.postMessage({ type: 'cnv:mini', unit }, '*'); });
-  })();</script></body>`) : content;
+  })();</script></body>`);
+}
+function previewFile(root, slug, name) {
+  const content = build(root, slug).result.files.get(name);
+  if (content === undefined) return null;
+  return name === 'index.html' ? frameWrap(content) : content;
+}
+// Xem trước riêng 1 tính năng trong thư viện: dựng khách mẫu chỉ gồm tính năng đó và những gì nó cần.
+function collectFeature(loadFeature, id, seen = new Map()) {
+  if (seen.has(id)) return seen;
+  const feature = loadFeature(id);
+  seen.set(id, feature);
+  for (const need of feature.manifest.requires || []) collectFeature(loadFeature, need, seen);
+  return seen;
+}
+function previewFeature(root, id, name = 'index.html') {
+  const { loadFeature, sampleClient, bundle } = engine(root);
+  let list;
+  try { list = [...collectFeature(loadFeature, id).values()]; } catch { fail('Không tìm thấy tính năng này.', 404); }
+  const content = bundle(sampleClient(list)).files.get(name);
+  if (content === undefined) return null;
+  return name === 'index.html' ? frameWrap(content) : content;
 }
 
 /* ĐỌC */
@@ -302,4 +321,4 @@ function exportedFolder(root, { slug }) {
   return target;
 }
 
-module.exports = { listClients, describe, create, save, setImage, saveData, setDataImage, exportClient, toLibrary, exportedFolder, previewFile, stampOf };
+module.exports = { listClients, describe, create, save, setImage, saveData, setDataImage, exportClient, toLibrary, exportedFolder, previewFile, previewFeature, listFeatures, stampOf };

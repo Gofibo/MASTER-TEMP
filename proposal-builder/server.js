@@ -76,7 +76,7 @@ function readState() {
   const list = proposals.listProposals(root);
   return {
     types: library.TYPES, groups: library.readGroups(root), flowTags: library.readTags(root), sectionTags: library.readUseCases(root), proposals: list, pricing: library.readPricing(root),
-    priceCatalog: pricing.catalog(root), quotes: quoteBuilder.list(root),
+    priceCatalog: pricing.catalog(root), quotes: quoteBuilder.list(root), features: miniApps.listFeatures(root),
     modules: library.listModules(root).map(({ directory, guideline, ...item }) => ({ ...item, usedBy: list.filter((entry) => entry.modules.includes(item.id)).map((entry) => entry.name) })),
   };
 }
@@ -200,6 +200,14 @@ const server = http.createServer((request, response) => {
       const name = segments.slice(2).join('/') || 'index.html', content = quoteBuilder.previewFile(root, segments[1], name);
       if (content === null) response.writeHead(404).end('Not found'); else sendContent(name, content);
     } catch (error) { response.writeHead(error.status || 500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(error.status ? error.message : 'Không dựng được báo giá này.'); }
+    return;
+  }
+  // Xem trước riêng 1 tính năng trong thư viện SAB: dựng khách mẫu chỉ gồm tính năng đó.
+  if (segments[0] === 'tinh-nang') {
+    try {
+      const name = segments.slice(2).join('/') || 'index.html', content = miniApps.previewFeature(root, segments[1], name);
+      if (content === null) response.writeHead(404).end('Not found'); else sendContent(name, content);
+    } catch (error) { response.writeHead(error.status || 500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(error.status ? error.message : 'Không dựng được tính năng này.'); }
     return;
   }
   // Mini App đang làm: ghép tại chỗ từ hồ sơ khách mới nhất.

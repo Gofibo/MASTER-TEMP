@@ -16,12 +16,12 @@
       "enabled": true
     },
     {
-      "dir": "loyalty",
+      "dir": "loyalty-2",
       "type": "LOYALTY",
       "module": "SEC-LOYALTY-001",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "html": "index.html",
-      "hash": "f32e219c4fff27ef813354de277d78d5d69bd2e0",
+      "hash": "a26ff0305614936e23e6d7c74f893fd524b733ad",
       "label": "Loyalty",
       "enabled": true,
       "flows": [
@@ -110,6 +110,6 @@
       "enabled": true
     }
   ],
-  "updatedAt": "2026-12-17T10:02:42.203Z",
+  "updatedAt": "2026-12-18T15:23:01.814Z",
   "exportedAt": "2026-12-16T10:25:46.468Z"
 }

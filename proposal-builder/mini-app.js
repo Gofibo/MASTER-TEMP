@@ -149,8 +149,9 @@ function buildMiniForm() {
         text('Câu giới thiệu ngắn', 'brand', 'tagline', { hint: 'Ví dụ: Một giờ cho riêng bạn' }),
         h('div', { class: 'pair' }, color('Màu thương hiệu', 'brand', '#2f5d50'), color('Màu nền app', 'background', '#f4f5f6')),
         h('div', { class: 'field' }, 'Kiểu góc', h('div', { class: 'segment', id: 'mini-corners', role: 'group', 'aria-label': 'Kiểu góc' }, [['sharp', 'Vuông'], ['soft', 'Bo vừa'], ['round', 'Bo tròn']].map(([id, name]) => button(name, () => { miniChange('theme', 'corners', id, 50); renderMini(); }, '', { 'data-corner': id })))),
-        text('Người dùng mẫu trong app', 'member', 'name', { max: 80 }))),
-    h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Tính năng'), h('span', { class: 'muted', id: 'mini-total' })), h('ul', { class: 'rows', id: 'mini-features' })),
+        text('Người dùng mẫu trong app', 'member', 'name', { max: 80 }),
+        h('div', { id: 'mini-hotline', hidden: true }, text('Hotline cho nút Liên hệ (khi tắt Zalo OA)', 'contact', 'hotline', { max: 40 })))),
+    h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Tính năng'), h('span', { class: 'muted', id: 'mini-total' }), button('+ Tính Năng', openFeaturePicker, 'btn btn--small')), h('ul', { class: 'rows', id: 'mini-features' })),
     h('section', { class: 'block', id: 'mini-notes' }));
   $('mini-form').scrollTop = 0;
 }
@@ -178,23 +179,32 @@ function toggleFeature(feature, turnOn) {
   renderMini();
   document.querySelector(`[data-feature="${feature.id}"]`)?.focus({ preventScroll: true });
 }
+function openFeaturePicker() {
+  const added = new Set(mini.client.features);
+  const list = mini.features.filter((feature) => !added.has(feature.id));
+  openSheet($('picker'), 'Thêm tính năng', h('div', { class: 'sheet__scroll' }, h('div', { class: 'cards' },
+    list.length ? list.map((feature) => h('article', { class: 'card' }, h('div', { class: 'card__body' },
+      h('div', { class: 'tagline' }, feature.id, !feature.approved && badge('Nháp', 'wait')),
+      h('h3', {}, feature.name),
+      feature.about && h('p', {}, feature.about),
+      h('div', { class: 'card__actions' }, button('Thêm', () => { toggleFeature(feature, true); $('picker').close(); }, 'btn btn--main btn--small')))))
+      : h('p', { class: 'empty' }, 'Mọi tính năng trong thư viện đã được thêm cho khách này.'))));
+}
 function featureRow(feature, on) {
-  const active = on.has(feature.id), waiting = !active && mini.client.features.includes(feature.id);
+  const active = on.has(feature.id), waiting = !active;
   const missing = feature.requires.filter((id) => !on.has(id)).map((id) => featureOf(id).name);
   const set = (key, value) => miniChange('options', feature.id, { ...mini.client.options?.[feature.id], [key]: value });
   const options = active ? Object.entries(feature.options).map(([key, rule]) => rule.type === 'boolean'
     ? h('label', { class: 'check check--wide' }, h('input', { type: 'checkbox', checked: mini.client.options?.[feature.id]?.[key] ?? rule.default, onchange: (event) => set(key, event.target.checked) }), h('span', {}, rule.note))
     : h('label', { class: 'field', title: rule.note }, rule.label || rule.note, h('input', { type: rule.type === 'number' ? 'number' : 'text', min: 1, max: 50, maxLength: 60, value: mini.client.options?.[feature.id]?.[key] ?? rule.default, 'data-mini': `options.${feature.id}.${key}`,
     oninput: (event) => set(key, event.target.value) }))) : [];
-  // Không có OA thì nút Liên hệ gọi hotline, nên mới cần khai số.
-  const hotline = feature.id === 'zalo-oa' && !active ? h('div', { class: 'form form--mini' }, text('Hotline cho nút Liên hệ', 'contact', 'hotline', { max: 40 })) : null;
   const editContent = active && CONTENT_EDITORS[feature.id] ? button('Sửa nội dung', () => openMiniContent(feature.id), 'btn btn--small') : null;
   return h('li', { class: `row${active ? '' : ' is-off'}` },
     h('div', { class: 'row__top' }, h('strong', {}, feature.name), !feature.approved && badge('Nháp', 'wait'),
       editContent,
-      h('label', { class: 'switch', title: active ? 'Đang bật' : 'Đang tắt' }, h('input', { type: 'checkbox', checked: active, 'data-feature': feature.id, 'aria-label': `Bật ${feature.name}`, onchange: (event) => toggleFeature(feature, event.target.checked) }), h('span'))),
-    h('p', { class: 'row__note' }, waiting ? `Đang tắt theo ${missing.join(', ')}.` : feature.about, !active && !waiting && missing.length ? ` Bật thì ${missing.join(', ')} bật kèm.` : ''),
-    options.length ? h('div', { class: 'pair' }, options) : null, hotline);
+      button('Bỏ tính năng', () => toggleFeature(feature, false), 'link', { 'data-feature': feature.id })),
+    h('p', { class: 'row__note' }, waiting ? `Đang tắt vì thiếu ${missing.join(', ')}.` : feature.about),
+    options.length ? h('div', { class: 'pair' }, options) : null);
 }
 
 function renderMini() {
@@ -212,8 +222,11 @@ function renderMini() {
     $(`mini-${kind}-remove`).hidden = !name;
   }
   for (const item of $('mini-corners').children) item.setAttribute('aria-pressed', String(item.dataset.corner === (mini.client.theme?.corners || 'soft')));
-  $('mini-total').textContent = `Đang bật ${on.size}/${mini.features.length}`;
-  if (!typing) $('mini-features').replaceChildren(...mini.features.map((feature) => featureRow(feature, on)));
+  // Không có OA thì nút Liên hệ gọi hotline, nên mới cần khai số.
+  $('mini-hotline').hidden = on.has('zalo-oa');
+  const shown = mini.features.filter((feature) => mini.client.features.includes(feature.id));
+  $('mini-total').textContent = `Đang dùng ${shown.length}/${mini.features.length} tính năng`;
+  if (!typing) $('mini-features').replaceChildren(...shown.map((feature) => featureRow(feature, on)));
   const notes = (mini.client.needsConfirm || []).filter((note) => { const id = /^([a-z-]+)(?=[:.,])/.exec(note)?.[1]; return !id || !featureOf(id) || on.has(id); });
   $('mini-notes').hidden = !notes.length;
   $('mini-notes').replaceChildren(h('h2', {}, `Nhắc việc trước khi gửi khách (${notes.length})`), h('p', {}, 'Những chỗ trong app còn dùng nội dung mẫu, chưa phải của khách này. Danh sách chỉ mình cậu thấy, không hiện trong app và không chặn xuất. Thay xong hoặc thấy để vậy được thì bấm Bỏ nhắc.'),

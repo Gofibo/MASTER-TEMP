@@ -373,9 +373,46 @@ function renderPricing() {
   $('cards').replaceChildren(...found.map(priceCard));
   if (!found.length) $('cards').append(h('p', { class: 'empty' }, 'Không tìm thấy mục nào.'));
 }
+// Xem trước 1 tính năng SAB trong khung điện thoại: dựng khách mẫu tại chỗ, không cần trang demo tĩnh.
+function featureCard(feature, all) {
+  const src = `/tinh-nang/${feature.id}/index.html`;
+  const thumb = h('button', { type: 'button', class: 'thumb', 'aria-label': `Xem trước ${feature.name}`, onclick: () => openFeatureViewer(feature) });
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    const frame = h('iframe', { sandbox: SANDBOX, tabIndex: -1, title: '', 'aria-hidden': 'true', scrolling: 'no', src });
+    frame.style.transform = `scale(${thumb.clientWidth / 390})`;
+    thumb.append(frame);
+  }).observe(thumb);
+  const needs = feature.requires.map((id) => all.find((item) => item.id === id)?.name || id);
+  return h('article', { class: 'card' }, thumb, h('div', { class: 'card__body' },
+    h('div', { class: 'tagline' }, feature.id, statusBadge(feature.approved)),
+    h('h3', {}, feature.name),
+    feature.about && h('p', { title: feature.about }, feature.about),
+    needs.length ? h('div', { class: 'tagline' }, `Cần có: ${needs.join(', ')}`) : null,
+    h('div', { class: 'card__actions' }, button('Xem trước', () => openFeatureViewer(feature), 'link'))));
+}
+const openFeatureViewer = attempt(async (feature) => {
+  const view = deviceView('Mini App');
+  openSheet($('viewer'), feature.name, view.element);
+  view.show(`/tinh-nang/${feature.id}/index.html`);
+});
+function renderFeatures() {
+  $('kinds').replaceChildren();
+  $('tag').hidden = true;
+  $('tag').replaceChildren();
+  filter.tag = '';
+  const items = state.features;
+  const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+  const words = plain(filter.text).split(/\s+/).filter(Boolean);
+  const found = items.filter((item) => words.every((word) => plain([item.id, item.name, item.about || ''].join(' ')).includes(word)));
+  $('cards').replaceChildren(...found.map((item) => featureCard(item, items)));
+  if (!found.length) $('cards').append(h('p', { class: 'empty' }, 'Không tìm thấy mục nào.'));
+}
 function renderLibrary() {
   for (const item of $('shelf').children) item.setAttribute('aria-pressed', String(item.dataset.shelf === filter.shelf));
   if (filter.shelf === 'pricing') { renderPricing(); return; }
+  if (filter.shelf === 'feature') { renderFeatures(); return; }
   $('tag').hidden = false;
   const flow = filter.shelf === 'element';
   const shelf = state.modules.filter((item) => (item.type === 'FLOW') === flow);

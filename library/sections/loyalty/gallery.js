@@ -166,7 +166,8 @@
     frame.title = record.name;
     // Chép nội dung luồng vào khung thay vì mở bằng địa chỉ, để đo chiều cao và phóng to ảnh được cả khi mở từ ổ đĩa.
     const base = `<base href="${record.flowURL.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">`;
-    frame.srcdoc = record.flow.html.replace(/<head[^>]*>/i,head => head+base);
+    // Ảnh "loading=lazy" chỉ tải khi lọt vào khung nhìn; khung mới mở còn nhỏ nên ảnh ở dưới không tải, làm chiều cao đo được bị hụt. Tải hết ngay từ đầu.
+    frame.srcdoc = record.flow.html.replace(/<head[^>]*>/i,head => head+base).replace(/\s+loading="lazy"/g,'');
     frame.addEventListener('load', () => {
       const doc = frame.contentDocument;
       if (!doc?.querySelector('article,main')) return;
