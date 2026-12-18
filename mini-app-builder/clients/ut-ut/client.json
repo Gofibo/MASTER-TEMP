@@ -24,7 +24,10 @@
     "products",
     "news",
     "zalo-oa",
-    "offers"
+    "offers",
+    "tiers",
+    "points",
+    "checkout"
   ],
   "options": {
     "products": {
@@ -33,6 +36,9 @@
   },
   "needsConfirm": [
     "zalo-oa: đang dùng nội dung mẫu, cần thay bằng nội dung của khách",
-    "news: ngày đăng các bài là ước tính theo bối cảnh (Black Friday, 20/10...), cần cậu xác nhận lại ngày thật"
+    "news: ngày đăng các bài là ước tính theo bối cảnh (Black Friday, 20/10...), cần cậu xác nhận lại ngày thật",
+    "tiers: đang dùng nội dung mẫu, cần thay bằng nội dung của khách",
+    "points: đang dùng nội dung mẫu, cần thay bằng nội dung của khách",
+    "checkout: đang dùng nội dung mẫu, cần thay bằng nội dung của khách"
   ]
 }
