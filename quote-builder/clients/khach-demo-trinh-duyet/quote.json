@@ -1,0 +1,83 @@
+{
+  "customerName": "Khách Demo Trình Duyệt",
+  "quoteDate": "2026-12-17",
+  "phases": [
+    {
+      "name": "Giai đoạn 1",
+      "items": [
+        {
+          "moduleId": "PRICE-CORE-010",
+          "productGroup": "miniapp",
+          "name": "Zalo Mini App — Basic",
+          "unit": "gói",
+          "cycle": "year1",
+          "cycleKey": "year1",
+          "price": 10800000,
+          "confirm": false,
+          "gift": false,
+          "giftNote": ""
+        },
+        {
+          "moduleId": "PRICE-CORE-004",
+          "productGroup": "cdp",
+          "name": "CNV CDP — Pro",
+          "unit": "năm",
+          "cycle": "year",
+          "cycleKey": "default",
+          "price": 15000000,
+          "confirm": false,
+          "gift": false,
+          "giftNote": ""
+        }
+      ],
+      "customLines": [
+        {
+          "name": "Ưu đãi giảm riêng",
+          "price": -5000000,
+          "note": "thoả thuận riêng"
+        }
+      ]
+    }
+  ],
+  "operations": {
+    "moduleId": "PRICE-FEAT-061",
+    "name": "Vận hành — Cơ Bản",
+    "months": 3,
+    "month1Price": 10000000,
+    "month2plusPrice": 7000000,
+    "confirm": false
+  },
+  "giftBundle": {
+    "moduleId": "PRICE-PROMO-001",
+    "title": "Chương trình ưu đãi tháng 12/2026",
+    "total": 22390000,
+    "items": [
+      {
+        "name": "App nhân viên Loyalty Hub",
+        "value": 10000000,
+        "conditional": false
+      },
+      {
+        "name": "Giảm 50% gia hạn Mini App từ năm 2",
+        "value": 5400000,
+        "conditional": false
+      },
+      {
+        "name": "Mua 2 năm tặng thêm 1 năm",
+        "value": 0,
+        "conditional": true,
+        "note": "Không quy ra tiền. Chỉ áp dụng khi hợp đồng từ 2 năm trở lên, không áp dụng vô điều kiện cho hợp đồng 1 năm."
+      },
+      {
+        "name": "Khóa Zalo Marketing Mastery chuyên sâu",
+        "value": 1990000,
+        "conditional": false
+      },
+      {
+        "name": "CNV Training cơ bản",
+        "value": 5000000,
+        "conditional": false
+      }
+    ]
+  }
+}

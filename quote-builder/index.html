@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CNVCDP · Quote Builder</title>
+  <link rel="icon" href="../master/assets/cnv-favicon.png">
+  <link rel="stylesheet" href="../master/tokens.css">
+  <link rel="stylesheet" href="app.css">
+  <script defer src="app.js"></script>
+  <script>
+    (function () {
+      var ping = function () { fetch('/api/__ping', { cache: 'no-store' }).catch(function () {}); };
+      ping();
+      setInterval(ping, 15000);
+    })();
+  </script>
+</head>
+<body>
+  <header class="bar">
+    <span class="bar__brand">Quote Builder</span>
+    <button type="button" class="link" id="back-home" hidden>← Danh sách khách</button>
+  </header>
+
+  <!-- DANH SÁCH KHÁCH -->
+  <main class="home" id="home">
+    <section class="home__new">
+      <h1>Báo giá mới</h1>
+      <p>Điền tên khách để bắt đầu một báo giá mới.</p>
+      <form id="create"><input name="customerName" required maxlength="160" placeholder="Tên khách hàng" aria-label="Tên khách hàng"><button class="btn btn--main">Tạo báo giá</button></form>
+    </section>
+    <section><h2>Đang có</h2><div class="home__list" id="clients"></div></section>
+  </main>
+
+  <!-- LÀM BÁO GIÁ -->
+  <main class="work" id="work" hidden>
+    <section class="block client-head">
+      <label class="field">Tên khách hàng<input id="customer-name" maxlength="160"></label>
+      <label class="field">Ngày báo giá<input id="quote-date" type="date"></label>
+      <p class="saved" id="saved-status" aria-live="polite"></p>
+    </section>
+
+    <section class="block">
+      <div class="block__head"><h2>Giai đoạn</h2><button type="button" class="btn" id="add-phase">+ Thêm giai đoạn</button></div>
+      <div id="phases"></div>
+    </section>
+
+    <section class="block" id="operations-block">
+      <div class="block__head"><h2>Vận hành</h2></div>
+      <p class="hint">Khối riêng, không ghép theo giai đoạn — chọn 1 cấp, nhập số tháng, tự tính theo lộ trình.</p>
+      <div class="operations__form">
+        <label class="field">Cấp vận hành
+          <select id="operations-module"><option value="">— Không dùng —</option></select>
+        </label>
+        <label class="field">Số tháng triển khai<input id="operations-months" type="number" min="1" value="1"></label>
+      </div>
+      <p id="operations-total" class="total-line"></p>
+    </section>
+
+    <section class="block" id="gift-block">
+      <div class="block__head"><h2>Khuyến mãi tháng</h2></div>
+      <label class="field"><input type="checkbox" id="gift-toggle"> Có chương trình ưu đãi tháng (gói quà mặc định)</label>
+      <div id="gift-detail"></div>
+    </section>
+
+    <section class="block summary" id="summary"></section>
+  </main>
+
+  <template id="tpl-phase">
+    <article class="phase">
+      <div class="phase__head">
+        <input class="phase__name" maxlength="80">
+        <span class="phase__total"></span>
+      </div>
+      <table class="items">
+        <thead><tr><th>Hạng mục</th><th>Đơn vị / chu kỳ</th><th>Giá</th><th>Tặng kèm</th><th></th></tr></thead>
+        <tbody class="items__body"></tbody>
+      </table>
+      <div class="phase__add-module">
+        <select class="pick-type">
+          <option value="">— Chọn loại module —</option>
+          <option value="core">Lõi</option>
+          <option value="feature">Tính năng</option>
+          <option value="token">Token</option>
+          <option value="crm">CRM</option>
+        </select>
+        <select class="pick-module"><option value="">— Chọn module —</option></select>
+        <select class="pick-cycle"><option value="">— Mức giá —</option></select>
+        <button type="button" class="btn add-module">+ Thêm module</button>
+      </div>
+      <div class="phase__custom">
+        <input class="custom-name" placeholder="Tên hạng mục tự do (vd: Ưu đãi giảm riêng)">
+        <input class="custom-price" type="number" placeholder="Giá (có thể âm)">
+        <input class="custom-note" placeholder="Ghi chú (tuỳ chọn)">
+        <button type="button" class="btn add-custom">+ Thêm dòng tự do</button>
+      </div>
+    </article>
+  </template>
+
+  <template id="tpl-item-row">
+    <tr>
+      <td class="item__name"></td>
+      <td class="item__cycle"></td>
+      <td><input class="item__price" type="number"></td>
+      <td class="item__gift">
+        <label><input type="checkbox" class="item__gift-check"> Tặng kèm</label>
+        <input class="item__gift-note" placeholder="Điều kiện áp dụng" hidden>
+      </td>
+      <td><button type="button" class="link item__remove">Xoá</button></td>
+    </tr>
+  </template>
+
+  <template id="tpl-custom-row">
+    <tr class="custom-row">
+      <td class="item__name"></td>
+      <td>Dòng tự do</td>
+      <td class="item__price"></td>
+      <td class="item__note"></td>
+      <td><button type="button" class="link item__remove">Xoá</button></td>
+    </tr>
+  </template>
+</body>
+</html>

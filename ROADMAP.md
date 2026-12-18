@@ -177,6 +177,21 @@ Với mỗi dự án:
 
 ---
 
+## P7 — Quote Builder *(song song từ P2, logic đã duyệt 2026-12-17)*
+
+Quyết định 43–51. Spec đầy đủ: `docs/specs/quote-builder-spec.md`. **Bàn giao cho phiên làm tiếp:** `docs/specs/quote-builder-ban-giao.md` — đọc file này trước khi code tiếp.
+
+| # | Việc |
+|---|---|
+| 7.1 ✅ | Chuyển bảng giá phẳng hiện tại thành module giá có mã, phân theo 5 loại và gắn nhóm sản phẩm cho hàng có nhiều cấp — xong 2026-12-17: `scripts/build-price-modules.mjs` → `library/pricing/price-modules.json` (78 module) |
+| 7.2 ✅ | Xong 2026-12-17. Bộ tính toán: `quote-builder/quote-engine.cjs` + 14 test (`quote-builder/tests/`, `npm test` trong `quote-builder/`). Màn hình thật: `quote-builder/server.js` (`node quote-builder/server.js`, cổng 8766) + `index.html`/`app.js`/`app.css` — tạo khách, thêm giai đoạn, chọn module theo loại/mức giá, chặn trùng cấp (tự thay thế), sửa giá tay, tặng kèm (bắt buộc ghi chú), dòng giá tự do (kể cả âm), khối Vận hành riêng (chọn cấp + số tháng), khuyến mãi tháng, tổng từng giai đoạn + tổng chung, cảnh báo "Cần xác nhận". Đã thử qua API thật (curl), chưa thử bằng mắt trên trình duyệt thật — **việc tiếp theo: mở bằng trình duyệt, chụp ảnh 1440/390px, dò lỗi giao diện trước khi coi là xong** |
+| 7.3 | Xuất module `SEC-QUOTE` nạp vào thư viện Proposal Builder (theo khung HTML/token đã có ở `docs/SECTION_07_QUOTE.md`, sẽ cập nhật lại phần "viết tay toàn trang" khi Quote Builder xong) |
+| 7.4 | Xuất riêng PDF cho khách xem độc lập, không cần proposal — làm sau 7.1–7.3, là việc kỹ thuật riêng (in trang ra PDF) |
+
+**Điều kiện xong cho mỗi việc:** có ảnh so sánh 1440px và 390px theo `design/s07-quote/`, giá đối chiếu đúng `library/pricing/`, không có công thức tự suy luận điều kiện thương mại.
+
+---
+
 ## Việc treo (không chặn giai đoạn nào)
 
 | # | Việc | Chờ |

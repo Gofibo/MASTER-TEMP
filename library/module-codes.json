@@ -5,6 +5,11 @@
   "SEC-POS": 1,
   "SEC-CDP": 1,
   "SEC-CRM": 2,
-  "SEC-QUOTE": 1,
-  "ELE-FLOW": 23
+  "SEC-QUOTE": 2,
+  "ELE-FLOW": 23,
+  "PRICE-CORE": 12,
+  "PRICE-FEAT": 63,
+  "PRICE-PROMO": 1,
+  "PRICE-TOKEN": 2,
+  "PRICE-CRM": 0
 }
