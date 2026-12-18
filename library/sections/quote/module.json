@@ -1,0 +1,10 @@
+{
+  "id": "SEC-QUOTE-001",
+  "name": "Báo giá",
+  "version": "1.0.0",
+  "status": "approved",
+  "frame": true,
+  "description": "Khung báo giá 2 giai đoạn. Hạng mục và giá lấy từ library/pricing/price-items.json theo 'folder', điền trong Proposal Builder.",
+  "tags": [],
+  "html": "index.html"
+}

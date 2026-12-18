@@ -1,0 +1,32 @@
+{
+  "brand": {
+    "name": "BIACRAFT"
+  },
+  "theme": {
+    "brand": "#2F5D50",
+    "background": "#F4F5F6",
+    "corners": "soft"
+  },
+  "contact": {
+    "hotline": "",
+    "address": ""
+  },
+  "member": {
+    "name": "Khách Mẫu",
+    "phone": "0900 000 000",
+    "birth": "2000-01-15",
+    "gender": "Nữ",
+    "email": ""
+  },
+  "features": [
+    "products",
+    "news",
+    "zalo-oa"
+  ],
+  "options": {},
+  "needsConfirm": [
+    "products: đang dùng nội dung mẫu, cần thay bằng nội dung của khách",
+    "news: đang dùng nội dung mẫu, cần thay bằng nội dung của khách",
+    "zalo-oa: đang dùng nội dung mẫu, cần thay bằng nội dung của khách"
+  ]
+}

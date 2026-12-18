@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="builder.css">
   <script defer src="builder.js"></script>
   <script defer src="mini-app.js"></script>
+  <script defer src="quote-app.js"></script>
   <script>
     (function () {
       var ping = function () { fetch('/api/__ping', { cache: 'no-store' }).catch(function () {}); };
@@ -24,6 +25,7 @@
     <nav class="bar__nav" aria-label="Màn hình">
       <button type="button" data-screen="proposal">Proposal</button>
       <button type="button" data-screen="mini">Mini App Builder</button>
+      <button type="button" data-screen="quote">Quote Builder</button>
       <button type="button" data-screen="library">Thư viện</button>
     </nav>
   </header>
@@ -87,6 +89,26 @@
     <div class="stage" id="mini-stage"></div>
   </main>
 
+  <!-- QUOTE BUILDER: danh sách báo giá -->
+  <main class="home" id="quotes" hidden>
+    <section class="home__new">
+      <h1>Báo giá mới</h1>
+      <p>Điền tên khách để bắt đầu dựng một Final Quote.</p>
+      <form id="quote-create"><input name="name" required maxlength="120" placeholder="Tên khách hàng" aria-label="Tên khách hàng"><button class="btn btn--main">Tạo báo giá</button></form>
+    </section>
+    <section><h2>Đang có</h2><div class="home__list" id="quote-list"></div></section>
+  </main>
+
+  <!-- QUOTE BUILDER: dựng một báo giá -->
+  <main class="work" id="quote" data-view="edit" hidden>
+    <div class="work__switch segment" role="group" aria-label="Chọn phần hiển thị"><button type="button" data-view="edit">Lắp ghép</button><button type="button" data-view="preview">Xem trước</button></div>
+    <div class="panel">
+      <div class="panel__scroll" id="quote-form"></div>
+      <footer class="panel__foot" id="quote-foot"></footer>
+    </div>
+    <div class="stage" id="quote-stage"></div>
+  </main>
+
   <!-- THƯ VIỆN -->
   <main class="library" id="library" hidden>
     <div class="library__head">
@@ -94,7 +116,7 @@
       <button type="button" class="btn btn--main" id="open-import">+ Nhập module</button>
     </div>
     <div class="library__tools">
-      <div class="segment" id="shelf" role="group" aria-label="Ngăn thư viện"><button type="button" data-shelf="section">Section</button><button type="button" data-shelf="element">Element</button></div>
+      <div class="segment" id="shelf" role="group" aria-label="Ngăn thư viện"><button type="button" data-shelf="section">Section</button><button type="button" data-shelf="element">Element</button><button type="button" data-shelf="pricing">Báo Giá</button></div>
       <input type="search" id="search" placeholder="Tìm theo tên, mã, mô tả" aria-label="Tìm trong thư viện">
       <select id="tag" aria-label="Lọc theo thẻ"></select>
     </div>

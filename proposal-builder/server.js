@@ -7,8 +7,10 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 const library = require('./library.cjs');
+const pricing = require('./pricing.cjs');
 const proposals = require('./proposals.cjs');
 const miniApps = require('./mini-apps.cjs');
+const quoteBuilder = require('./quote-builder.cjs');
 const { checkPackage, saveModule } = require('./import-library.cjs');
 
 const root = path.resolve(__dirname, '..');
@@ -73,7 +75,8 @@ function importPending(input) {
 function readState() {
   const list = proposals.listProposals(root);
   return {
-    types: library.TYPES, groups: library.readGroups(root), flowTags: library.readTags(root), sectionTags: library.readUseCases(root), proposals: list,
+    types: library.TYPES, groups: library.readGroups(root), flowTags: library.readTags(root), sectionTags: library.readUseCases(root), proposals: list, pricing: library.readPricing(root),
+    priceCatalog: pricing.catalog(root), quotes: quoteBuilder.list(root),
     modules: library.listModules(root).map(({ directory, guideline, ...item }) => ({ ...item, usedBy: list.filter((entry) => entry.modules.includes(item.id)).map((entry) => entry.name) })),
   };
 }
@@ -90,6 +93,8 @@ const reads = {
   minis: () => miniApps.listClients(root),
   mini: (query) => miniApps.describe(root, query.get('slug')),
   'mini-stamp': (query) => ({ stamp: miniApps.stampOf(root, query.get('slug')) }),
+  quotes: () => quoteBuilder.list(root),
+  quote: (query) => quoteBuilder.describe(root, query.get('id')),
 };
 const writes = {
   create: (input) => proposals.create(root, input),
@@ -111,6 +116,11 @@ const writes = {
   'mini-export': (input) => miniApps.exportClient(root, input),
   'mini-library': (input) => miniApps.toLibrary(root, input),
   'mini-open': (input) => { openOnComputer(miniApps.exportedFolder(root, input), false); return {}; },
+  'quote-create': (input) => quoteBuilder.create(root, input),
+  'quote-save': (input) => quoteBuilder.save(root, input),
+  'quote-library': (input) => quoteBuilder.toLibrary(root, input),
+  'quote-custom-item': (input) => pricing.addCustomItem(root, input),
+  'quote-logo': (input) => quoteBuilder.setLogo(root, input),
 };
 
 function handleApi(request, response, url) {
@@ -183,6 +193,14 @@ const server = http.createServer((request, response) => {
       sendContent(name, segments[1] === 'sections' && name === pending.result.html ? proposals.attachBridge(content.toString('utf8'), '/master') : content);
       return;
     }
+  }
+  // Báo giá đang làm trong Quote Builder: dựng tại chỗ từ bản nháp mới nhất.
+  if (segments[0] === 'bao-gia') {
+    try {
+      const name = segments.slice(2).join('/') || 'index.html', content = quoteBuilder.previewFile(root, segments[1], name);
+      if (content === null) response.writeHead(404).end('Not found'); else sendContent(name, content);
+    } catch (error) { response.writeHead(error.status || 500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(error.status ? error.message : 'Không dựng được báo giá này.'); }
+    return;
   }
   // Mini App đang làm: ghép tại chỗ từ hồ sơ khách mới nhất.
   if (segments[0] === 'mini') {

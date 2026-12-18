@@ -14,9 +14,10 @@ const TYPES = {
   POS: { name: 'POS', label: 'Kết nối POS', dir: 'pos', upload: true },
   CDP: { name: 'CDP', label: 'Nền tảng quản trị CDP', dir: 'cdp', upload: true },
   CRM: { name: 'CRM', label: 'CRM', dir: 'crm', upload: true },
-  // Tiến độ & Báo giá là trang tự do (quyết định 2026-12-16, xem ROADMAP quyết định 35 và docs/specs/proposal-builder-v2.md mục 1):
-  // AI soạn sẵn HTML/CSS bên ngoài (tiến độ và giá viết tay lúc soạn), nhập qua "Nhập module" giống CRM/CDP/POS.
-  QUOTE: { name: 'Tiến độ & Báo giá', label: 'Tiến độ & Báo giá', dir: 'tien-do-bao-gia', upload: true },
+  // Báo giá (Final Quote): dựng trong Quote Builder, công cụ riêng (quyết định 45 — ROADMAP). Mỗi bản
+  // xuất ra là một module trong thư viện, có version như Mini App. upload:true vì ngoài đường Quote Builder
+  // tự tính giá, còn chấp nhận tải lên một trang HTML tự soạn (không đối chiếu thư viện giá).
+  QUOTE: { name: 'Báo giá', label: 'Báo giá', dir: 'bao-gia', upload: true },
   FLOW: { name: 'Luồng Loyalty', label: '', dir: 'luong', upload: true },
 };
 const ID = /^(?:SEC-(OVERVIEW|MINIAPP|LOYALTY|POS|CDP|CRM|QUOTE)|ELE-(FLOW))-(\d{3,})$/;
@@ -114,6 +115,20 @@ function readTags(root) {
   }
   return tags;
 }
+// Thư mục cố định của section Báo Giá: đúng thứ tự hiển thị trong Thư viện.
+const PRICE_FOLDERS = [
+  ['core', 'Nền tảng Lõi'],
+  ['addon', 'Add-on'],
+  ['custom', 'Tuỳ Biến'],
+  ['ops', 'Vận Hành'],
+  ['token', 'Token'],
+  ['service', 'Dịch vụ'],
+];
+function readPricing(root) {
+  const data = readJson(path.join(root, 'library', 'pricing', 'price-items.json'));
+  return { folders: PRICE_FOLDERS, gift: data.gift, items: data.items, content: data.content || [] };
+}
+
 function readUseCases(root) {
   const lines = readLines(root, 'catalog.md');
   const groups = new Map(lines.map((line) => /^\| `([a-z]+)` \| (.+?) \|/.exec(line)).filter(Boolean).map((row) => [row[1], row[2].split(/[(,]/)[0].trim()]));
@@ -121,4 +136,4 @@ function readUseCases(root) {
     .map((row) => ({ tag: row[1], name: row[3], group: groups.get(row[2]) || row[2] }));
 }
 
-module.exports = { UserError, fail, TYPES, ID, typeOf, prefixOf, baseOf, oldFolder, readJson, writeJson, listModules, findModule, nextId, isApproved, approve, checkDetails, updateModule, readGroups, readTags, readUseCases };
+module.exports = { UserError, fail, TYPES, ID, typeOf, prefixOf, baseOf, oldFolder, readJson, writeJson, listModules, findModule, nextId, isApproved, approve, checkDetails, updateModule, readGroups, readTags, readUseCases, readPricing };

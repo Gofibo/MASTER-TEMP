@@ -137,6 +137,10 @@ p, .muted { color: var(--cnv-body); }
 .card__body p { font-size: 13px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: auto; padding-top: 8px; }
 .empty { grid-column: 1 / -1; padding: 40px; text-align: center; color: var(--cnv-body); }
+.card--price .card__body { gap: 6px; }
+.card--price h3 { color: var(--cnv-heading); }
+.card--price .price { font-size: 18px; font-weight: 700; color: var(--cnv-primary-dark); }
+.card--price p { -webkit-line-clamp: 2; color: var(--cnv-body); }
 
 /* Hộp thoại */
 dialog { border: 0; padding: 0; color: inherit; background: var(--cnv-white); box-shadow: 0 24px 64px rgba(16,19,34,.3); }

@@ -103,6 +103,7 @@
         programs: section.programs,
         flows: section.flows.map((flow) => ({ ...flow, url: new URL(flow.url, location.href).href })),
       }),
+      ...(section.quote && { quote: section.quote }),
     });
     frame.src = section.src;
     frame.addEventListener('load', () => setTimeout(() => {
