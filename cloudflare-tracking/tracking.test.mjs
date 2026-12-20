@@ -19,3 +19,47 @@ test('collector bounds duration and uses idempotent inserts',async()=>{
  const event={link:'12345678-1234-1234-1234-123456789abc',session:'12345678-1234-1234-1234-123456789def',seq:1,kind:'pulse',proposal:'abc',section:'Báo giá',seconds:999,depth:150};
  const r=await worker.fetch(new Request('https://t/events',{method:'POST',headers:{origin:env.SITE_ORIGIN},body:JSON.stringify(event)}),env);assert.equal(r.status,200);assert.match(sql,/INSERT OR IGNORE/);assert.equal(binds[6],20);assert.equal(binds[7],100);
 });
+
+test('real SQL: separate links, duplicate delivery, section totals and date filters',async()=>{
+ const {DatabaseSync}=await import('node:sqlite');
+ const db=new DatabaseSync(':memory:');
+ db.exec(fs.readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+ const env={SITE_ORIGIN:'https://example.github.io,https://proposal.example.com',ADMIN_TOKEN:'secret',DB:{prepare(sql){return{bind(...values){const stmt=db.prepare(sql);return{async run(){return stmt.run(...values);},async all(){return{results:stmt.all(...values)};},async first(){return stmt.get(...values);}};}};}}};
+ const link='11111111-1111-1111-1111-111111111111',other='22222222-2222-2222-2222-222222222222',session='33333333-3333-3333-3333-333333333333';
+ const emit=async(e)=>worker.fetch(new Request('https://t/events',{method:'POST',headers:{origin:'https://proposal.example.com'},body:JSON.stringify({link,session,proposal:'demo',section:'Tổng quan',seconds:0,depth:0,...e})}),env);
+ try {
+  assert.equal((await emit({seq:0,kind:'open'})).status,200);
+  await emit({seq:1,kind:'pulse',seconds:15,depth:80});
+  await emit({seq:1,kind:'pulse',seconds:15,depth:80});
+  await emit({seq:2,kind:'pulse',section:'Báo giá',seconds:10,depth:50});
+  await emit({seq:3,kind:'click',target:'Liên hệ Zalo'});
+  await emit({link:other,seq:4,kind:'pulse',seconds:20});
+  await emit({seq:5,kind:'pulse',seconds:20});
+  db.prepare("UPDATE events SET created='2020-01-01T00:00:00.000Z' WHERE seq=5").run();
+  const response=await worker.fetch(new Request('https://t/stats?link='+link+'&days=7',{headers:{authorization:'Bearer secret'}}),env);
+  assert.equal(response.status,200);const data=await response.json();
+  assert.equal(data.summary.views,1);assert.equal(data.summary.seconds,25);assert.equal(data.summary.depth,80);
+  assert.equal(data.sessions.length,1);assert.equal(data.sections.find(x=>x.section==='Báo giá').seconds,10);assert.equal(data.clicks[0].count,1);
+  assert.equal((await worker.fetch(new Request('https://t/stats?link='+link+'&days=1',{headers:{authorization:'Bearer secret'}}),env)).status,400);
+  assert.equal((await emit(null)).status,400);
+ } finally {db.close();}
+});
+
+test('worker returns a controlled failure when database is unavailable',async()=>{
+ const response=await worker.fetch(new Request('https://t/stats?link=11111111-1111-1111-1111-111111111111',{headers:{authorization:'Bearer secret'}}),{ADMIN_TOKEN:'secret'});
+ assert.equal(response.status,503);assert.deepEqual(await response.json(),{error:'Tracking database unavailable'});
+});
+
+test('browser collector excludes previews and hidden-frame clicks',async()=>{
+ const vm=await import('node:vm');const source=fs.readFileSync(new URL('../master/tracking.js',import.meta.url),'utf8');
+ const listeners={},events=[];let time=0,interval;
+ const frameWindow={};const frame={contentWindow:frameWindow,getClientRects:()=>[]};
+ const context={URLSearchParams,crypto:{randomUUID:()=> '33333333-3333-3333-3333-333333333333'},location:{search:'?r=11111111-1111-1111-1111-111111111111',hash:''},matchMedia:()=>({matches:false}),performance:{now:()=>time},Date,fetch:(url,options)=>{events.push(JSON.parse(options.body));return Promise.resolve();},setInterval:fn=>{interval=fn;},addEventListener:(name,fn)=>listeners[name]=fn,document:{hidden:false,querySelector:()=>({textContent:'Tổng quan'}),querySelectorAll:()=>[frame],createElement:()=>({style:{}}),body:{append(){}}}};
+ context.window=context;context.parent=context;context.CNV_TRACKING={endpoint:'https://t',proposal:'demo'};
+ vm.runInNewContext(source,context);assert.equal(events[0].kind,'open');assert.equal(events[0].section,'Tổng quan');
+ listeners.message({source:frameWindow,data:{type:'cnv:tracking',action:'click',target:'Hidden'}});assert.equal(events.length,1);
+ frame.getClientRects=()=>[{}];listeners.message({source:frameWindow,data:{type:'cnv:tracking',action:'click',target:'Zalo'}});assert.equal(events[1].target,'Zalo');
+ time=15000;interval();assert.equal(events.at(-1).seconds,15);
+ context.document.hidden=true;listeners.visibilitychange();time=30000;interval();assert.equal(events.filter(x=>x.seconds>0).length,1);
+ const preview={...context,window:{parent:{}},fetch:()=>{throw Error('Preview must never track');}};vm.runInNewContext(source,preview);
+});

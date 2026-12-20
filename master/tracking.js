@@ -2,8 +2,8 @@
 (() => {
  const c=window.CNV_TRACKING;
  const link=new URLSearchParams(location.search).get('r');
- if(!c?.endpoint||!link||window.parent!==window)return;
- const session=crypto.randomUUID(); let seq=0,section=location.hash.slice(1)||'overview',depth=0,last=performance.now(),idle=Date.now(),visible=!document.hidden;
+ if(!c?.endpoint||!link||window.parent!==window||!/^([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.test(link))return;
+ const session=crypto.randomUUID(); let seq=0,section=location.hash.slice(1)||document.querySelector('[aria-selected="true"]')?.textContent?.trim()||'Tổng quan',depth=0,last=performance.now(),idle=Date.now(),visible=!document.hidden;
  const device=matchMedia('(pointer:coarse)').matches?'Điện thoại / tablet':'Máy tính';
  function send(kind,seconds=0,target='') {
   const body=JSON.stringify({link,session,seq:seq++,proposal:c.proposal,section,kind,seconds,depth,target,device});
@@ -11,11 +11,11 @@
  }
  function flush(){const now=performance.now(),seconds=visible&&Date.now()-idle<60000?Math.min(20,Math.round((now-last)/1000)):0;last=now;if(seconds)send('pulse',seconds);}
  ['pointerdown','pointermove','keydown','touchstart'].forEach(type=>addEventListener(type,()=>{idle=Date.now();},{passive:true}));
- addEventListener('cnv:tracking-section',event=>{flush();section=event.detail.label;depth=0;});
+ addEventListener('cnv:tracking-section',event=>{flush();section=event.detail.label;depth=0;send('pulse');});
  addEventListener('scroll',()=>{idle=Date.now();const max=document.documentElement.scrollHeight-innerHeight;depth=Math.max(depth,max>0?Math.round(scrollY/max*100):100);},{passive:true});
  addEventListener('hashchange',()=>{flush();section=location.hash.slice(1)||'overview';depth=0;});
  addEventListener('message',event=>{
-  const frames=[...document.querySelectorAll('iframe')];if(!frames.some(f=>f.contentWindow===event.source)||event.data?.type!=='cnv:tracking')return;
+  const frames=[...document.querySelectorAll('iframe')];if(!frames.some(f=>f.contentWindow===event.source && f.getClientRects().length>0)||event.data?.type!=='cnv:tracking')return;
   idle=Date.now();depth=Math.max(depth,Math.min(100,Number(event.data.depth)||0));
   if(event.data.action==='click')send('click',0,String(event.data.target||'').slice(0,160));
  });

@@ -6,12 +6,15 @@ const { UserError } = require('./library.cjs');
 function file(root) { return path.join(typeof root === 'string' ? root : root.workspace, '.proposal-publishing.json'); }
 function read(root) { try { return JSON.parse(fs.readFileSync(file(root), 'utf8')); } catch (e) { if (e.code === 'ENOENT') return { settings: {}, links: [] }; throw e; } }
 function write(root, data) { const target = file(root); fs.writeFileSync(target + '.tmp', JSON.stringify(data, null, 2), { mode: 0o600 }); fs.renameSync(target + '.tmp', target); return data; }
-function url(value) { if (!value) return ''; const u = new URL(value); if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) throw new UserError('Địa chỉ phải dùng HTTPS, không chứa mật khẩu, query hoặc hash.', 400); return u.href.replace(/\/$/, ''); }
-function settings(root, input) { const data = read(root); data.settings = { repo: String(input.repo || '').trim(), website: url(input.website), worker: url(input.worker), adminToken: input.adminToken || data.settings.adminToken || '' }; return write(root, data); }
+function url(value) { if (!value) return ''; let u; try { u = new URL(value); } catch { throw new UserError('Địa chỉ website không hợp lệ.',400); } if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) throw new UserError('Địa chỉ phải dùng HTTPS, không chứa mật khẩu, query hoặc hash.', 400); return u.href.replace(/\/$/, ''); }
+function settings(root, input) { const data = read(root); if(input.repo && !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(String(input.repo).trim()))throw new UserError('Repository phải có dạng owner/repo.',400); data.settings = { repo: String(input.repo || '').trim(), website: url(input.website), worker: url(input.worker), adminToken: input.adminToken || data.settings.adminToken || '' }; return write(root, data); }
 function link(root, input) {
  const data = read(root);
- if (!input.proposalId || !input.recipient || !input.url) throw new UserError('Chọn proposal và nhập người nhận.', 400);
- data.links.unshift({ id: randomUUID(), proposalId: String(input.proposalId), recipient: String(input.recipient).slice(0,200), url: url(input.url), createdAt: new Date().toISOString(), sentAt: null });
+ const proposalId=String(input.proposalId||'');
+ if (!/^[A-Za-z0-9_-]+$/.test(proposalId))throw new UserError('Mã proposal không hợp lệ.',400);
+ const addressInput=input.url || (data.settings.website ? data.settings.website+'/'+encodeURIComponent(proposalId)+'/' : '');
+ if (!input.proposalId || !String(input.recipient||'').trim() || !addressInput) throw new UserError('Chọn proposal và nhập người nhận.', 400);
+ data.links.unshift({ id: randomUUID(), proposalId: String(input.proposalId), recipient: String(input.recipient).slice(0,200), url: url(addressInput), createdAt: new Date().toISOString(), sentAt: null });
  const item=data.links[0]; const address=new URL(item.url); address.searchParams.set('r',item.id); item.url=address.href;
  return write(root, data);
 }

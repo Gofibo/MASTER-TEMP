@@ -26,9 +26,11 @@ const renderPublishing = attempt(async () => {
  h('div',{class:'end'},h('button',{class:'btn btn--main',type:'submit'},'Lưu thay đổi')),status);
  $('publishing').replaceChildren(trackingTitle('Xuất bản & Tracking','Thiết lập riêng theo workspace. Nội dung và dữ liệu thống kê thuộc về bạn.'),h('div',{class:'publishing-layout'},h('aside',{class:'publishing-sidebar'},h('strong',{},'Xuất bản & Tracking'),h('p',{},'Cài đặt theo workspace')),form));
 });
-function createTrackingLink() {
+async function createTrackingLink() {
+ const {settings}=await api('publishing');
  const select=h('select',{name:'proposalId',required:true},h('option',{value:''},'Chọn proposal'),state.proposals.map(p=>h('option',{value:p.id},p.name)));
  const form=h('form',{class:'tracking-details',onsubmit:attempt(async event=>{event.preventDefault();await api('publishing-link',Object.fromEntries(new FormData(form)));$('viewer').close();await renderTracking();toast('Đã tạo link riêng. Sao chép link để gửi khách.');})},h('label',{class:'field'},'Proposal',select),publishingField('Người nhận / khách hàng','recipient'),publishingField('Địa chỉ proposal đã xuất bản','url','','url'),h('p',{class:'muted'},'Mỗi người nhận có một link riêng. Một proposal có thể tạo nhiều link.'),h('button',{class:'btn btn--main'},'Tạo link riêng'));
+ select.addEventListener('change',()=>{ if(settings.website && select.value)form.elements.url.value=settings.website+'/'+encodeURIComponent(select.value)+'/'; });
  form.elements.recipient.required=true;form.elements.url.required=true;
  openSheet($('viewer'),'Tạo link cho người nhận',form);
 }
@@ -63,7 +65,7 @@ const renderTracking = attempt(async () => {
   draw();syncStatus.textContent=failed?`${failed} link chưa đồng bộ được. Kiểm tra Cài đặt rồi thử lại.`:'Đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN');sync.disabled=false;
  });
  search.addEventListener('input',draw);filter.addEventListener('change',draw);range.addEventListener('change',()=>{trackingRange=Number(range.value);trackingCache.clear();draw();sync.click();});
- $('tracking').replaceChildren(trackingTitle('Tracking proposal','Những link đã chia sẻ và cách khách tương tác với proposal.',button('+ Tạo link riêng',createTrackingLink,'btn btn--main')),metrics,
+ $('tracking').replaceChildren(trackingTitle('Tracking proposal','Những link đã chia sẻ và cách khách tương tác với proposal.',button('+ Tạo link riêng',attempt(createTrackingLink),'btn btn--main')),metrics,
  h('section',{class:'tracking-panel'},h('div',{class:'tracking-heading'},h('h2',{},'Link của bạn'),h('div',{class:'tracking-actions'},syncStatus,sync)),h('div',{class:'tracking-tools'},search,filter,range),h('div',{class:'tracking-table'},h('table',{},h('thead',{},h('tr',{},['Proposal / Người nhận','Trạng thái','Phiên xem','Xem gần nhất','Thao tác'].map(label=>h('th',{scope:'col'},label)))),rows)),h('p',{class:'tracking-help'},'“Đã gửi” do bạn đánh dấu. Thống kê theo link, không xác minh danh tính người mở.')));
  draw();
  if(data.settings.worker&&data.settings.hasToken&&data.links.length)sync.click();
