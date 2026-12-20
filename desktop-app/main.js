@@ -82,7 +82,10 @@ function checkForUpdate(win) {
       try {
         const release = JSON.parse(body);
         const latest = String(release.tag_name || '').replace(/^v/, '');
-        if (latest && latest !== app.getVersion()) showBanner(win, latest, release.html_url);
+        const running=app.getVersion(), left=latest.split('-')[0].split('.').map(Number), right=running.split('-')[0].split('.').map(Number);
+        const newer=left.some((part,index)=>part>right[index]&&left.slice(0,index).every((value,i)=>value===right[i]));
+        const stableUpgrade=latest.split('-')[0]===running.split('-')[0]&&running.includes('-')&&!latest.includes('-');
+        if (latest && (newer||stableUpgrade)) showBanner(win, latest, release.html_url);
       } catch { /* Không kiểm tra được thì thôi, không chặn người dùng dùng app. */ }
     });
   });

@@ -7,7 +7,16 @@ function file(root) { return path.join(typeof root === 'string' ? root : root.wo
 function read(root) { try { return JSON.parse(fs.readFileSync(file(root), 'utf8')); } catch (e) { if (e.code === 'ENOENT') return { settings: {}, links: [] }; throw e; } }
 function write(root, data) { const target = file(root); fs.writeFileSync(target + '.tmp', JSON.stringify(data, null, 2), { mode: 0o600 }); fs.renameSync(target + '.tmp', target); return data; }
 function url(value) { if (!value) return ''; let u; try { u = new URL(value); } catch { throw new UserError('Địa chỉ website không hợp lệ.',400); } if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) throw new UserError('Địa chỉ phải dùng HTTPS, không chứa mật khẩu, query hoặc hash.', 400); return u.href.replace(/\/$/, ''); }
-function settings(root, input) { const data = read(root); if(input.repo && !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(String(input.repo).trim()))throw new UserError('Repository phải có dạng owner/repo.',400); data.settings = { repo: String(input.repo || '').trim(), website: url(input.website), worker: url(input.worker), adminToken: input.adminToken || data.settings.adminToken || '' }; return write(root, data); }
+function settings(root, input) {
+ const data=read(root), repo=String(input.repo||'').trim();
+ if(repo && !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo))throw new UserError('Repository phải có dạng owner/repo.',400);
+ const branch=String(input.branch||'').trim();
+ if(branch && (!/^[A-Za-z0-9_./-]+$/.test(branch)||branch.includes('..')))throw new UserError('Tên nhánh không hợp lệ.',400);
+ const publishFolder=String(input.publishFolder||'public').trim();
+ if(!/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(publishFolder))throw new UserError('Thư mục xuất bản không hợp lệ.',400);
+ data.settings={repo,branch,publishFolder,website:url(input.website),worker:url(input.worker),adminToken:input.adminToken||data.settings.adminToken||'',githubToken:input.githubToken||data.settings.githubToken||''};
+ return write(root,data);
+}
 function link(root, input) {
  const data = read(root);
  const proposalId=String(input.proposalId||'');
@@ -19,9 +28,9 @@ function link(root, input) {
  return write(root, data);
 }
 function sent(root, input) { const data = read(root); const item = data.links.find(x => x.id === input.id); if (!item) throw new UserError('Không tìm thấy link.',404); item.sentAt = new Date().toISOString(); return write(root,data); }
-module.exports = { read, settings, link, sent };
+module.exports = { read, write, settings, link, sent };
 
-function publicRead(root) { const data=read(root); return {...data,settings:{...data.settings,adminToken:undefined,hasToken:Boolean(data.settings.adminToken)}}; }
+function publicRead(root) { const data=read(root); return {...data,settings:{...data.settings,githubToken:undefined,hasGithubToken:Boolean(data.settings.githubToken),adminToken:undefined,hasToken:Boolean(data.settings.adminToken)}}; }
 async function stats(root,input) {
  const data=read(root); if(!data.links.some(x=>x.id===input.get('id')))throw new UserError('Không tìm thấy link.',404);
  if(!data.settings.worker||!data.settings.adminToken)throw new UserError('Hãy cấu hình Worker và khóa đọc thống kê trong Cài đặt.',400);

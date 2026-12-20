@@ -3,7 +3,7 @@ const trackingCache = new Map();
 let trackingRange = 30;
 const publishingField = (label, name, value = '', type = 'text') => h('label', {class:'field'}, label, h('input',{name,value:value || '',type}));
 const trackingDate = value => value ? new Date(value).toLocaleString('vi-VN') : '—';
-const duration = seconds => `${Math.floor((seconds || 0)/60)} phút ${Math.round((seconds || 0)%60)} giây`;
+const duration = seconds => { seconds=Math.round(seconds||0);return seconds<60?`${seconds} giây`:`${Math.floor(seconds/60)} phút ${seconds%60} giây`; };
 const trackingStatus = text => h('span',{class:'tracking-status'},text);
 const trackingTitle = (title, text, action) => h('div',{class:'tracking-heading'},h('div',{},h('h1',{},title),h('p',{},text)),action);
 async function readLinkStats(item) {
@@ -17,22 +17,56 @@ const renderPublishing = attempt(async () => {
   event.preventDefault();await api('publishing-settings',Object.fromEntries(new FormData(form)));trackingCache.clear();toast('Đã lưu cài đặt.');await renderPublishing();
  })},
  h('section',{class:'tracking-panel'},h('div',{class:'tracking-heading'},h('div',{},h('h2',{},'01 · Xuất bản proposal'),h('p',{},'GitHub lưu bản xuất; GitHub Pages hoặc Cloudflare Pages phục vụ link.')),trackingStatus(settings.website?'Đã cấu hình':'Chưa cấu hình')),
- h('div',{class:'publishing-fields'},publishingField('Repository GitHub (owner/repo)','repo',settings.repo),publishingField('Địa chỉ website','website',settings.website,'url')),
+ h('div',{class:'publishing-fields'},publishingField('Repository GitHub (owner/repo)','repo',settings.repo),publishingField('Địa chỉ website','website',settings.website,'url'),publishingField('Nhánh xuất bản (trống = nhánh mặc định)','branch',settings.branch),publishingField('Thư mục hosting','publishFolder',settings.publishFolder||'public')),
+ publishingField(settings.hasGithubToken?'Token GitHub (đã lưu; để trống để giữ)':'Token GitHub riêng cho repo','githubToken','','password'),
+ h('p',{class:'tracking-help'},'Token fine-grained cần quyền Contents: Read and write cho đúng repo. Nếu để trống, app thử dùng phiên gh trên máy.'),
+ h('div',{class:'end'},button('Kiểm tra GitHub đã lưu',attempt(async()=>{const result=await api('github-connection');status.textContent='Đã kết nối '+result.repo+' · nhánh '+result.branch;}))),
  h('p',{class:'tracking-help'},'Khi có domain riêng, gắn domain vào hosting rồi cập nhật địa chỉ website.')),
  h('section',{class:'tracking-panel'},h('div',{class:'tracking-heading'},h('div',{},h('h2',{},'02 · Tracking cá nhân'),h('p',{},'Dữ liệu lượt xem lưu trong tài khoản Cloudflare của bạn.')),trackingStatus(settings.worker&&settings.hasToken?'Đã cấu hình':'Chưa cấu hình')),
  publishingField('Địa chỉ dịch vụ tracking','worker',settings.worker,'url'),publishingField(settings.hasToken?'Khóa đọc thống kê (để trống để giữ khóa đã lưu)':'Khóa đọc thống kê','adminToken','','password'),
  h('p',{class:'tracking-help'},'Khóa truy cập chỉ lưu trên máy, không xuất vào proposal.'),
  h('div',{class:'end'},button('Hướng dẫn thiết lập',()=>openSheet($('viewer'),'Thiết lập tracking',h('div',{class:'tracking-details'},h('h2',{},'Cloudflare riêng cho từng người'),h('p',{},'Triển khai Worker và D1 theo hướng dẫn cloudflare-tracking/README.md đi kèm mã nguồn. Sau đó nhập địa chỉ Worker và khóa đọc thống kê vào đây.'),h('p',{},'Sau khi lưu, xuất lại proposal và đưa bản xuất lên hosting. Tạo link riêng trong màn Tracking để gửi khách.')))),button('Kiểm tra kết nối đã lưu',attempt(async()=>{status.textContent='Đang kiểm tra…';try{const result=await api('publishing-health');status.textContent=result.ok?'Kết nối Worker và quyền đọc dữ liệu thành công.':'Không kết nối được.';}catch(error){status.textContent=error.message;}})))),
+ h('section',{class:'tracking-panel'},h('h2',{},'03 · Tracking trên điện thoại'),h('p',{},'Ghép nối PWA cá nhân để xem thống kê. Không cần nhập khóa quản trị trên điện thoại.'),h('div',{class:'end'},button('Đồng bộ danh sách link',attempt(async()=>{await api('mobile-sync',{});toast('Đã đồng bộ danh sách lên Cloudflare.');})),button('Ngắt tất cả điện thoại',attempt(async()=>{if(await ask('Ngắt kết nối điện thoại','Mọi điện thoại cần ghép nối lại. Dữ liệu tracking vẫn giữ nguyên.','Ngắt kết nối')){await api('mobile-revoke',{});toast('Đã ngắt tất cả điện thoại.');}})),button('Kết nối điện thoại',attempt(async()=>{const result=await api('mobile-pair',{});openSheet($('viewer'),'Kết nối điện thoại',h('div',{class:'tracking-details'},h('p',{},'Mở link này trên điện thoại. Link dùng một lần, hết hạn lúc '+new Date(result.expires).toLocaleTimeString('vi-VN')+'.'),h('a',{href:result.url,target:'_blank',rel:'noopener noreferrer'},'Mở ứng dụng tracking'),button('Sao chép link ghép nối',attempt(async()=>{await navigator.clipboard.writeText(result.url);toast('Đã sao chép link ghép nối.');})),h('p',{},'iPhone: Safari → Chia sẻ → Thêm vào Màn hình chính. Android: chọn Cài đặt ứng dụng trong trình duyệt.')));})))),
  h('div',{class:'end'},h('button',{class:'btn btn--main',type:'submit'},'Lưu thay đổi')),status);
  $('publishing').replaceChildren(trackingTitle('Xuất bản & Tracking','Thiết lập riêng theo workspace. Nội dung và dữ liệu thống kê thuộc về bạn.'),h('div',{class:'publishing-layout'},h('aside',{class:'publishing-sidebar'},h('strong',{},'Xuất bản & Tracking'),h('p',{},'Cài đặt theo workspace')),form));
 });
-async function createTrackingLink() {
+async function createTrackingLink(initialId='') {
  const {settings}=await api('publishing');
  const select=h('select',{name:'proposalId',required:true},h('option',{value:''},'Chọn proposal'),state.proposals.map(p=>h('option',{value:p.id},p.name)));
- const form=h('form',{class:'tracking-details',onsubmit:attempt(async event=>{event.preventDefault();await api('publishing-link',Object.fromEntries(new FormData(form)));$('viewer').close();await renderTracking();toast('Đã tạo link riêng. Sao chép link để gửi khách.');})},h('label',{class:'field'},'Proposal',select),publishingField('Người nhận / khách hàng','recipient'),publishingField('Địa chỉ proposal đã xuất bản','url','','url'),h('p',{class:'muted'},'Mỗi người nhận có một link riêng. Một proposal có thể tạo nhiều link.'),h('button',{class:'btn btn--main'},'Tạo link riêng'));
- select.addEventListener('change',()=>{ if(settings.website && select.value)form.elements.url.value=settings.website+'/'+encodeURIComponent(select.value)+'/'; });
- form.elements.recipient.required=true;form.elements.url.required=true;
- openSheet($('viewer'),'Tạo link cho người nhận',form);
+ if(typeof initialId==='string')select.value=initialId;
+ const mode=h('select',{name:'mode'},h('option',{value:'publish'},'Xuất bản tự động lên GitHub'),h('option',{value:'existing'},'Tạo link cho bản đã online'));
+ const address=publishingField('Địa chỉ proposal đã xuất bản','url','','url');address.hidden=true;address.querySelector('input').disabled=true;
+ const submit=h('button',{class:'btn btn--main'},'Xuất bản & tạo link');
+ const form=h('form',{class:'tracking-details',onsubmit:attempt(async event=>{
+  event.preventDefault();submit.disabled=true;
+  try{const input=Object.fromEntries(new FormData(form));if(mode.value==='existing'){await api('publishing-link',input);try{await api('mobile-sync',{});}catch{}$('viewer').close();await renderTracking();toast('Đã tạo link riêng.');}
+  else{const job=await api('publication-start',input);await showPublicationJob(job.id);}}
+  finally{submit.disabled=false;}
+ })},h('label',{class:'field'},'Proposal',select),publishingField('Người nhận / khách hàng','recipient'),h('label',{class:'field'},'Cách tạo link',mode),address,h('p',{class:'muted'},'App xuất bản, cập nhật GitHub và chờ hosting sẵn sàng trước khi tạo link. Các lần cập nhật giữ lịch sử tracking.'),submit);
+ const updateAddress=()=>{if(settings.website&&select.value)form.elements.url.value=settings.website+'/'+encodeURIComponent(select.value)+'/';};
+ select.addEventListener('change',updateAddress);updateAddress();
+ mode.addEventListener('change',()=>{address.hidden=mode.value!=='existing';form.elements.url.disabled=mode.value!=='existing';form.elements.url.required=mode.value==='existing';submit.textContent=mode.value==='existing'?'Tạo link riêng':'Xuất bản & tạo link';});
+ form.elements.recipient.required=true;
+ openSheet($('viewer'),'Xuất bản & tạo link',form);
+}
+async function showPublicationJob(id) {
+ sessionStorage.setItem('proposal-publication-job',id);
+ const message=h('p',{role:'status'},'Đang chuẩn bị…'),content=h('div',{class:'tracking-details'},message,h('p',{class:'muted'},'Có thể đóng hộp này; giữ app chạy để hoàn tất. Không gửi lại thao tác khi đang xuất bản.'));
+ openSheet($('viewer'),'Xuất bản proposal',content);
+ for(;;){
+  let job;
+  try{job=await api('publication-job?id='+encodeURIComponent(id));}catch(error){message.textContent=error.message;content.append(button('Kiểm tra lại',attempt(()=>showPublicationJob(id))));return;}
+  message.textContent=job.message;
+  if(job.phase==='ready'||job.phase==='error'){
+   sessionStorage.removeItem('proposal-publication-job');
+   if(job.phase==='ready'){
+    if(job.warning)content.append(h('p',{},'Link đã sẵn sàng, nhưng đồng bộ mobile cần thử lại: '+job.warning));
+    content.append(h('a',{href:job.link.url,target:'_blank',rel:'noopener noreferrer'},job.link.url),button('Sao chép link',attempt(async()=>{await navigator.clipboard.writeText(job.link.url);toast('Đã sao chép link.');})),button('Về Tracking',()=>{$('viewer').close();location.hash='tracking';renderTracking();}));
+   }else content.append(h('p',{class:'muted'},job.commit?'Commit đã có trên GitHub: '+job.commit:'Chưa tạo link mới. Có thể sửa cấu hình rồi thử lại.'));
+   return;
+  }
+  await new Promise(resolve=>setTimeout(resolve,2000));
+ }
 }
 const renderTracking = attempt(async () => {
  const data=await api('publishing');
@@ -54,7 +88,7 @@ const renderTracking = attempt(async () => {
   });
   rows.replaceChildren(...matches.map(item=>{
    const stats=trackingCache.get(item.id),summary=stats?.summary;
-   return h('tr',{},h('td',{},h('strong',{},name(item)),h('small',{},item.recipient)),h('td',{},trackingStatus(!stats?'Chưa đồng bộ':summary.views?'Đã xem':'Chưa xem'),h('small',{},item.sentAt?'Đã gửi '+when(item.sentAt):'Chưa đánh dấu gửi')),h('td',{},summary?String(summary.views||0):'—'),h('td',{},trackingDate(summary?.lastSeen),h('small',{},summary?duration(summary.seconds):'Chưa có dữ liệu')),h('td',{},h('div',{class:'tracking-actions'},button('Chi tiết',attempt(async()=>renderTrackingDetails(item,await readLinkStats(item)))) ,button('Sao chép',attempt(async()=>{await navigator.clipboard.writeText(item.url);toast('Đã sao chép link.');})),!item.sentAt&&button('Đã gửi',attempt(async()=>{await api('publishing-sent',{id:item.id});await renderTracking();})))));
+   return h('tr',{},h('td',{},h('strong',{},name(item)),h('small',{},item.recipient)),h('td',{},trackingStatus(!stats?'Chưa đồng bộ':summary.views?'Đã xem':'Chưa xem'),h('small',{},item.sentAt?'Đã gửi '+when(item.sentAt):'Chưa đánh dấu gửi')),h('td',{},summary?String(summary.views||0):'—'),h('td',{},trackingDate(summary?.lastSeen),h('small',{},summary?duration(summary.seconds):'Chưa có dữ liệu')),h('td',{},h('div',{class:'tracking-actions'},button('Chi tiết',attempt(async()=>renderTrackingDetails(item,await readLinkStats(item)))) ,button('Cập nhật online',attempt(async()=>{if(!await ask('Cập nhật bản online','Nội dung mới sẽ được xuất và thay thế bản online của proposal này. Link và lịch sử tracking giữ nguyên.','Cập nhật'))return;const job=await api('publication-start',{proposalId:item.proposalId,linkId:item.id});await showPublicationJob(job.id);})),button('Sao chép',attempt(async()=>{await navigator.clipboard.writeText(item.url);toast('Đã sao chép link.');})),!item.sentAt&&button('Đã gửi',attempt(async()=>{await api('publishing-sent',{id:item.id});try{await api('mobile-sync',{});}catch{toast('Đã đánh dấu gửi trên máy; cần đồng bộ lại mobile.');}await renderTracking();})))));
   }));
   if(!matches.length)rows.append(h('tr',{},h('td',{colSpan:5,class:'tracking-empty'},data.links.length?'Không có link phù hợp bộ lọc.':'Chưa có link nào. Tạo link riêng sau khi xuất bản proposal.')));
  }
@@ -65,7 +99,7 @@ const renderTracking = attempt(async () => {
   draw();syncStatus.textContent=failed?`${failed} link chưa đồng bộ được. Kiểm tra Cài đặt rồi thử lại.`:'Đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN');sync.disabled=false;
  });
  search.addEventListener('input',draw);filter.addEventListener('change',draw);range.addEventListener('change',()=>{trackingRange=Number(range.value);trackingCache.clear();draw();sync.click();});
- $('tracking').replaceChildren(trackingTitle('Tracking proposal','Những link đã chia sẻ và cách khách tương tác với proposal.',button('+ Tạo link riêng',attempt(createTrackingLink),'btn btn--main')),metrics,
+ $('tracking').replaceChildren(trackingTitle('Tracking proposal','Những link đã chia sẻ và cách khách tương tác với proposal.',h('div',{class:'tracking-actions'},sessionStorage.getItem('proposal-publication-job')&&button('Xem tiến trình xuất bản',attempt(()=>showPublicationJob(sessionStorage.getItem('proposal-publication-job')))),button('+ Xuất bản & tạo link',attempt(()=>createTrackingLink()),'btn btn--main'))),metrics,
  h('section',{class:'tracking-panel'},h('div',{class:'tracking-heading'},h('h2',{},'Link của bạn'),h('div',{class:'tracking-actions'},syncStatus,sync)),h('div',{class:'tracking-tools'},search,filter,range),h('div',{class:'tracking-table'},h('table',{},h('thead',{},h('tr',{},['Proposal / Người nhận','Trạng thái','Phiên xem','Xem gần nhất','Thao tác'].map(label=>h('th',{scope:'col'},label)))),rows)),h('p',{class:'tracking-help'},'“Đã gửi” do bạn đánh dấu. Thống kê theo link, không xác minh danh tính người mở.')));
  draw();
  if(data.settings.worker&&data.settings.hasToken&&data.links.length)sync.click();

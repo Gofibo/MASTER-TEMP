@@ -375,7 +375,7 @@ function exportProposal(root, { id }) {
   // Khung: chép mới hoàn toàn vào thư mục tạm rồi đổi chỗ.
   const staging = fs.mkdtempSync(path.join(home, '.khung-'));
   try {
-    fs.cpSync(workspaceFile(root, 'master'), staging, { recursive: true, filter: (source) => !/^\.|\.md$/.test(path.basename(source)) });
+    fs.cpSync(workspaceFile(root, 'master'), staging, { recursive: true, filter: (source) => !/^\.|\.md$/.test(path.basename(source)) && (path.basename(source) !== 'tracking.js' || Boolean(publishing.settings.worker)) });
     fs.cpSync(workspaceFile(root, 'library', 'sections', '_shared'), path.join(staging, 'shared'), { recursive: true, filter: (source) => !path.basename(source).startsWith('.') });
     fs.rmSync(path.join(home, 'master'), { recursive: true, force: true });
     fs.renameSync(staging, path.join(home, 'master'));

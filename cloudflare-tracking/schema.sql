@@ -7,3 +7,10 @@ CREATE TABLE IF NOT EXISTS events (
  PRIMARY KEY(link, session, seq)
 );
 CREATE INDEX IF NOT EXISTS events_link ON events(link,created);
+
+CREATE TABLE IF NOT EXISTS links (
+ id TEXT PRIMARY KEY, proposal TEXT NOT NULL, name TEXT NOT NULL,
+ recipient TEXT NOT NULL, url TEXT NOT NULL, created TEXT NOT NULL, sent TEXT
+);
+CREATE TABLE IF NOT EXISTS mobile_pairs (token TEXT PRIMARY KEY, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS mobile_sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL);

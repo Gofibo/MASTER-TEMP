@@ -2,6 +2,8 @@
 'use strict';
 
 const publishing = require('./publishing.cjs');
+const publicationJobs = require('./publication-jobs.cjs');
+const githubPublisher = require('./github-publisher.cjs');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -90,6 +92,8 @@ const codeTime = () => Math.max(...fs.readdirSync(__dirname).filter((name) => /\
 const startedWith = codeTime();
 
 const reads = {
+  'publication-job': query => publicationJobs.get(root,query.get('id')),
+  'github-connection': () => githubPublisher.connection(publishing.read(root).settings),
   publishing: () => publishing.publicRead(root),
   'publishing-health': () => publishing.health(root),
   'publishing-stats': query => publishing.stats(root,query),
@@ -106,6 +110,10 @@ const reads = {
   quote: (query) => quoteBuilder.describe(root, query.get('id')),
 };
 const writes = {
+  'publication-start': input => publicationJobs.start(root,input),
+  'mobile-sync': () => publicationJobs.sync(root),
+  'mobile-revoke': () => publicationJobs.revoke(root),
+  'mobile-pair': () => publicationJobs.pair(root),
   'publishing-settings': input => { publishing.settings(root,input); return publishing.publicRead(root); },
   'publishing-link': input => { publishing.link(root,input); return publishing.publicRead(root); },
   'publishing-sent': input => { publishing.sent(root,input); return publishing.publicRead(root); },

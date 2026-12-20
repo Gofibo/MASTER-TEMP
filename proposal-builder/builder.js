@@ -287,7 +287,7 @@ function renderFoot() {
   $('foot').replaceChildren(
     saveError ? h('div', { class: 'issue' }, `Chưa lưu được: ${saveError}`, button('Thử lại', () => changed(0), 'btn btn--small')) : h('p', { class: 'tagline' }, saveTimer ? 'Đang lưu…' : `Đã tự lưu ${when(current.updatedAt)}`,
       exported && (exported === current.updatedAt ? badge('Đã xuất bản mới nhất', 'ok') : badge('Có thay đổi chưa xuất', 'wait')), count ? badge(`Còn ${count} mục cần xử lý`, 'wait') : null),
-    h('div', { class: 'actions' }, button('Xuất proposal', exportNow, 'btn btn--main', { id: 'export' }), exported && open('folder', 'Mở thư mục'), current.hasPrevious && open('previous', 'Bản lần trước')));
+    h('div', { class: 'actions' }, button('Xuất proposal', exportNow, 'btn btn--main', { id: 'export' }), button('Xuất bản & tạo link',attempt(async()=>{await flush();await createTrackingLink(current.id);})), exported && open('folder', 'Mở thư mục'), current.hasPrevious && open('previous', 'Bản lần trước')));
 }
 const exportNow = attempt(async () => {
   await flush();

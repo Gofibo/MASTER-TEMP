@@ -6,7 +6,7 @@ import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 const require=createRequire(import.meta.url),p=require('../proposal-builder/publishing.cjs');
 test('link IDs survive domain changes and public responses omit credentials',()=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'tracking-'));
- try{p.settings(root,{worker:'https://test.workers.dev',adminToken:'test-secret'});const d=p.link(root,{proposalId:'abc',recipient:'Khách',url:'https://example.github.io/proposals/abc/'});assert.equal(new URL(d.links[0].url).searchParams.get('r'),d.links[0].id);p.sent(root,{id:d.links[0].id});p.settings(root,{worker:'https://test.workers.dev',website:'https://proposal.example.com'});assert.equal(p.read(root).links[0].id,d.links[0].id);assert.ok(p.read(root).links[0].sentAt);assert.equal(p.publicRead(root).settings.adminToken,undefined);assert.equal(p.read(root).settings.adminToken,'test-secret');}finally{fs.rmSync(root,{recursive:true});}
+ try{p.settings(root,{worker:'https://test.workers.dev',adminToken:'test-secret'});const d=p.link(root,{proposalId:'abc',recipient:'Khách',url:'https://example.github.io/proposals/abc/'});assert.equal(new URL(d.links[0].url).searchParams.get('r'),d.links[0].id);p.sent(root,{id:d.links[0].id});p.settings(root,{worker:'https://test.workers.dev',website:'https://proposal.example.com'});assert.equal(p.read(root).links[0].id,d.links[0].id);assert.ok(p.read(root).links[0].sentAt);assert.equal(p.publicRead(root).settings.adminToken,undefined);assert.equal(p.read(root).settings.adminToken,'test-secret');p.settings(root,{repo:'user/repo',githubToken:'github-secret'});assert.equal(p.publicRead(root).settings.githubToken,undefined);assert.equal(p.publicRead(root).settings.hasGithubToken,true);}finally{fs.rmSync(root,{recursive:true});}
 });
 test('stats require admin authentication; collector rejects wrong origins',async()=>{
  const env={SITE_ORIGIN:'https://example.github.io',ADMIN_TOKEN:'secret'};
@@ -62,4 +62,31 @@ test('browser collector excludes previews and hidden-frame clicks',async()=>{
  time=15000;interval();assert.equal(events.at(-1).seconds,15);
  context.document.hidden=true;listeners.visibilitychange();time=30000;interval();assert.equal(events.filter(x=>x.seconds>0).length,1);
  const preview={...context,window:{parent:{}},fetch:()=>{throw Error('Preview must never track');}};vm.runInNewContext(source,preview);
+});
+
+test('mobile pairing is single use; cookies are scoped, read-only, and revocable',async()=>{
+ const {DatabaseSync}=await import('node:sqlite');const db=new DatabaseSync(':memory:');db.exec(fs.readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+ const DB={prepare(sql){return{bind(...values){const stmt=db.prepare(sql);return{async run(){return stmt.run(...values);},async all(){return{results:stmt.all(...values)};},async first(){return stmt.get(...values)||null;}};}};},async batch(statements){return Promise.all(statements.map(x=>x.run()));}};
+ const env={SITE_ORIGIN:'https://proposal.example.com',ADMIN_TOKEN:'secret',DB};
+ const origin='https://tracking.example.com';
+ const req=(route,method='GET',body,cookie,authorized=false)=>new Request(origin+route,{method,headers:{...(method==='POST'?{Origin:origin,'Content-Type':'application/json'}:{}),...(cookie?{Cookie:cookie}:{}),...(authorized?{Authorization:'Bearer secret'}:{})},body:body?JSON.stringify(body):undefined});
+ try{
+  assert.equal((await worker.fetch(req('/mobile/pair','POST',{}),env)).status,401);
+  const pair=await(await worker.fetch(req('/mobile/pair','POST',{},null,true),env)).json();const token=new URLSearchParams(new URL(pair.url).hash.slice(1)).get('pair');
+  const response=await worker.fetch(req('/mobile/api/session','POST',{token}),env);assert.equal(response.status,200);const setCookie=response.headers.get('set-cookie');assert.match(setCookie,/Secure; HttpOnly; SameSite=Strict/);const cookie=setCookie.split(';')[0];
+  assert.equal((await worker.fetch(req('/mobile/api/session','POST',{token}),env)).status,401);
+  const link={id:'11111111-1111-1111-1111-111111111111',proposalId:'demo',name:'Demo',recipient:'Khách A',url:'https://proposal.example.com/demo/',createdAt:new Date().toISOString()};
+  assert.equal((await worker.fetch(req('/links','POST',{links:[link]},null,true),env)).status,200);
+  assert.equal((await worker.fetch(req('/mobile/api/links'),env)).status,401);
+  const list=await(await worker.fetch(req('/mobile/api/links','GET',null,cookie),env)).json();assert.equal(list.links[0].recipient,'Khách A');
+  assert.equal((await worker.fetch(req('/links','POST',{links:[link]},cookie),env)).status,401);
+  assert.equal((await worker.fetch(req('/mobile/api/stats?link=11111111-1111-1111-1111-111111111111','GET',null,cookie),env)).status,200);
+  assert.equal((await worker.fetch(new Request(origin+'/mobile/api/logout',{method:'POST',headers:{Origin:'https://evil.example',Cookie:cookie}}),env)).status,403);
+  assert.equal((await worker.fetch(req('/mobile/api/logout','POST',{},cookie),env)).status,200);
+  assert.equal((await worker.fetch(req('/mobile/api/links','GET',null,cookie),env)).status,401);
+  const pair2=await(await worker.fetch(req('/mobile/pair','POST',{},null,true),env)).json();db.prepare('UPDATE mobile_pairs SET expires=0').run();const token2=new URLSearchParams(new URL(pair2.url).hash.slice(1)).get('pair');
+  assert.equal((await worker.fetch(req('/mobile/api/session','POST',{token:token2}),env)).status,401);
+  const p3=await(await worker.fetch(req('/mobile/pair','POST',{},null,true),env)).json();const t3=new URLSearchParams(new URL(p3.url).hash.slice(1)).get('pair');const r3=await worker.fetch(req('/mobile/api/session','POST',{token:t3}),env);const c3=r3.headers.get('set-cookie').split(';')[0];
+  assert.equal((await worker.fetch(req('/mobile/revoke','POST',{}),env)).status,401);assert.equal((await worker.fetch(req('/mobile/revoke','POST',{},null,true),env)).status,200);assert.equal((await worker.fetch(req('/mobile/api/links','GET',null,c3),env)).status,401);
+ }finally{db.close();}
 });

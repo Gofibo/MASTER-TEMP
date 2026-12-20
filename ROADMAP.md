@@ -230,13 +230,14 @@ Thứ tự đã chốt: hoàn thiện bộ tracking trước, sau đó mới tri
 
 | # | Trạng thái | Việc | Phụ thuộc / điều kiện hoàn thành |
 |---|---|---|---|
-| TR1 | 🟨 | Hoàn thiện bộ tracking desktop và dịch vụ Cloudflare Workers + D1 | Đã có mã thu sự kiện, API, cài đặt và giao diện. Đã bổ sung kiểm thử Worker với SQLite thật và collector, tự điền link theo website, hỗ trợ nhiều origin khi đổi domain. Cần kiểm thử đầu cuối trên hosting thật: tạo link riêng, mở proposal, nhận sự kiện, xem thống kê; kiểm tra quyền truy cập và lỗi kết nối. Chưa coi kiểm thử local là hoàn thành tracking |
-| TR2 | ⬜ | Chốt API và cách kết nối an toàn từ mobile | Sau TR1. Truy cập thống kê cá nhân có xác thực, không nhúng khóa quản trị vào proposal hoặc bản app phân phối |
-| MB1 | ⬜ | Thiết kế mobile app chỉ để xem tracking | Sau TR1 và TR2. Danh sách proposal/link đã gửi, tìm kiếm/lọc, tổng quan lượt xem, chi tiết từng link, nội dung đã xem, thời gian hoạt động, độ sâu cuộn, tương tác và lịch sử phiên. Có trạng thái tải/trống/lỗi |
-| MB2 | ⬜ | Triển khai mobile app tracking | Sau MB1 được duyệt. Chọn nền tảng và cách phân phối khi bắt đầu. Không gồm tạo/sửa proposal, Mini App Builder, Quote Builder hoặc quản lý thư viện |
-| MB3 | ⬜ | Kiểm thử mobile và chuẩn bị phát hành | Sau MB2. Đối chiếu cùng dữ liệu với desktop, kiểm tra kết nối cá nhân, bảo vệ thông tin truy cập, thiết bị thực và mất mạng; chốt kênh phát hành với người dùng |
+| TR1 | ✅ | Hoàn thiện bộ tracking desktop và Cloudflare Workers + D1 | Xong 2026-12-20: đã triển khai vào Cloudflare cá nhân, xuất MILINAA, thử mở link và xác nhận sự kiện/thống kê thật; kiểm tra từ chối thiếu khóa và origin sai |
+| PUB1 | ✅ | Tự xuất bản GitHub và chờ hosting | Xong 2026-12-20: token repo riêng hoặc gh cá nhân, commit nguyên tử đúng thư mục proposal, không force-push, marker xác nhận bản online, cập nhật giữ link; đã chạy đầu cuối với MILINAA trên GitHub/Cloudflare |
+| TR2 | ✅ | API kết nối mobile chỉ đọc | Xong 2026-12-20: metadata link trong D1, ghép nối một lần hết hạn 10 phút, cookie Secure/HttpOnly 30 ngày, logout và thu hồi từ desktop; không đưa khóa quản trị vào mobile |
+| MB1 | ✅ | Giao diện mobile chỉ xem tracking | Xong 2026-12-20: bám thiết kế tracking đã duyệt và tiêu đề đỏ. Tổng quan, tìm/lọc, chi tiết, nội dung/tương tác/lịch sử, kết nối, trạng thái tải/trống/lỗi |
+| MB2 | ✅ | Triển khai mobile PWA | Xong 2026-12-20: manifest, icon, service worker chỉ cache giao diện, cài từ trình duyệt iPhone/Android; triển khai tại Worker cá nhân, đã ghép nối và đọc MILINAA bằng trình duyệt kích thước mobile |
+| MB3 | 🟨 | Nghiệm thu trên điện thoại vật lý | Đã thử bằng trình duyệt 390px, lỗi mạng giả lập, không tràn ngang, phiên HttpOnly và dữ liệu thật. Cần người dùng cài PWA và kiểm tra trên iPhone/Android thật. Chưa phát hành qua App Store/Google Play |
 
-Chưa bắt đầu code mobile ở giai đoạn hiện tại. Không phụ thuộc domain riêng hoặc Mac mini của chủ công cụ.
+Mã nằm trên nhánh `feature/proposal-tracking`; chưa merge main. Bản desktop thử nghiệm `1.1.0-beta.1`. Hướng dẫn: `docs/TRACKING_PUBLISHING.md`. Bộ kiểm thử hiện tại: 25 bài đạt (tracking, publisher, builder và workspace).
 
 ---
 

@@ -1,6 +1,6 @@
 # Tracking cá nhân cho Proposal Builder
 
-Mỗi người triển khai một Worker và D1 trong tài khoản Cloudflare riêng. Không cần domain riêng. GitHub Pages tiếp tục phục vụ proposal; Worker nhận sự kiện và app đọc thống kê bằng khóa quản trị. Chưa có nút tự push GitHub trong app: xuất proposal rồi đưa bản xuất lên repo Pages như trước.
+Mỗi người triển khai một Worker và D1 trong tài khoản Cloudflare riêng. Không cần domain riêng. GitHub Pages tiếp tục phục vụ proposal; Worker nhận sự kiện và app đọc thống kê bằng khóa quản trị. Có nút Xuất bản & tạo link tự cập nhật repo và chờ hosting xác nhận. Thiết lập GitHub theo docs/TRACKING_PUBLISHING.md.
 
 ## Thiết lập một lần
 
@@ -31,3 +31,9 @@ Thêm domain sau: cập nhật SITE_ORIGIN và deploy Worker, cập nhật websi
 `node --test cloudflare-tracking/tracking.test.mjs` (Node.js có module `node:sqlite`, ví dụ Node 22.13+). Bộ kiểm thử chạy Worker với SQLite thật, kiểm tra chống đếm trùng, phân tách link, bộ lọc thời gian, lỗi database và collector trình duyệt.
 
 Chưa triển khai vào tài khoản Cloudflare cho đến khi chủ tài khoản đăng nhập và chạy các bước trên. Kiểm thử bằng D1 thật sau triển khai: tạo link, mở trên thiết bị khác, xem 2 tab, bấm nút rồi chờ 15 giây, đóng trang và bấm Xem thống kê trong app.
+
+## Cập nhật bộ tracking có mobile
+
+Cập nhật Worker kèm `mobile-api.mjs`, `statistics.mjs` và thư mục `mobile/`. Trong Wrangler cần binding assets: `{"directory":"./mobile","binding":"ASSETS","run_worker_first":true}`. Chạy lại `schema.sql` trên D1 trước khi deploy: migration chỉ thêm bảng nếu chưa có, giữ các sự kiện cũ. Không chạy lệnh xóa database.
+
+Bản mới có tự xuất bản từ app và ghép nối mobile. Xem hướng dẫn `docs/TRACKING_PUBLISHING.md`. Các endpoint `/links`, `/mobile/pair`, `/mobile/revoke` cần ADMIN_TOKEN từ desktop; `/mobile/api/*` dùng phiên cookie chỉ đọc.
