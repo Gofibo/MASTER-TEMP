@@ -262,3 +262,20 @@ a.link { display: inline-flex; align-items: center; }
 .device__bar .segment { flex: none; }
 .device__bar .segment button { white-space: nowrap; }
 .device__bar strong { min-width: 0; }
+
+@media (min-width:821px) {
+ .bar { display:grid; grid-template-columns:1fr auto 1fr; }
+ .bar__brand { justify-self:start; }
+ .bar__nav { grid-column:2; }
+}
+#home { max-width:1440px; }
+#home .home__new { width:100%; max-width:680px; justify-self:center; }
+#home .home__new h1, #home .home__new > p { text-align:center; }
+#home form { margin-left:auto; margin-right:auto; }
+#home > section > h2 { text-align: center; }
+#proposals { display: flex; flex-wrap: wrap; justify-content: center; }
+#proposals .home__item { flex: 0 0 calc((100% - 64px) / 5); min-width: 0; overflow-wrap: anywhere; }
+@media(max-width:1199px) { #proposals .home__item { flex-basis:calc((100% - 48px) / 4); } }
+@media(max-width:959px) { #proposals .home__item { flex-basis:calc((100% - 32px) / 3); } }
+@media(max-width:699px) { #proposals .home__item { flex-basis:calc((100% - 16px) / 2); } }
+@media(max-width:459px) { #proposals .home__item { flex-basis:100%; } }

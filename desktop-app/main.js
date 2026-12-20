@@ -53,6 +53,7 @@ async function ensureWorkspace() {
 function startServer(workspaceDir) {
   process.env.CNV_WORKSPACE_DIR = workspaceDir;
   process.env.CNV_BUILDER_PORT = String(PORT);
+  process.env.CNV_BUILDER_NO_OPEN = '1';
   require(path.join(SYSTEM, 'proposal-builder', 'server.js'));
 }
 
