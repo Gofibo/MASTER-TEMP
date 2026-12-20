@@ -1,6 +1,6 @@
 {
   "name": "cnv-proposal-desktop",
-  "version": "1.1.0-beta.2",
+  "version": "1.1.0",
   "private": true,
   "description": "Bọc Proposal Builder (và Mini App Builder, Quote Builder đi kèm) thành app macOS.",
   "main": "main.js",
