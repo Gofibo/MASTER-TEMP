@@ -330,3 +330,12 @@ a.link { display: inline-flex; align-items: center; }
 .tracking-session { border-bottom:1px solid var(--cnv-border); padding:12px 0; }
 @media(max-width:1099px) { .bar { gap:16px; } .bar__brand img { width:100px; } .bar__nav { gap:12px; } .tracking-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:820px) { .tracking-heading { align-items:start; flex-wrap:wrap; } .tracking-tools { flex-wrap:wrap; } .tracking-tools select { flex:1; } .publishing-fields { grid-template-columns:1fr; } .tracking-panel { padding:16px; } .tracking-bar { grid-template-columns:100px 1fr; } .tracking-details .tracking-summary { grid-template-columns:1fr; } }
+
+/* Center landing content while retaining the existing card and form widths. */
+#minis .home__new h1, #minis .home__new > p,
+#quotes .home__new h1, #quotes .home__new > p { text-align:center; }
+#minis .home__new form, #quotes .home__new form { margin-left:auto; margin-right:auto; }
+#mini-create { grid-template-columns:minmax(0,1fr) 240px; }
+#mini-create > input, #mini-create > select { min-width:0; width:100%; }
+#mini-create > button { grid-column:1 / -1; }
+@media(max-width:820px) { #mini-create { grid-template-columns:minmax(0,1fr); } }
