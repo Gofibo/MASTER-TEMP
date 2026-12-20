@@ -93,6 +93,7 @@
       previous.element.hidden = true;
       previous.frame.contentWindow?.postMessage({ type: 'cnv:section-hidden' }, '*');
     }
+    window.dispatchEvent(new CustomEvent('cnv:tracking-section', { detail: { id, label: section.label || id } }));
     activeId = id;
     if (!panels.has(id)) panels.set(id, createPanel(section));
     const panel = panels.get(id);

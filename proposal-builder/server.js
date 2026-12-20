@@ -1,6 +1,7 @@
 
 'use strict';
 
+const publishing = require('./publishing.cjs');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -89,6 +90,9 @@ const codeTime = () => Math.max(...fs.readdirSync(__dirname).filter((name) => /\
 const startedWith = codeTime();
 
 const reads = {
+  publishing: () => publishing.publicRead(root),
+  'publishing-health': () => publishing.health(root),
+  'publishing-stats': query => publishing.stats(root,query),
   workspace: () => ({ mode: typeof root === 'string' ? 'legacy' : 'workspace', directory: typeof root === 'string' ? root : root.workspace }),
   fresh: () => ({ fresh: codeTime() === startedWith }),
   state: () => readState(),
@@ -102,6 +106,9 @@ const reads = {
   quote: (query) => quoteBuilder.describe(root, query.get('id')),
 };
 const writes = {
+  'publishing-settings': input => { publishing.settings(root,input); return publishing.publicRead(root); },
+  'publishing-link': input => { publishing.link(root,input); return publishing.publicRead(root); },
+  'publishing-sent': input => { publishing.sent(root,input); return publishing.publicRead(root); },
   'feature-check': (input) => miniFeatures.checked(root,input),
   'feature-import': (input) => miniFeatures.save(root,input),
   'feature-approve': (input) => miniFeatures.approve(root,input),
@@ -138,8 +145,8 @@ const writes = {
 
 function handleApi(request, response, url) {
   const send = (status, data) => response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }).end(JSON.stringify(data));
-  const run = (action, input) => {
-    try { send(200, action(input)); } catch (error) {
+  const run = async (action, input) => {
+    try { send(200, await action(input)); } catch (error) {
       if (error instanceof library.UserError) return send(error.status, { error: error.message, ...error.extra });
       console.error(error);
       send(500, { error: 'Không làm được việc này. Xem cửa sổ đang chạy Builder để biết chi tiết.' });
@@ -191,6 +198,7 @@ const server = http.createServer((request, response) => {
     return;
   }
   const segments = relative.split('/');
+  if (segments.some(part => part === '.proposal-publishing.json' || part === '.proposal-publishing.json.tmp')) { response.writeHead(403).end(); return; }
   if (segments.some((segment) => segment === '..' || segment.startsWith('.') || segment.includes('\\') || segment.includes('\0'))) {
     response.writeHead(403).end();
     return;

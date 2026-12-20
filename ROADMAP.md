@@ -224,6 +224,22 @@ Theo yêu cầu người dùng: tách dữ liệu và đường dẫn trước k
 
 ---
 
+## Tracking proposal → Mobile tracking (2026-12-20)
+
+Thứ tự đã chốt: hoàn thiện bộ tracking trước, sau đó mới triển khai mobile app chỉ phục vụ xem tracking. Mỗi người dùng tài khoản và tài nguyên GitHub/Cloudflare riêng.
+
+| # | Trạng thái | Việc | Phụ thuộc / điều kiện hoàn thành |
+|---|---|---|---|
+| TR1 | 🟨 | Hoàn thiện bộ tracking desktop và dịch vụ Cloudflare Workers + D1 | Đã có mã thu sự kiện, API, cài đặt và giao diện. Cần kiểm thử đầu cuối trên hosting thật: tạo link riêng, mở proposal, nhận sự kiện, xem thống kê; kiểm tra quyền truy cập và lỗi kết nối. Chưa coi kiểm thử local là hoàn thành tracking |
+| TR2 | ⬜ | Chốt API và cách kết nối an toàn từ mobile | Sau TR1. Truy cập thống kê cá nhân có xác thực, không nhúng khóa quản trị vào proposal hoặc bản app phân phối |
+| MB1 | ⬜ | Thiết kế mobile app chỉ để xem tracking | Sau TR1 và TR2. Danh sách proposal/link đã gửi, tìm kiếm/lọc, tổng quan lượt xem, chi tiết từng link, nội dung đã xem, thời gian hoạt động, độ sâu cuộn, tương tác và lịch sử phiên. Có trạng thái tải/trống/lỗi |
+| MB2 | ⬜ | Triển khai mobile app tracking | Sau MB1 được duyệt. Chọn nền tảng và cách phân phối khi bắt đầu. Không gồm tạo/sửa proposal, Mini App Builder, Quote Builder hoặc quản lý thư viện |
+| MB3 | ⬜ | Kiểm thử mobile và chuẩn bị phát hành | Sau MB2. Đối chiếu cùng dữ liệu với desktop, kiểm tra kết nối cá nhân, bảo vệ thông tin truy cập, thiết bị thực và mất mạng; chốt kênh phát hành với người dùng |
+
+Chưa bắt đầu code mobile ở giai đoạn hiện tại. Không phụ thuộc domain riêng hoặc Mac mini của chủ công cụ.
+
+---
+
 ## Việc treo (không chặn giai đoạn nào)
 
 | # | Việc | Chờ |

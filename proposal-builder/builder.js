@@ -108,7 +108,9 @@ async function route() {
   await miniFlush();
   const hash = decodeURIComponent(location.hash.slice(1));
   await refresh();
-  if (hash === 'thu-vien') show('library');
+  if (hash === 'tracking') show('tracking');
+  else if (hash === 'publishing') show('publishing');
+  else if (hash === 'thu-vien') show('library');
   else if (hash === 'mini-app' || hash.startsWith('m/')) await openMini(hash.startsWith('m/') ? hash.slice(2) : ''); // Xem mini-app.js
   else if (hash === 'bao-gia' || hash.startsWith('bg/')) await openQuote(hash.startsWith('bg/') ? hash.slice(3) : ''); // Xem quote-app.js
   else if (hash.startsWith('p/')) {
@@ -119,14 +121,14 @@ async function route() {
   } else { current = null; show('home'); }
 }
 function show(screen) {
-  for (const id of ['home', 'work', 'minis', 'mini', 'quotes', 'quote', 'library']) $(id).hidden = id !== screen;
-  const tab = { library: 'library', minis: 'mini', mini: 'mini', quotes: 'quote', quote: 'quote' }[screen] || 'proposal';
+  for (const id of ['home', 'work', 'minis', 'mini', 'quotes', 'quote', 'library', 'publishing', 'tracking']) $(id).hidden = id !== screen;
+  const tab = { publishing: 'publishing', tracking: 'tracking', library: 'library', minis: 'mini', mini: 'mini', quotes: 'quote', quote: 'quote' }[screen] || 'proposal';
   for (const item of document.querySelectorAll('[data-screen]')) item.setAttribute('aria-current', item.dataset.screen === tab ? 'page' : 'false');
-  ({ home: renderHome, work: renderWork, minis: renderMinis, mini: renderMini, quotes: renderQuotes, quote: renderQuoteForm, library: renderLibrary })[screen]();
+  ({ publishing: renderPublishing, tracking: renderTracking, home: renderHome, work: renderWork, minis: renderMinis, mini: renderMini, quotes: renderQuotes, quote: renderQuoteForm, library: renderLibrary })[screen]();
 }
 const SCREEN_HASH = { library: 'thu-vien', mini: 'mini-app', quote: 'bao-gia' };
 for (const item of document.querySelectorAll('[data-screen]')) {
-  item.addEventListener('click', () => { location.hash = SCREEN_HASH[item.dataset.screen] || (current ? `p/${current.id}` : ''); });
+  item.addEventListener('click', () => { location.hash = ({publishing:'publishing',tracking:'tracking'})[item.dataset.screen] || SCREEN_HASH[item.dataset.screen] || (current ? `p/${current.id}` : ''); });
 }
 
 function renderHome() {

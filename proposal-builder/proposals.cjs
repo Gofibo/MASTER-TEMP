@@ -365,7 +365,12 @@ function exportProposal(root, { id }) {
   const issues = findIssues(root, proposal);
   if (issues.length) fail('Chưa xuất được. Hãy xử lý các mục đang báo.', 409, { issues });
   const home = folderOf(root, id);
-  const index = renderIndex(root, proposal);
+  let index = renderIndex(root, proposal);
+  const publishing = require('./publishing.cjs').read(root);
+  if (publishing.settings.worker) {
+    const config = JSON.stringify({endpoint: publishing.settings.worker, proposal: id}).replace(/</g, '\\u003c');
+    index = index.replace('</body>', `<script>window.CNV_TRACKING=${config};</script><script src="master/tracking.js"></script></body>`);
+  }
 
   // Khung: chép mới hoàn toàn vào thư mục tạm rồi đổi chỗ.
   const staging = fs.mkdtempSync(path.join(home, '.khung-'));

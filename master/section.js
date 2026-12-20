@@ -80,3 +80,16 @@
     }
   });
 })();
+
+// Send only bounded interaction metadata to the proposal shell, never form values or URLs.
+(() => {
+ if(window.parent===window)return;
+ let last=0;
+ function report(action,target='') {
+  const el=document.scrollingElement; const max=el.scrollHeight-innerHeight;
+  parent.postMessage({type:'cnv:tracking',action,target,depth:max>0?Math.round(scrollY/max*100):100},'*');
+ }
+ addEventListener('scroll',()=>{if(Date.now()-last>1000){report('scroll');last=Date.now();}},{passive:true});
+ addEventListener('pointerdown',()=>report('activity'),{passive:true});
+ addEventListener('click',e=>{const a=e.target.closest('a,button');if(a)report('click',(a.getAttribute('aria-label')||a.textContent||'Tương tác').trim().slice(0,100));});
+})();

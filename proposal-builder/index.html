@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../master/tokens.css">
   <link rel="stylesheet" href="builder.css">
   <script defer src="builder.js"></script>
+  <script defer src="publishing.js"></script>
   <script defer src="mini-app.js"></script>
   <script defer src="feature-app.js"></script>
   <script defer src="quote-app.js"></script>
@@ -28,6 +29,8 @@
       <button type="button" data-screen="mini">Mini App Builder</button>
       <button type="button" data-screen="quote">Quote Builder</button>
       <button type="button" data-screen="library">Thư viện</button>
+      <button type="button" data-screen="tracking">Tracking</button>
+      <button type="button" data-screen="publishing">Cài đặt</button>
     </nav>
   </header>
   <p class="stale" id="stale" role="status" hidden>Builder vừa có bản mới. Đóng cửa sổ đang chạy Builder rồi mở lại để dùng đủ các thay đổi.</p>
@@ -135,6 +138,8 @@
     <div class="cards" id="cards"></div>
   </main>
 
+  <main class="home" id="publishing" hidden></main>
+  <main class="home" id="tracking" hidden></main>
   <dialog class="sheet" id="picker"></dialog>
   <dialog class="sheet" id="import"></dialog>
   <dialog class="sheet" id="viewer"></dialog>
