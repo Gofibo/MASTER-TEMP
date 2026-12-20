@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "opens": [
+    "home.shortcut",
+    "home.block",
+    "account.summary",
+    "header.action",
+    "tab",
+    "account.row",
+    "register.benefit"
+  ],
+  "handles": [
+    "contact.ask"
+  ],
+  "events": [
+    "member.registered"
+  ],
+  "screens": [
+    "home",
+    "account",
+    "profile"
+  ],
+  "reservedIds": [
+    "core",
+    "home",
+    "account",
+    "profile",
+    "register"
+  ]
+}

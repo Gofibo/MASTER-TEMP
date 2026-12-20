@@ -3,11 +3,12 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const workspace = require('../proposal-builder/workspace.cjs');
 const { spawn } = require('node:child_process');
 const engine = require('./quote-engine.cjs');
 const store = require('./store.cjs');
 
-const root = path.resolve(__dirname, '..');
+const root = workspace.fromEnvironment(path.resolve(__dirname, '..'));
 const port = Number(process.env.CNV_QUOTE_PORT || 8766);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('CNV_QUOTE_PORT phải là cổng từ 1 đến 65535.');
 const mime = {
@@ -105,16 +106,16 @@ const server = http.createServer((request, response) => {
     response.writeHead(403).end();
     return;
   }
-  const file = path.join(root, ...segments, relative.endsWith('/') || relative === '' ? 'index.html' : '');
-  const resolved = path.resolve(file || path.join(root, 'quote-builder', 'index.html'));
-  if (resolved !== root && !resolved.startsWith(root + path.sep)) { response.writeHead(403).end(); return; }
+  const file = workspace.file(root, ...segments, relative.endsWith('/') || relative === '' ? 'index.html' : '');
+  const resolved = path.resolve(file || workspace.file(root, 'quote-builder', 'index.html'));
+  if (!workspace.canServe(root, resolved, ...segments)) { response.writeHead(403).end(); return; }
 
   fs.stat(resolved, (error, stat) => {
     const target = !error && stat.isDirectory() ? path.join(resolved, 'index.html') : resolved;
     fs.stat(target, (targetError, targetStat) => {
       if (targetError || !targetStat.isFile()) { response.writeHead(404).end('Not found'); return; }
       const real = fs.realpathSync(target);
-      if (real !== root && !real.startsWith(root + path.sep)) { response.writeHead(403).end('Forbidden'); return; }
+      if (!workspace.canServe(root, real, ...segments)) { response.writeHead(403).end('Forbidden'); return; }
       response.writeHead(200, {
         'Content-Type': mime[path.extname(target).toLowerCase()] || 'application/octet-stream',
         'Content-Length': targetStat.size,

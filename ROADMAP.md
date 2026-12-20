@@ -61,6 +61,7 @@ Chi tiết: `docs/specs/proposal-builder-v2.md`.
 | 43 | **Thư viện giá thêm 6 thư mục Báo Giá** (2026-12-18): Nền tảng Lõi, Add-on, Tuỳ Biến, Vận Hành, Token, Dịch vụ. Mỗi mục trong `library/pricing/price-items.json` khai `folder` theo đúng 1 trong 6 giá trị này (xem `_meta.folders` trong file). Đào tạo/Coaching/CNV Care → Dịch vụ; Gamification → Add-on; phí theo lượng dùng (token CDP, AI Credit, request Map, lượt chơi...) → Token; hạng mục đàm phán riêng cho 1 khách → Tuỳ Biến, vẫn khai trong thư viện (không còn nằm ngoài) |
 | 44 | **Khôi phục Quote Builder khung cố định, thay quyết định 35** (2026-12-18, chính nó bị thay một phần bởi quyết định 45 cùng ngày — xem quyết định 45 cho cấu trúc đúng). Quyết định 35 (trang tự do) dừng vì không có chỗ cho hạng mục đàm phán riêng ngoài thư viện — nay vá bằng thư mục Tuỳ Biến (quyết định 43), nên khôi phục khung cố định. Tính giá luôn ở máy chủ, không tin số từ trình duyệt ngoài giá trị người dùng nhập cho từng dòng. Tổng tiền 2 giai đoạn **tách riêng**, không cộng chung |
 | 45 | **Quote Builder là công cụ riêng, ngang hàng Proposal Builder / Mini App Builder** (2026-12-18), thay phần "khối Báo giá nằm trong màn làm proposal" của quyết định 44. Quy ước tên: **module giá** = từng dòng trong `library/pricing/price-items.json` (104 mục, 6 folder, quyết định 43); **Final Quote** = 1 báo giá hoàn chỉnh do Quote Builder xuất ra, mã `SEC-QUOTE-00X`, có version, trạng thái duyệt, giống thẻ Mini App/Element trong thư viện. Luồng: dựng Final Quote trong Quote Builder (khung cố định 2 giai đoạn, hoặc tải lên HTML tự soạn) → bấm **Xuất báo giá** → lưu vào thư viện, ngăn "Báo Giá" → Proposal Builder chỉ **chọn/nạp** Final Quote có sẵn vào proposal, không tính toán hay sửa giá gì ở đó (bỏ hẳn khối sửa giá trực tiếp trong màn proposal của quyết định 44). Mọi tính giá nằm trong Quote Builder, dùng lại `proposal-builder/pricing.cjs`. Cập nhật bản mới cho 1 Final Quote: 2 đường, (a) sửa trong Quote Builder → xuất version mới, tự tính giá theo khung cố định, (b) tải lên HTML tự soạn → version mới, Quote Builder không mở/sửa được nội dung, không đối chiếu thư viện giá. Giữ mọi version cũ; proposal đang dùng ghim đúng version lúc thêm vào, không tự nhảy theo bản mới nhất. Nút "Sao chép link" trong mockup v1.1 đổi thành **Xuất PDF** gửi khách. Bỏ qua dữ liệu nháp `output/redwok-2/sections/bao-gia/`, không migrate. Còn thiếu so với mockup v1.1: popup xem chi tiết hạng mục, biểu đồ tỷ lệ module, nội dung thật cho "Chế độ sau bán hàng"/"Lưu ý" — làm tiếp khi có yêu cầu |
+| 46 | **Tổng quan, POS, CDP, CRM: giao diện tự do** (2026-12-20), không cần chuẩn hoá khớp `design/` nữa. Người dùng tự thiết kế theo ý muốn, miễn đạt Hợp đồng nạp file vào thư viện (`docs/MODULE_AUTHORING.md`) và điều kiện visual tổng thể. Thay phần "chuẩn hoá giao diện theo `design/`" của quyết định P2.2 cho 4 module này |
 
 ---
 
@@ -93,17 +94,17 @@ Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết đ�
 | 2.1 ✅ | Nạp đủ phông, bổ sung bộ token theo `design/` — xong 2026-12-15 | Proposal và Builder đúng phông |
 | 2.2 🟨 | **Chuẩn hóa giao diện theo `design/`**, từng phần một, duyệt riêng từng phần: | Ảnh so sánh 1440px và 390px của từng phần |
 | 2.2a ✅ | Master Layout: đầu trang, tab, chân trang | Duyệt ảnh 2026-12-15. Code tách thành `master/visual/` và `master/features/`, xem `master/README.md` |
-| 2.2b ✅ | Module Tổng quan (Section 01) | Duyệt ảnh 2026-12-15, layout 4 phần. Đã thành module riêng có file hướng dẫn cho AI và luật nhập (quyết định 19, 20). Chưa thử với brief khách thật |
+| 2.2b ✅ | Module Tổng quan (Section 01) — **giao diện tự do từ 2026-12-20 (quyết định 46)**, không cần khớp `design/` nữa | Chỉ cần đạt Hợp đồng nạp thư viện + visual tổng thể |
 | 2.2c ✅ | Module Mô phỏng Zalo Mini App (Section 02) | Duyệt ảnh 2026-12-15, ô logo kiểu B |
 | 2.2d ✅ | Module Loyalty (Section 03) | Xong 2026-12-15: thẻ tóm tắt, khung xem, nút phân loại, file hướng dẫn cho AI và luật nhập (quyết định 13–18). 5 luồng cũ chưa theo khung chuẩn, cậu tự làm lại sau |
-| 2.2e ⬜ | Module Kết nối POS (Section 04) | |
-| 2.2f ⬜ | Module CDP (Section 05) | |
-| 2.2g ⬜ | Module CRM (Section 06) | |
+| 2.2e ✅ | Module Kết nối POS (Section 04) — **giao diện tự do** (quyết định 46) | Chỉ cần đạt Hợp đồng nạp thư viện + visual tổng thể |
+| 2.2f ✅ | Module CDP (Section 05) — **giao diện tự do** (quyết định 46) | Chỉ cần đạt Hợp đồng nạp thư viện + visual tổng thể |
+| 2.2g ✅ | Module CRM (Section 06) — **giao diện tự do** (quyết định 46) | Chỉ cần đạt Hợp đồng nạp thư viện + visual tổng thể |
 | 2.3 | Chuyển thư viện sang `module.json` (mã số luồng đã bỏ, xem quyết định 14) | Thư viện và Builder chạy bằng `module.json` |
-| 2.4 | Gộp các bản quy tắc module thành `05_LIBRARY_RULES.md` (`MODULE_AUTHORING.md` đang theo chuẩn cũ) | Một tài liệu duy nhất |
+| 2.4 | Gộp các bản quy tắc module thành `05_LIBRARY_RULES.md`. Chưa cần làm. `MODULE_AUTHORING.md` đã cập nhật theo quyết định 34, 38, 43, 45 (2026-12-19) | Một tài liệu duy nhất |
 | 2.5 ✅ | Viết Hợp đồng Mini App: `docs/MINIAPP_UPLOAD_SPEC.md` (2026-12-17) | Mini App nào cũng nhúng được vào proposal |
 
-**Xong khi:** Master Layout và 6 section đạt ở 1440px và 390px, cậu duyệt từng ảnh. Giao diện Tiến độ & Báo giá (Section 07, gộp) làm ở P3, mục 3.6.
+**Xong khi:** Master Layout, Mini App (02) và Loyalty (03) đạt ở 1440px và 390px, cậu duyệt từng ảnh. Tổng quan (01), POS (04), CDP (05), CRM (06) không cần duyệt ảnh — giao diện tự do (quyết định 46), chỉ cần đạt Hợp đồng nạp thư viện. Giao diện Tiến độ & Báo giá (Section 07, gộp) làm ở P3, mục 3.6. **P2 coi như xong ở mức này.**
 
 ---
 
@@ -113,17 +114,17 @@ Danh mục mã use case, mẫu Kế hoạch, thư viện giá, các quyết đ�
 
 | # | Việc |
 |---|---|
-| 3.1 | Nhấp đúp `index.html` là mở được; bỏ nút PDF — xong phần code 2026-12-16; đã thử trên Chrome ở 1440px và 390px, **chưa thử Edge và Safari** |
+| 3.1 | Nhấp đúp `index.html` là mở được; bỏ nút PDF — xong phần code 2026-12-16; đã thử Chrome, Safari, Edge (Mac) ✅ 2026-12-20 |
 | 3.2 | Cấp mã cho mọi module, chuyển sang `module.json` (gộp việc 2.3) ✅ 2026-12-16 |
 | 3.3 | Thư mục proposal sửa tiếp được, tự lưu theo khách ✅ 2026-12-16 |
-| 3.4 | Giao diện làm proposal: tên, logo, bật tắt và sắp xếp section, chọn luồng, xuất. Duyệt ảnh — xong phần code 2026-12-16, **chờ duyệt ảnh** (`output/duyet-p3/`) |
-| 3.5 | Nhập module, xem trước, khai báo, thư viện, duyệt, cập nhật. Duyệt ảnh — xong phần code 2026-12-16, **chờ duyệt ảnh** (`output/duyet-p3/`) |
-| 3.6 | Section Tiến độ & Báo giá (gộp 3.6+3.7 theo quyết định 34), sau đổi sang trang tự do (quyết định 35) ✅ 2026-12-16: `SEC-QUOTE` nhập qua "Nhập module" giống CRM/CDP/POS, tiến độ và giá viết tay vào trang lúc soạn. Còn vài mức giá "Cần xác nhận" trong `library/pricing/price-items.json` để đối chiếu khi soạn trang |
-| 3.8 | Đọc file Kế hoạch để điền sẵn |
-| 3.9 | Bản tiếng Anh ở `/en/`, báo khi thiếu chữ |
+| 3.4 | Giao diện làm proposal: tên, logo, bật tắt và sắp xếp section, chọn luồng, xuất. Duyệt ảnh `output/duyet-p3/` ✅ 2026-12-20 |
+| 3.5 | Nhập module, xem trước, khai báo, thư viện, duyệt, cập nhật. Duyệt ảnh `output/duyet-p3/` ✅ 2026-12-20 |
+| 3.6 | Section Tiến độ & Báo giá (gộp 3.6+3.7 theo quyết định 34), sau đổi sang trang tự do (quyết định 35) ✅ 2026-12-16: `SEC-QUOTE` nhập qua "Nhập module" giống CRM/CDP/POS, tiến độ và giá viết tay vào trang lúc soạn. Mức giá "Cần xác nhận" trong `library/pricing/price-items.json` **để nguyên, cập nhật ở phiên bản sau của app** (quyết định người dùng 2026-12-20) — không chặn đóng gói |
+| 3.8 | Để sau — đọc file Kế hoạch (brief khách dạng Word/PDF cậu đã có) để tự điền sẵn tên khách, logo, nội dung Tổng quan thay vì gõ tay. Hiện chưa làm, không chặn đóng gói |
+| 3.9 | Để sau — bản tiếng Anh của proposal (`/en/`), dùng khi khách là công ty nước ngoài. Hiện chưa làm, không chặn đóng gói |
 | Để sau | Xuất PDF |
 
-**Xong khi:** cậu tự làm một proposal khách thật đến thư mục xuất, nhấp đúp là xem được, không cần nhờ sửa code.
+**Xong khi:** cậu tự làm một proposal khách thật đến thư mục xuất, nhấp đúp là xem được, không cần nhờ sửa code. Đạt rồi 2026-12-20 — 3.8, 3.9 và giá "Cần xác nhận" để phiên bản sau, không chặn đóng gói.
 
 ---
 
@@ -184,11 +185,42 @@ Quyết định 43–51. Spec đầy đủ: `docs/specs/quote-builder-spec.md`. 
 | # | Việc |
 |---|---|
 | 7.1 ✅ | Chuyển bảng giá phẳng hiện tại thành module giá có mã, phân theo 5 loại và gắn nhóm sản phẩm cho hàng có nhiều cấp — xong 2026-12-17: `scripts/build-price-modules.mjs` → `library/pricing/price-modules.json` (78 module) |
-| 7.2 ✅ | Xong 2026-12-17. Bộ tính toán: `quote-builder/quote-engine.cjs` + 14 test (`quote-builder/tests/`, `npm test` trong `quote-builder/`). Màn hình thật: `quote-builder/server.js` (`node quote-builder/server.js`, cổng 8766) + `index.html`/`app.js`/`app.css` — tạo khách, thêm giai đoạn, chọn module theo loại/mức giá, chặn trùng cấp (tự thay thế), sửa giá tay, tặng kèm (bắt buộc ghi chú), dòng giá tự do (kể cả âm), khối Vận hành riêng (chọn cấp + số tháng), khuyến mãi tháng, tổng từng giai đoạn + tổng chung, cảnh báo "Cần xác nhận". Đã thử qua API thật (curl), chưa thử bằng mắt trên trình duyệt thật — **việc tiếp theo: mở bằng trình duyệt, chụp ảnh 1440/390px, dò lỗi giao diện trước khi coi là xong** |
+| 7.2 ✅ | Xong 2026-12-17. Bộ tính toán: `quote-builder/quote-engine.cjs` + 14 test (`quote-builder/tests/`, `npm test` trong `quote-builder/`). Màn hình thật: `quote-builder/server.js` (`node quote-builder/server.js`, cổng 8766) + `index.html`/`app.js`/`app.css` — tạo khách, thêm giai đoạn, chọn module theo loại/mức giá, chặn trùng cấp (tự thay thế), sửa giá tay, tặng kèm (bắt buộc ghi chú), dòng giá tự do (kể cả âm), khối Vận hành riêng (chọn cấp + số tháng), khuyến mãi tháng, tổng từng giai đoạn + tổng chung, cảnh báo "Cần xác nhận". Đã thử qua API thật (curl), chưa thử bằng mắt trên trình duyệt thật. **Hoãn sang phiên bản sau của app** (quyết định người dùng 2026-12-20) — không chặn đóng gói bản hiện tại |
 | 7.3 | Xuất module `SEC-QUOTE` nạp vào thư viện Proposal Builder (theo khung HTML/token đã có ở `docs/SECTION_07_QUOTE.md`, sẽ cập nhật lại phần "viết tay toàn trang" khi Quote Builder xong) |
 | 7.4 | Xuất riêng PDF cho khách xem độc lập, không cần proposal — làm sau 7.1–7.3, là việc kỹ thuật riêng (in trang ra PDF) |
 
 **Điều kiện xong cho mỗi việc:** có ảnh so sánh 1440px và 390px theo `design/s07-quote/`, giá đối chiếu đúng `library/pricing/`, không có công thức tự suy luận điều kiện thương mại.
+
+---
+
+## Chuẩn bị đóng gói desktop — bước 1–2 ✅ 2026-12-19
+
+Theo yêu cầu người dùng: tách dữ liệu và đường dẫn trước khi làm bộ cài. **Phạm vi bản đóng gói đầu tiên: chỉ macOS** (quyết định người dùng 2026-12-20) — Windows để phiên bản sau, không chặn đóng gói bản này.
+
+- Đã có `proposal-builder/workspace.cjs`: tách hệ thống, thư viện mở rộng, hồ sơ/bản xuất; vẫn hỗ trợ cách chạy trong repo.
+- Proposal Builder, SAB, cả hai công cụ báo giá và các lệnh tạo module/kiểm tra/chuyển bảng giá dùng chung cơ chế đường dẫn.
+- `scripts/migrate-workspace.cjs`: sao chép không ghi đè, lưu bản sao trước chuyển đổi, so SHA-256 từng file, phát hiện nguồn thay đổi và dọn bản dở dang. Có chạy thử và phục hồi từ bản sao lưu sang thư mục mới.
+- `scripts/use-workspace.cjs`: nhớ lựa chọn riêng trên máy (file cấu hình không đưa vào git), có quay về chế độ repo. `CNV_WORKSPACE_DIR` được ưu tiên.
+- Đã chuyển dữ liệu máy hiện tại sang `~/Projects/CNV-Workspace` (vị trí người dùng chọn): 1.177 file, 30 module, 10 tính năng, giữ nguyên nguồn. Server thử đã xác nhận đọc đúng workspace; không để server thử chạy nền.
+- Kiểm tra: 61 bài đạt, 1 bài trình duyệt bỏ qua do chưa cấu hình Chrome. Thư viện 30 module không có lỗi; 16 nhắc nhở hiện có về thẻ và luồng cũ.
+- Hướng dẫn chuyển dữ liệu/chọn/khôi phục: `README.md`, mục “Chuẩn bị app desktop”. Chưa làm bộ cài, màn chọn thư mục, phiên bản/tương thích tính năng hay tích hợp AI.
+
+---
+
+## Chuẩn bị đóng gói desktop — bước 3, cơ chế tính năng Mini App (2026-12-19)
+
+**Đã xong code, kiểm tra tự động và thử trình duyệt; giao diện chờ người dùng xem ảnh.**
+
+- Thư viện → Tính Năng: nhập/cập nhật gói, kiểm tra, xem trước, lưu Nháp, duyệt và xem các phiên bản. Lỗi có nút chép gửi lại AI. CLI đi cùng cơ chế nhập, không ghi đè gói hiện có.
+- Khai báo `engine`, `requiresVersions` và `dataSchema`: kiểm tra tương thích lõi, phụ thuộc vòng, giới hạn phiên bản, chỗ ghép không có, trùng màn hình/việc nhận/dữ liệu cung cấp. Gói cũ vẫn tương thích lõi 1.x.
+- Biểu mẫu tự sinh cho dữ liệu gói mới: nhóm lồng nhau, danh sách thêm/xóa mục, chữ/số/lựa chọn/bật tắt và ảnh. Không cần thêm mã tính năng vào danh sách cứng của Builder.
+- `features.lock.json` giữ bản của từng khách; `.versions/` giữ gói. Khách cũ và khách nhân bản giữ phiên bản đang dùng, cập nhật thư viện không đổi bản giao.
+- Thử phiên bản với dữ liệu và tính năng đang bật của khách trước khi áp dụng. Thiếu dữ liệu thì sửa trong bản thử. Quay lại khôi phục phiên bản, dữ liệu và tùy chọn; giữ ảnh đang được lịch sử tham chiếu.
+- Có bản ghi phục hồi nếu bị ngắt giữa lần đổi phiên bản. Kiểm tra gói chạy trong tiến trình riêng có giới hạn thời gian. `check.cjs` là hàm kiểm tra thuần, không cung cấp `require` hoặc `process`.
+- Đã khởi tạo bản ghi phiên bản cho 6 khách trong workspace máy hiện tại, đủ 10 tính năng; nội dung/dữ liệu khách giữ nguyên. Gói Chi nhánh và khách dùng để thử giao diện chỉ nằm trong thư mục tạm, không nhập vào thư viện thật.
+- Thử trình duyệt: từ chối gói cần lõi khác; nhập 1.0.0, duyệt, thêm vào khách, sửa nội dung; nhập 2.0.0, chặn khi thiếu trường, bổ sung dữ liệu, ghép thử/áp dụng, quay lại 1.0.0; duyệt và xem các bản lưu.
+- Kiểm tra: 73 bài đạt, 1 bài trình duyệt tự động cũ bỏ qua do chưa cấu hình Chrome; đã thử giao diện bằng trình duyệt Orca. Thư viện 30 module không lỗi (16 nhắc nhở có sẵn).
+- Hướng dẫn: `docs/MINIAPP_FEATURE_GUIDELINE.md`. Ảnh 1440px/390px: `output/duyet-mini-features-2026-12-19/`. Chưa tạo bộ cài hoặc kết nối AI trực tiếp.
 
 ---
 

@@ -5,19 +5,21 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import library from '../proposal-builder/library.cjs';
+import workspace from '../proposal-builder/workspace.cjs';
 import flowRules from '../proposal-builder/flow-rules.cjs';
 import overviewRules from '../proposal-builder/overview-rules.cjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const system = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = workspace.fromEnvironment(system);
 const flowTypes = new Set(['Static Image', 'Motion', 'Code-based', 'Mobile Journey']);
 const tagsOf = { flow: new Set(library.readTags(root).map((item) => item.tag)), section: new Set(library.readUseCases(root).map((item) => item.tag)) };
-const codes = library.readJson(path.join(root, 'library', 'module-codes.json'));
+const codes = library.readJson(workspace.file(root, 'library', 'module-codes.json'));
 const errors = [];
 const warnings = [];
 const seen = new Map();
 let packageCount = 0;
 
-const rel = (file) => path.relative(root, file).split(path.sep).join('/');
+const rel = (file) => path.relative(typeof root === 'string' ? root : root.workspace, file).split(path.sep).join('/');
 const error = (file, message) => errors.push(`${rel(file)}: ${message}`);
 const warning = (file, message) => warnings.push(`${rel(file)}: ${message}`);
 
@@ -45,7 +47,7 @@ function checkDocument(directory, value, file, field, isFlow = false) {
 }
 
 // Luồng theo khung chuẩn phải đạt đủ điều kiện như khi nhập vào Builder. Luồng cũ chỉ báo nhắc.
-const flowBase = fs.readFileSync(path.join(root, 'proposal-builder', 'templates', 'modules', 'flow', flowRules.BASE), 'utf8');
+const flowBase = fs.readFileSync(workspace.file(root, 'proposal-builder', 'templates', 'modules', 'flow', flowRules.BASE), 'utf8');
 // Bản khung 1.0 đã lưu trong các luồng cũ, trước khi đổi thiết kế đầu luồng.
 const flowBaseV1Hash = '19a317a075bd3283bd3c5e7bd5480450c23f19a951dd73b087eb9f0024c9dd7b';
 function checkFlowRules(directory, entryHtml, metadataFile) {
@@ -64,10 +66,10 @@ function checkOverviewRules(directory, meta, metadataFile) {
   const names = fs.readdirSync(directory, { recursive: true }).map((name) => name.split(path.sep).join('/'));
   const files = new Map(names.filter((name) => /\.(html|css|js)$/i.test(name)).map((name) => [name, fs.readFileSync(path.join(directory, name), 'utf8')]));
   for (const base of overviewRules.BASES) {
-    if (files.get(base) !== fs.readFileSync(path.join(root, 'proposal-builder', 'templates', 'modules', 'overview', base), 'utf8')) error(metadataFile, `${base} khác bản chuẩn trong proposal-builder/templates/modules/overview.`);
+    if (files.get(base) !== fs.readFileSync(workspace.file(root, 'proposal-builder', 'templates', 'modules', 'overview', base), 'utf8')) error(metadataFile, `${base} khác bản chuẩn trong proposal-builder/templates/modules/overview.`);
   }
   if (meta.frame) return; // Trang mẫu còn nguyên nội dung mẫu.
-  const sample = fs.readFileSync(path.join(root, 'library', 'sections', 'overview', overviewRules.ENTRY), 'utf8');
+  const sample = fs.readFileSync(workspace.file(root, 'library', 'sections', 'overview', overviewRules.ENTRY), 'utf8');
   for (const message of overviewRules.checkOverview(files, names, sample)) error(metadataFile, message);
 }
 
@@ -97,11 +99,14 @@ function checkPackage(kind, directory) {
     if (!flowTypes.has(meta.type)) error(file, `type phải là một trong: ${[...flowTypes].join(', ')}.`);
     checkFlowRules(directory, meta.html, file);
   } else if (type === 'OVERVIEW') checkOverviewRules(directory, meta, file);
-  if (meta.guideline && !fs.existsSync(path.resolve(directory, meta.guideline))) error(file, `Không tìm thấy guideline: ${meta.guideline}`);
+  if (meta.guideline) {
+    const logical = path.posix.normalize(path.posix.join('library', kind === 'flow' ? 'loyalty-flows' : 'sections', path.basename(directory), meta.guideline));
+    if (!fs.existsSync(workspace.file(root, logical))) error(file, `Không tìm thấy guideline: ${meta.guideline}`);
+  }
 }
 
 for (const [folder, kind] of [['sections', 'section'], ['loyalty-flows', 'flow']]) {
-  const base = path.join(root, 'library', folder);
+  const base = workspace.file(root, 'library', folder);
   for (const entry of fs.readdirSync(base, { withFileTypes: true })) if (entry.isDirectory() && !/^[._]/.test(entry.name)) checkPackage(kind, path.join(base, entry.name));
 }
 

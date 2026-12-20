@@ -15,12 +15,32 @@ File duy nhất AI cần đọc để làm một gói tính năng mới cho `min
 
 ## 2. Các bước
 
-1. Làm gói trong một thư mục **ngoài** thư viện.
-2. Nạp: `node mini-app-builder/tools/sab.cjs add-feature <thư mục>`. Có lỗi thì bị từ chối kèm lý do. Đạt thì vào thư viện ở trạng thái **Nháp**.
-3. Xem thử: `node mini-app-builder/tools/sab.cjs preview-feature <mã>`, mở `dist/tinh-nang-<mã>-xem-thu/index.html`. Chụp ảnh ở 1440px và 390px.
-4. Đưa người dùng duyệt. Duyệt rồi mới đổi `"status"` thành `"approved"`.
+1. Làm gói trong một thư mục **ngoài** thư viện. Giữ mã khi cập nhật, tăng phiên bản dạng `1.0.0` → `1.1.0`.
+2. Trong Proposal Builder: **Thư viện → Tính Năng → Nhập tính năng**. Với mã đã có, chọn **Cập nhật bản mới** trên thẻ.
+3. Builder kiểm tra tờ khai, khuôn dữ liệu, phiên bản lõi, phụ thuộc/chỗ ghép và bấm thử các nút. Có lỗi: bấm **Chép lỗi để gửi lại AI**, sửa gói rồi chọn lại thư mục. Chưa ghi vào thư viện.
+4. Xem thử ở máy tính và điện thoại, rồi **Lưu bản Nháp**. Người dùng bấm **Duyệt** mới dùng bản đó để đưa Mini App vào thư viện proposal. Tác giả gói không tự duyệt thay người dùng.
 
-Sửa tính năng đã có: sửa trong `features/<mã>/`, tăng `version`, chạy `check-feature <mã>` và `node --test mini-app-builder/tests/sab.test.cjs`.
+CLI dùng cùng đường nhập và giữ phiên bản:
+
+```sh
+node mini-app-builder/tools/sab.cjs add-feature <thư mục>
+node mini-app-builder/tools/sab.cjs update-feature <thư mục>
+node mini-app-builder/tools/sab.cjs check-feature <mã>
+node mini-app-builder/tools/sab.cjs preview-feature <mã>
+```
+
+Chỉ khi người dùng đã duyệt rõ ràng: `approve-feature <mã> <phiên bản>`.
+Không sửa trực tiếp gói đang có, không sửa `.versions/` hoặc số phiên bản trong hồ sơ khách bằng tay.
+Thư viện nằm trong workspace đã chọn (`library/mini-app-features/`); lõi và công cụ kiểm tra nằm trong bộ cài/repo.
+
+### Khách đang dùng bản nào?
+
+- `features.lock.json` của từng khách ghi phiên bản đang dùng; Builder tự tạo cho hồ sơ cũ và giữ ảnh chụp gói tương ứng. Cập nhật thư viện không tự đổi khách cũ. Nhân bản khách giữ bản ghim của khách nguồn.
+- Trong Mini App của khách, bấm **Có bản mới · Xem thử** hoặc **Chọn phiên bản**. Sửa các trường cần bổ sung ngay trong hộp này, bấm **Kiểm tra và xem thử**. Bản đang dùng và dữ liệu khách chưa đổi.
+- Chỉ **Dùng bản này cho khách** mới áp dụng. Nếu dữ liệu/quy trình không khớp, Builder trả danh sách lỗi và giữ bản hiện tại.
+- **Quay lại bản trước** khôi phục phiên bản, dữ liệu và tùy chọn trước lần đổi gần nhất. Builder kiểm tra lại với các tính năng đang bật trước khi khôi phục. Thay đổi này được lưu trong `feature-history.json`, không đưa vào bản giao khách.
+- Lỗi ghi file được phục hồi từ bản ghi giao dịch. Nếu tiến trình bị ngắt giữa lần đổi phiên bản, lần đọc hồ sơ tiếp theo khôi phục trạng thái trước đó.
+- Ghép bản Nháp chỉ xuất được gói **xem thử**; chưa đưa vào thư viện proposal để giao khách được.
 
 ## 3. Gói gồm gì
 
@@ -29,7 +49,7 @@ Sửa tính năng đã có: sửa trong `features/<mã>/`, tăng `version`, ch�
 | `feature.json` | Tờ khai |
 | `feature.js` | Màn hình và xử lý nút |
 | `feature.css` | Kiểu dáng riêng (không bắt buộc) |
-| `check.cjs` | Kiểm tra dữ liệu khách, không đưa vào gói xuất |
+| `check.cjs` | Tùy chọn: kiểm tra nghiệp vụ dữ liệu khách, không đưa vào gói xuất. Hàm thuần trả `{ errors: [], warnings: [] }`, không dùng `require`, hệ thống file, mạng hay `process` |
 | `sample.json` | Dữ liệu mẫu trung tính, tên "mẫu", không dùng tên khách thật |
 
 Dữ liệu thật của từng khách nằm ở `clients/<khách>/data/<mã>.json`, cùng dạng với `sample.json`.
@@ -40,6 +60,9 @@ Dữ liệu thật của từng khách nằm ở `clients/<khách>/data/<mã>.js
 |---|---|
 | `id` | Mã, chữ thường không dấu và gạch ngang, trùng tên thư mục |
 | `name`, `icon`, `version`, `status` | Tên, biểu tượng có trong `core/icons.js`, số bản, `draft` hoặc `approved` |
+| `engine` | Khoảng phiên bản lõi: `{ "min": "1.0.0", "maxExclusive": "2.0.0" }`. Lõi hiện tại xem `mini-app-builder/core/contract.json` |
+| `dataSchema` | Khuôn dữ liệu để Builder tự tạo biểu mẫu và kiểm tra nội dung; xem mục 4A |
+| `requiresVersions` | Tùy chọn: giới hạn phiên bản của tính năng bắt buộc, ví dụ `{ "products": { "min": "1.1.0", "maxExclusive": "2.0.0" } }` |
 | `requires` | Thiếu thì tự tắt theo |
 | `uses` | Có thì nối thêm, không có vẫn chạy |
 | `replaces` | Tính năng bị thay, hoặc `null`. Một khách chỉ bật một trong hai |
@@ -49,6 +72,50 @@ Dữ liệu thật của từng khách nằm ở `clients/<khách>/data/<mã>.js
 | `emits` | Sự kiện có phát |
 | `words` | Chữ riêng. Tắt tính năng mà chữ còn hiện thì báo lỗi |
 | `panel` | Cột mô tả ngoài điện thoại: `intro`, `purpose`, `steps`, `subs`. Dùng `{brand}` thay tên khách. `subsFor` góp mục con cho tính năng khác. `when` để ẩn mục con khi thiếu tính năng |
+
+## 4A. Khai báo biểu mẫu dữ liệu
+
+Gói mới/cập nhật nhập qua Builder phải có `engine` và `dataSchema`. Các gói cũ vẫn chạy và dùng biểu mẫu sẵn có; không sửa gói cũ chỉ để thêm tờ khai rồi giữ nguyên phiên bản.
+
+Ví dụ phần khai báo cho gói mới:
+
+```json
+{
+  "engine": { "min": "1.0.0", "maxExclusive": "2.0.0" },
+  "dataSchema": {
+    "type": "object",
+    "title": "Nội dung chi nhánh",
+    "required": ["title", "branches"],
+    "properties": {
+      "title": { "type": "string", "title": "Tiêu đề", "minLength": 1 },
+      "branches": {
+        "type": "array", "title": "Chi nhánh", "minItems": 1, "maxItems": 20,
+        "items": {
+          "type": "object", "required": ["id", "name"],
+          "properties": {
+            "id": { "type": "string", "title": "Mã", "minLength": 1 },
+            "name": { "type": "string", "title": "Tên chi nhánh", "minLength": 1 },
+            "address": { "type": "string", "title": "Địa chỉ", "format": "textarea" },
+            "image": { "type": "string", "title": "Ảnh", "format": "image" }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+Đây là tập con khuôn dữ liệu được Builder hỗ trợ, không phải toàn bộ JSON Schema:
+
+- Kiểu: `object` với `properties`/`required`, `array` với `items`, `string`, `number`, `integer`, `boolean`.
+- Giới hạn: `minimum`, `maximum`, `minLength`, `maxLength`, `minItems`, `maxItems`; `enum` cho ô lựa chọn. `nullable: true` cho giá trị `null` khi chưa rõ số liệu.
+- Hiển thị: `title`, `description`, `format` là `textarea`, `date`, `time` hoặc `image`. Ngày/giờ là dạng ô nhập; luật nghiệp vụ bổ sung kiểm tra trong `check.cjs`.
+- `default` dùng khi thêm mục/nhóm mới, không tự chuyển đổi dữ liệu khách khi nâng cấp.
+- Tối đa 6 cấp, 100 trường mỗi nhóm; danh sách mặc định tối đa 500 mục nếu không khai `maxItems`.
+- Tên trường chữ/số/gạch dưới/gạch ngang, bắt đầu bằng chữ, không dùng tên thuộc nguyên mẫu JavaScript. Không có biểu thức, `$ref`, điều kiện hoặc mã thực thi trong khuôn.
+- `sample.json` phải khớp khuôn và là dữ liệu giả định. Khai đủ những trường muốn người dùng sửa. `additionalProperties: false` dùng khi muốn từ chối trường thừa.
+
+Biểu mẫu có sẵn thêm/xóa mục, nhóm lồng nhau, lựa chọn, bật/tắt và tải ảnh. Dữ liệu khách lưu riêng; ảnh nằm trong `assets/`. Khi nâng cấp có thể bổ sung dữ liệu/ảnh trong bản thử trước khi áp dụng. Không cần thêm mã tính năng vào danh sách viết cứng trong source Builder.
 
 ## 5. Khung `feature.js`
 
@@ -155,6 +222,9 @@ Khung tự vẽ lại sau mỗi lần bấm. Chỉ cần đổi dữ liệu, kh�
 
 ## 8. Máy tự kiểm tra gì
 
-Khi nạp và khi `check-feature`: tờ khai khớp với mã, rồi bấm thử mọi nút khi tính năng bật một mình, bật cùng tất cả, có và không có từng tính năng trong `uses`. Tìm nút chết, trang trống, chữ lỗi, giá 0đ, dấu vết tính năng đã tắt, và hỏi luật nạp của Proposal Builder.
+Khi nạp và khi `check-feature`: tờ khai khớp với mã, kiểm tra khuôn dữ liệu, phiên bản lõi, phụ thuộc vòng, giới hạn phiên bản, chỗ ghép không tồn tại và trùng màn hình/việc nhận/dữ liệu cung cấp. Sau đó bấm thử mọi nút khi tính năng bật một mình, bật cùng tất cả, có và không có từng tính năng trong `uses`. Tìm nút chết, trang trống, chữ lỗi, giá 0đ, dấu vết tính năng đã tắt, và hỏi luật nạp của Proposal Builder.
 
 Máy **không** biết quy trình có hợp lý không và hình có đẹp không. Phần đó phải tự bấm, xem ảnh, và thêm bài kiểm thử cho luồng chính vào `tests/sab.test.cjs`.
+
+
+**Phân loại lỗi ghép:** sai dữ liệu thì sửa dữ liệu khách/bản thử; sai màn hình hoặc nút thì sửa gói và tăng phiên bản; thiếu chỗ ghép/lõi không tương thích thì báo cần cập nhật hệ thống. Không vá tính năng khác hoặc sửa lõi âm thầm để gói được nhập.

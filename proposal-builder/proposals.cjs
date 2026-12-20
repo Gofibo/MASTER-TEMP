@@ -5,6 +5,7 @@
 // - output/_noi-bo/<mã>/ giữ bản lần xuất trước và các phần đang tắt, để không lẫn vào thư mục giao khách.
 const fs = require('node:fs');
 const path = require('node:path');
+const { file: workspaceFile } = require('./workspace.cjs');
 const crypto = require('node:crypto');
 const { fail, TYPES, readJson, writeJson, listModules, findModule, isApproved, readGroups, readTags } = require('./library.cjs');
 
@@ -13,8 +14,8 @@ const DIR = /^[a-z0-9][a-z0-9-]*$/;
 const LOGO = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
 const slugify = (value) => value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50).replace(/-+$/, '');
 
-const folderOf = (root, id) => path.join(root, 'output', id);
-const innerOf = (root, id, ...rest) => path.join(root, 'output', '_noi-bo', id, ...rest);
+const folderOf = (root, id) => workspaceFile(root, 'output', id);
+const innerOf = (root, id, ...rest) => workspaceFile(root, 'output', '_noi-bo', id, ...rest);
 const liveDir = (root, id, dir) => path.join(folderOf(root, id), 'sections', dir);
 const parkedDir = (root, id, dir) => innerOf(root, id, 'dang-tat', dir);
 const sectionDir = (root, id, dir) => [liveDir(root, id, dir), parkedDir(root, id, dir)].find((folder) => fs.existsSync(folder)) || liveDir(root, id, dir);
@@ -40,7 +41,7 @@ function store(root, proposal) {
   writeJson(path.join(folderOf(root, proposal.id), 'proposal.json'), proposal);
 }
 function listProposals(root) {
-  const base = path.join(root, 'output');
+  const base = workspaceFile(root, 'output');
   if (!fs.existsSync(base)) return [];
   return fs.readdirSync(base, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && SLUG.test(entry.name) && fs.existsSync(path.join(base, entry.name, 'proposal.json')))
@@ -109,14 +110,27 @@ function newFlow(root, proposal, section, module) {
 }
 
 /* CÁC VIỆC NGƯỜI DÙNG LÀM */
-function create(root, { name }) {
+function create(root, { name, consultant, email, zalo, logoType, logoData }) {
   const clean = String(name || '').trim().slice(0, 120);
+  const contactName = String(consultant || '').trim().slice(0, 120);
+  const contactZalo = String(zalo || '').trim().slice(0, 40);
   const slug = slugify(clean);
   if (!slug) fail('Hãy điền tên khách hàng.');
   const overview = listModules(root).find((item) => item.type === 'OVERVIEW') || fail('Thư viện chưa có trang Tổng quan.');
-  fs.mkdirSync(path.join(root, 'output'), { recursive: true });
+  fs.mkdirSync(workspaceFile(root, 'output'), { recursive: true });
   const id = freeName(slug, (value) => fs.existsSync(folderOf(root, value)) || fs.existsSync(innerOf(root, value)));
-  const proposal = { id, customer: { name: clean, logo: '' }, sections: [] };
+  const consultantInfo = { name: contactName, email: String(email || '').trim().slice(0, 254), zalo: contactZalo, logo: '' };
+  if (logoData !== undefined) {
+    if (!LOGO[logoType] || typeof logoData !== 'string') fail('Logo cần là ảnh PNG, JPG, WEBP hoặc SVG.');
+    const content = Buffer.from(logoData, 'base64');
+    if (!content.length || content.length > 5 * 1024 * 1024) fail('Logo cần dưới 5 MB.');
+    const assets = path.join(folderOf(root, id), 'assets');
+    fs.mkdirSync(assets, { recursive: true });
+    const logoName = `consultant-logo.${LOGO[logoType]}`;
+    fs.writeFileSync(path.join(assets, logoName), content);
+    consultantInfo.logo = `assets/${logoName}`;
+  }
+  const proposal = { id, customer: { name: clean, logo: '' }, consultant: consultantInfo, sections: [] };
   fs.mkdirSync(path.join(folderOf(root, id), 'sections'), { recursive: true });
   proposal.sections.push({ ...newSection(root, proposal, overview), label: TYPES.OVERVIEW.label, enabled: true });
   store(root, proposal);
@@ -208,6 +222,28 @@ function remove(root, { id, dir, flow: flowName, confirm }) {
   return { id };
 }
 
+// Thông tin người làm proposal: sửa được sau khi tạo, như "Cập nhật bản mới" của module thư viện.
+function setConsultant(root, { id, consultant, email, zalo, logoType, logoData }) {
+  const proposal = load(root, id);
+  proposal.consultant ||= { name: '', email: '', zalo: '', logo: '' };
+  if (typeof consultant === 'string') proposal.consultant.name = consultant.trim().slice(0, 120);
+  if (typeof email === 'string') proposal.consultant.email = email.trim().slice(0, 254);
+  if (typeof zalo === 'string') proposal.consultant.zalo = zalo.trim().slice(0, 40);
+  if (logoData !== undefined) {
+    if (!LOGO[logoType] || typeof logoData !== 'string') fail('Logo cần là ảnh PNG, JPG, WEBP hoặc SVG.');
+    const content = Buffer.from(logoData, 'base64');
+    if (!content.length || content.length > 5 * 1024 * 1024) fail('Logo cần dưới 5 MB.');
+    const assets = path.join(folderOf(root, id), 'assets');
+    fs.mkdirSync(assets, { recursive: true });
+    for (const name of fs.readdirSync(assets)) if (/^consultant-logo\.\w+$/.test(name)) fs.rmSync(path.join(assets, name));
+    const logoName = `consultant-logo.${LOGO[logoType]}`;
+    fs.writeFileSync(path.join(assets, logoName), content);
+    proposal.consultant.logo = `assets/${logoName}`;
+  }
+  store(root, proposal);
+  return { id };
+}
+
 function setLogo(root, { id, type, data }) {
   const proposal = load(root, id);
   if (data === null) proposal.customer.logo = '';
@@ -245,7 +281,7 @@ function missingFiles(root, id, folder, html) {
         // Thư mục đang tắt nằm ở chỗ khác, nhưng đường dẫn vẫn tính như khi nằm trong sections/.
         const inside = path.relative(home, path.resolve(dir, target)).split(path.sep).join('/');
         const real = inside.startsWith('master/')
-          ? path.join(root, inside.replace(/^master\/shared\//, 'library/sections/_shared/'))
+          ? workspaceFile(root, inside.replace(/^master\/shared\//, 'library/sections/_shared/'))
           : path.resolve(dir, target);
         if (!fs.existsSync(real)) missing.add(link);
       }
@@ -317,9 +353,9 @@ function renderIndex(root, proposal) {
       return { ...entry, flows, programs: readGroups(root).filter((group) => flows.some((flow) => flow.programs.includes(group.id))) };
     });
   const title = `CNVCDP — Đề xuất giải pháp${customer.name ? ` | ${customer.name}` : ''}`;
-  const data = JSON.stringify({ title, customer, sections }).replace(/</g, '\\u003c');
+  const data = JSON.stringify({ title, customer, consultant: proposal.consultant || { name: '', zalo: '' }, sections }).replace(/</g, '\\u003c');
   const safeTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  return fs.readFileSync(path.join(root, 'index.html'), 'utf8')
+  return fs.readFileSync(workspaceFile(root, 'index.html'), 'utf8')
     .replace(/<title>.*?<\/title>/, () => `<title>${safeTitle}</title>`)
     .replace('<!-- DỮ LIỆU PROPOSAL -->', () => `<script>window.CNV_PROPOSAL = ${data};</script>`);
 }
@@ -334,8 +370,8 @@ function exportProposal(root, { id }) {
   // Khung: chép mới hoàn toàn vào thư mục tạm rồi đổi chỗ.
   const staging = fs.mkdtempSync(path.join(home, '.khung-'));
   try {
-    fs.cpSync(path.join(root, 'master'), staging, { recursive: true, filter: (source) => !/^\.|\.md$/.test(path.basename(source)) });
-    fs.cpSync(path.join(root, 'library', 'sections', '_shared'), path.join(staging, 'shared'), { recursive: true, filter: (source) => !path.basename(source).startsWith('.') });
+    fs.cpSync(workspaceFile(root, 'master'), staging, { recursive: true, filter: (source) => !/^\.|\.md$/.test(path.basename(source)) });
+    fs.cpSync(workspaceFile(root, 'library', 'sections', '_shared'), path.join(staging, 'shared'), { recursive: true, filter: (source) => !path.basename(source).startsWith('.') });
     fs.rmSync(path.join(home, 'master'), { recursive: true, force: true });
     fs.renameSync(staging, path.join(home, 'master'));
   } catch (error) { fs.rmSync(staging, { recursive: true, force: true }); throw error; }
@@ -379,8 +415,8 @@ function resolveOpen(root, { id, dir, flow: flowName, what }) {
   } else if (what !== 'folder') fail('Không rõ cần mở gì.');
   if (!fs.existsSync(target)) fail('Không tìm thấy file trên máy.', 404);
   const real = fs.realpathSync(target);
-  if (!real.startsWith(fs.realpathSync(path.join(root, 'output')) + path.sep)) fail('Đường dẫn nằm ngoài thư mục proposal.', 403);
+  if (!real.startsWith(fs.realpathSync(workspaceFile(root, 'output')) + path.sep)) fail('Đường dẫn nằm ngoài thư mục proposal.', 403);
   return real;
 }
 
-module.exports = { attachBridge, listProposals, load, create, save, add, replace, remove, setLogo, stamp, describe, renderIndex, exportProposal, resolveOpen, findIssues };
+module.exports = { attachBridge, listProposals, load, create, save, add, replace, remove, setLogo, setConsultant, stamp, describe, renderIndex, exportProposal, resolveOpen, findIssues };

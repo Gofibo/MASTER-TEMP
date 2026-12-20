@@ -136,7 +136,10 @@ function renderHome() {
 }
 $('create').addEventListener('submit', attempt(async (event) => {
   event.preventDefault();
-  const { id } = await api('create', { name: event.target.name.value });
+  const logoFile = event.target.consultantLogo.files[0];
+  if (!logoFile) throw new Error('Hãy chọn logo người tư vấn.');
+  const { id } = await api('create', { name: event.target.name.value, consultant: event.target.consultant.value,
+    email: event.target.email.value, zalo: event.target.zalo.value, logoType: logoFile.type, logoData: await readBase64(logoFile) });
   event.target.reset();
   location.hash = `p/${id}`;
 }));
@@ -313,6 +316,37 @@ for (const name of ['dragover', 'dragleave', 'drop']) $('logo').addEventListener
 });
 $('logo-remove').addEventListener('click', () => change('logo', { data: null }));
 $('add-section').addEventListener('click', () => openPicker(''));
+$('edit-consultant').addEventListener('click', () => openConsultant());
+
+// Thông tin người làm proposal: tên, email, Zalo, logo. Sửa được sau khi tạo, không bắt buộc đổi logo mỗi lần.
+function openConsultant() {
+  const info = current.consultant || {};
+  const name = h('input', { value: info.name || '', maxLength: 120, required: true });
+  const email = h('input', { type: 'email', value: info.email || '', maxLength: 254 });
+  const zalo = h('input', { value: info.zalo || '', maxLength: 40 });
+  const fileInput = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/svg+xml' });
+  const box = $('details');
+  const save = attempt(async () => {
+    if (!name.value.trim()) throw new Error('Hãy điền tên người làm proposal.');
+    const file = fileInput.files[0];
+    const body = { id: current.id, consultant: name.value, email: email.value, zalo: zalo.value };
+    if (file) Object.assign(body, { logoType: file.type, logoData: await readBase64(file) });
+    await api('consultant', body);
+    box.close();
+    toast('Đã lưu thông tin người làm proposal.');
+    await reload();
+  });
+  box.replaceChildren(h('h2', {}, 'Thông tin người làm proposal'),
+    h('div', { class: 'form' },
+      h('label', { class: 'field' }, 'Tên', name),
+      h('label', { class: 'field' }, 'Email', email),
+      h('label', { class: 'field' }, 'Zalo', zalo),
+      h('label', { class: 'field' }, 'Đổi logo (bỏ trống nếu giữ nguyên)',
+        info.logo ? h('img', { src: `/output/${current.id}/${info.logo}`, alt: 'Logo người tư vấn hiện tại', style: 'max-height:48px;display:block;margin-bottom:6px' }) : null,
+        fileInput)),
+    h('div', { class: 'end' }, button('Thôi', () => box.close()), button('Lưu', save, 'btn btn--main')));
+  box.showModal();
+}
 for (const item of document.querySelectorAll('.work__switch button')) item.addEventListener('click', () => { item.closest('.work').dataset.view = item.dataset.view; markView(); });
 const markView = () => { for (const item of document.querySelectorAll('.work__switch button')) item.setAttribute('aria-pressed', String(item.dataset.view === item.closest('.work').dataset.view)); };
 markView();
@@ -386,16 +420,19 @@ function featureCard(feature, all) {
   }).observe(thumb);
   const needs = feature.requires.map((id) => all.find((item) => item.id === id)?.name || id);
   return h('article', { class: 'card' }, thumb, h('div', { class: 'card__body' },
-    h('div', { class: 'tagline' }, feature.id, statusBadge(feature.approved)),
+    h('div', { class: 'tagline' }, `${feature.id} · ${feature.version}`, statusBadge(feature.approved)),
     h('h3', {}, feature.name),
     feature.about && h('p', { title: feature.about }, feature.about),
     needs.length ? h('div', { class: 'tagline' }, `Cần có: ${needs.join(', ')}`) : null,
-    h('div', { class: 'card__actions' }, button('Xem trước', () => openFeatureViewer(feature), 'link'))));
+    h('div', { class: 'card__actions' }, button('Xem trước', () => openFeatureViewer(feature), 'link'),
+      button('Cập nhật bản mới',()=>openFeatureImport(feature),'link'),
+      button('Các phiên bản',()=>showFeatureVersions(feature),'link'),
+      !feature.approved && button('Duyệt',()=>approveFeature(feature),'btn btn--small'))));
 }
 const openFeatureViewer = attempt(async (feature) => {
   const view = deviceView('Mini App');
   openSheet($('viewer'), feature.name, view.element);
-  view.show(`/tinh-nang/${feature.id}/index.html`);
+  view.show(`/tinh-nang/${feature.id}/versions/${feature.version}/index.html`);
 });
 function renderFeatures() {
   $('kinds').replaceChildren();
@@ -410,6 +447,8 @@ function renderFeatures() {
   if (!found.length) $('cards').append(h('p', { class: 'empty' }, 'Không tìm thấy mục nào.'));
 }
 function renderLibrary() {
+  $('open-import').textContent = filter.shelf === 'feature' ? '+ Nhập tính năng' : '+ Nhập module';
+  $('open-import').hidden = filter.shelf === 'pricing';
   for (const item of $('shelf').children) item.setAttribute('aria-pressed', String(item.dataset.shelf === filter.shelf));
   if (filter.shelf === 'pricing') { renderPricing(); return; }
   if (filter.shelf === 'feature') { renderFeatures(); return; }
@@ -438,7 +477,7 @@ function renderLibrary() {
 for (const item of $('shelf').children) item.addEventListener('click', () => { Object.assign(filter, { shelf: item.dataset.shelf, kind: '', tag: '' }); renderLibrary(); });
 $('search').addEventListener('input', (event) => { filter.text = event.target.value; renderLibrary(); });
 $('tag').addEventListener('change', (event) => { filter.tag = event.target.value; renderLibrary(); });
-$('open-import').addEventListener('click', () => openImport(null));
+$('open-import').addEventListener('click', () => filter.shelf === 'feature' ? openFeatureImport() : openImport(null));
 
 async function addFromLibrary(module) {
   const add = attempt(async (id, name) => {

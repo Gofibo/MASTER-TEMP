@@ -2,12 +2,13 @@
 // GIÁ cho Quote Builder: đọc library/pricing/price-items.json (nguồn giá duy nhất), nhóm theo folder, tính báo giá.
 // Không bao giờ tin đơn giá do trình duyệt gửi lên — luôn tra lại theo id ở đây.
 const path = require('node:path');
+const { file: workspaceFile } = require('./workspace.cjs');
 const { readJson, writeJson, fail, readPricing } = require('./library.cjs');
 
 const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
 
 function load(root) {
-  return readJson(path.join(root, 'library', 'pricing', 'price-items.json'));
+  return readJson(workspaceFile(root, 'library', 'pricing', 'price-items.json'));
 }
 
 // Danh mục cho Quote Builder: mỗi item giữ 'folder' (core/addon/custom/ops/token/service, xem library.cjs),
@@ -29,7 +30,7 @@ function addCustomItem(root, { name, price }) {
   const clean = String(name || '').trim().slice(0, 200);
   if (!clean) fail('Hãy điền tên hạng mục.');
   const amount = Math.max(0, Math.round(Number(price)) || 0);
-  const file = path.join(root, 'library', 'pricing', 'price-items.json');
+  const file = workspaceFile(root, 'library', 'pricing', 'price-items.json');
   const data = readJson(file);
   const slug = clean.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'hang-muc';
   const used = new Set(data.items.map((item) => item.id));

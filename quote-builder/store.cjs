@@ -4,9 +4,10 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { file: workspaceFile } = require('../proposal-builder/workspace.cjs');
 const engine = require('./quote-engine.cjs');
 
-const clientsDir = (root) => path.join(root, 'quote-builder', 'clients');
+const clientsDir = (root) => workspaceFile(root, 'quote-builder', 'clients');
 
 function slugify(name) {
   const base = String(name || '')

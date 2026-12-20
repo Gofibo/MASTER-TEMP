@@ -11,9 +11,13 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 
-const SRC = "library/pricing/price-items.json";
-const OUT = "library/pricing/price-modules.json";
-const CODES = "library/module-codes.json";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import workspace from "../proposal-builder/workspace.cjs";
+const root = workspace.fromEnvironment(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
+const SRC = workspace.file(root, "library/pricing/price-items.json");
+const OUT = workspace.file(root, "library/pricing/price-modules.json");
+const CODES = workspace.file(root, "library/module-codes.json");
 
 const data = JSON.parse(readFileSync(SRC, "utf8"));
 const codes = JSON.parse(readFileSync(CODES, "utf8"));

@@ -2,6 +2,7 @@
 // THƯ VIỆN: đọc module, cấp mã, duyệt và đọc danh mục thẻ.
 const fs = require('node:fs');
 const path = require('node:path');
+const { file: workspaceFile } = require('./workspace.cjs');
 
 class UserError extends Error { constructor(message, status = 400, extra = {}) { super(message); this.status = status; this.extra = extra; } }
 const fail = (message, status, extra) => { throw new UserError(message, status, extra); };
@@ -23,8 +24,8 @@ const TYPES = {
 const ID = /^(?:SEC-(OVERVIEW|MINIAPP|LOYALTY|POS|CDP|CRM|QUOTE)|ELE-(FLOW))-(\d{3,})$/;
 const typeOf = (id) => { const match = ID.exec(id || ''); return match ? match[1] || match[2] : null; };
 const prefixOf = (type) => (type === 'FLOW' ? 'ELE-FLOW' : `SEC-${type}`);
-const baseOf = (root, type) => path.join(root, 'library', type === 'FLOW' ? 'loyalty-flows' : 'sections');
-const oldFolder = (root, id, version) => path.join(root, 'library', 'old-versions', `${id}@${version}`);
+const baseOf = (root, type) => workspaceFile(root, 'library', type === 'FLOW' ? 'loyalty-flows' : 'sections');
+const oldFolder = (root, id, version) => workspaceFile(root, 'library', 'old-versions', `${id}@${version}`);
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 // Ghi qua file tạm để không bao giờ để lại file dở dang.
@@ -37,7 +38,7 @@ function writeJson(file, data) {
 function listModules(root) {
   const found = [];
   for (const folder of ['sections', 'loyalty-flows']) {
-    const base = path.join(root, 'library', folder);
+    const base = workspaceFile(root, 'library', folder);
     for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
       const file = path.join(base, entry.name, 'module.json');
       if (!entry.isDirectory() || /^[._]/.test(entry.name) || !fs.existsSync(file)) continue;
@@ -51,7 +52,7 @@ const findModule = (root, id) => listModules(root).find((item) => item.id === id
 
 // Mã kế tiếp: số lớn nhất từng cấp, ghi ở library/module-codes.json, nên mã của module đã xóa không bị dùng lại.
 function nextId(root, type, commit = false) {
-  const file = path.join(root, 'library', 'module-codes.json');
+  const file = workspaceFile(root, 'library', 'module-codes.json');
   const codes = fs.existsSync(file) ? readJson(file) : {};
   const prefix = prefixOf(type);
   const used = listModules(root).filter((item) => item.type === type).map((item) => Number(ID.exec(item.id)[3]));
@@ -96,7 +97,7 @@ function updateModule(root, input) {
 }
 
 /* DANH MỤC THẺ: luồng dùng automation-tags.md, section dùng catalog.md. */
-const readLines = (root, file) => fs.readFileSync(path.join(root, 'library', 'use-cases', file), 'utf8').split(/\r?\n/);
+const readLines = (root, file) => fs.readFileSync(workspaceFile(root, 'library', 'use-cases', file), 'utf8').split(/\r?\n/);
 
 // Nhóm hiển thị: tên các nút phân loại trong mục Loyalty, theo thứ tự trong bảng.
 function readGroups(root) {
@@ -125,7 +126,7 @@ const PRICE_FOLDERS = [
   ['service', 'Dịch vụ'],
 ];
 function readPricing(root) {
-  const data = readJson(path.join(root, 'library', 'pricing', 'price-items.json'));
+  const data = readJson(workspaceFile(root, 'library', 'pricing', 'price-items.json'));
   return { folders: PRICE_FOLDERS, gift: data.gift, items: data.items, content: data.content || [] };
 }
 

@@ -15,7 +15,7 @@ const client = (features, more = {}) => { const source = sampleClient(features.f
 const fake = (id, name, handles, requires = []) => ({ id, css: '', check: () => ({ errors: [], warnings: [] }),
   manifest: { id, name, icon: 'box', status: 'approved', requires, handles, panel: { intro: 'a', purpose: 'b', steps: 'c' } },
   js: `SAB.feature('${id}', { initial: () => ({ got: [] }), screens: { '${id}': () => ({ title: '${name}', body: '<p>Đã nhận ' + SAB.my('${id}').got.length + '</p>' }) }, handles: { ${handles.map((intent) => `'${intent}': (value) => { SAB.my('${id}').got.push(value); SAB.go('${id}'); }`).join(', ')} } });` });
-const CART = () => fake('cart', 'Giỏ', ['cart.add']), CHECKOUT = () => fake('checkout', 'Trả tiền', ['buy.now']);
+const CART = () => fake('cart', 'Giỏ', ['cart.add']), CHECKOUT = () => { const feature=fake('checkout', 'Trả tiền', ['buy.now']); feature.manifest.opens=['checkout.discount','checkout.shipping']; return feature; };
 
 function open(source, features = source.client.features.map((id) => loadFeature(id))) {
   const result = bundle(source, features), window = {};
@@ -226,7 +226,8 @@ test('Nạp tính năng mới: gói sai bị từ chối và nói rõ lỗi, kh�
   const folder = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sab-moi-')), 'qua-tang'), before = listFeatures();
   fs.cpSync(path.join(HOME, 'features/news'), folder, { recursive: true });
   const file = path.join(folder, 'feature.json'), manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
-  fs.writeFileSync(file, JSON.stringify({ ...manifest, id: 'qua-tang' }));
+  const infer=(value)=>Array.isArray(value)?{type:'array',items:infer(value[0] ?? '')}:value && typeof value==='object'?{type:'object',properties:Object.fromEntries(Object.entries(value).map(([key,part])=>[key,infer(part)]))}:{type:typeof value==='number'?'number':typeof value==='boolean'?'boolean':'string'};
+  fs.writeFileSync(file, JSON.stringify({ ...manifest, id: 'qua-tang',engine:{min:'1.0.0',maxExclusive:'2.0.0'},dataSchema:infer(JSON.parse(fs.readFileSync(path.join(folder,'sample.json'),'utf8'))) }));
   assert.throws(() => execFileSync(process.execPath, [path.join(HOME, 'tools/sab.cjs'), 'add-feature', folder], { encoding: 'utf8' }), (error) => /đăng ký sai mã/.test(error.stdout));
   assert.deepEqual(listFeatures(), before);
 });

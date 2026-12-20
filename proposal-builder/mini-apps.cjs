@@ -3,9 +3,12 @@
 // Phần ghép app nằm ở mini-app-builder/; file này chỉ đọc, ghi hồ sơ khách và gọi phần ghép đó.
 const fs = require('node:fs');
 const path = require('node:path');
+const workspace = require('./workspace.cjs');
+const { file: workspaceFile } = workspace;
 const crypto = require('node:crypto');
 const library = require('./library.cjs');
 const { checkPackage, saveModule } = require('./import-library.cjs');
+const featureRules = require('../mini-app-builder/tools/feature-store.cjs');
 
 const { fail, readJson, writeJson } = library;
 const IMAGE = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
@@ -14,21 +17,32 @@ const TEXT = { brand: { name: 120, tagline: 160, industry: 120, intro: 600 }, co
 // Tính năng có nội dung sửa được ở màn "Nội dung", với tên mảng chứa các món và trường ảnh của mỗi món.
 const DATA_FEATURES = { products: { list: 'products', image: 'image' }, 'flash-sale': { list: 'items' }, offers: { list: 'vouchers' }, news: { list: 'articles', image: 'image' } };
 
-const homeOf = (root) => path.join(root, 'mini-app-builder');
+const homeOf = (root) => path.join(typeof root === 'string' ? root : root.system, 'mini-app-builder');
+const miniPath = (root, ...parts) => workspaceFile(root, 'mini-app-builder', ...parts);
 // Phần ghép app vừa được cập nhật (ví dụ mới pull về) thì nạp lại, không phải mở lại Builder.
-let engineAt = 0;
+const engineTimes = new Map();
 function engine(root) {
-  const home = homeOf(root), files = [...fs.readdirSync(path.join(home, 'tools')).map((name) => path.join(home, 'tools', name)), ...fs.readdirSync(path.join(home, 'features')).map((id) => path.join(home, 'features', id, 'check.cjs')).filter((file) => fs.existsSync(file))];
+  const home = homeOf(root), files = [...fs.readdirSync(path.join(home, 'tools')).map((name) => path.join(home, 'tools', name)), ...fs.readdirSync(miniPath(root, 'features')).map((id) => miniPath(root, 'features', id, 'check.cjs')).filter((file) => fs.existsSync(file))];
   const now = Math.max(...files.map((file) => fs.statSync(file).mtimeMs));
-  if (engineAt && now !== engineAt) { for (const name of Object.keys(require.cache)) if (name.startsWith(home + path.sep)) delete require.cache[name]; built.clear(); }
-  engineAt = now;
+  if (engineTimes.has(root) && now !== engineTimes.get(root)) { for (const name of Object.keys(require.cache)) if (name.startsWith(home + path.sep) || name.startsWith(miniPath(root, 'features') + path.sep)) delete require.cache[name]; built.clear(); engines.clear(); }
+  engineTimes.set(root, now);
   return loadEngine(root);
 }
-const loadEngine = (root) => ({ ...require(path.join(homeOf(root), 'tools/build.cjs')), ...require(path.join(homeOf(root), 'tools/check.cjs')) });
+const engines = new Map();
+function loadEngine(root) {
+  if (!engines.has(root)) {
+    const built = require(path.join(homeOf(root), 'tools/build.cjs')).createEngine(root);
+    const checks = require(path.join(homeOf(root), 'tools/check.cjs')).createChecker(built);
+    engines.set(root, { ...built, ...checks });
+  }
+  return engines.get(root);
+}
 const slugify = (value) => value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50).replace(/-+$/, '');
 function folderOf(root, slug) {
-  const folder = path.join(homeOf(root), 'clients', String(slug));
-  if (!/^[a-z0-9-]+$/.test(slug || '') || !fs.existsSync(path.join(folder, 'client.json'))) fail('Không tìm thấy khách này.', 404);
+  if (!/^[a-z0-9-]+$/.test(slug || '')) fail('Không tìm thấy khách này.', 404);
+  const folder = miniPath(root, 'clients', String(slug));
+  if(fs.existsSync(folder)) engine(root).store.recover(folder);
+  if (!fs.existsSync(path.join(folder, 'client.json'))) fail('Không tìm thấy khách này.', 404);
   return folder;
 }
 const clientFile = (folder) => path.join(folder, 'client.json');
@@ -39,10 +53,14 @@ const writeStatus = (folder, change) => writeJson(path.join(folder, 'status.json
 
 const fingerprint = (files) => { const hash = crypto.createHash('sha1'); for (const [name, content] of files) hash.update(name).update('\0').update(content).update('\0'); return hash.digest('hex'); };
 function stampOf(root, slug) {
-  let last = 0;
-  const visit = (dir) => { for (const entry of fs.readdirSync(dir, { withFileTypes: true })) { const file = path.join(dir, entry.name); if (entry.isDirectory()) visit(file); else if (entry.name !== 'status.json') last = Math.max(last, fs.statSync(file).mtimeMs); } };
-  for (const dir of [folderOf(root, slug), ...['features', 'core', 'frame', 'tools'].map((name) => path.join(homeOf(root), name))]) visit(dir);
-  return last;
+  const hash = crypto.createHash('sha256');
+  const visit = (dir) => { for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a,b)=>a.name.localeCompare(b.name))) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) visit(file);
+    else if (entry.name !== 'status.json') hash.update(file).update(String(fs.statSync(file).mtimeMs)).update(String(fs.statSync(file).size));
+  } };
+  for (const dir of [folderOf(root, slug), ...['features', 'core', 'frame', 'tools'].map((name) => miniPath(root, name))]) visit(dir);
+  return hash.digest('hex');
 }
 
 /* GHÉP APP: giữ bản vừa ghép trong bộ nhớ, hồ sơ đổi thì ghép lại. */
@@ -69,7 +87,10 @@ function frameWrap(content) {
 }
 function previewFile(root, slug, name) {
   const content = build(root, slug).result.files.get(name);
-  if (content === undefined) return null;
+  if (content === undefined) {
+    if(/^assets\/[\w.-]+$/.test(name)) {const file=path.join(folderOf(root,slug),name);if(fs.existsSync(file)) return fs.readFileSync(file);}
+    return null;
+  }
   return name === 'index.html' ? frameWrap(content) : content;
 }
 // Xem trước riêng 1 tính năng trong thư viện: dựng khách mẫu chỉ gồm tính năng đó và những gì nó cần.
@@ -80,39 +101,49 @@ function collectFeature(loadFeature, id, seen = new Map()) {
   for (const need of feature.manifest.requires || []) collectFeature(loadFeature, need, seen);
   return seen;
 }
-function previewFeature(root, id, name = 'index.html') {
+function previewFeature(root, id, name = 'index.html', version) {
   const { loadFeature, sampleClient, bundle } = engine(root);
   let list;
-  try { list = [...collectFeature(loadFeature, id).values()]; } catch { fail('Không tìm thấy tính năng này.', 404); }
-  const content = bundle(sampleClient(list)).files.get(name);
+  try { list = [...collectFeature((key)=>loadFeature(key,key===id && version ? engine(root).store.folder(key,version) : undefined), id).values()]; } catch { fail('Không tìm thấy tính năng này.', 404); }
+  const content = bundle(sampleClient(list),list).files.get(name);
   if (content === undefined) return null;
   return name === 'index.html' ? frameWrap(content) : content;
 }
 
 /* ĐỌC */
 function listClients(root) {
-  const base = path.join(homeOf(root), 'clients');
+  const base = miniPath(root, 'clients');
   if (!fs.existsSync(base)) return [];
   return fs.readdirSync(base).filter((slug) => fs.existsSync(clientFile(path.join(base, slug)))).map((slug) => {
     const folder = path.join(base, slug), client = readJson(clientFile(folder)), status = readStatus(folder);
     return { slug, name: client.brand.name, logo: client.brand.logo || '', color: client.theme?.brand || '#2f5d50', features: client.features.length, updatedAt: fs.statSync(clientFile(folder)).mtime.toISOString(), exportedAt: status.exported?.at || null, module: status.library?.id || null };
   }).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
-function listFeatures(root) {
+function listFeatures(root, slug) {
   const { listFeatures: all, loadFeature } = engine(root);
+  const source = slug ? engine(root).loadClient(slug) : null;
+  const historyFile = source && path.join(source.folder, 'feature-history.json');
+  const history = historyFile && fs.existsSync(historyFile) ? readJson(historyFile) : {};
   const order = ['zalo-oa', 'products', 'cart', 'checkout', 'flash-sale', 'offers', 'points', 'tiers', 'booking', 'news'];
   const rank = (id) => (order.includes(id) ? order.indexOf(id) : order.length);
-  return all().map((id) => loadFeature(id).manifest).sort((a, b) => rank(a.id) - rank(b.id))
-    .map(({ id, name, version, status, requires = [], replaces, options = {}, panel, hint }) => ({ id, name, version, approved: status === 'approved', requires, replaces: replaces || null, options, about: hint || panel.purpose }));
+  return all().map((id) => {
+    const latest = loadFeature(id).manifest;
+    const manifest = source?.featureVersions[id] ? loadFeature(id, engine(root).store.folder(id,source.featureVersions[id])).manifest : latest;
+    const {name,version,status,requires=[],replaces,options={},panel,hint,dataSchema} = manifest;
+    return {id,name,version,latestVersion:latest.version,approved:status==='approved',requires,replaces:replaces || null,options,about:hint || panel?.purpose || '',dataSchema:dataSchema || null,
+      compatible:featureRules.inRange(engine(root).store.contract.version,manifest.engine), engine:manifest.engine || {min:'1.0.0',maxExclusive:'2.0.0'},
+      versions:engine(root).store.versions(id).map((entry)=>({version:entry.version,approved:entry.status==='approved',dataSchema:entry.dataSchema || null})),canRollback:Boolean(history[id]?.length)};
+  }).sort((a,b)=>rank(a.id)-rank(b.id));
 }
 function describe(root, slug) {
   const folder = folderOf(root, slug), client = readJson(clientFile(folder)), status = readStatus(folder);
   const data = {};
-  for (const id of client.features) if (DATA_FEATURES[id] && fs.existsSync(dataFile(folder, id))) data[id] = readJson(dataFile(folder, id));
-  const answer = { slug, client, features: listFeatures(root), data, stamp: stampOf(root, slug), updatedAt: fs.statSync(clientFile(folder)).mtime.toISOString(), errors: [], exported: null, library: null };
+  const features = listFeatures(root, slug);
+  for (const id of client.features) if ((DATA_FEATURES[id] || features.find((item)=>item.id===id)?.dataSchema) && fs.existsSync(dataFile(folder, id))) data[id] = readJson(dataFile(folder, id));
+  const answer = { slug, client, features, data, stamp: stampOf(root, slug), updatedAt: fs.statSync(clientFile(folder)).mtime.toISOString(), errors: [], exported: null, library: null };
   let hash = '';
   try { const { result, hash: now } = build(root, slug); answer.errors = result.errors; answer.active = result.list.map(({ id }) => id); hash = now; } catch (error) { answer.errors = [error.message]; answer.active = client.features; }
-  if (status.exported) answer.exported = { at: status.exported.at, draft: status.exported.draft, same: status.exported.hash === hash, exists: fs.existsSync(path.join(homeOf(root), 'dist', status.exported.dir)) };
+  if (status.exported) answer.exported = { at: status.exported.at, draft: status.exported.draft, same: status.exported.hash === hash, exists: fs.existsSync(miniPath(root, 'dist', status.exported.dir)) };
   const module = status.library && library.listModules(root).find((item) => item.id === status.library.id);
   if (module) answer.library = { id: module.id, version: module.version, approved: module.status === 'approved', same: status.library.hash === hash && status.library.version === module.version };
   return answer;
@@ -121,12 +152,13 @@ function describe(root, slug) {
 /* NỘI DUNG MẪU: tính năng chưa có nội dung riêng thì dùng mẫu, kèm lời nhắc cần thay. */
 const NOTE = 'đang dùng nội dung mẫu, cần thay bằng nội dung của khách';
 function ensureData(root, folder, client, ids) {
-  const { loadFeature } = engine(root);
+  const { loadFeature, store } = engine(root);
+  const versions = store.lock(folder,client).versions;
   const pending = [...ids].sort((a, b) => (b === 'products') - (a === 'products'));
   for (const id of pending) {
     // Flash Sale bật lúc chưa món nào có giá thì còn trống; có giá rồi thì tạo lại.
     if (fs.existsSync(dataFile(folder, id)) && !(id === 'flash-sale' && !readJson(dataFile(folder, id)).items?.length)) continue;
-    let text = fs.readFileSync(path.join(loadFeature(id).folder, 'sample.json'), 'utf8');
+    let text = fs.readFileSync(path.join(loadFeature(id,store.folder(id,versions[id])).folder, 'sample.json'), 'utf8');
     // Mẫu trỏ tới món mẫu; đổi sang một món có thật của khách, ưu tiên món đã có giá.
     const items = fs.existsSync(dataFile(folder, 'products')) ? readJson(dataFile(folder, 'products')).products || [] : [];
     const item = items.find(({ price }) => price > 0) || items[0];
@@ -157,7 +189,7 @@ function create(root, { name, from }) {
   const clean = String(name || '').trim().slice(0, 120), slug = slugify(clean);
   if (!slug) fail('Hãy điền tên khách hàng.');
   const origin = from ? folderOf(root, from) : null;
-  const base = path.join(homeOf(root), 'clients'), taken = (value) => ['clients', 'dist'].some((dir) => fs.existsSync(path.join(homeOf(root), dir, value)));
+  const base = miniPath(root, 'clients'), taken = (value) => ['clients', 'dist'].some((dir) => fs.existsSync(miniPath(root, dir, value)));
   let id = slug;
   for (let n = 2; taken(id); n += 1) id = `${slug}-${n}`;
   const folder = path.join(base, id);
@@ -165,7 +197,8 @@ function create(root, { name, from }) {
   try {
     let client;
     if (origin) {
-      client = readJson(clientFile(origin));
+      client = engine(root).loadClient(from).client;
+      fs.copyFileSync(path.join(origin,'features.lock.json'),path.join(folder,'features.lock.json'));
       const old = client.brand;
       for (const part of ['assets', 'data']) if (fs.existsSync(path.join(origin, part))) fs.cpSync(path.join(origin, part), path.join(folder, part), { recursive: true });
       if (fs.existsSync(path.join(folder, 'data'))) for (const file of fs.readdirSync(path.join(folder, 'data'))) writeJson(path.join(folder, 'data', file), rename(readJson(path.join(folder, 'data', file)), old, clean));
@@ -205,7 +238,7 @@ function save(root, input) {
     if (!['sharp', 'soft', 'round'].includes(input.theme.corners)) fail('Kiểu góc chưa đúng.');
     client.theme = { ...client.theme, corners: input.theme.corners };
   }
-  const known = listFeatures(root);
+  const known = listFeatures(root, input.slug);
   if (Array.isArray(input.features)) {
     if (input.features.some((id) => !known.some((feature) => feature.id === id))) fail('Có tính năng không nằm trong thư viện.');
     // Giữ thứ tự cũ, tính năng mới bật xếp sau.
@@ -234,19 +267,47 @@ function save(root, input) {
 
 /* NỘI DUNG: sản phẩm, Flash Sale, voucher, bài viết — mỗi tính năng tự lưu nguyên khối dữ liệu của mình. */
 function saveData(root, { slug, id, data }) {
+  const feature = listFeatures(root,slug).find((item)=>item.id===id);
   const shape = DATA_FEATURES[id];
-  if (!shape) fail('Tính năng này không có nội dung để sửa ở đây.');
+  if (!shape && !feature?.dataSchema) fail('Tính năng này không có nội dung để sửa ở đây.');
   const folder = folderOf(root, slug), client = readJson(clientFile(folder));
   if (!client.features.includes(id)) fail('Hãy bật tính năng này trước.');
-  if (!data || typeof data !== 'object' || !Array.isArray(data[shape.list])) fail('Dữ liệu không đúng khuôn.');
+  if (!data || typeof data !== 'object' || Array.isArray(data) || (shape && !feature?.dataSchema && !Array.isArray(data[shape.list]))) fail('Dữ liệu không đúng khuôn.');
   if (Buffer.byteLength(JSON.stringify(data)) > 2 * 1024 * 1024) fail('Nội dung quá lớn.');
+  const errors = featureRules.validate(feature?.dataSchema,data);
+  if(errors.length) fail('Nội dung chưa đúng khuôn.',422,{issues:errors});
   fs.mkdirSync(path.join(folder, 'data'), { recursive: true });
   writeJson(dataFile(folder, id), data);
   const note = `${id}: ${NOTE}`;
   if (client.needsConfirm?.includes(note)) { client.needsConfirm = client.needsConfirm.filter((item) => item !== note); writeJson(clientFile(folder), client); }
   return { slug };
 }
-function setDataImage(root, { slug, id, itemId, type, data }) {
+function setDataImage(root, { slug, id, itemId, type, data, fieldPath }) {
+  if (fieldPath) {
+    const feature = listFeatures(root,slug).find((item)=>item.id===id);
+    if (!feature?.dataSchema || !Array.isArray(fieldPath) || !fieldPath.length || fieldPath.length>12) fail('Trường ảnh không hợp lệ.');
+    const folder=folderOf(root,slug), client=readJson(clientFile(folder));
+    if(!client.features.includes(id)) fail('Hãy bật tính năng này trước.');
+    const value=readJson(dataFile(folder,id)); let at=value, rule=feature.dataSchema;
+    for (let i=0;i<fieldPath.length;i++) {
+      const key=fieldPath[i];
+      if(rule.type==='array') {if(!Number.isInteger(key) || key<0 || !Array.isArray(at) || key>=at.length) fail('Mục ảnh không hợp lệ.'); rule=rule.items;}
+      else {if(!featureRules.safeKey(key) || !rule.properties?.[key]) fail('Trường ảnh không hợp lệ.'); rule=rule.properties[key];}
+      if(i<fieldPath.length-1) {at=at[key]; if(!at || typeof at!=='object') fail('Nhóm dữ liệu ảnh không tồn tại.');}
+    }
+    if(rule.format!=='image') fail('Trường này không nhận ảnh.');
+    const key=fieldPath.at(-1); let created;
+    if(data===null) at[key]='';
+    else {
+      if(!IMAGE[type] || typeof data!=='string') fail('Cần ảnh PNG, JPG, WEBP hoặc SVG.');
+      const content=Buffer.from(data,'base64');
+      if(!content.length || content.length>5*1024*1024) fail('Ảnh cần dưới 5 MB.');
+      created=`assets/${id}-${crypto.randomBytes(8).toString('hex')}.${IMAGE[type]}`;
+      fs.mkdirSync(path.join(folder,'assets'),{recursive:true}); fs.writeFileSync(path.join(folder,created),content); at[key]=created;
+    }
+    try {saveData(root,{slug,id,data:value});} catch(error) {if(created) fs.rmSync(path.join(folder,created),{force:true}); throw error;}
+    return {slug};
+  }
   const shape = DATA_FEATURES[id];
   if (!shape?.image) fail('Tính năng này không có ảnh để sửa.');
   const folder = folderOf(root, slug), client = readJson(clientFile(folder));
@@ -264,11 +325,23 @@ function setDataImage(root, { slug, id, itemId, type, data }) {
     fs.writeFileSync(path.join(folder, name), content2);
     item[shape.image] = name;
   }
-  if (old && old !== item[shape.image] && new RegExp(`^assets/${id}-[^/]+-[0-9a-f]{8}\\.\\w+$`).test(old)) fs.rmSync(path.join(folder, old), { force: true });
+  const historyFile=path.join(folder,'feature-history.json');
+  const historical=fs.existsSync(historyFile) && JSON.stringify(readJson(historyFile)).includes(JSON.stringify(old));
+  if (!historical && old && old !== item[shape.image] && new RegExp(`^assets/${id}-[^/]+-[0-9a-f]{8}\\.\\w+$`).test(old)) fs.rmSync(path.join(folder, old), { force: true });
   writeJson(dataFile(folder, id), content);
   return { slug };
 }
 
+function featureAsset(root,{slug,id,type,data}) {
+  const folder=folderOf(root,slug), client=readJson(clientFile(folder));
+  if(!featureRules.validId(id) || !client.features.includes(id)) fail('Tính năng không có trong hồ sơ khách.');
+  if(!IMAGE[type] || typeof data!=='string') fail('Cần ảnh PNG, JPG, WEBP hoặc SVG.');
+  const content=Buffer.from(data,'base64');
+  if(!content.length || content.length>5*1024*1024) fail('Ảnh cần dưới 5 MB.');
+  const name=`assets/${id}-${crypto.randomBytes(8).toString('hex')}.${IMAGE[type]}`;
+  fs.mkdirSync(path.join(folder,'assets'),{recursive:true});fs.writeFileSync(path.join(folder,name),content);
+  return {path:name};
+}
 function setImage(root, { slug, kind, type, data }) {
   if (!['logo', 'banner'].includes(kind)) fail('Không rõ ảnh này dùng ở đâu.');
   const folder = folderOf(root, slug), client = readJson(clientFile(folder)), old = client.brand[kind];
@@ -298,7 +371,7 @@ function checked(root, slug) {
 function exportClient(root, { slug }) {
   const folder = folderOf(root, slug), { result, hash, report, draft } = checked(root, slug);
   const dir = draft.length ? `${slug}-xem-thu` : slug;
-  engine(root).writeOut(result.files, path.join(homeOf(root), 'dist', dir));
+  engine(root).writeOut(result.files, miniPath(root, 'dist', dir));
   writeStatus(folder, { exported: { at: new Date().toISOString(), dir, hash, draft: draft.length > 0 } });
   return { clicks: report.clicks, draft };
 }
@@ -316,9 +389,9 @@ function toLibrary(root, { slug }) {
   return { ...saved, updated: Boolean(module) };
 }
 function exportedFolder(root, { slug }) {
-  const status = readStatus(folderOf(root, slug)).exported, target = status && path.join(homeOf(root), 'dist', status.dir);
+  const status = readStatus(folderOf(root, slug)).exported, target = status && miniPath(root, 'dist', status.dir);
   if (!target || !fs.existsSync(target)) fail('Chưa có bản xuất trên máy này. Hãy bấm Xuất bản gửi khách.', 404);
   return target;
 }
 
-module.exports = { listClients, describe, create, save, setImage, saveData, setDataImage, exportClient, toLibrary, exportedFolder, previewFile, previewFeature, listFeatures, stampOf };
+module.exports = { featureAsset, listClients, describe, create, save, setImage, saveData, setDataImage, exportClient, toLibrary, exportedFolder, previewFile, previewFeature, listFeatures, stampOf };

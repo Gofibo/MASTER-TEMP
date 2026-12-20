@@ -62,13 +62,13 @@ Dạng mã: `<SEC hoặc ELE>-<LOẠI>-<số thứ tự 3 chữ số>` (quyết 
 
 ## 5. Làm proposal
 
-1. **Khách hàng:** tên và logo (kéo thả), hiện ngay ở thanh menu.
+1. **Khởi tạo:** nhập tên khách hàng, logo, tên, email và Zalo của người tư vấn; logo hiện ở header, thông tin liên hệ hiện ở footer. Sau đó có thể thêm logo khách (kéo thả), hiện ở thanh menu.
 2. **Lắp ghép:** Tổng quan có sẵn. Bật tắt section, kéo thả thứ tự, chọn luồng Loyalty. Tên tab mặc định theo loại, sửa riêng được, không phụ thuộc tên module.
 3. **Dữ liệu:** Báo giá, Tiến độ nếu có bật.
 4. **Xem trước toàn bộ** trong Master Layout, luôn ở bên phải, có nút đổi máy tính / điện thoại.
 5. **Xuất** thư mục hoàn chỉnh và nút mở thư mục.
 
-Master Layout luôn là mặc định. Tư vấn viên và Zalo là phần chân trang của Master Layout, Builder không hỏi.
+Master Layout luôn là mặc định. Logo, tên, email và số Zalo của người tư vấn được nhập lúc tạo proposal, lưu trong `proposal.json`; logo hiện ở header, email và Zalo có liên kết trong footer.
 
 **Kiểm tra là tính năng chạy ngầm**, không có nút. Lỗi hiện ngay tại chỗ sai. Những điều làm dừng bước Xuất: thiếu tên khách, thiếu Tổng quan, Loyalty bật mà chưa có luồng, thiếu file, module chưa duyệt (có nút Duyệt ngay tại thông báo).
 

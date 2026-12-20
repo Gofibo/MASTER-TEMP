@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="builder.css">
   <script defer src="builder.js"></script>
   <script defer src="mini-app.js"></script>
+  <script defer src="feature-app.js"></script>
   <script defer src="quote-app.js"></script>
   <script>
     (function () {
@@ -21,7 +22,7 @@
 </head>
 <body>
   <header class="bar">
-    <a class="bar__brand" href="#"><img src="../master/assets/cnv-cdp-logo.png" alt="CNVCDP" width="112" height="28"><span>Proposal Builder</span></a>
+    <a class="bar__brand" href="#" aria-label="GOFIBO"><img src="../master/assets/gofibo-logo.png" alt="GOFIBO" width="144" height="32"></a>
     <nav class="bar__nav" aria-label="Màn hình">
       <button type="button" data-screen="proposal">Proposal</button>
       <button type="button" data-screen="mini">Mini App Builder</button>
@@ -36,7 +37,16 @@
     <section class="home__new">
       <h1>Proposal mới</h1>
       <p>Điền tên khách để bắt đầu. Trang Tổng quan có sẵn, các phần khác thêm sau.</p>
-      <form id="create"><input name="name" required maxlength="120" placeholder="Tên khách hàng" aria-label="Tên khách hàng"><button class="btn btn--main">Tạo proposal</button></form>
+      <form id="create">
+        <label class="field">Tên khách hàng<input name="name" required maxlength="120" placeholder="Tên khách hàng"></label>
+        <fieldset class="creator-fields"><legend>Thông tin người làm proposal</legend>
+          <label class="field">Logo người tư vấn<input name="consultantLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" required></label>
+          <label class="field">Tên<input name="consultant" required maxlength="120" value="Nguyễn Phi"></label>
+          <label class="field">Email<input name="email" type="email" required maxlength="254" value="phinv1@cnv.vn"></label>
+          <label class="field">Zalo<input name="zalo" type="tel" required maxlength="40" value="0943452098"></label>
+        </fieldset>
+        <button class="btn btn--main">Tạo proposal</button>
+      </form>
     </section>
     <section><h2>Đang có</h2><div class="home__list" id="proposals"></div></section>
   </main>
@@ -53,6 +63,7 @@
             <div class="client__name"><label class="field">Tên khách hàng<input id="client-name" maxlength="120" data-key="client-name"></label><button type="button" class="link" id="logo-remove">Bỏ logo</button></div>
           </div>
           <div id="client-issues"></div>
+          <button type="button" class="link" id="edit-consultant">Sửa thông tin người làm proposal</button>
         </section>
         <section class="block">
           <div class="block__head"><h2>Các phần trong proposal</h2><button type="button" class="btn" id="add-section">+ Thêm phần</button></div>
@@ -129,6 +140,8 @@
   <dialog class="sheet" id="viewer"></dialog>
   <dialog class="sheet" id="mini-content-sheet"></dialog>
   <dialog class="box" id="details"></dialog>
+  <dialog class="sheet" id="feature-versions"></dialog>
+  <dialog class="sheet" id="feature-version"></dialog>
   <dialog class="box" id="ask"></dialog>
   <div class="toast" id="toast" role="status" hidden></div>
 </body>

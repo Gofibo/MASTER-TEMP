@@ -1,5 +1,5 @@
-/* FOOTER: tư vấn viên bên trái, lời cảm ơn và logo CNV bên phải. */
-.master-footer { background: var(--cnv-white); border-top: 1px solid var(--cnv-border); }
+/* FOOTER: thông tin tư vấn ở trái, logo người tư vấn và lời cảm ơn ở phải. */
+.master-footer { background: linear-gradient(135deg, #fff 0%, #f8f9fc 100%); border-top: 1px solid var(--cnv-border); }
 .master-footer__inner {
   display: flex;
   align-items: center;
@@ -7,17 +7,29 @@
   gap: 24px;
   max-width: var(--cnv-max-width);
   margin-inline: auto;
-  padding: 32px var(--cnv-page-padding);
+  padding: 28px var(--cnv-page-padding);
   color: var(--cnv-body);
   font-size: 14px;
 }
-.footer-contact { display: flex; flex-direction: column; gap: 2px; }
-.footer-contact strong { color: var(--cnv-heading); font-size: 16px; }
-.footer-thanks { display: flex; align-items: center; gap: 16px; text-align: right; }
-.footer-thanks img { display: block; width: 140px; height: 36px; object-fit: contain; }
+.footer-contact { display: grid; justify-items: start; gap: 7px; min-width: 250px; }
+.footer-contact__name { display: flex; align-items: center; gap: 9px; }
+.footer-contact strong { color: var(--cnv-heading); font-size: 18px; line-height: 1.3; }
+.footer-contact__methods { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 22px; }
+.footer-contact__link { display: inline-flex; align-items: center; gap: 9px; min-height: 28px; color: var(--cnv-body); text-decoration: none; }
+.footer-contact__link:hover { color: var(--cnv-primary-dark); }
+.footer-contact__icon { width: 24px; height: 24px; flex: none; object-fit: contain; animation: contact-icon-pulse 1.8s ease-in-out infinite; }
+.footer-contact__link:last-of-type .footer-contact__icon { animation-delay: .3s; }
+.footer-thanks { display: flex; align-items: center; gap: 20px; text-align: right; }
+.footer-thanks span { color: var(--cnv-body); font-weight: 500; }
+.footer-thanks img { display: block; width: 160px; height: 56px; object-fit: contain; }
+.footer-thanks img[hidden] { display: none; }
+@keyframes contact-icon-pulse { 0%, 100% { opacity: .65; transform: scale(1); } 50% { opacity: 1; transform: scale(1.14); } }
+@media (prefers-reduced-motion: reduce) { .footer-contact__icon { animation: none; } }
 
-/* Điện thoại: xếp dọc, logo nằm trên lời cảm ơn */
+/* Điện thoại: xếp hai cụm dọc, logo nằm trên lời cảm ơn */
 @media (max-width: 767px) {
   .master-footer__inner { flex-direction: column; align-items: flex-start; }
+  .footer-contact { min-width: 0; }
+  .footer-contact__methods { gap: 4px 16px; }
   .footer-thanks { flex-direction: column-reverse; align-items: flex-start; gap: 8px; text-align: left; }
 }

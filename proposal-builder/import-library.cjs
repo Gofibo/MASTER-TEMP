@@ -2,6 +2,7 @@
 // NHẬP MODULE: kiểm tra gói (không ghi gì), rồi lưu vào thư viện khi người dùng đã xem trước và khai báo.
 const fs = require('node:fs');
 const path = require('node:path');
+const { file: workspaceFile } = require('./workspace.cjs');
 const { fail, TYPES, baseOf, oldFolder, readJson, writeJson, findModule, nextId, checkDetails } = require('./library.cjs');
 const { BASE, checkFlow } = require('./flow-rules.cjs');
 const { checkMiniApp, wrapMiniApp } = require('./mini-app-rules.cjs');
@@ -51,7 +52,6 @@ function checkSection(text, names) {
 // Mọi file được nhắc tới trong HTML, CSS, JS phải có trong gói; không tải gì từ mạng.
 function checkReferences(root, type, text, files) {
   const errors = new Set();
-  const base = baseOf(root, type);
   function reference(raw, from) {
     const link = raw.trim().split(/[?#]/)[0];
     if (!link || /^(data:|blob:|mailto:|tel:|javascript:)/i.test(link)) return;
@@ -61,7 +61,9 @@ function checkReferences(root, type, text, files) {
     const target = path.posix.normalize(path.posix.join(path.posix.dirname(from), decoded));
     if (files.has(target)) return;
     if ((target === TOKENS && /\.html$/i.test(from)) || (type !== 'FLOW' && target.startsWith('../_shared/'))) {
-      if (fs.existsSync(path.join(base, 'x', target))) return;
+      const shared = target === TOKENS ? workspaceFile(root, 'master', 'tokens.css')
+        : workspaceFile(root, 'library', 'sections', '_shared', target.slice('../_shared/'.length));
+      if (fs.existsSync(shared)) return;
     }
     errors.add(`Thiếu file ${link} (được dùng trong ${from}).`);
   }
@@ -87,7 +89,7 @@ function checkPackage(root, { type, id, files: list }) {
   }
   const readText = () => new Map([...files].filter(([name]) => /\.(html|css|js)$/i.test(name)).map(([name, data]) => [name, data.toString('utf8')]));
   const names = [...files.keys()];
-  const standard = (folder, name) => fs.readFileSync(path.join(root, ...folder.split('/'), name));
+  const standard = (folder, name) => fs.readFileSync(workspaceFile(root, ...folder.split('/'), name));
   let html = 'index.html', anchor = /([ \t]*)(<link\b[^>]*stylesheet|<\/head>)/i;
 
   if (kind === 'FLOW') {

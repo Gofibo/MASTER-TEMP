@@ -6,6 +6,7 @@
   const proposal = window.CNV_PROPOSAL;
   const sections = proposal?.sections || [];
   const name = proposal?.customer?.name || '';
+  const consultant = proposal?.consultant || {};
   const logo = proposal?.customer?.logo ? new URL(proposal.customer.logo, location.href).href : '';
   const panels = new Map();
   const tabs = [];
@@ -24,6 +25,31 @@
     else mark.textContent = name || 'Logo khách hàng';
     $('customer-brand').append(mark);
     window.addEventListener('scroll', () => $('master-header').classList.toggle('is-scrolled', window.scrollY > 0), { passive: true });
+  }
+
+  function setupFooter() {
+    if (consultant.name) $('consultant-name').textContent = consultant.name;
+    if (consultant.email) {
+      const email = $('consultant-email');
+      email.querySelector('span').textContent = consultant.email;
+      email.href = `mailto:${consultant.email}`;
+    }
+    if (consultant.zalo) {
+      const link = $('consultant-zalo');
+      link.querySelector('span').textContent = consultant.zalo;
+      link.href = `https://zalo.me/${consultant.zalo.replace(/\D/g, '')}`;
+    }
+    if (consultant.logo) {
+      const logoUrl = new URL(consultant.logo, location.href).href;
+      const alt = consultant.name ? `Logo ${consultant.name}` : 'Logo người tư vấn';
+      const brand = document.querySelector('.brand-logo');
+      brand.src = logoUrl;
+      brand.alt = alt;
+      const footerLogo = $('consultant-footer-logo');
+      footerLogo.src = logoUrl;
+      footerLogo.alt = alt;
+      footerLogo.hidden = false;
+    }
   }
 
   /* MENU: tab trên máy tính và danh sách dọc trên điện thoại. */
@@ -159,6 +185,7 @@
   if (!proposal) return showEmpty('Proposal chưa thể hiển thị', 'Hãy mở proposal trong Proposal Builder.');
   document.title = proposal.title || document.title;
   setupHeader();
+  setupFooter();
   setupMenu();
   const fromAddress = () => decodeURIComponent(location.hash.slice(1));
   const overview = sections.find((item) => item.kind === 'OVERVIEW') || sections[0];

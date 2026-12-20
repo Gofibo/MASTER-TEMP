@@ -5,12 +5,13 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { file: workspaceFile } = require('../proposal-builder/workspace.cjs');
 
 class UserError extends Error { constructor(message) { super(message); } }
 const fail = (message) => { throw new UserError(message); };
 
 function loadModules(root) {
-  const file = path.join(root, 'library', 'pricing', 'price-modules.json');
+  const file = workspaceFile(root, 'library', 'pricing', 'price-modules.json');
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
   return new Map(data.modules.map((m) => [m.id, m]));
 }

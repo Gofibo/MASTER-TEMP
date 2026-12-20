@@ -82,7 +82,7 @@ async function dataFlush(id) {
   miniSaving = miniSaving.then(async () => {
     try { await api('mini-data-save', { slug, id, data }); miniError = ''; }
     catch (error) {
-      miniError = error.message;
+      miniError = (error.data?.issues || [error.message]).join(' · ');
       if (dataDraft[id] === undefined && mini?.slug === slug) dataDraft[id] = data;
       renderMiniFoot();
     }
@@ -198,12 +198,14 @@ function featureRow(feature, on) {
     ? h('label', { class: 'check check--wide' }, h('input', { type: 'checkbox', checked: mini.client.options?.[feature.id]?.[key] ?? rule.default, onchange: (event) => set(key, event.target.checked) }), h('span', {}, rule.note))
     : h('label', { class: 'field', title: rule.note }, rule.label || rule.note, h('input', { type: rule.type === 'number' ? 'number' : 'text', min: 1, max: 50, maxLength: 60, value: mini.client.options?.[feature.id]?.[key] ?? rule.default, 'data-mini': `options.${feature.id}.${key}`,
     oninput: (event) => set(key, event.target.value) }))) : [];
-  const editContent = active && CONTENT_EDITORS[feature.id] ? button('Sửa nội dung', () => openMiniContent(feature.id), 'btn btn--small') : null;
+  const editContent = active && (CONTENT_EDITORS[feature.id] || feature.dataSchema) ? button('Sửa nội dung', () => openMiniContent(feature.id), 'btn btn--small') : null;
   return h('li', { class: `row${active ? '' : ' is-off'}` },
-    h('div', { class: 'row__top' }, h('strong', {}, feature.name), !feature.approved && badge('Nháp', 'wait'),
+    h('div', { class: 'row__top' }, h('strong', {}, feature.name), badge(feature.version,'new'), !feature.approved && badge('Nháp', 'wait'),
       editContent,
       button('Bỏ tính năng', () => toggleFeature(feature, false), 'link', { 'data-feature': feature.id })),
     h('p', { class: 'row__note' }, waiting ? `Đang tắt vì thiếu ${missing.join(', ')}.` : feature.about),
+    h('div',{class:'card__actions'}, feature.versions?.length>1 && button(feature.latestVersion!==feature.version?'Có bản mới · Xem thử':'Chọn phiên bản',()=>changeFeatureVersion(feature),'link'),
+      feature.canRollback && button('Quay lại bản trước',()=>rollbackFeature(feature),'link')),
     options.length ? h('div', { class: 'pair' }, options) : null);
 }
 
@@ -361,7 +363,7 @@ function renderMiniContent() {
   if (!activeFeatures().has(contentOpenId)) { contentOpenId = null; dialog.close(); return; }
   const active = document.activeElement;
   if (dialog.contains(active) && /^(INPUT|TEXTAREA)$/.test(active.tagName) && active.type !== 'checkbox') return; // Đang gõ thì không vẽ lại, tránh mất focus.
-  openSheet(dialog, featureOf(contentOpenId).name, h('div', { class: 'sheet__scroll' }, CONTENT_EDITORS[contentOpenId]()));
+  openSheet(dialog, featureOf(contentOpenId).name, h('div', { class: 'sheet__scroll' }, (featureOf(contentOpenId).dataSchema ? genericFeatureEditor(contentOpenId) : CONTENT_EDITORS[contentOpenId]())));
   dialog.onclose = () => { contentOpenId = null; };
 }
 

@@ -15,7 +15,7 @@ const root = path.resolve(__dirname, '..');
 // Mỗi test chạy trên một bản sao của repo, không đụng tới thư viện và output thật.
 function sandbox(t) {
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-builder-')));
-  for (const item of ['index.html', 'master', 'templates', 'proposal-builder', 'proposals', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json']) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
+  for (const item of ['index.html', 'master', 'templates', 'proposal-builder', 'mini-app-builder', 'proposals', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json']) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
   return temp;
 }
@@ -65,6 +65,17 @@ test('Bản xuất đủ file, không cần máy chủ, không lộ tờ khai n�
     }
   }
   assert.match(fs.readFileSync(path.join(home, 'index.html'), 'utf8'), /window\.CNV_PROPOSAL = .*Tiệm Mộc/);
+});
+
+test('Thông tin người tư vấn được lưu và đưa vào proposal xuất bản', (t) => {
+  const temp = sandbox(t);
+  const { id } = proposals.create(temp, { name: 'Proposal tư vấn', consultant: 'Nguyễn Phi', email: 'phinv1@cnv.vn', zalo: '0943452098', logoType: 'image/png', logoData: Buffer.from('logo').toString('base64') });
+  const saved = library.readJson(path.join(temp, 'output', id, 'proposal.json'));
+  assert.deepEqual(saved.consultant, { name: 'Nguyễn Phi', email: 'phinv1@cnv.vn', zalo: '0943452098', logo: 'assets/consultant-logo.png' });
+  approveAll(temp);
+  proposals.exportProposal(temp, { id });
+  const html = fs.readFileSync(path.join(temp, 'output', id, 'index.html'), 'utf8');
+  assert.match(html, /"consultant":\{"name":"Nguyễn Phi","email":"phinv1@cnv\.vn","zalo":"0943452098","logo":"assets\/consultant-logo\.png"\}/);
 });
 
 test('Sửa tay không mất khi tự lưu, đổi thứ tự, bật tắt, thay logo, xuất lại', (t) => {

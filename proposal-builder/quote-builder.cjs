@@ -5,6 +5,7 @@
 // Nhập module (checkPackage/saveModule) như Mini App, nên giữ version cũ tự động.
 const fs = require('node:fs');
 const path = require('node:path');
+const { file: workspaceFile } = require('./workspace.cjs');
 const crypto = require('node:crypto');
 const library = require('./library.cjs');
 const pricing = require('./pricing.cjs');
@@ -14,10 +15,11 @@ const { fail, readJson, writeJson, readPricing } = library;
 const PROMO = new Set(['none', 'free', 'bonus']);
 const slugify = (value) => value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50).replace(/-+$/, '');
 
-const homeOf = (root) => path.join(root, 'proposal-builder', 'quotes');
+const homeOf = (root) => workspaceFile(root, 'proposal-builder', 'quotes');
 function folderOf(root, id) {
+  if (!/^[a-z0-9-]+$/.test(id || '')) fail('Không tìm thấy báo giá này.', 404);
   const folder = path.join(homeOf(root), String(id));
-  if (!/^[a-z0-9-]+$/.test(id || '') || !fs.existsSync(path.join(folder, 'quote.json'))) fail('Không tìm thấy báo giá này.', 404);
+  if (!fs.existsSync(path.join(folder, 'quote.json'))) fail('Không tìm thấy báo giá này.', 404);
   return folder;
 }
 const quoteFile = (folder) => path.join(folder, 'quote.json');
@@ -136,7 +138,7 @@ function setLogo(root, { id, type, data }) {
 }
 
 /* DỰNG TRANG TĨNH: nướng sẵn số liệu vào index.html, không phụ thuộc máy chủ lúc chạy trong proposal. */
-const TEMPLATE = (root) => path.join(root, 'library', 'sections', 'quote');
+const TEMPLATE = (root) => path.join(typeof root === 'string' ? root : root.system, 'library', 'sections', 'quote');
 function render(root, id) {
   const folder = folderOf(root, id), quote = readJson(quoteFile(folder)), status = readStatus(folder);
   const logo = status.logo || '';

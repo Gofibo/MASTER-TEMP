@@ -4,16 +4,19 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const workspace = require('./workspace.cjs');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 const library = require('./library.cjs');
 const pricing = require('./pricing.cjs');
 const proposals = require('./proposals.cjs');
 const miniApps = require('./mini-apps.cjs');
+const miniFeatures = require('./mini-features.cjs');
 const quoteBuilder = require('./quote-builder.cjs');
 const { checkPackage, saveModule } = require('./import-library.cjs');
 
-const root = path.resolve(__dirname, '..');
+const root = workspace.fromEnvironment(path.resolve(__dirname, '..'));
+miniFeatures.initialize(root);
 const port = Number(process.env.CNV_BUILDER_PORT || 8765);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('CNV_BUILDER_PORT phải là cổng từ 1 đến 65535.');
 const mime = {
@@ -86,23 +89,32 @@ const codeTime = () => Math.max(...fs.readdirSync(__dirname).filter((name) => /\
 const startedWith = codeTime();
 
 const reads = {
+  workspace: () => ({ mode: typeof root === 'string' ? 'legacy' : 'workspace', directory: typeof root === 'string' ? root : root.workspace }),
   fresh: () => ({ fresh: codeTime() === startedWith }),
   state: () => readState(),
   proposal: (query) => proposals.describe(root, query.get('id')),
   stamp: (query) => proposals.stamp(root, query.get('id')),
   minis: () => miniApps.listClients(root),
+  'feature-versions': (query) => miniFeatures.versions(root,query.get('id')),
   mini: (query) => miniApps.describe(root, query.get('slug')),
   'mini-stamp': (query) => ({ stamp: miniApps.stampOf(root, query.get('slug')) }),
   quotes: () => quoteBuilder.list(root),
   quote: (query) => quoteBuilder.describe(root, query.get('id')),
 };
 const writes = {
+  'feature-check': (input) => miniFeatures.checked(root,input),
+  'feature-import': (input) => miniFeatures.save(root,input),
+  'feature-approve': (input) => miniFeatures.approve(root,input),
+  'mini-feature-check': (input) => miniFeatures.change(root,input,{apply:false}),
+  'mini-feature-version': (input) => miniFeatures.change(root,input),
+  'mini-feature-rollback': (input) => miniFeatures.change(root,input,{rollback:true}),
   create: (input) => proposals.create(root, input),
   save: (input) => proposals.save(root, input),
   add: (input) => proposals.add(root, input),
   replace: (input) => proposals.replace(root, input),
   remove: (input) => proposals.remove(root, input),
   logo: (input) => proposals.setLogo(root, input),
+  consultant: (input) => proposals.setConsultant(root, input),
   export: (input) => proposals.exportProposal(root, input),
   open: (input) => { openOnComputer(proposals.resolveOpen(root, input), input.what === 'file'); return {}; },
   check, import: importPending,
@@ -112,6 +124,7 @@ const writes = {
   'mini-save': (input) => miniApps.save(root, input),
   'mini-image': (input) => miniApps.setImage(root, input),
   'mini-data-save': (input) => miniApps.saveData(root, input),
+  'mini-feature-asset': (input) => miniApps.featureAsset(root,input),
   'mini-data-image': (input) => miniApps.setDataImage(root, input),
   'mini-export': (input) => miniApps.exportClient(root, input),
   'mini-library': (input) => miniApps.toLibrary(root, input),
@@ -194,6 +207,14 @@ const server = http.createServer((request, response) => {
       return;
     }
   }
+  if (segments[0] === 'feature-import') {
+    try {
+      const name=segments.slice(2).join('/') || 'index.html';
+      const content=miniFeatures.previewPending(root,segments[1],name);
+      if(content===null) response.writeHead(404).end('Not found'); else sendContent(name,content);
+    } catch(error) { response.writeHead(error.status || 500).end(error.status ? error.message : 'Không dựng được gói xem thử.'); }
+    return;
+  }
   // Báo giá đang làm trong Quote Builder: dựng tại chỗ từ bản nháp mới nhất.
   if (segments[0] === 'bao-gia') {
     try {
@@ -205,7 +226,8 @@ const server = http.createServer((request, response) => {
   // Xem trước riêng 1 tính năng trong thư viện SAB: dựng khách mẫu chỉ gồm tính năng đó.
   if (segments[0] === 'tinh-nang') {
     try {
-      const name = segments.slice(2).join('/') || 'index.html', content = miniApps.previewFeature(root, segments[1], name);
+      const version=segments[2]==='versions'?segments[3]:undefined;
+      const name = segments.slice(version?4:2).join('/') || 'index.html', content = miniApps.previewFeature(root, segments[1], name,version);
       if (content === null) response.writeHead(404).end('Not found'); else sendContent(name, content);
     } catch (error) { response.writeHead(error.status || 500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(error.status ? error.message : 'Không dựng được tính năng này.'); }
     return;
@@ -228,9 +250,9 @@ const server = http.createServer((request, response) => {
     const real = rest[0] !== 'master' ? ['output', segments[1], ...rest] : rest[1] === 'shared' ? ['library', 'sections', '_shared', ...rest.slice(2)] : rest;
     segments.splice(0, segments.length, ...real);
   }
-  const file = path.join(root, ...segments, relative.endsWith('/') ? 'index.html' : '');
-  const resolved = path.resolve(file || path.join(root, 'index.html'));
-  if (resolved !== root && !resolved.startsWith(root + path.sep)) {
+  const file = workspace.file(root, ...segments, relative.endsWith('/') ? 'index.html' : '');
+  const resolved = path.resolve(file || workspace.file(root, 'index.html'));
+  if (!workspace.canServe(root, resolved, ...segments)) {
     response.writeHead(403).end();
     return;
   }
@@ -243,7 +265,7 @@ const server = http.createServer((request, response) => {
         return;
       }
       const real = fs.realpathSync(target);
-      if (real !== root && !real.startsWith(root + path.sep)) {
+      if (!workspace.canServe(root, real, ...segments)) {
         response.writeHead(403).end('Forbidden');
         return;
       }
