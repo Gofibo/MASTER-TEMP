@@ -28,7 +28,8 @@ function link(root, input) {
  return write(root, data);
 }
 function sent(root, input) { const data = read(root); const item = data.links.find(x => x.id === input.id); if (!item) throw new UserError('Không tìm thấy link.',404); item.sentAt = new Date().toISOString(); return write(root,data); }
-module.exports = { read, write, settings, link, sent };
+function disconnect(root) { const data=read(root); data.settings={}; return write(root,data); }
+module.exports = { read, write, settings, link, sent, disconnect };
 
 function publicRead(root) { const data=read(root); return {...data,settings:{...data.settings,githubToken:undefined,hasGithubToken:Boolean(data.settings.githubToken),adminToken:undefined,hasToken:Boolean(data.settings.adminToken)}}; }
 async function stats(root,input) {

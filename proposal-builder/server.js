@@ -117,6 +117,7 @@ const reads = {
 const writes = {
   'setup-step': input => setupService.step(root,input),
   'setup-defer': () => setupService.defer(root),
+  'setup-reset': input => { if(publicationJobs.isBusy(root))throw new library.UserError('Đang xuất bản proposal. Chờ hoàn tất rồi hủy kết nối.',409); return setupService.reset(root,input); },
   'setup-github-cancel': () => setupService.cancelLogin(root),
   'setup-github-start': () => setupService.login(root),
   'setup-github-use': () => setupService.useGithub(root),

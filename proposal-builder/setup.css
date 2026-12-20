@@ -54,3 +54,8 @@
  .setup-footer .btn { white-space:normal; }
  .setup-substep { grid-template-columns:24px minmax(0,1fr); gap:10px; }
 }
+
+.setup-reset { display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+.setup-reset>div { flex:1 1 320px; min-width:0; }
+.setup-reset p { margin-top:8px; max-width:75ch; }
+.setup-reset-button { color:#941f43; border-color:#dbb2bf; white-space:normal; }

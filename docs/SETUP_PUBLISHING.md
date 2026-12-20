@@ -38,3 +38,11 @@ Chạy mã nguồn: `npm run prepare:tools` trong `desktop-app` để chuẩn b�
 - Đã kiểm tra phát mã đăng nhập GitHub không cần Terminal.
 - Đã chạy đủ tạo repo → Pages → D1 → Worker/mobile → GitHub Actions → website → sự kiện thử trên tài nguyên riêng trong tài khoản thật. Không dùng hay thay đổi cấu hình MILINAA. Tài nguyên Cloudflare thử được xóa sau kiểm tra; repo thử được lưu trữ riêng tư, secret triển khai được gỡ.
 - Đã kiểm tra giao diện và không tràn ngang ở 390px; đăng nhập/xác nhận quyền vẫn cần người dùng thực hiện trên trình duyệt của họ.
+
+## Hủy kết nối và thử lại từ đầu
+
+Trong Cài đặt, chọn **Hủy kết nối & thiết lập lại** rồi xác nhận. Nút cũng có trong luồng thiết lập và cài đặt nâng cao. App xóa tài khoản/khóa GitHub, mã Cloudflare, cấu hình hosting/tracking, phiên đăng nhập riêng của workspace và tiến trình thiết lập trên máy. App quay về bước Chuẩn bị, yêu cầu đăng nhập GitHub lại thay vì gợi ý dùng phiên GitHub hệ thống.
+
+Proposal, dữ liệu khách, thư viện, bản xuất và danh sách link vẫn giữ nguyên. Muốn đọc thống kê cũ trên desktop, cần kết nối lại đúng dịch vụ/khóa cũ. Website, repo, GitHub Secrets, thống kê và điện thoại trên dịch vụ cũ vẫn hoạt động; reset cục bộ không thu hồi quyền hoặc xóa tài nguyên trên mạng. Có thể thu hồi riêng trong tài khoản nhà cung cấp.
+
+Nếu đang xuất bản hoặc tạo hosting, hãy chờ tác vụ hoàn tất rồi reset. Khi đổi tài khoản, kiểm tra tài khoản đang đăng nhập trên trang GitHub/Cloudflare trong trình duyệt trước khi cấp quyền.

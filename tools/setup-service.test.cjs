@@ -68,3 +68,33 @@ test('Cloudflare template requests documented scoped permissions; payload includ
 test('retry after a failed deployment generates a new marker and retriggers publishing',async t=>{
  const h=harness(t,{verifyFailOnce:true});await connected(h);h.service.start(h.root);let s=await finished(h);assert.equal(s.phase,'error');assert.equal(s.failedStep,'verify');const first=h.service.read(h.root).resources.checkMarker;h.service.start(h.root);s=await finished(h);assert.equal(s.phase,'ready');assert.notEqual(h.service.read(h.root).resources.checkMarker,first);assert.equal(h.resources.repos.size,1);assert.equal(h.resources.pages.size,1);assert.equal(h.calls.filter(x=>x.url.endsWith('/git/commits')&&x.method==='POST').length,2);
 });
+
+test('disconnect clears only local connections, preserves proposals and links, and requires fresh login after restart',async t=>{
+ const h=harness(t);await connected(h);h.service.start(h.root);await finished(h);
+ const dir=path.join(h.root,'proposals','customer');fs.mkdirSync(dir,{recursive:true});
+ const bytes=Buffer.from('{"name":"Customer","sections":["overview"]}');fs.writeFileSync(path.join(dir,'proposal.json'),bytes);
+ pub.link(h.root,{proposalId:'customer',recipient:'Client',url:'https://original.example/customer/'});
+ const links=pub.read(h.root).links,oldId=h.service.status(h.root).id,calls=h.calls.length;
+ const login=path.join(h.root,'.proposal-github-login');fs.mkdirSync(login);fs.writeFileSync(path.join(login,'hosts.yml'),sampleSecret);
+ // Use the real local auth cleanup, not a mock of the reset being tested.
+ const service=createService();
+ await assert.rejects(service.reset(h.root,{}),/Xác nhận/);assert.equal(pub.read(h.root).settings.repo,'newuser/proposals');
+ const state=await service.reset(h.root,{confirm:true});assert.equal(state.step,0);assert.equal(state.configured,false);assert.equal(state.finished,false);assert.deepEqual(state.completed,[]);assert.equal(state.github.connected,false);assert.equal(state.cloudflare.connected,false);assert.notEqual(state.id,oldId);
+ assert.deepEqual(pub.read(h.root),{settings:{},links});assert.deepEqual(fs.readFileSync(path.join(dir,'proposal.json')),bytes);assert.equal(fs.existsSync(login),false);assert.equal(h.calls.length,calls);
+ for(const file of ['.proposal-publishing.json','.proposal-setup.json'])assert.ok(!fs.readFileSync(path.join(h.root,file),'utf8').includes(sampleSecret));
+ const restarted=createService({auth:{existingToken:async()=>sampleSecret}});assert.deepEqual(await restarted.detectGithub(h.root),{available:false});await assert.rejects(restarted.useGithub(h.root),/đăng nhập tài khoản/);
+});
+
+test('reset refuses active provisioning and does not erase its credentials or checkpoints',async t=>{
+ const h=harness(t);await connected(h);h.service.start(h.root);
+ await assert.rejects(h.service.reset(h.root,{confirm:true}),/Đang tạo website/);
+ assert.equal(h.service.read(h.root).github.token,sampleSecret);assert.equal((await finished(h)).phase,'ready');
+});
+
+test('an in-flight GitHub validation cannot reconnect after reset',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'setup-reset-race-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ let release;const pending=new Promise(resolve=>{release=resolve;});
+ const service=createService({fetcher:async()=>{await pending;return Response.json({login:'olduser'});}});
+ const before=service.githubToken(root,sampleSecret);await service.reset(root,{confirm:true});release();await assert.rejects(before,/đã được hủy/);
+ assert.equal(service.status(root).github.connected,false);assert.equal(service.status(root).step,0);
+});

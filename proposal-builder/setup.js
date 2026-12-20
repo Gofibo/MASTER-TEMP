@@ -7,6 +7,13 @@ const setupNote=text=>h('p',{class:'setup-note'},text);
 function setupHeading(title,text){return h('div',{class:'setup-intro'},h('h1',{},title),h('p',{},text));}
 function setupProgress(s){return h('nav',{class:'setup-steps','aria-label':'Tiến trình thiết lập'},setupSteps.map((name,i)=>button('',attempt(async()=>{await api('setup-step',{step:i});setupView=true;await renderPublishing();}),'setup-step',{disabled:i>s.step||s.phase==='running','aria-current':i===s.step?'step':'false'})).map((node,i)=>{node.append(h('span',{class:'setup-number'},i<s.step?'✓':String(i+1)),h('span',{},setupSteps[i]));return node;}));}
 function setupFooter(s,label,action,disabled=false){return h('div',{class:'setup-footer'},button(s.step?'← Quay lại':'Thiết lập sau, dùng offline',attempt(async()=>{if(s.step)await api('setup-step',{step:s.step-1});else{await api('setup-defer',{});setupView=false;}await renderPublishing();}),'link'),button(label,attempt(action),'btn btn--main',{disabled}));}
+async function resetSetup(){
+ if(!await ask('Hủy kết nối & thiết lập lại?', 'App sẽ quên tài khoản GitHub, mã Cloudflare, cấu hình xuất bản, khóa tracking và tiến trình thiết lập trên máy. Proposal và danh sách link đã tạo vẫn giữ nguyên. Repo, hosting, dữ liệu tracking và điện thoại trên dịch vụ cũ không bị xóa hay thu hồi quyền. Sau đó bạn đăng nhập lại tài khoản muốn dùng.', 'Hủy kết nối & thiết lập lại'))return;
+ await api('setup-reset',{confirm:true});
+ setupGeneration++;setupForceLogin=false;setupView=true;trackingCache.clear();
+ toast('Đã hủy kết nối. Dữ liệu proposal vẫn giữ nguyên.');await renderPublishing();
+}
+function setupResetPanel(s){return h('section',{class:'tracking-panel setup-reset'},h('div',{},h('h2',{},'Đổi tài khoản hoặc bắt đầu lại'),h('p',{},'Quên kết nối trên máy và quay lại bước đầu. Giữ nguyên proposal và danh sách link đã tạo.'),setupNote('Website và điện thoại trên dịch vụ cũ vẫn hoạt động. Muốn thu hồi quyền, thực hiện trong tài khoản GitHub / Cloudflare cũ.')),button('Hủy kết nối & thiết lập lại',attempt(resetSetup),'btn setup-reset-button',{disabled:s.phase==='running'}));}
 async function setupGo(step){await api('setup-step',{step});await renderPublishing();}
 async function pairPhone(){const result=await api('mobile-pair',{});openSheet($('viewer'),'Kết nối điện thoại',h('div',{class:'tracking-details'},h('p',{},'Mở link này trên điện thoại. Dùng một lần, hết hạn lúc '+new Date(result.expires).toLocaleTimeString('vi-VN')+'.'),setupExternal('Mở ứng dụng tracking',result.url),button('Sao chép link ghép nối',attempt(async()=>{await navigator.clipboard.writeText(result.url);toast('Đã sao chép link.');})),h('p',{},'iPhone: Safari → Chia sẻ → Thêm vào Màn hình chính. Android: menu trình duyệt → Cài đặt ứng dụng.')));}
 const renderPublishing=attempt(async()=>{
@@ -26,6 +33,7 @@ const renderPublishing=attempt(async()=>{
  if(s.step===2)renderSetupCloudflare(content,s);
  if(s.step===3){renderSetupProvision(content,s,data);if(s.phase==='running')setTimeout(()=>{if(generation===setupGeneration&&!root.hidden)renderPublishing();},1800);}
  if(s.step===4)renderSetupComplete(content,s,data);
+ content.append(setupResetPanel(s));
 });
 async function renderSetupGithub(content,s,generation){
  content.append(setupHeading('2. Kết nối nơi lưu proposal','Đăng nhập GitHub để app lưu bản xuất trong tài khoản của bạn. Mật khẩu chỉ nhập trên website GitHub.'));
@@ -44,7 +52,7 @@ async function renderSetupGithub(content,s,generation){
   content.append(setupFooter(s,'Tiếp tục: thiết lập Cloudflare',async()=>{if(!freeze)await api('setup-choice',{repoMode:mode.value,repoName:name.querySelector('input').value,repo:existing.value});await setupGo(2);}));return;
  }
  const inline=h('p',{role:'status',class:'setup-status'}),controls=h('div',{class:'setup-fields'});
- panel.append(h('h2',{},'Đăng nhập bằng trình duyệt'),h('p',{},'Bạn cấp quyền repo và workflow trên GitHub. App chỉ tự chỉnh repo bạn chọn ở bước tiếp theo.'),setupNote('Trang cấp quyền hiển thị GitHub CLI — thành phần đăng nhập chính thức của GitHub đi kèm app.'),controls,inline);
+ panel.append(h('h2',{},'Đăng nhập bằng trình duyệt'),h('p',{},'Bạn cấp quyền repo và workflow trên GitHub. App chỉ tự chỉnh repo bạn chọn ở bước tiếp theo.'),setupNote('Trang cấp quyền hiển thị GitHub CLI — thành phần đăng nhập chính thức của GitHub đi kèm app.'),setupNote('Muốn dùng tài khoản mới? Kiểm tra tài khoản trên trang GitHub trước khi cấp quyền; đăng xuất tài khoản cũ trong trình duyệt nếu cần.'),controls,inline);
  const connect=button('Kết nối GitHub',async()=>{connect.disabled=true;controls.querySelector('.setup-device')?.remove();inline.textContent='Đang tạo mã đăng nhập…';try{await api('setup-github-start',{});poll();}catch(error){inline.textContent=error.message;connect.disabled=false;}},'btn btn--main');
  controls.append(connect);
  const detected=await api('setup-github-detect');if(generation!==setupGeneration)return;
@@ -90,5 +98,5 @@ function renderSetupSummary(root,s,data){
  root.replaceChildren(setupHeading('Xuất bản & Tracking',s.configured?'Kết nối đã được lưu. Bạn chỉ cần quay lại đây khi đổi cấu hình hoặc thêm điện thoại.':'Bạn vẫn có thể làm proposal offline. Thiết lập khi muốn gửi link và theo dõi lượt xem.'),
  h('section',{class:'tracking-panel'},item('GitHub',cfg.repo||'Chưa kết nối',h('span',{class:'tracking-status'},cfg.repo?'Đã cấu hình':'Chưa thiết lập')),item('Website của bạn',cfg.website||'Chưa có địa chỉ website',cfg.website?setupExternal('Mở website',cfg.website):null),item('Tracking',cfg.worker?'Đã lưu kết nối cá nhân. Dùng Kiểm tra hoạt động để xác minh.':'Chưa kết nối dịch vụ thống kê.',cfg.worker?button('Kiểm tra hoạt động',attempt(async()=>{status.textContent='Đang kiểm tra GitHub và tracking…';await api('github-connection');await api('publishing-health');status.textContent='GitHub và tracking hoạt động. Có thể xuất bản và đọc thống kê.';})):null),item('Điện thoại','Xem cùng danh sách link và thống kê với desktop.',button('Kết nối điện thoại',attempt(pairPhone),'btn',{disabled:!s.configured})),status,
  h('details',{class:'setup-advanced'},h('summary',{},'Cài đặt nâng cao'),setupNote('Chỉ sửa thông tin kỹ thuật khi chủ động đổi kết nối. Khóa được giữ riêng trên máy.'),button('Mở cài đặt kỹ thuật',renderPublishingAdvanced))),
- h('div',{class:'setup-footer'},h('span',{}),button(s.finished?'Xem lại kết quả thiết lập':s.completed.length?'Tiếp tục thiết lập có hướng dẫn':'Thiết lập từng bước',attempt(async()=>{setupView=true;if(s.finished)await api('setup-step',{step:4});else if(!s.completed.length)await api('setup-step',{step:0});await renderPublishing();}),'btn btn--main')));
+ setupResetPanel(s),h('div',{class:'setup-footer'},h('span',{}),button(s.finished?'Xem lại kết quả thiết lập':s.completed.length?'Tiếp tục thiết lập có hướng dẫn':'Thiết lập từng bước',attempt(async()=>{setupView=true;if(s.finished)await api('setup-step',{step:4});else if(!s.completed.length)await api('setup-step',{step:0});await renderPublishing();}),'btn btn--main')));
 }

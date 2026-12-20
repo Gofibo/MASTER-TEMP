@@ -50,4 +50,4 @@ function start(root,input) {
  return {id:job.id};
 }
 function get(root,id){const job=jobs.get(id);if(!job||job.workspace!==workspaceKey(root))throw new UserError('Không tìm thấy lượt xuất bản. Nếu vừa khởi động lại app, hãy kiểm tra hosting trước khi thử lại.',404);const {workspace,...safe}=job;return safe;}
-module.exports={start,get,sync,pair,revoke:root=>remote(root,'/mobile/revoke',{})};
+module.exports={start,get,sync,pair,isBusy:root=>busy.has(workspaceKey(root)),revoke:root=>remote(root,'/mobile/revoke',{})};
