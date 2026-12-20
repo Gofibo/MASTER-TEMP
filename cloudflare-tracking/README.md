@@ -2,7 +2,11 @@
 
 Mỗi người triển khai một Worker và D1 trong tài khoản Cloudflare riêng. Không cần domain riêng. GitHub Pages tiếp tục phục vụ proposal; Worker nhận sự kiện và app đọc thống kê bằng khóa quản trị. Có nút Xuất bản & tạo link tự cập nhật repo và chờ hosting xác nhận. Thiết lập GitHub theo docs/TRACKING_PUBLISHING.md.
 
-## Thiết lập một lần
+## Thiết lập trong app (đề xuất)
+
+Từ `1.1.0-beta.2`, mở Cài đặt → Bắt đầu thiết lập. App hướng dẫn đăng nhập GitHub và cấp quyền Cloudflare, tự tạo Pages/Worker/D1, cấu hình cập nhật tự động và kiểm tra dữ liệu thật. Người dùng không cần Terminal hay tự nhập các địa chỉ kỹ thuật. Xem `docs/SETUP_PUBLISHING.md`.
+
+## Thiết lập thủ công (nâng cao)
 
 Cần Node.js và tài khoản Cloudflare. Chạy trong thư mục `cloudflare-tracking`:
 

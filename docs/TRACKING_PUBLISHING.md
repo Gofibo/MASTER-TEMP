@@ -1,6 +1,10 @@
 # Xuất bản tự động và mobile tracking
 
-## Cài đặt một lần trên desktop
+## Thiết lập lần đầu có hướng dẫn
+
+Bản `1.1.0-beta.2`: mở Cài đặt → Bắt đầu thiết lập. App hướng dẫn đăng nhập GitHub, cấp quyền Cloudflare và tự tạo hosting/tracking; xem `docs/SETUP_PUBLISHING.md`. Các trường bên dưới chỉ dành cho Cài đặt nâng cao hoặc người đã có hệ thống riêng.
+
+## Cài đặt nâng cao trên desktop
 
 Trong **Cài đặt → Xuất bản & Tracking**:
 

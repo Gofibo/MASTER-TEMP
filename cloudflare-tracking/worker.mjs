@@ -1,3 +1,4 @@
+import {assetResponse} from './embedded-assets.mjs';
 import {statistics} from './statistics.mjs';
 import {mobileRoutes} from './mobile-api.mjs';
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -10,9 +11,9 @@ const handler = {
   const mobile=await mobileRoutes(request,env);
   if(mobile)return mobile;
   if(u.pathname==='/mobile')return Response.redirect(u.origin+'/mobile/',302);
-  if(u.pathname.startsWith('/mobile/')&&env.ASSETS){
+  if(u.pathname.startsWith('/mobile/')){
    const assetUrl=new URL(request.url);assetUrl.pathname=assetUrl.pathname.slice('/mobile'.length);
-   const response=await env.ASSETS.fetch(new Request(assetUrl,request));
+   const response=env.ASSETS?await env.ASSETS.fetch(new Request(assetUrl,request)):assetResponse(assetUrl.pathname);
    const secured=new Response(response.body,response);secured.headers.set('Referrer-Policy','no-referrer');secured.headers.set('X-Content-Type-Options','nosniff');secured.headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");return secured;
   }
   if (u.pathname === '/health') return reply({ok:true});

@@ -1,0 +1,56 @@
+/* Guided setup: same palette as the approved desktop mockup. */
+#publishing.setup-page { max-width:1040px; }
+.setup-intro { margin-bottom:24px; }
+.setup-intro h1 { text-wrap:balance; }
+.setup-intro p { max-width:75ch; margin-top:8px; }
+.setup-steps { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
+.setup-step { display:flex; align-items:center; gap:8px; background:none; border:0; padding:8px 0; min-height:44px; font-size:12px; font-weight:600; color:var(--cnv-body); }
+.setup-step[aria-current=step] { color:var(--cnv-primary-dark); }
+.setup-number { width:28px; height:28px; display:inline-grid; place-items:center; border:1px solid var(--cnv-border); border-radius:50%; background:var(--cnv-white); flex:none; font-size:12px; }
+.setup-step[aria-current=step] .setup-number { background:var(--cnv-primary-dark); color:white; border-color:var(--cnv-primary-dark); }
+.setup-content .tracking-panel { padding:26px; }
+.setup-content h2 { margin-bottom:8px; }
+.setup-content h3, .setup-summary-row h3 { font-size:15px; }
+.setup-services { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px; }
+.setup-services article { border:1px solid var(--cnv-border); border-radius:12px; padding:20px; }
+.setup-services p { margin-top:7px; font-size:13px; }
+.setup-services .btn { margin-top:16px; }
+.setup-note { color:var(--cnv-body); font-size:12px; margin-top:12px; max-width:85ch; }
+.setup-hint { padding:16px; border-radius:10px; background:var(--cnv-soft-grey); margin-top:20px; }
+.setup-footer { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:24px; }
+.setup-fields { display:grid; gap:12px; margin-top:16px; }
+.setup-fields .btn, .setup-fields>a { justify-self:start; }
+.setup-connected { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; background:#f2f9f5; padding:16px; border:1px solid #cde4d6; border-radius:10px; margin-bottom:20px; }
+.setup-device { padding:20px; border:1px solid var(--cnv-border); border-radius:12px; display:grid; gap:12px; width:100%; }
+.setup-code { display:block; font-family:monospace; font-size:28px; letter-spacing:3px; color:var(--cnv-primary-dark); }
+.setup-status { margin-top:16px; overflow-wrap:anywhere; }
+.setup-error { background:#fff0f4; color:#941f43; padding:16px; border-radius:10px; }
+.setup-substep { display:grid; grid-template-columns:28px minmax(0,1fr); gap:14px; padding:22px 0; border-bottom:1px solid var(--cnv-border); }
+.setup-substep:first-child { padding-top:0; }
+.setup-substep:last-child { border:0; padding-bottom:0; }
+.setup-substep p { margin-top:5px; max-width:80ch; }
+.setup-substep .btn, .setup-substep .field { margin-top:14px; }
+.setup-substep details, .setup-advanced { margin-top:18px; }
+.setup-content summary, .setup-advanced summary { cursor:pointer; padding:8px 0; font-weight:600; color:var(--cnv-body); }
+.setup-content details p { font-size:12px; }
+.setup-review { padding:16px; border:1px solid var(--cnv-border); border-radius:10px; background:var(--cnv-soft-grey); margin-bottom:20px; }
+.setup-review p+p { margin-top:6px; }
+.setup-review a { margin-top:12px; }
+.setup-task { display:flex; gap:12px; align-items:start; padding:16px 0; border-bottom:1px solid var(--cnv-border); }
+.setup-task p { font-size:12px; margin-top:4px; }
+.setup-task.done .setup-number { background:#e7f5ed; color:#226c48; border-color:#cde4d6; }
+.setup-task.current .setup-number { background:#fce6ed; color:var(--cnv-primary-dark); }
+.setup-summary-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; padding:20px 0; border-bottom:1px solid var(--cnv-border); }
+.setup-summary-row:first-child { padding-top:0; }
+.setup-summary-row p { margin-top:5px; overflow-wrap:anywhere; }
+.setup-summary-row>div { min-width:0; }
+.setup-content .field input, .setup-connected select { min-width:0; }
+@media(max-width:700px) {
+ .setup-steps { gap:4px; }
+ .setup-step { flex-direction:column; text-align:center; font-size:10px; }
+ .setup-content .tracking-panel { padding:18px; }
+ .setup-services { grid-template-columns:1fr; }
+ .setup-footer { align-items:start; }
+ .setup-footer .btn { white-space:normal; }
+ .setup-substep { grid-template-columns:24px minmax(0,1fr); gap:10px; }
+}

@@ -237,7 +237,7 @@ Thứ tự đã chốt: hoàn thiện bộ tracking trước, sau đó mới tri
 | MB2 | ✅ | Triển khai mobile PWA | Xong 2026-12-20: manifest, icon, service worker chỉ cache giao diện, cài từ trình duyệt iPhone/Android; triển khai tại Worker cá nhân, đã ghép nối và đọc MILINAA bằng trình duyệt kích thước mobile |
 | MB3 | 🟨 | Nghiệm thu trên điện thoại vật lý | Đã thử bằng trình duyệt 390px, lỗi mạng giả lập, không tràn ngang, phiên HttpOnly và dữ liệu thật. Cần người dùng cài PWA và kiểm tra trên iPhone/Android thật. Chưa phát hành qua App Store/Google Play |
 
-Mã nằm trên nhánh `feature/proposal-tracking`; chưa merge main. Bản desktop thử nghiệm `1.1.0-beta.1`. Hướng dẫn: `docs/TRACKING_PUBLISHING.md`. Bộ kiểm thử hiện tại: 25 bài đạt (tracking, publisher, builder và workspace).
+Mã nằm trên nhánh `feature/proposal-tracking`; chưa merge main. Bản desktop thử nghiệm `1.1.0-beta.2`. Thiết lập cho người mới: trình hướng dẫn đăng nhập GitHub, cấp quyền Cloudflare, tự tạo tài nguyên/cập nhật hosting, kiểm tra thật và tiếp tục sau lỗi; xem `docs/SETUP_PUBLISHING.md`. Hướng dẫn: `docs/TRACKING_PUBLISHING.md`. Bộ kiểm thử hiện tại: 30 bài đạt (tracking, publisher, builder và workspace).
 
 ---
 

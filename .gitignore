@@ -11,3 +11,8 @@ node_modules/
 .proposal-publishing.json
 .proposal-publishing.json.tmp
 cloudflare-tracking/.wrangler/
+
+/desktop-app/vendor/
+.proposal-setup.json
+.proposal-setup.json.tmp
+.proposal-github-login/

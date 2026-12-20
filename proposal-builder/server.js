@@ -2,6 +2,7 @@
 'use strict';
 
 const publishing = require('./publishing.cjs');
+const setupService = require('./setup-service.cjs').createService();
 const publicationJobs = require('./publication-jobs.cjs');
 const githubPublisher = require('./github-publisher.cjs');
 const http = require('node:http');
@@ -92,6 +93,10 @@ const codeTime = () => Math.max(...fs.readdirSync(__dirname).filter((name) => /\
 const startedWith = codeTime();
 
 const reads = {
+  'setup-state': () => setupService.status(root),
+  'setup-github-detect': () => setupService.detectGithub(root),
+  'setup-github-status': () => setupService.loginStatus(root),
+  'setup-repositories': () => setupService.repositories(root),
   'publication-job': query => publicationJobs.get(root,query.get('id')),
   'github-connection': () => githubPublisher.connection(publishing.read(root).settings),
   publishing: () => publishing.publicRead(root),
@@ -110,6 +115,15 @@ const reads = {
   quote: (query) => quoteBuilder.describe(root, query.get('id')),
 };
 const writes = {
+  'setup-step': input => setupService.step(root,input),
+  'setup-defer': () => setupService.defer(root),
+  'setup-github-cancel': () => setupService.cancelLogin(root),
+  'setup-github-start': () => setupService.login(root),
+  'setup-github-use': () => setupService.useGithub(root),
+  'setup-cloudflare': input => setupService.cloudToken(root,input),
+  'setup-account': input => setupService.selectAccount(root,input),
+  'setup-choice': input => setupService.choose(root,input),
+  'setup-start': input => setupService.start(root,input),
   'publication-start': input => publicationJobs.start(root,input),
   'mobile-sync': () => publicationJobs.sync(root),
   'mobile-revoke': () => publicationJobs.revoke(root),
@@ -206,7 +220,7 @@ const server = http.createServer((request, response) => {
     return;
   }
   const segments = relative.split('/');
-  if (segments.some(part => part === '.proposal-publishing.json' || part === '.proposal-publishing.json.tmp')) { response.writeHead(403).end(); return; }
+  if (segments.some(part => part.startsWith('.proposal-') || part === '.cnv-workspace.json')) { response.writeHead(403).end(); return; }
   if (segments.some((segment) => segment === '..' || segment.startsWith('.') || segment.includes('\\') || segment.includes('\0'))) {
     response.writeHead(403).end();
     return;

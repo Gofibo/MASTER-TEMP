@@ -9,12 +9,9 @@ const { UserError } = require('./library.cjs');
 // Keep GitHub credentials on the local server; no shell, git checkout or force-push.
 async function credential(settings) {
   if (settings.githubToken) return settings.githubToken;
-  const candidates=['gh',...(process.platform==='darwin'?['/opt/homebrew/bin/gh','/usr/local/bin/gh']:[])];
-  for(const executable of candidates){
-    try { return (await execFile(executable, ['auth','token'], {timeout:10000})).stdout.trim(); }
-    catch(error){ if(error.code!=='ENOENT')break; }
-  }
-  throw new UserError('Kết nối GitHub trong Cài đặt bằng token riêng cho repo, hoặc đăng nhập gh trên máy này.',400);
+  const token=await require('./github-auth.cjs').existingToken();
+  if(token)return token;
+  throw new UserError('Kết nối GitHub trong Cài đặt để xuất bản proposal.',400);
 }
 function githubClient(token, fetcher = fetch) {
   return async (endpoint, method = 'GET', body) => {
@@ -111,4 +108,4 @@ async function waitForDeployment(website, proposalId, marker, options = {}) {
   }
   throw new UserError('Đã push GitHub nhưng hosting chưa xác nhận bản mới sau 5 phút. Kiểm tra build Cloudflare; chưa tạo link mới. Có thể xuất bản lại để thử tiếp.',504);
 }
-module.exports={connection,push,waitForDeployment,collect,githubClient,gitBlob};
+module.exports={credential,connection,push,waitForDeployment,collect,githubClient,gitBlob};
