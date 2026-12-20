@@ -12,7 +12,8 @@ const pending = new Map();
 const trials = new Map();
 const engine = (root) => createEngine(root);
 const keyOf = (root) => typeof root === 'string' ? path.resolve(root) : root.workspace;
-const ALLOWED = new Set(['feature.json','feature.js','feature.css','check.cjs','sample.json']);
+const ALLOWED = new Set(['feature.json', 'feature.js', 'screen.js', 'feature.css', 'styles.css', 'check.cjs', 'sample.json', 'data.sample.json']);
+const resolveSample = (folder) => fs.existsSync(path.join(folder, 'data.sample.json')) ? path.join(folder, 'data.sample.json') : path.join(folder, 'sample.json');
 function runCheck(input) {
   const system=typeof input.root==='string'?input.root:input.root.system;
   const result=spawnSync(process.execPath,[path.join(system,'mini-app-builder/tools/feature-check-worker.cjs')],{
@@ -54,7 +55,12 @@ function checked(root, input) {
       if (size > 2 * 1024 * 1024) fail('Gói tính năng vượt 2 MB.');
       fs.writeFileSync(path.join(folder,item.path), content);
     }
-    for (const file of ['feature.json','feature.js','sample.json']) if (!names.has(file)) fail(`Thiếu ${file}.`);
+    if (!names.has('feature.json')) fail('Thiếu feature.json.');
+    if (!names.has('screen.js') && !names.has('feature.js')) fail('Thiếu screen.js (hoặc feature.js).');
+    if (names.has('screen.js') && names.has('feature.js')) fail('Chỉ dùng một trong hai file: screen.js hoặc feature.js.');
+    if (!names.has('data.sample.json') && !names.has('sample.json')) fail('Thiếu data.sample.json (hoặc sample.json).');
+    if (names.has('data.sample.json') && names.has('sample.json')) fail('Chỉ dùng một trong hai file: data.sample.json hoặc sample.json.');
+    if (names.has('styles.css') && names.has('feature.css')) fail('Chỉ dùng một trong hai file: styles.css hoặc feature.css.');
     const manifest = readJson(path.join(folder,'feature.json'));
     let errors = validateManifest(manifest);
     const runtime = engine(root);
@@ -67,7 +73,7 @@ function checked(root, input) {
     } else if (input.id) errors.push('Không tìm thấy tính năng cần cập nhật.');
     if (!errors.length) {
       const feature = runtime.loadFeature(manifest.id,folder);
-      errors.push(...rules.validate(manifest.dataSchema, readJson(path.join(folder,'sample.json'))));
+      errors.push(...rules.validate(manifest.dataSchema, readJson(resolveSample(folder))));
       if (!rules.inRange(runtime.store.contract.version,manifest.engine)) errors.push(`Gói cần lõi khác. Lõi hiện tại ${runtime.store.contract.version}; cần cập nhật hệ thống trước.`);
       if (!errors.length) errors.push(...runCheck({root,mode:'feature',id:feature.id,folder:feature.folder}).errors);
     }
@@ -181,4 +187,197 @@ function change(root,input,{rollback=false,apply=true}={}) {
   } catch(error) { runtime.store.recover(source.folder); throw error; }
   return {id,version,clicks:report.clicks};
 }
-module.exports={initialize,checked,save,approve,check,versions,previewPending,change,validateManifest};
+function starterBundle(root, input = {}) {
+  const runtime = engine(root);
+  const contract = runtime.store.contract;
+  const id = String(input.id || 'tinh-nang-moi').trim().toLowerCase();
+  if (!rules.validId(id)) fail('Mã tính năng phải dùng dạng kebab-case (chữ thường không dấu, số, gạch ngang), ví dụ: lucky-wheel.');
+  if (contract.reservedIds?.includes(id)) fail(`Mã "${id}" đã dành riêng cho lõi hệ thống.`);
+  const name = String(input.name || 'Tính năng mới').trim().slice(0, 80);
+  if (!name) fail('Hãy nhập tên hiển thị của tính năng.');
+
+  const parseList = (raw, fallback) => {
+    if (Array.isArray(raw)) return raw.map((item) => String(item).trim()).filter(Boolean);
+    if (typeof raw === 'string' && raw.trim()) return raw.split(',').map((item) => item.trim()).filter(Boolean);
+    return fallback;
+  };
+  const slots = [...new Set(parseList(input.slots, ['home.shortcut', 'home.block']))];
+  const requires = [...new Set(parseList(input.requires, []))];
+  const knownFeatures = runtime.store.ids();
+  for (const need of requires) {
+    if (!knownFeatures.includes(need)) fail(`Tính năng phụ thuộc "${need}" không có trong thư viện.`);
+  }
+  const openSlots = new Set(contract.opens || []);
+  for (const slot of slots) {
+    if (!openSlots.has(slot)) fail(`Chỗ gắn "${slot}" chưa được lõi hỗ trợ. Các chỗ gắn chuẩn: ${[...openSlots].join(', ')}.`);
+  }
+
+  const prefix = `${id}-`;
+  const manifest = {
+    id,
+    name,
+    icon: 'star',
+    version: '1.0.0',
+    status: 'draft',
+    engine: { min: '1.0.0', maxExclusive: '2.0.0' },
+    requires,
+    uses: [],
+    replaces: null,
+    options: {},
+    screens: [id],
+    slots,
+    opens: [],
+    handles: [],
+    provides: [],
+    emits: [],
+    listens: [],
+    words: [name],
+    dataSchema: {
+      type: 'object',
+      title: `Nội dung ${name}`,
+      required: ['title', 'items'],
+      properties: {
+        title: { type: 'string', title: 'Tiêu đề chương trình', minLength: 1, maxLength: 120 },
+        items: {
+          type: 'array',
+          title: 'Danh sách mục',
+          minItems: 1,
+          maxItems: 30,
+          items: {
+            type: 'object',
+            required: ['id', 'title', 'description'],
+            properties: {
+              id: { type: 'string', title: 'Mã mục', minLength: 1, maxLength: 60 },
+              title: { type: 'string', title: 'Tiêu đề', minLength: 1, maxLength: 120 },
+              description: { type: 'string', title: 'Mô tả ngắn', format: 'textarea', maxLength: 400 },
+              image: { type: 'string', title: 'Ảnh minh họa', format: 'image' }
+            }
+          }
+        }
+      }
+    },
+    panel: {
+      intro: `${name} ngay trên Zalo Mini App của {brand}.`,
+      purpose: `Tăng tương tác và trải nghiệm khách hàng cho {brand}.`,
+      steps: `Mở ${name} từ Trang chủ và chọn từng mục để xem chi tiết.`,
+      subs: []
+    }
+  };
+
+  const slotLines = slots.map((slot) => {
+    if (slot === 'home.shortcut') return `    'home.shortcut': () => ({ icon: 'star', label: ${JSON.stringify(name)}, action: '${id}:open', order: 40 })`;
+    if (slot === 'home.block') return `    'home.block': () => ({ order: 40, html: \`<section class="${prefix}block"><div class="sec"><b>\${esc(data().title)}</b><button type="button" \${act('${id}:open')}>Xem tất cả \${icon('chev', 12, 2)}</button></div><div class="${prefix}grid">\${(data().items || []).slice(0, 2).map((item) => \`<button type="button" class="${prefix}card" \${act('${id}:select', item.id)}><b>\${esc(item.title)}</b><span>\${esc(item.description)}</span></button>\`).join('')}</div></section>\` })`;
+    if (slot === 'tab') return `    tab: () => ({ icon: 'star', label: ${JSON.stringify(name)}, screen: '${id}', action: '${id}:open' })`;
+    if (slot === 'account.summary') return `    'account.summary': () => ({ order: 40, html: \`<button type="button" class="mrow" \${act('${id}:open')}><span class="gi">\${icon('star', 20, 1.6)}</span><span class="lb">\${esc(${JSON.stringify(name)})}</span>\${chevron()}</button>\` })`;
+    if (slot === 'account.row') return `    'account.row': () => ({ icon: 'star', label: ${JSON.stringify(name)}, action: '${id}:open', order: 40 })`;
+    if (slot === 'header.action') return `    'header.action': () => ({ order: 40, html: \`<button type="button" class="hbtn" \${act('${id}:open')} aria-label="\${esc(${JSON.stringify(name)})}">\${icon('star', 20, 1.8)}</button>\` })`;
+    if (slot === 'register.benefit') return `    'register.benefit': () => ({ order: 40, text: ${JSON.stringify(name)} })`;
+    return '';
+  }).filter(Boolean).join(',\n');
+
+  const screenJs = `const { esc, icon, act, chevron } = SAB.ui;
+const ID = ${JSON.stringify(id)};
+const data = () => SAB.data(ID) || { title: ${JSON.stringify(name)}, items: [] };
+
+SAB.feature(ID, {
+  initial: () => ({ selected: null }),
+  slots: {
+${slotLines}
+  },
+  screens: {
+    [ID]() {
+      const content = data();
+      const items = content.items || [];
+      const my = SAB.my(ID);
+      const active = items.find((item) => item.id === my.selected) || null;
+      return {
+        title: content.title || ${JSON.stringify(name)},
+        body: \`<section class="${prefix}hero"><h2>\${esc(content.title || ${JSON.stringify(name)})}</h2><p>\${esc(SAB.client.brand.name)}</p></section>
+          \${active ? \`<section class="${prefix}active"><b>\${esc(active.title)}</b><p>\${esc(active.description)}</p></section>\` : ''}
+          <div class="${prefix}list">\${items.map((item) => \`<button type="button" class="${prefix}item" aria-pressed="\${my.selected === item.id}" \${act('${id}:select', item.id)}>
+            \${item.image ? \`<img class="${prefix}img" src="\${esc(item.image)}" alt="\${esc(item.title)}">\` : \`<span class="${prefix}ic">\${icon('star', 20, 1.8)}</span>\`}
+            <span class="${prefix}body"><b>\${esc(item.title)}</b><small>\${esc(item.description)}</small></span>
+            \${chevron()}
+          </button>\`).join('')}</div>\`
+      };
+    }
+  },
+  actions: {
+    open() { SAB.root(ID); },
+    select(itemId) {
+      SAB.my(ID).selected = itemId;
+      SAB.root(ID);
+      const found = (data().items || []).find((item) => item.id === itemId);
+      if (found) SAB.toast(\`Đã chọn: \${found.title}\`);
+    }
+  }
+});
+`;
+
+  const sampleData = {
+    title: `${name} mẫu`,
+    items: [
+      { id: `${id}-01`, title: 'Mục trải nghiệm 1', description: 'Mô tả ngắn gọn cho mục đầu tiên.', image: '' },
+      { id: `${id}-02`, title: 'Mục trải nghiệm 2', description: 'Mô tả ngắn gọn cho mục thứ hai.', image: '' }
+    ]
+  };
+
+  const stylesCss = `/* Đồng bộ tự động màu, nền, bo góc và phông chữ theo hồ sơ khách */
+.${prefix}block { margin: 12px 0; font-family: var(--font); }
+.${prefix}grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px 12px; }
+.${prefix}card { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; text-align: left; }
+.${prefix}card b { color: var(--ink); font-size: var(--fs-m); }
+.${prefix}card span { color: var(--muted); font-size: var(--fs-s); }
+.${prefix}hero { margin: 12px; padding: 18px 16px; border-radius: var(--radius); background: var(--brand); color: var(--on-brand); }
+.${prefix}hero h2 { font-size: var(--fs-xl); font-weight: 700; }
+.${prefix}hero p { margin-top: 4px; font-size: var(--fs-s); opacity: .9; }
+.${prefix}active { margin: 0 12px 10px; padding: 12px 14px; border: 1px solid var(--brand); border-radius: var(--radius); background: var(--soft); color: var(--brand-text); }
+.${prefix}active p { margin-top: 4px; color: var(--ink); font-size: var(--fs-s); }
+.${prefix}list { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; background: var(--bg); }
+.${prefix}item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; text-align: left; }
+.${prefix}item[aria-pressed="true"] { border-color: var(--brand); background: var(--soft); }
+.${prefix}ic { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: var(--radius); background: var(--soft); color: var(--brand-text); }
+.${prefix}img { flex: none; width: 44px; height: 44px; border-radius: var(--radius); object-fit: cover; }
+.${prefix}body { flex: 1; min-width: 0; }
+.${prefix}body b { display: block; color: var(--ink); font-size: var(--fs-m); }
+.${prefix}body small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--fs-s); }
+`;
+
+  const guide = [
+    `HƯỚNG DẪN TÙY BIẾN TÍNH NĂNG "${name}" (${id}) BẰNG AI`,
+    '================================================================',
+    '',
+    'Thư mục gói tính năng gồm đúng 4 file chuẩn:',
+    '1. feature.json     — Tờ khai tính năng, slots và dataSchema (Builder tự sinh form nhập liệu).',
+    '2. screen.js        — Mã giao diện & hành vi đăng ký qua SAB.feature(id, { ... }).',
+    '3. data.sample.json — Dữ liệu mẫu hợp lệ với dataSchema để xem trước ngay.',
+    '4. styles.css       — CSS riêng, hệ thống tự bọc ".mini .sab" để không ảnh hưởng khung ngoài.',
+    '',
+    'QUY TẮC BẮT BUỘC KHI NHỜ AI CHỈNH SỬA:',
+    '- KHÔNG hard-code màu sắc/font/bo góc/tên khách. Dùng CSS tokens chuẩn:',
+    '  --brand, --on-brand, --brand-text, --soft, --bg, --radius, --font, --ink, --muted, --line.',
+    `- Mọi class CSS nên bắt đầu bằng tiền tố ".${prefix}" để không trùng tính năng khác.`,
+    '- KHÔNG dùng fetch, XMLHttpRequest, localStorage, sessionStorage, document, import(), https:// hay onclick=.',
+    '- Mọi nút <button> phải có type="button" và gắn SAB.ui.act(\'<id>:<action>\', value).',
+    '- Tương tác với tính năng khác qua lõi SAB: SAB.read("products"), SAB.can("cart.add"), SAB.do("cart.add", ...), SAB.needMember(...).',
+    '- Không bao giờ hiển thị chữ "undefined", "null", "NaN" hoặc giá "0đ".',
+    '',
+    'SAU KHI SỬA XONG:',
+    '- Kiểm tra nhanh bằng lệnh: node mini-app-builder/tools/sab.cjs check-feature ' + id,
+    '- Hoặc bấm "+ Nạp tính năng mới" trong Thư viện tính năng của Proposal Builder và chọn thư mục chứa 4 file này.'
+  ].join('\n');
+
+  return {
+    id,
+    name,
+    files: [
+      { path: 'feature.json', content: `${JSON.stringify(manifest, null, 2)}\n` },
+      { path: 'screen.js', content: screenJs },
+      { path: 'data.sample.json', content: `${JSON.stringify(sampleData, null, 2)}\n` },
+      { path: 'styles.css', content: stylesCss }
+    ],
+    guide
+  };
+}
+
+module.exports={initialize,checked,save,approve,check,versions,previewPending,change,validateManifest,starterBundle};

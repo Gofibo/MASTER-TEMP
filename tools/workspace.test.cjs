@@ -13,8 +13,6 @@ const proposals = require('../proposal-builder/proposals.cjs');
 const minis = require('../proposal-builder/mini-apps.cjs');
 const quotes = require('../proposal-builder/quote-builder.cjs');
 const pricing = require('../proposal-builder/pricing.cjs');
-const quoteStore = require('../quote-builder/store.cjs');
-const quoteEngine = require('../quote-builder/quote-engine.cjs');
 const system = path.resolve(__dirname, '..');
 function temporary(t) {
   const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-workspaces-')));
@@ -54,7 +52,6 @@ test('Chuyển dữ liệu thật, sửa và xuất ở workspace; bản gốc v
   assert.equal(minis.listClients(root).length, minis.listClients(system).length);
   assert.equal(quotes.list(root).length, quotes.list(system).length);
   assert.equal(proposals.listProposals(root).length, proposals.listProposals(system).length);
-  assert.equal(quoteStore.listClients(root).length, quoteStore.listClients(system).length);
   for (const entry of before.entries) {
     assert.deepEqual(fs.readFileSync(workspace.file(root, entry.source)), fs.readFileSync(path.join(report.backup, entry.source)));
   }
@@ -83,9 +80,6 @@ test('Chuyển dữ liệu thật, sửa và xuất ở workspace; bản gốc v
   const custom = pricing.addCustomItem(root, { name: 'Hạng mục Workspace', price: 123 });
   assert.equal(pricing.findItem(root, custom.id).price, 123);
   assert.equal(pricing.findItem(other, custom.id), undefined);
-  const quote = quoteStore.createQuote(root, 'Khách Workspace');
-  assert.ok(quoteStore.loadQuote(root, quote.slug));
-  assert.ok(quoteEngine.loadModules(root).size > 0);
   const p = proposals.create(root, { name: 'Khách Workspace' });
   proposals.add(root, { id: p.id, module: miniModule.id });
   proposals.add(root, { id: p.id, module: quoteModule.id });
@@ -108,9 +102,6 @@ test('Chuyển dữ liệu thật, sửa và xuất ở workspace; bản gốc v
   }
   assert.equal((await fetch(url + '/workspace.json')).status, 404);
   assert.equal((await fetch(url + '/backups/before-migration/library/module-codes.json')).status, 404);
-  const quoteUrl = await server(t, target, 'quote-builder/server.js', 'CNV_QUOTE_PORT');
-  assert.equal((await fetch(quoteUrl + '/quote-builder/')).status, 200);
-  assert.ok((await (await fetch(quoteUrl + '/api/clients')).json()).some((client) => client.slug === quote.slug));
 });
 
 test('Chuyển dữ liệu từ chối ghi đè, thư mục lồng nhau, symlink và định dạng sai', (t) => {

@@ -146,12 +146,15 @@ function createChecker(engine = require('./build.cjs')) {
   // Tờ khai phải đúng với những gì tính năng thật sự làm.
   function checkManifest(feature) {
     const errors = [], { manifest, js } = feature;
-    if(manifest.dataSchema) {errors.push(...schema.checkSchema(manifest.dataSchema));if(!errors.length) errors.push(...schema.validate(manifest.dataSchema,readJson(path.join(feature.folder,'sample.json'))));}
+    const samplePath = feature.sampleFile || (fs.existsSync(path.join(feature.folder, 'data.sample.json')) ? path.join(feature.folder, 'data.sample.json') : path.join(feature.folder, 'sample.json'));
+    if (!fs.existsSync(samplePath)) return ['Thiếu data.sample.json (hoặc sample.json).'];
+    const sampleData = readJson(samplePath);
+    if(manifest.dataSchema) {errors.push(...schema.checkSchema(manifest.dataSchema));if(!errors.length) errors.push(...schema.validate(manifest.dataSchema, sampleData));}
     if(errors.length) return errors;
     let real;
-    const SAB = { ui: new Proxy({}, { get: () => () => '' }), client: { brand: {}, contact: {} }, data: () => readJson(path.join(feature.folder, 'sample.json')), option: (_, name) => manifest.options?.[name]?.default, feature: (id, definition) => { real = { id, ...definition }; } };
+    const SAB = { ui: new Proxy({}, { get: () => () => '' }), client: { brand: {}, contact: {} }, data: () => sampleData, option: (_, name) => manifest.options?.[name]?.default, feature: (id, definition) => { real = { id, ...definition }; } };
     try { vm.runInNewContext(js, { SAB, Date, Math, JSON }, {timeout:1000}); } catch (error) { return [`Không chạy được: ${error.message}`]; }
-    if (real?.id !== manifest.id) return ['feature.js đăng ký sai mã tính năng.'];
+    if (real?.id !== manifest.id) return ['screen.js / feature.js đăng ký sai mã tính năng.'];
     const same = (label, declared = [], actual = {}) => {
       for (const name of Object.keys(actual)) if (!declared.includes(name)) errors.push(`${label} "${name}" chưa khai trong tờ khai.`);
       for (const name of declared) if (!Object.hasOwn(actual, name)) errors.push(`${label} "${name}" có khai mà không có thật.`);

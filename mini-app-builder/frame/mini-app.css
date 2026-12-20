@@ -108,6 +108,8 @@
 
 /* ---- Vùng màn hình: giao diện bên trong do client.css quyết định ---- */
 .mini .glass { position:relative; display:flex; flex-direction:column; width:100%; height:100%; overflow:hidden; border-radius:clamp(28px,5vw,44px); background:#fff; color:#111; }
+/* Token chuẩn (alias) cho các tính năng SAB tự động đồng bộ màu, nền, bo góc, phông chữ */
+.mini .sab { --bg:var(--screen,#f4f5f6); --radius:var(--r-m,12px); --font:var(--app-font,'Be Vietnam Pro',Arial,sans-serif); }
 .mini .status-line { display:flex; flex:none; align-items:center; justify-content:space-between; height:50px; padding:6px 26px 0; background:var(--brand,#fff); color:var(--on-brand,#111); font-size:12px; line-height:1; } /* Cùng màu đầu trang của app. */
 .mini .app-content { flex:1; min-height:0; overflow:hidden; font-size:14px; line-height:1.45; }
 .mini .app-feedback:empty { display:none; }

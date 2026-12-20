@@ -114,7 +114,7 @@ function previewFeature(root, id, name = 'index.html', version) {
 function listClients(root) {
   const base = miniPath(root, 'clients');
   if (!fs.existsSync(base)) return [];
-  return fs.readdirSync(base).filter((slug) => fs.existsSync(clientFile(path.join(base, slug)))).map((slug) => {
+  return fs.readdirSync(base).filter((slug) => !slug.startsWith('_') && !slug.startsWith('.') && fs.existsSync(clientFile(path.join(base, slug)))).map((slug) => {
     const folder = path.join(base, slug), client = readJson(clientFile(folder)), status = readStatus(folder);
     return { slug, name: client.brand.name, logo: client.brand.logo || '', color: client.theme?.brand || '#2f5d50', features: client.features.length, updatedAt: fs.statSync(clientFile(folder)).mtime.toISOString(), exportedAt: status.exported?.at || null, module: status.library?.id || null };
   }).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -158,7 +158,9 @@ function ensureData(root, folder, client, ids) {
   for (const id of pending) {
     // Flash Sale bật lúc chưa món nào có giá thì còn trống; có giá rồi thì tạo lại.
     if (fs.existsSync(dataFile(folder, id)) && !(id === 'flash-sale' && !readJson(dataFile(folder, id)).items?.length)) continue;
-    let text = fs.readFileSync(path.join(loadFeature(id,store.folder(id,versions[id])).folder, 'sample.json'), 'utf8');
+    const featureFolder = loadFeature(id, store.folder(id, versions[id])).folder;
+    const samplePath = fs.existsSync(path.join(featureFolder, 'data.sample.json')) ? path.join(featureFolder, 'data.sample.json') : path.join(featureFolder, 'sample.json');
+    let text = fs.readFileSync(samplePath, 'utf8');
     // Mẫu trỏ tới món mẫu; đổi sang một món có thật của khách, ưu tiên món đã có giá.
     const items = fs.existsSync(dataFile(folder, 'products')) ? readJson(dataFile(folder, 'products')).products || [] : [];
     const item = items.find(({ price }) => price > 0) || items[0];
@@ -394,4 +396,17 @@ function exportedFolder(root, { slug }) {
   return target;
 }
 
-module.exports = { featureAsset, listClients, describe, create, save, setImage, saveData, setDataImage, exportClient, toLibrary, exportedFolder, previewFile, previewFeature, listFeatures, stampOf };
+function deleteClient(root, { slug }) {
+  const folder = folderOf(root, slug);
+  const trashBase = miniPath(root, 'clients', '_da-xoa');
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  let trashName = `${slug}-${stamp}`;
+  for (let n = 2; fs.existsSync(path.join(trashBase, trashName)); n += 1) trashName = `${slug}-${stamp}-${n}`;
+  const trashDir = path.join(trashBase, trashName);
+  fs.mkdirSync(trashBase, { recursive: true });
+  fs.renameSync(folder, trashDir);
+  built.delete(slug);
+  return { slug, deleted: true, trashedTo: trashDir };
+}
+
+module.exports = { featureAsset, listClients, describe, create, save, deleteClient, setImage, saveData, setDataImage, exportClient, toLibrary, exportedFolder, previewFile, previewFeature, listFeatures, stampOf };

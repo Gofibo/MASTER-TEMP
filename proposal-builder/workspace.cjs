@@ -35,14 +35,16 @@ function open(system, workspace) {
   const root = context(system, workspace);
   const manifest = JSON.parse(fs.readFileSync(path.join(root.workspace, MARKER), 'utf8'));
   if (manifest.kind !== 'cnv-proposal-workspace' || manifest.format !== FORMAT) throw new Error('Thư mục làm việc không đúng định dạng hoặc cần chuyển đổi phiên bản.');
-  for (const directory of ['library/sections', 'library/loyalty-flows', 'library/mini-app-features', 'customers/proposals', 'customers/mini-apps', 'customers/mini-app-exports', 'customers/quotes', 'customers/quote-builder']) {
+  for (const directory of ['library/sections', 'library/loyalty-flows', 'library/mini-app-features', 'customers/proposals', 'customers/mini-apps', 'customers/mini-app-exports', 'customers/quotes']) {
     if (!fs.statSync(path.join(root.workspace, directory)).isDirectory()) throw new Error(`Thiếu thư mục làm việc: ${directory}`);
   }
   return root;
 }
 function fromEnvironment(system) {
+  const envDir = process.env.CNV_WORKSPACE_DIR;
+  if (typeof envDir === 'string' && envDir.trim().toLowerCase() === 'legacy') return path.resolve(system);
   const config = path.join(system, CONFIG);
-  const selected = process.env.CNV_WORKSPACE_DIR || (fs.existsSync(config) ? JSON.parse(fs.readFileSync(config, 'utf8')).workspace : null);
+  const selected = envDir || (fs.existsSync(config) ? JSON.parse(fs.readFileSync(config, 'utf8')).workspace : null);
   if (selected !== null && (typeof selected !== 'string' || !path.isAbsolute(selected))) throw new Error('Đường dẫn thư mục làm việc phải là đường dẫn tuyệt đối.');
   return selected ? open(system, selected) : path.resolve(system);
 }

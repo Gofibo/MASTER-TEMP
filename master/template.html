@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#FFFFFF">
-  <title>CNVCDP — Proposal demo</title>
-  <link rel="icon" type="image/png" href="master/assets/cnv-favicon.png">
+  <title>Đề xuất giải pháp</title>
+  <link rel="icon" type="image/png" href="master/assets/gofibo-logo.png">
 
   <!-- Hình thức -->
   <link rel="stylesheet" href="master/tokens.css">
@@ -22,8 +23,8 @@
     <!-- HEADER -->
     <header class="master-header" id="master-header">
       <div class="master-header__inner">
-        <a class="brand-link" href="#overview" aria-label="CNVCDP — về Tổng quan">
-          <img class="brand-logo" src="master/assets/cnv-cdp-logo.png" alt="CNVCDP" width="160" height="40">
+        <a class="brand-link" href="#overview" aria-label="Về Tổng quan">
+          <img class="brand-logo" id="brand-logo" src="master/assets/gofibo-logo.png" alt="Logo" width="160" height="40">
         </a>
 
         <!-- Thanh tab: master.js tự tạo theo section đang bật -->
@@ -57,15 +58,15 @@
     <footer class="master-footer">
       <div class="master-footer__inner">
         <div class="footer-contact">
-          <div class="footer-contact__name"><img class="footer-contact__icon" src="master/assets/consultant-icon.png" alt="Tư vấn viên"><strong id="consultant-name">Nguyễn Phi</strong></div>
+          <div class="footer-contact__name" id="consultant-name-wrap" hidden><img class="footer-contact__icon" src="master/assets/consultant-icon.png" alt="Tư vấn viên"><strong id="consultant-name"></strong></div>
           <div class="footer-contact__methods">
-            <a class="footer-contact__link" id="consultant-email" href="mailto:phinv1@cnv.vn">
+            <a class="footer-contact__link" id="consultant-email" hidden>
               <img class="footer-contact__icon" src="master/assets/email-icon.png" alt="Email">
-              <span>phinv1@cnv.vn</span>
+              <span></span>
             </a>
-            <a class="footer-contact__link" id="consultant-zalo" href="https://zalo.me/0943452098" target="_blank" rel="noopener noreferrer">
+            <a class="footer-contact__link" id="consultant-zalo" target="_blank" rel="noopener noreferrer" hidden>
               <img class="footer-contact__icon" src="master/assets/zalo-icon.png" alt="Zalo">
-              <span>0943452098</span>
+              <span></span>
             </a>
           </div>
         </div>

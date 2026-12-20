@@ -15,7 +15,7 @@
   "slots": ["home.shortcut", "home.block", "tab"],
   "opens": ["product.price", "product.badge", "product.action", "products.footer", "product.section", "products.category"],
   "handles": ["product.browse", "product.open", "product.pick"],
-  "provides": ["product", "products", "productPrice", "productPhoto"],
+  "provides": ["product", "products", "productPrice", "productPricing", "productPhoto"],
   "emits": [],
   "listens": [],
   "words": ["Sản phẩm nổi bật", "Xem sản phẩm"],

@@ -12,7 +12,7 @@ const proposals = require('../proposal-builder/proposals.cjs');
 const root = path.resolve(__dirname, '..');
 function sandbox(t) {
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-mini-')));
-  for (const item of ['index.html', 'master', 'templates', 'proposal-builder', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json', ...['core', 'frame', 'features', 'tools', 'clients'].map((name) => `mini-app-builder/${name}`)]) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
+  for (const item of ['master', 'templates', 'proposal-builder', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json', ...['core', 'frame', 'features', 'tools', 'clients'].map((name) => `mini-app-builder/${name}`)]) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
   for (const slug of fs.readdirSync(path.join(temp, 'mini-app-builder/clients'))) if (!['h2b-global', 'demo-spa', 'demo-noi-that'].includes(slug)) fs.rmSync(path.join(temp, 'mini-app-builder/clients', slug), { recursive: true });
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
   // Nạp từ bản sao để phần ghép app cũng đọc, ghi trong bản sao.

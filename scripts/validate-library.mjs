@@ -13,6 +13,7 @@ const system = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const root = workspace.fromEnvironment(system);
 const flowTypes = new Set(['Static Image', 'Motion', 'Code-based', 'Mobile Journey']);
 const tagsOf = { flow: new Set(library.readTags(root).map((item) => item.tag)), section: new Set(library.readUseCases(root).map((item) => item.tag)) };
+const types = library.getTypes(root);
 const codes = library.readJson(workspace.file(root, 'library', 'module-codes.json'));
 const errors = [];
 const warnings = [];
@@ -81,7 +82,7 @@ function checkPackage(kind, directory) {
   let meta;
   try { meta = library.readJson(file); } catch (cause) { error(file, `JSON không hợp lệ (${cause.message}).`); return; }
   const type = library.typeOf(meta.id);
-  if (!type || (type === 'FLOW') !== (kind === 'flow')) { error(file, `Mã module không đúng dạng: ${meta.id}`); return; }
+  if (!type || (type === 'FLOW') !== (kind === 'flow') || !types[type]) { error(file, `Mã module không đúng dạng hoặc loại chưa được khai báo: ${meta.id}`); return; }
   if (seen.has(meta.id)) error(file, `Mã trùng với ${rel(seen.get(meta.id))}.`);
   seen.set(meta.id, file);
   if (Number(meta.id.split('-').pop()) > (codes[library.prefixOf(type)] || 0)) error(file, 'Mã lớn hơn số cuối đã cấp trong library/module-codes.json.');

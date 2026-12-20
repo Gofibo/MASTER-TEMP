@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CNVCDP · Proposal Builder</title>
-  <link rel="icon" href="../master/assets/cnv-favicon.png">
+  <title>GOFIBO · Proposal Builder</title>
+  <link rel="icon" href="../master/assets/gofibo-logo.png">
   <link rel="stylesheet" href="../master/tokens.css">
   <link rel="stylesheet" href="builder.css">
   <link rel="stylesheet" href="setup.css">
@@ -44,11 +44,16 @@
       <p>Điền tên khách để bắt đầu. Trang Tổng quan có sẵn, các phần khác thêm sau.</p>
       <form id="create">
         <label class="field">Tên khách hàng<input name="name" required maxlength="120" placeholder="Tên khách hàng"></label>
-        <fieldset class="creator-fields"><legend>Thông tin người làm proposal</legend>
-          <label class="field">Logo người tư vấn<input name="consultantLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" required></label>
-          <label class="field">Tên<input name="consultant" required maxlength="120" value="Nguyễn Phi"></label>
-          <label class="field">Email<input name="email" type="email" required maxlength="254" value="phinv1@cnv.vn"></label>
-          <label class="field">Zalo<input name="zalo" type="tel" required maxlength="40" value="0943452098"></label>
+        <fieldset class="creator-fields" id="create-consultant-fields"><legend>Thông tin người làm proposal</legend>
+          <label class="field">Tên<input name="consultant" required maxlength="120" placeholder="Họ và tên người tư vấn" autocomplete="off"></label>
+          <label class="field">Email<input name="email" type="email" required maxlength="254" placeholder="email@congty.vn" autocomplete="off"></label>
+          <label class="field">Zalo<input name="zalo" type="tel" required maxlength="40" placeholder="Số Zalo / điện thoại" autocomplete="off"></label>
+          <label class="field">Logo người tư vấn<input name="consultantLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+          <div class="creator-logo-preview" id="create-logo-preview" hidden>
+            <img id="create-logo-img" alt="Logo người tư vấn">
+            <span class="muted" id="create-logo-label"></span>
+            <button type="button" class="link" id="create-logo-clear">Bỏ chọn logo</button>
+          </div>
         </fieldset>
         <button class="btn btn--main">Tạo proposal</button>
       </form>

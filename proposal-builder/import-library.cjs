@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { file: workspaceFile } = require('./workspace.cjs');
-const { fail, TYPES, baseOf, oldFolder, readJson, writeJson, findModule, nextId, checkDetails } = require('./library.cjs');
+const { fail, getTypes, baseOf, oldFolder, readJson, writeJson, findModule, nextId, checkDetails } = require('./library.cjs');
 const { BASE, checkFlow } = require('./flow-rules.cjs');
 const { checkMiniApp, wrapMiniApp } = require('./mini-app-rules.cjs');
 
@@ -77,13 +77,15 @@ function checkReferences(root, type, text, files) {
 
 // Bước 1: kiểm tra. Không ghi gì xuống ổ đĩa; trả về danh sách lỗi hoặc gói đã ghép khung để xem trước.
 function checkPackage(root, { type, id, files: list }) {
+  const types = getTypes(root);
   const updating = id ? findModule(root, id) : null;
   if (updating?.type === 'LOYALTY' || (updating?.type === 'OVERVIEW' && updating.frame)) fail('Đây là khung chuẩn của hệ thống. Hãy nhập thành module mới.');
   const kind = updating ? updating.type : type;
-  if (!TYPES[kind]?.upload) fail('Hãy chọn loại module.');
+  const typeInfo = Object.hasOwn(types, kind) ? types[kind] : null;
+  if (!typeInfo?.upload) fail('Hãy chọn loại module.');
   const errors = [];
   const files = readFiles(list, errors);
-  if (['CRM', 'CDP', 'POS', 'QUOTE'].includes(kind)) { // Bản in không còn dùng.
+  if (typeInfo.freeform || kind === 'QUOTE') { // Bản in không còn dùng.
     const main = files.get('index.html')?.toString('utf8') || '';
     for (const name of ['print.html', 'print.css']) if (!main.includes(name)) files.delete(name);
   }
@@ -118,6 +120,10 @@ function nextVersion(root, module) {
 // Bước 2: lưu. Module mới được cấp mã; module đang có giữ mã, tăng phiên bản, về Nháp và cất bản cũ.
 function saveModule(root, checked, details) {
   if (checked.errors.length) fail('Gói này còn lỗi, chưa lưu được.');
+  const types = getTypes(root);
+  if (!Object.hasOwn(types, checked.type) || !types[checked.type]?.upload) {
+    fail('Loại module này không còn tồn tại trong hệ thống.', 409);
+  }
   const updating = checked.id ? findModule(root, checked.id) : null;
   const clean = checkDetails(root, checked.type, details);
   const base = baseOf(root, checked.type);

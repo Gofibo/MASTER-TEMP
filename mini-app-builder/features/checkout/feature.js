@@ -8,12 +8,26 @@ const way = (id) => payments.find((item) => item.id === id);
 const photo = (id) => SAB.read('productPhoto', id);
 
 // Món hàng kèm giá đang áp dụng. Đặt xong thì giá này được ghi lại trong đơn, không tính lại nữa.
-const priced = (items) => items.map(({ id, quantity }) => { const product = SAB.read('product', id); return { id, quantity, name: product.name, size: product.size, price: SAB.read('productPrice', id) }; });
+const priced = (items) => items.map(({ id, quantity }) => {
+  const product = SAB.read('product', id);
+  const pricing = SAB.read('productPricing', id) || { now: SAB.read('productPrice', id), regular: product.price, isFlashSale: false };
+  return {
+    id,
+    sku: product.sku || '',
+    category: product.category || '',
+    quantity,
+    name: product.name,
+    size: product.size,
+    price: pricing.now,
+    regularPrice: pricing.regular,
+    isFlashSale: Boolean(pricing.isFlashSale)
+  };
+});
 
 // Nơi duy nhất tính tiền: tạm tính, trừ voucher, cộng phí giao.
 function totals(items) {
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const offers = SAB.slot('checkout.discount', { subtotal }), free = SAB.slot('checkout.shipping', { subtotal }).find((part) => part.free);
+  const offers = SAB.slot('checkout.discount', { subtotal, items }), free = SAB.slot('checkout.shipping', { subtotal }).find((part) => part.free);
   const discount = Math.min(subtotal, offers.reduce((sum, part) => sum + part.amount, 0));
   const enough = shipping.freeFrom != null && subtotal >= shipping.freeFrom;
   const ship = enough || free ? 0 : shipping.fee;

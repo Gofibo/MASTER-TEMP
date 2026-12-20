@@ -8,7 +8,12 @@ const big = (voucher) => voucher.type === 'percent' ? `${voucher.value}%` : vouc
 const uses = (voucher) => SAB.shared.usedVouchers.filter((id) => id === voucher.id).length;
 const used = (voucher) => uses(voucher) >= (voucher.maxUses || 1);
 
-// Lý do chưa dùng được; rỗng là dùng được.
+const stripDia = (value) => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+const normCat = (value) => stripDia(value).trim().replace(/\s+/g, ' ').toLowerCase();
+const normSku = (value) => stripDia(value).toLowerCase().replace(/[^a-z0-9]/g, '');
+const capNote = (voucher) => voucher.type === 'percent' && voucher.maxDiscount > 0 ? `<small class="of-cap">Tối đa ${money(voucher.maxDiscount)}</small>` : '';
+
+// Lý do chưa dùng được (khi xem danh sách ưu đãi, chưa ở bước thanh toán); rỗng là dùng được.
 function blocked(voucher) {
   if (used(voucher)) return 'Đã dùng';
   if (voucher.condition === 'first-order' && SAB.shared.orders.some((order) => !order.sample)) return 'Chỉ cho đơn đầu tiên';
@@ -20,20 +25,104 @@ function blocked(voucher) {
   return '';
 }
 
+// Thuật toán 6 bước chuẩn: chạy thống nhất ở Sheet chọn mã, Ô nhập mã tay và Khối tính tiền Thanh toán.
+function evaluateVoucher(voucher, context = {}) {
+  if (!voucher) return { valid: false, discount: 0, eligibleSubtotal: 0, reason: 'Mã ưu đãi không hợp lệ' };
+  const subtotal = Number(context.subtotal || 0);
+  const hasItems = Array.isArray(context.items);
+  const rawItems = hasItems
+    ? context.items
+    : subtotal > 0
+      ? [{ id: '', sku: '', category: '', price: subtotal, quantity: 1, isFlashSale: false }]
+      : [];
+
+  // Bước 1: Điều kiện chung
+  if (used(voucher)) return { valid: false, discount: 0, eligibleSubtotal: 0, reason: 'Mã đã hết lượt sử dụng' };
+  if (voucher.condition === 'first-order' && SAB.shared.orders.some((order) => !order.sample)) {
+    return { valid: false, discount: 0, eligibleSubtotal: 0, reason: 'Chỉ áp dụng cho đơn đầu tiên' };
+  }
+  if (voucher.condition === 'birthday-month') {
+    const month = Number(SAB.shared.member?.birth?.split('-')[1]);
+    if (!month) return { valid: false, discount: 0, eligibleSubtotal: 0, reason: 'Cần ngày sinh' };
+    if (month !== new Date().getMonth() + 1) {
+      return { valid: false, discount: 0, eligibleSubtotal: 0, reason: `Chỉ áp dụng trong tháng sinh nhật (tháng ${month})` };
+    }
+  }
+
+  let eligible = rawItems;
+  let excludedFlashSale = false;
+  const cats = Array.isArray(voucher.categories) ? voucher.categories.filter(Boolean) : [];
+  const skus = Array.isArray(voucher.skus) ? voucher.skus.filter(Boolean) : [];
+  const filtered = cats.length > 0 || skus.length > 0;
+
+  // Bước 2: Kiểm tra Flash Sale (mặc định stackWithFlashSale = true để tương thích ngược)
+  if (voucher.stackWithFlashSale === false && hasItems) {
+    eligible = eligible.filter((item) => !item.isFlashSale);
+    excludedFlashSale = eligible.length < rawItems.length;
+    if (!eligible.length) {
+      return { valid: false, discount: 0, eligibleSubtotal: 0, reason: 'Không áp dụng chung với hàng Flash Sale' };
+    }
+  }
+
+  // Bước 3: Lọc theo Nhóm hàng (chuẩn hóa dấu tiếng Việt & khoảng trắng khớp với bộ nhập AI)
+  if (cats.length && hasItems) {
+    const allowedCats = new Set(cats.map(normCat));
+    eligible = eligible.filter((item) => allowedCats.has(normCat(item.category)));
+    if (!eligible.length) {
+      return { valid: false, discount: 0, eligibleSubtotal: 0, reason: `Chỉ áp dụng cho nhóm: ${cats.join(', ')}` };
+    }
+  }
+
+  // Bước 4: Lọc theo Mã SKU (chuẩn hóa gạch ngang/dấu, fallback sang product.id cho tương thích ngược)
+  if (skus.length && hasItems) {
+    const allowedSkus = new Set(skus.map(normSku));
+    eligible = eligible.filter((item) => (item.sku && allowedSkus.has(normSku(item.sku))) || (item.id && allowedSkus.has(normSku(item.id))));
+    if (!eligible.length) {
+      return { valid: false, discount: 0, eligibleSubtotal: 0, reason: `Chỉ áp dụng cho sản phẩm chỉ định (${skus.slice(0, 3).join(', ')}${skus.length > 3 ? '…' : ''})` };
+    }
+  }
+
+  // Bước 5: Kiểm tra Đơn tối thiểu trên phần hàng hợp lệ
+  const eligibleSubtotal = eligible.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0);
+  const min = Number(voucher.min || 0);
+  if (eligibleSubtotal < min) {
+    const missing = Math.max(1, Math.round(min - eligibleSubtotal));
+    const scopeNote = filtered ? ' thuộc nhóm/sản phẩm áp dụng' : '';
+    const flashNote = excludedFlashSale ? ' (không tính hàng Flash Sale)' : '';
+    return {
+      valid: false,
+      discount: 0,
+      eligibleSubtotal,
+      reason: `Cần mua thêm ${money(missing)}${scopeNote}${flashNote}`
+    };
+  }
+
+  // Bước 6: Tính tiền giảm
+  let discount = 0;
+  if (voucher.type === 'percent') {
+    const raw = Math.round(eligibleSubtotal * voucher.value / 100);
+    const capped = voucher.maxDiscount > 0 ? Math.min(raw, voucher.maxDiscount) : raw;
+    discount = Math.min(eligibleSubtotal, capped);
+  } else {
+    discount = Math.min(eligibleSubtotal, voucher.value);
+  }
+
+  return { valid: true, discount, eligibleSubtotal, reason: '' };
+}
+
 function card(voucher) {
   const saved = SAB.my(ID).saved.includes(voucher.id), reason = saved && blocked(voucher);
   const button = !saved ? `<button type="button" ${act('offers:save', voucher.id)}>Lưu</button>`
     : reason ? `<span class="of-off">${esc(reason)}</span>` : `<button type="button" class="alt" ${act('do:voucher.open', voucher.id)}>Dùng ngay</button>`;
-  return `<article class="of-card"><div class="st">${big(voucher)}<small>GIẢM</small></div><div class="bd"><b>${esc(voucher.title)}</b><p>${esc(voucher.description)}</p><div class="ft"><span>${saved ? `Mã: <strong>${esc(voucher.code)}</strong>` : `HSD: ${expiry(voucher)}`}</span>${button}</div></div></article>`;
+  return `<article class="of-card"><div class="st">${big(voucher)}<small>GIẢM</small></div><div class="bd"><b>${esc(voucher.title)}</b><p>${esc(voucher.description)}</p>${capNote(voucher)}<div class="ft"><span>${saved ? `Mã: <strong>${esc(voucher.code)}</strong>` : `HSD: ${expiry(voucher)}`}</span>${button}</div></div></article>`;
 }
 
 // Thẻ voucher trong bảng chọn mã lúc thanh toán.
-function choice(voucher, subtotal) {
-  const reason = blocked(voucher) || (subtotal < (voucher.min || 0) ? `Đơn từ ${money(voucher.min)}` : ''), on = SAB.my(ID).applied === voucher.id;
-  return `<article class="of-card"><div class="st">${big(voucher)}<small>GIẢM</small></div><div class="bd"><b>${esc(voucher.title)}</b><p>${esc(voucher.description)}</p><div class="ft"><span>Mã: <strong>${esc(voucher.code)}</strong></span>${
-    reason ? `<span class="of-off">${esc(reason)}</span>` : on ? '<span class="of-off">Đang dùng</span>' : `<button type="button" ${act('offers:apply', voucher.id)}>Áp dụng</button>`}</div></div></article>`;
+function choice(voucher, context) {
+  const result = evaluateVoucher(voucher, context), on = SAB.my(ID).applied === voucher.id;
+  return `<article class="of-card"><div class="st">${big(voucher)}<small>GIẢM</small></div><div class="bd"><b>${esc(voucher.title)}</b><p>${esc(voucher.description)}</p>${capNote(voucher)}<div class="ft"><span>Mã: <strong>${esc(voucher.code)}</strong></span>${
+    !result.valid ? `<span class="of-off">${esc(result.reason)}</span>` : on ? '<span class="of-off">Đang dùng</span>' : `<button type="button" ${act('offers:apply', voucher.id)}>Áp dụng</button>`}</div></div></article>`;
 }
-const worth = (voucher, subtotal) => blocked(voucher) || subtotal < (voucher.min || 0) ? 0 : Math.min(subtotal, voucher.type === 'percent' ? Math.round(subtotal * voucher.value / 100) : voucher.value);
 function apply(voucher) {
   const my = SAB.my(ID);
   my.applied = voucher.id;
@@ -49,18 +138,25 @@ function enter(tab) {
 }
 
 SAB.feature(ID, {
-  initial: () => ({ tab: 'all', saved: [], applied: null, subtotal: 0 }),
-  provides: { vouchers: () => vouchers },
+  initial: () => ({ tab: 'all', saved: [], applied: null, subtotal: 0, items: null }),
+  provides: {
+    vouchers: () => vouchers,
+    evaluateVoucher: (args) => evaluateVoucher(args?.voucher, args?.context)
+  },
   slots: {
     tab: () => ({ icon: 'ticket', label: 'Ưu đãi', screen: 'offers', action: 'offers:open' }),
     'home.shortcut': () => ({ icon: 'ticket', label: 'Ưu đãi', action: 'offers:open', order: 20 }),
     'account.summary': () => ({ order: 30, html: `<button type="button" class="mrow" ${act('offers:open')}><span class="gi">${icon('gift', 20, 1.6)}</span><span class="lb">Ưu đãi</span>${chevron()}</button>` }),
     // Ô mã giảm giá ở màn hình thanh toán và số tiền được giảm.
-    'checkout.discount': ({ subtotal }) => {
-      const voucher = byId(SAB.my(ID).applied), amount = voucher ? worth(voucher, subtotal) : 0;
-      SAB.my(ID).subtotal = subtotal;
+    'checkout.discount': ({ subtotal, items } = {}) => {
+      const my = SAB.my(ID);
+      my.subtotal = subtotal || 0;
+      my.items = Array.isArray(items) ? items : null;
+      const voucher = byId(my.applied);
+      const result = voucher ? evaluateVoucher(voucher, { subtotal: my.subtotal, items: my.items }) : { valid: false, discount: 0, reason: '' };
+      const amount = result.valid ? result.discount : 0;
       return { amount, html: `<section class="of-pay"><div class="hd"><h3>Mã giảm giá</h3><button type="button" ${act('offers:choose')}>Xem tất cả</button></div>${voucher
-        ? `<div class="on"><span><b>${esc(voucher.code)}</b> · ${esc(voucher.title)}${amount ? '' : ` <em>(${esc(blocked(voucher) || 'chưa đủ điều kiện')})</em>`}</span><button type="button" ${act('offers:unapply')}>Bỏ mã</button></div>`
+        ? `<div class="on"><span><b>${esc(voucher.code)}</b> · ${esc(voucher.title)}${result.valid && amount ? '' : ` <em>(${esc(result.reason || 'chưa đủ điều kiện')})</em>`}</span><button type="button" ${act('offers:unapply')}>Bỏ mã</button></div>`
         : `<div class="in"><input data-bind="offers.code" data-enter="offers-code" value="${esc(SAB.form['offers.code'])}" placeholder="Nhập mã ưu đãi" aria-label="Mã ưu đãi"><button type="button" id="offers-code" ${act('offers:code')}>Áp dụng</button></div>`}</section>` };
     },
     'oa.menu': () => ({ label: 'Ưu đãi', action: 'offers:open' }),
@@ -89,7 +185,11 @@ SAB.feature(ID, {
     }
   },
   sheets: {
-    'offers-choose': () => `${SAB.ui.sheetHead('Chọn mã giảm giá')}<div class="of-list">${vouchers.map((voucher) => choice(voucher, SAB.my(ID).subtotal)).join('')}</div>`
+    'offers-choose': () => {
+      const my = SAB.my(ID);
+      const context = { subtotal: my.subtotal, items: my.items };
+      return `${SAB.ui.sheetHead('Chọn mã giảm giá')}<div class="of-list">${vouchers.map((voucher) => choice(voucher, context)).join('')}</div>`;
+    }
   },
   screens: {
     offers() {
@@ -113,11 +213,12 @@ SAB.feature(ID, {
     apply: (id) => apply(byId(id)),
     unapply() { SAB.my(ID).applied = null; },
     code() {
-      const code = (SAB.form['offers.code'] || '').trim().toUpperCase(), voucher = vouchers.find((item) => item.code.toUpperCase() === code), { subtotal } = SAB.my(ID);
+      const my = SAB.my(ID);
+      const code = (SAB.form['offers.code'] || '').trim().toUpperCase(), voucher = vouchers.find((item) => item.code.toUpperCase() === code);
       if (!code) return SAB.toast('Nhập mã ưu đãi trước khi áp dụng');
       if (!voucher) return SAB.toast('Mã ưu đãi không hợp lệ');
-      if (blocked(voucher)) return SAB.toast(`Mã ${code}: ${blocked(voucher)}`);
-      if (subtotal < (voucher.min || 0)) return SAB.toast(`Mã ${code} áp dụng cho đơn từ ${money(voucher.min)}`);
+      const result = evaluateVoucher(voucher, { subtotal: my.subtotal, items: my.items });
+      if (!result.valid) return SAB.toast(`Mã ${code}: ${result.reason}`);
       apply(voucher);
     },
     receive(id) { const { saved } = SAB.my(ID); if (!saved.includes(id)) saved.push(id); enter('mine'); },

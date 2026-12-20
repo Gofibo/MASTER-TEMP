@@ -15,7 +15,7 @@ const root = path.resolve(__dirname, '..');
 // Mỗi test chạy trên một bản sao của repo, không đụng tới thư viện và output thật.
 function sandbox(t) {
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-builder-')));
-  for (const item of ['index.html', 'master', 'templates', 'proposal-builder', 'mini-app-builder', 'proposals', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json']) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
+  for (const item of ['master', 'templates', 'proposal-builder', 'mini-app-builder', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json']) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
   return temp;
 }
@@ -32,13 +32,17 @@ window.cnvMiniDemo = {
   act: () => {}
 };`;
 
-// Dựng proposal mẫu từ proposals/demo, thêm một CRM thứ hai.
+// Dựng proposal mẫu đầy đủ section + luồng, thêm một CRM thứ hai.
 function sampleProposal(temp) {
-  const demo = library.readJson(path.join(temp, 'proposals', 'demo', 'proposal.json'));
-  const { id } = proposals.create(temp, { name: demo.customer.name });
-  proposals.setLogo(temp, { id, type: 'image/png', data: fs.readFileSync(path.join(temp, 'proposals', 'demo', demo.customer.logo)).toString('base64') });
-  for (const { module, flows = [] } of demo.sections) {
-    if (module !== 'SEC-OVERVIEW-001') proposals.add(temp, { id, module });
+  const { id } = proposals.create(temp, { name: 'Tiệm Mộc' });
+  proposals.setLogo(temp, { id, type: 'image/png', data: fs.readFileSync(path.join(temp, 'master', 'assets', 'gofibo-logo.png')).toString('base64') });
+  for (const { module, flows = [] } of [
+    { module: 'SEC-LOYALTY-001', flows: ['ELE-FLOW-005', 'ELE-FLOW-004'] },
+    { module: 'SEC-POS-001' },
+    { module: 'SEC-CDP-001' },
+    { module: 'SEC-CRM-001' },
+  ]) {
+    proposals.add(temp, { id, module });
     for (const flow of flows) proposals.add(temp, { id, module: flow });
   }
   proposals.add(temp, { id, module: 'SEC-CRM-001' });
@@ -132,7 +136,7 @@ test('Mở file chỉ nhận mã đã có và không ra ngoài output', (t) => {
   for (const input of [{ id: '../library', what: 'folder' }, { id: '_noi-bo', what: 'folder' }, { id, dir: '../../..', what: 'file' }, { id, what: '/etc/hosts' }]) assert.throws(() => proposals.resolveOpen(temp, input), library.UserError);
   const page = path.join(temp, 'output', id, 'sections', 'overview', '01-overview.html');
   fs.rmSync(page);
-  fs.symlinkSync(path.join(temp, 'index.html'), page);
+  fs.symlinkSync(path.join(temp, 'master', 'template.html'), page);
   assert.throws(() => proposals.resolveOpen(temp, { id, dir: 'overview', what: 'file' }), refuses(/ngoài thư mục/));
 });
 
@@ -246,7 +250,7 @@ test('Nhập trang Tổng quan: trang tự do như CRM/CDP/POS, khung chuẩn h�
 test('Máy chủ chặn yêu cầu ghi từ trang khác', async (t) => {
   const temp = sandbox(t);
   const port = 20000 + (process.pid % 20000);
-  const server = spawn(process.execPath, [path.join(temp, 'proposal-builder', 'server.js')], { env: { ...process.env, CNV_BUILDER_PORT: String(port), CNV_BUILDER_NO_OPEN: '1' }, stdio: ['ignore', 'pipe', 'inherit'] });
+  const server = spawn(process.execPath, [path.join(temp, 'proposal-builder', 'server.js')], { env: { ...process.env, CNV_WORKSPACE_DIR: 'legacy', CNV_BUILDER_PORT: String(port), CNV_BUILDER_NO_OPEN: '1' }, stdio: ['ignore', 'pipe', 'inherit'] });
   t.after(() => server.kill());
   await new Promise((resolve) => server.stdout.once('data', resolve));
   const home = `http://127.0.0.1:${port}`;

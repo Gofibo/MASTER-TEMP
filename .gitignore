@@ -16,3 +16,9 @@ cloudflare-tracking/.wrangler/
 .proposal-setup.json
 .proposal-setup.json.tmp
 .proposal-github-login/
+.proposal-consultants.json
+.proposal-consultants.json.tmp
+.proposal-consultants/
+.wrangler/
+_bmad/
+_bmad-output/

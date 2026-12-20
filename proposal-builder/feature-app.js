@@ -5,6 +5,26 @@ function featureErrors(title, issues) {
   return h('div',{class:'errors',role:'alert'},h('strong',{},title),h('ol',{},issues.map((item)=>h('li',{},item))),
     button('Chép lỗi để gửi lại AI',attempt(async()=>{await navigator.clipboard.writeText(text);toast('Đã chép danh sách lỗi.');}),'btn btn--small'));
 }
+function formatFeatureStarter(starter) {
+  const parts = [];
+  if (starter?.guide) parts.push(String(starter.guide).trim());
+  const files = Array.isArray(starter?.files) ? starter.files : [];
+  if (files.length) {
+    parts.push('--- KHUNG MẪU TÍNH NĂNG CHUẨN ---');
+    for (const file of files) {
+      parts.push(`=== ${file.path} ===\n${file.content || ''}`);
+    }
+  }
+  return parts.join('\n\n');
+}
+const copyFeatureStarter = attempt(async () => {
+  const starter = await api('feature-starter');
+  const text = formatFeatureStarter(starter);
+  if (!text) throw new Error('Chưa lấy được khung mẫu tính năng.');
+  if (typeof copyPlainText === 'function') await copyPlainText(text);
+  else await navigator.clipboard.writeText(text);
+  toast('Đã chép hướng dẫn + khung mẫu 4 file (feature.json, screen.js, data.sample.json, styles.css) cho AI!');
+});
 function openFeatureImport(feature) {
   const dialog=$('import'), body=h('div',{class:'import'}), result=h('div',{class:'form'});
   const view=deviceView('Xem thử tính năng');
@@ -22,8 +42,14 @@ function openFeatureImport(feature) {
       }),'btn btn--main'));
     view.show(checked.preview);
   })});
+  const starterBox=h('div',{class:'starter-box'},
+    h('strong',{},'Tạo tính năng mới cùng AI (không cần biết code)'),
+    h('small',{class:'muted'},'Gồm khung mẫu chuẩn 4 file (feature.json, screen.js, data.sample.json, styles.css) và hướng dẫn đồng bộ màu/font (--brand, --bg, --radius, --font).'),
+    button('Chép hướng dẫn & khung mẫu cho AI',copyFeatureStarter,'btn btn--small'));
   const side=h('div',{class:'import__side'},h('p',{},'Chọn thư mục gói tính năng AI đã giao. Builder kiểm tra dữ liệu, chỗ ghép, phụ thuộc và các nút bấm.'),
-    h('label',{class:'pick'},h('span',{},feature?'Chọn bản cập nhật':'Chọn thư mục tính năng'),h('small',{},'Giữ nguyên mã khi cập nhật, tăng số phiên bản.'),input),result);
+    h('label',{class:'pick'},h('span',{},feature?'Chọn bản cập nhật':'Chọn thư mục tính năng'),h('small',{},'Giữ nguyên mã khi cập nhật, tăng số phiên bản.'),input),
+    starterBox,
+    result);
   body.append(side,view.element);
   openSheet(dialog,feature?`Cập nhật ${feature.name}`:'Nhập tính năng Mini App',body);
 }

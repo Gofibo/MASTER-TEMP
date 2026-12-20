@@ -13,10 +13,25 @@ function client(token,fetcher=fetch){return async(endpoint,method='GET',body,all
 };}
 async function accounts(token,fetcher){const api=client(token,fetcher);const rows=await api('/accounts?per_page=50');if(!Array.isArray(rows)||!rows.length)throw new UserError('Mã chưa truy cập được tài khoản Cloudflare nào. Chọn đúng tài khoản khi tạo mã và kiểm tra quyền Account Settings: Read.',403);return rows.map(x=>({id:x.id,name:x.name}));}
 async function probe(api,account){const base='/accounts/'+account;await api(base+'/pages/projects');await api(base+'/d1/database?per_page=1');await api(base+'/workers/scripts');return true;}
-function workerParts(resources,adminToken,siteOrigin){
+function normalizeOrigins(list){
+ const items=Array.isArray(list)?list:[list];
+ const seen=new Set();
+ for(const entry of items){
+  if(!entry||typeof entry!=='string')continue;
+  for(const part of entry.split(',')){
+   const trimmed=part.trim();if(!trimmed)continue;
+   let u;try{u=new URL(trimmed);}catch{continue;}
+   if(u.protocol!=='https:'||u.username||u.password)continue;
+   seen.add(u.origin);
+  }
+ }
+ return [...seen].join(',');
+}
+function workerParts(resources,adminToken,siteOrigins){
  const base=path.resolve(__dirname,'../cloudflare-tracking');
  const form=new FormData();
- const metadata={main_module:'worker.mjs',compatibility_date:'2026-12-01',bindings:[{type:'d1',name:'DB',id:resources.databaseId},{type:'plain_text',name:'SITE_ORIGIN',text:siteOrigin},{type:'secret_text',name:'ADMIN_TOKEN',text:adminToken}]};
+ const originText=normalizeOrigins(siteOrigins)||String(siteOrigins||'').trim();
+ const metadata={main_module:'worker.mjs',compatibility_date:'2026-12-01',bindings:[{type:'d1',name:'DB',id:resources.databaseId},{type:'plain_text',name:'SITE_ORIGIN',text:originText},{type:'secret_text',name:'ADMIN_TOKEN',text:adminToken}]};
  form.set('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}));
  for(const name of ['worker.mjs','statistics.mjs','mobile-api.mjs'])form.set(name,new Blob([fs.readFileSync(path.join(base,name))],{type:'application/javascript+module'}),name);
  // Keep onboarding deployment independent of a local npm/wrangler installation.
@@ -26,4 +41,4 @@ function workerParts(resources,adminToken,siteOrigin){
  form.set('embedded-assets.mjs',new Blob([source],{type:'application/javascript+module'}),'embedded-assets.mjs');return form;
 }
 const schema=()=>fs.readFileSync(path.resolve(__dirname,'../cloudflare-tracking/schema.sql'),'utf8').split(';').map(x=>x.trim()).filter(Boolean);
-module.exports={client,tokenURL,accounts,probe,workerParts,schema};
+module.exports={client,tokenURL,accounts,probe,normalizeOrigins,workerParts,schema};

@@ -6,12 +6,12 @@ const crypto = require('node:crypto');
 const workspace = require('./workspace.cjs');
 const SOURCES = [
   'library/sections', 'library/loyalty-flows', 'library/old-versions',
-  'library/module-codes.json', 'library/pricing', 'mini-app-builder/features',
+  'library/module-codes.json', 'library/section-types.json', 'library/pricing', 'mini-app-builder/features',
   'output', 'mini-app-builder/clients', 'mini-app-builder/dist',
-  'proposal-builder/quotes', 'quote-builder/clients',
+  'proposal-builder/quotes',
 ];
 const REQUIRED = ['library/sections', 'library/loyalty-flows', 'library/module-codes.json', 'library/pricing', 'mini-app-builder/features'];
-const DIRECTORIES = ['library/sections', 'library/loyalty-flows', 'library/old-versions', 'library/mini-app-features', 'customers/proposals', 'customers/mini-apps', 'customers/mini-app-exports', 'customers/quotes', 'customers/quote-builder'];
+const DIRECTORIES = ['library/sections', 'library/loyalty-flows', 'library/old-versions', 'library/mini-app-features', 'customers/proposals', 'customers/mini-apps', 'customers/mini-app-exports', 'customers/quotes'];
 function inventory(system) {
   const entries = [], directories = [];
   function visit(logical) {

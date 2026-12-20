@@ -26,7 +26,7 @@ SAB.feature(ID, {
     'product.section': (product) => offerOf(product) ? { name: 'flash-sale' } : null,
     'products.category': () => onSale().length ? { html: `${icon('flash', 13, 2.2)} Flash Sale`, action: 'flash-sale:open' } : null,
     'home.shortcut': () => ({ icon: 'flash', label: 'Flash Sale', action: 'flash-sale:open', order: 30 }),
-    'product.price': (product) => { const item = offerOf(product); return item ? { price: item.price } : null; },
+    'product.price': (product) => { const item = offerOf(product); return item ? { price: item.price, oldPrice: product.price, isFlashSale: true } : null; },
     'product.badge': (product) => { const item = offerOf(product); return item ? { html: `<span class="fl-badge">${icon('flash', 11, 2.4)} Flash Sale ${cut(item, product)}</span>` } : null; },
     'oa.message': () => ({ list: [{ id: 'flash-sale', view: () => ({ title: 'Flash Sale đang diễn ra', time: 'Hôm nay', lines: [`Xin chào <b>${esc((SAB.shared.member || SAB.client.member).name)}</b>,`, `${esc(SAB.client.brand.name)} đang giảm giá một số sản phẩm, số lượng có hạn.`],
       items: items.slice(0, 3).map((item) => ({ html: SAB.read('productPhoto', item.id), title: SAB.read('product', item.id).name, note: money(item.price), action: 'do:product.open', value: item.id })), buttons: [{ label: 'Xem Flash Sale', action: 'flash-sale:open' }, { label: 'Truy cập Mini App', action: 'core:home' }] }) }] })

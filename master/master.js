@@ -28,27 +28,70 @@
   }
 
   function setupFooter() {
-    if (consultant.name) $('consultant-name').textContent = consultant.name;
-    if (consultant.email) {
-      const email = $('consultant-email');
-      email.querySelector('span').textContent = consultant.email;
-      email.href = `mailto:${consultant.email}`;
+    const nameEl = $('consultant-name');
+    const nameWrap = $('consultant-name-wrap');
+    if (consultant.name) {
+      if (nameEl) nameEl.textContent = consultant.name;
+      if (nameWrap) nameWrap.hidden = false;
+    } else {
+      if (nameEl) nameEl.textContent = '';
+      if (nameWrap) nameWrap.hidden = true;
     }
-    if (consultant.zalo) {
-      const link = $('consultant-zalo');
-      link.querySelector('span').textContent = consultant.zalo;
-      link.href = `https://zalo.me/${consultant.zalo.replace(/\D/g, '')}`;
+
+    const email = $('consultant-email');
+    if (email) {
+      const safeEmail = String(consultant.email || '').trim();
+      if (safeEmail && !/[\r\n?&#\s]/.test(safeEmail)) {
+        email.querySelector('span').textContent = safeEmail;
+        email.href = `mailto:${safeEmail}`;
+        email.hidden = false;
+      } else {
+        email.querySelector('span').textContent = '';
+        email.removeAttribute('href');
+        email.hidden = true;
+      }
     }
+
+    const link = $('consultant-zalo');
+    if (link) {
+      const zaloDigits = String(consultant.zalo || '').replace(/\D/g, '');
+      if (consultant.zalo && zaloDigits) {
+        link.querySelector('span').textContent = consultant.zalo;
+        link.href = `https://zalo.me/${zaloDigits}`;
+        link.hidden = false;
+      } else {
+        link.querySelector('span').textContent = '';
+        link.removeAttribute('href');
+        link.hidden = true;
+      }
+    }
+
+    const brand = $('brand-logo') || document.querySelector('.brand-logo');
+    const footerLogo = $('consultant-footer-logo');
     if (consultant.logo) {
       const logoUrl = new URL(consultant.logo, location.href).href;
       const alt = consultant.name ? `Logo ${consultant.name}` : 'Logo người tư vấn';
-      const brand = document.querySelector('.brand-logo');
-      brand.src = logoUrl;
-      brand.alt = alt;
-      const footerLogo = $('consultant-footer-logo');
-      footerLogo.src = logoUrl;
-      footerLogo.alt = alt;
-      footerLogo.hidden = false;
+      if (brand) {
+        brand.src = logoUrl;
+        brand.alt = alt;
+      }
+      if (footerLogo) {
+        footerLogo.src = logoUrl;
+        footerLogo.alt = alt;
+        footerLogo.hidden = false;
+      }
+    } else {
+      const fallbackUrl = new URL('master/assets/gofibo-logo.png', location.href).href;
+      const alt = consultant.name || 'GOFIBO';
+      if (brand) {
+        brand.src = fallbackUrl;
+        brand.alt = alt;
+      }
+      if (footerLogo) {
+        footerLogo.src = fallbackUrl;
+        footerLogo.alt = alt;
+        footerLogo.hidden = false;
+      }
     }
   }
 
@@ -93,6 +136,7 @@
       previous.element.hidden = true;
       previous.frame.contentWindow?.postMessage({ type: 'cnv:section-hidden' }, '*');
     }
+    window.CNV_ACTIVE_SECTION = { id, label: section.label || id };
     window.dispatchEvent(new CustomEvent('cnv:tracking-section', { detail: { id, label: section.label || id } }));
     activeId = id;
     if (!panels.has(id)) panels.set(id, createPanel(section));

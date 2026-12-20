@@ -6,6 +6,7 @@
 .of-card .st small { margin-top: 2px; font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; }
 .of-card .bd { flex: 1; min-width: 0; padding: 12px 12px 6px; }
 .of-card .bd b { display: block; margin-bottom: 3px; }
+.of-card .of-cap { display: inline-block; margin-top: 4px; padding: 1px 7px; border-radius: var(--r-s); background: var(--soft); color: var(--brand-text); font-size: var(--fs-xs); font-weight: 600; }
 .of-card p { margin: 0; color: var(--muted); font-size: var(--fs-s); line-height: 1.4; }
 .of-card .ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; color: var(--muted); font-size: var(--fs-s); }
 .of-card .ft strong { color: var(--ink); }

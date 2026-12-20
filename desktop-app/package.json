@@ -1,8 +1,8 @@
 {
-  "name": "cnv-proposal-desktop",
-  "version": "1.1.1",
+  "name": "gofibo-proposal-desktop",
+  "version": "1.2.0",
   "private": true,
-  "description": "Bọc Proposal Builder (và Mini App Builder, Quote Builder đi kèm) thành app macOS.",
+  "description": "GOFIBO Proposal Builder — Công cụ tạo Proposal, Mini App và Báo giá cho macOS.",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -14,14 +14,13 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "vn.gofibo.cnv-proposal-builder",
-    "productName": "CNV Proposal Builder",
+    "appId": "vn.gofibo.proposal-builder",
+    "productName": "GOFIBO Proposal Builder",
     "directories": {
       "output": "release"
     },
     "files": [
       "main.js",
-      "preload.js",
       "package.json"
     ],
     "extraResources": [
@@ -35,14 +34,6 @@
         "filter": [
           "**/*",
           "!quotes"
-        ]
-      },
-      {
-        "from": "../quote-builder",
-        "to": "app/quote-builder",
-        "filter": [
-          "**/*",
-          "!clients"
         ]
       },
       {
@@ -73,10 +64,6 @@
       {
         "from": "../scripts",
         "to": "app/scripts"
-      },
-      {
-        "from": "../index.html",
-        "to": "app/index.html"
       },
       {
         "from": "../cloudflare-tracking",

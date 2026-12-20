@@ -19,12 +19,22 @@ function createEngine(context = workspace.fromEnvironment(path.resolve(__dirname
   const FEATURES = location('features');
   const CLIENTS = location('clients');
   const DIST = location('dist');
+  function resolveFeatureFile(folder, primary, legacy) {
+    const first = path.join(folder, primary);
+    if (fs.existsSync(first)) return first;
+    const second = path.join(folder, legacy);
+    if (fs.existsSync(second)) return second;
+    return null;
+  }
   function loadFeature(id, folder = store.folder(id)) {
     if (!/^[a-z][a-z0-9-]*$/.test(id) || !fs.existsSync(path.join(folder, 'feature.json'))) throw new Error(`Thư viện chưa có tính năng "${id}".`);
     const manifest = readJson(path.join(folder, 'feature.json'));
     if (manifest.id !== id) throw new Error(`Tờ khai của "${id}" ghi sai mã: ${manifest.id}.`);
-    const optional = (name) => fs.existsSync(path.join(folder, name)) ? fs.readFileSync(path.join(folder, name), 'utf8') : '';
-    return { id, folder, manifest, js: fs.readFileSync(path.join(folder, 'feature.js'), 'utf8'), css: optional('feature.css'),
+    const jsFile = resolveFeatureFile(folder, 'screen.js', 'feature.js');
+    if (!jsFile) throw new Error(`Tính năng "${id}" thiếu screen.js (hoặc feature.js).`);
+    const cssFile = resolveFeatureFile(folder, 'styles.css', 'feature.css');
+    const sampleFile = resolveFeatureFile(folder, 'data.sample.json', 'sample.json');
+    return { id, folder, manifest, js: fs.readFileSync(jsFile, 'utf8'), css: cssFile ? fs.readFileSync(cssFile, 'utf8') : '', sampleFile,
       check(data, info) {
         const errors = featureStore.validate(manifest.dataSchema, data);
         if (errors.length) return { errors, warnings: [] };
@@ -73,7 +83,7 @@ function createEngine(context = workspace.fromEnvironment(path.resolve(__dirname
     return { brand: hex(brand), onBrand: contrast(brand, white) >= 4.5 ? '#ffffff' : hex(contrast(brand, ink) > contrast(brand, white) ? ink : white),
       brandText: hex(text), soft: hex(soft), screen: theme.background || '#f4f5f6', font: theme.font || "'Be Vietnam Pro', Arial, sans-serif", corners };
   }
-  const themeCss = (theme) => `.mini .sab { --brand:${theme.brand}; --on-brand:${theme.onBrand}; --brand-text:${theme.brandText}; --soft:${theme.soft}; --screen:${theme.screen}; --app-font:${theme.font}; --ink:#111; --muted:#5f5f5f; --line:#e6e6e6; --fs-xs:11px; --fs-s:12px; --fs-m:14px; --fs-l:16px; --fs-xl:19px; --r-s:${theme.corners[0]}px; --r-m:${theme.corners[1]}px; --r-l:${theme.corners[2]}px; }\n`;
+  const themeCss = (theme) => `.mini .sab { --brand:${theme.brand}; --on-brand:${theme.onBrand}; --brand-text:${theme.brandText}; --soft:${theme.soft}; --screen:${theme.screen}; --bg:var(--screen); --app-font:${theme.font}; --font:var(--app-font); --ink:#111; --muted:#5f5f5f; --line:#e6e6e6; --fs-xs:11px; --fs-s:12px; --fs-m:14px; --fs-l:16px; --fs-xl:19px; --r-s:${theme.corners[0]}px; --r-m:${theme.corners[1]}px; --r-l:${theme.corners[2]}px; --radius:var(--r-m); }\n`;
 
   // Thêm ".mini .sab" trước mọi bộ chọn, nhờ vậy CSS của tính năng không lọt ra khung bên ngoài.
   function scopeCss(css) {
@@ -184,9 +194,13 @@ function createEngine(context = workspace.fromEnvironment(path.resolve(__dirname
   // Khách trung tính dùng dữ liệu mẫu của từng tính năng: để thử tính năng khi chưa có khách nào dùng.
   const sampleClient = (features, more = {}) => ({ slug: 'mau', folder: path.join(CLIENTS, 'mau'),
     client: { brand: { name: 'Thương hiệu Mẫu' }, member: { name: 'Khách Mẫu', phone: '0900 000 000', birth: '2000-01-15' }, contact: { hotline: '1900 0000' }, features: features.map(({ id }) => id), ...more },
-    data: Object.fromEntries(features.map(({ id, folder }) => [id, readJson(path.join(folder, 'sample.json'))])) });
+    data: Object.fromEntries(features.map(({ id, folder }) => {
+      const samplePath = resolveFeatureFile(folder, 'data.sample.json', 'sample.json');
+      if (!samplePath) throw new Error(`Tính năng "${id}" thiếu data.sample.json (hoặc sample.json).`);
+      return [id, readJson(samplePath)];
+    })) });
 
-  return { context, store, HOME, REPO, FEATURES, CLIENTS, DIST, sampleClient, loadFeature, listFeatures, loadClient, resolve, bundle, writeOut, scopeCss, themeOf, contrast, rgb, readJson };
+  return { context, store, HOME, REPO, FEATURES, CLIENTS, DIST, resolveFeatureFile, sampleClient, loadFeature, listFeatures, loadClient, resolve, bundle, writeOut, scopeCss, themeOf, contrast, rgb, readJson };
 
 }
 module.exports = { ...createEngine(), createEngine };

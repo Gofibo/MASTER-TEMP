@@ -7,7 +7,8 @@ const byId = (id) => products.find((product) => product.id === String(id));
 // Giá đang áp dụng. Flash Sale đổi giá qua chỗ gắn product.price.
 function priceOf(product) {
   const offer = SAB.slot('product.price', product)[0];
-  return offer ? { now: offer.price, old: product.price } : { now: product.price, old: product.oldPrice };
+  if (offer) return { now: offer.price, old: offer.oldPrice ?? product.price, regular: product.price, isFlashSale: Boolean(offer.isFlashSale ?? true) };
+  return { now: product.price, old: product.oldPrice, regular: product.price, isFlashSale: false };
 }
 function priceTag(product) {
   const { now, old } = priceOf(product);
@@ -51,6 +52,7 @@ SAB.feature(ID, {
     product: byId,
     products: () => products,
     productPrice: (id) => byId(id) && priceOf(byId(id)).now,
+    productPricing: (id) => byId(id) && priceOf(byId(id)),
     productPhoto: (id) => byId(id) ? photo(byId(id)) : ''
   },
   slots: {
@@ -69,9 +71,9 @@ SAB.feature(ID, {
   screens: {
     products() {
       const my = SAB.my(ID), word = my.query.toLocaleLowerCase('vi');
-      const list = products.filter((product) => (!my.category || product.category === categories[my.category - 1]) && product.name.toLocaleLowerCase('vi').includes(word));
+      const list = products.filter((product) => (!my.category || product.category === categories[my.category - 1]) && (product.name.toLocaleLowerCase('vi').includes(word) || String(product.sku || '').toLocaleLowerCase('vi').includes(word)));
       const extra = SAB.slot('products.category').map((part) => `<button type="button" class="chip" ${act(part.action)}>${part.html}</button>`).join('');
-      return { title: label, footer: SAB.slot('products.footer').map((part) => part.html).join(''), body: `<div class="pr-search">${icon('search', 18)}<input data-bind="products.q" data-enter="products-find" value="${esc(my.query)}" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><button type="button" id="products-find" ${act('products:search')}>Tìm</button></div>
+      return { title: label, footer: SAB.slot('products.footer').map((part) => part.html).join(''), body: `<div class="pr-search">${icon('search', 18)}<input data-bind="products.q" data-enter="products-find" value="${esc(my.query)}" placeholder="Tìm theo tên hoặc mã SKU" aria-label="Tìm theo tên hoặc mã SKU"><button type="button" id="products-find" ${act('products:search')}>Tìm</button></div>
         <div class="chips">${['Tất cả', ...categories].map((name, index) => `<button type="button" class="chip" aria-pressed="${index === my.category}" ${act('products:category', index)}>${esc(name)}</button>${index ? '' : extra}`).join('')}</div>
         ${list.length ? `<div class="pr-grid">${list.map(card).join('')}</div>` : SAB.ui.empty({ icon: 'search', title: 'Chưa tìm thấy', text: 'Thử từ khóa hoặc danh mục khác.', button: `<button type="button" class="btn" ${act('products:clear')}>Xem tất cả</button>` })}` };
     },
@@ -82,7 +84,7 @@ SAB.feature(ID, {
       const facts = [...(product.attributes || []), { label: 'Danh mục', value: product.category }].filter((fact) => fact.value);
       return { title: `Chi tiết ${label.toLocaleLowerCase('vi')}`, footerClass: 'pr-foot', footer: buttons(product),
         body: `<div class="pr-gal">${picture}<button type="button" class="pr-sh" ${act('products:share', id)} aria-label="Chia sẻ">${icon('share', 24, 1.7)}</button>${count > 1 ? `<button type="button" class="pr-cnt" ${act('products:view')} aria-label="Đổi góc xem ảnh">${view + 1}/${count}</button>` : ''}</div>
-        <div class="pr-info"><h1>${esc(product.name)}</h1><div>${priceTag(product)}</div>${badge(product)}</div>
+        <div class="pr-info">${product.sku ? `<div class="pr-sku">SKU: ${esc(product.sku)}</div>` : ''}<h1>${esc(product.name)}</h1><div>${priceTag(product)}</div>${badge(product)}</div>
         <button type="button" class="pr-bar" ${act('products:share', id)}><span class="c">${icon('share', 19)}</span><b>Chia sẻ ngay cho bạn bè</b>${icon('arrowR', 24, 1.6)}</button>
         <section class="pr-text"><h3>Thông tin chi tiết</h3><div class="pr-hero">${product.badge ? `<span class="new">${esc(product.badge)}</span>` : ''}<div class="nm">${esc(product.name)}</div>${photo(product)}</div><p>${esc(product.description)}</p><p>${facts.map((fact) => `<b>${esc(fact.label)}:</b> ${esc(fact.value)}`).join('<br>')}</p></section>` };
     }

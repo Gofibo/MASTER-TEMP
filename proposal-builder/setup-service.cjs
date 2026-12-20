@@ -12,7 +12,7 @@ function createService(options={}) {
  const file=root=>path.join(rootDir(root),'.proposal-setup.json');
  function read(root){try{return JSON.parse(fs.readFileSync(file(root),'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;return {version:1,id:crypto.randomUUID().replaceAll('-','').slice(0,12),step:0,github:{},cloudflare:{},choice:{repoMode:'create',repoName:'proposals'},resources:{},completed:[],phase:'idle',message:''};}}
  function write(root,data){fs.writeFileSync(file(root)+'.tmp',JSON.stringify(data,null,2),{mode:0o600});fs.renameSync(file(root)+'.tmp',file(root));return data;}
- function status(root){const s=read(root),configured=publishing.publicRead(root).settings;return {step:s.step,id:s.id,deferred:!!s.deferred,phase:s.phase==='running'&&!running.has(rootDir(root))?'paused':s.phase,message:s.message,failedStep:s.failedStep||'',completed:s.completed,github:{login:s.github.login||'',connected:!!s.github.token},cloudflare:{connected:!!s.cloudflare.token,accounts:s.cloudflare.accounts||[],accountId:s.choice.accountId||'',accountName:s.cloudflare.accountName||'',verified:!!s.cloudflare.verified,tokenURL:cloudflare.tokenURL()},choice:s.choice,resources:{repo:s.resources.repo,website:s.resources.website,worker:s.resources.worker},configured:Boolean(configured.repo&&configured.website&&configured.worker&&configured.hasToken),finished:s.phase==='ready'};}
+ function status(root){const s=read(root),configured=publishing.publicRead(root).settings;return {step:s.step,id:s.id,deferred:!!s.deferred,phase:s.phase==='running'&&!running.has(rootDir(root))?'paused':s.phase,message:s.message,failedStep:s.failedStep||'',completed:s.completed,github:{login:s.github.login||'',connected:!!s.github.token},cloudflare:{connected:!!s.cloudflare.token,accounts:s.cloudflare.accounts||[],accountId:s.choice.accountId||'',accountName:s.cloudflare.accountName||'',verified:!!s.cloudflare.verified,tokenURL:cloudflare.tokenURL()},choice:s.choice,resources:{repo:s.resources.repo,website:s.resources.website,worker:s.resources.worker,...(s.resources.customWebsite?{customWebsite:s.resources.customWebsite}:{}),...(s.resources.origins?{origins:s.resources.origins}:{})},configured:Boolean(configured.repo&&configured.website&&configured.worker&&configured.hasToken),finished:s.phase==='ready'};}
  const gh=s=>github.githubClient(s.github.token,fetcher);
  const cf=s=>cloudflare.client(s.cloudflare.token,fetcher);
  async function githubToken(root,token){if(running.has(rootDir(root)))throw new UserError('Chờ thiết lập hoàn tất rồi đổi kết nối GitHub.',409);const version=epoch(root);const user=await github.githubClient(token,fetcher)('/user');unchanged(root,version);if(!user.login)throw new UserError('Chưa xác minh được GitHub.',400);const s=read(root);if(s.completed.length&&s.github.login&&s.github.login!==user.login)throw new UserError('Đang có thiết lập dở với tài khoản khác. Hoàn tất thiết lập hiện tại trước khi đổi tài khoản.',409);s.github={token,login:user.login};if(s.completed.length){s.completed=s.completed.filter(x=>!['pipeline','verify'].includes(x));s.phase='idle';}s.step=Math.max(s.step,1);write(root,s);return status(root);}
@@ -47,9 +47,10 @@ function createService(options={}) {
  async function ensureTracking(root){let s=read(root),api=cf(s),base=`/accounts/${s.choice.accountId}`;if(!s.resources.workerName){s.resources.workerName='proposal-tracking-'+s.id.slice(0,10);s.resources.adminToken=crypto.randomBytes(32).toString('hex');write(root,s);}
   let sub=await api(base+'/workers/subdomain','GET',undefined,true);
   if(!sub?.subdomain)sub=await api(base+'/workers/subdomain','PUT',{subdomain:'proposal-'+s.github.login.toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,20)+'-'+s.id.slice(0,6)});
-  await api(base+'/workers/scripts/'+s.resources.workerName,'PUT',cloudflare.workerParts(s.resources,s.resources.adminToken,new URL(s.resources.website).origin));
+  const origins=cloudflare.normalizeOrigins([s.resources.website,s.resources.customWebsite]);
+  await api(base+'/workers/scripts/'+s.resources.workerName,'PUT',cloudflare.workerParts(s.resources,s.resources.adminToken,origins));
   await api(base+'/workers/scripts/'+s.resources.workerName+'/subdomain','POST',{enabled:true,previews_enabled:false});
-  s=read(root);s.resources.worker=`https://${s.resources.workerName}.${sub.subdomain}.workers.dev`;write(root,s);
+  s=read(root);s.resources.worker=`https://${s.resources.workerName}.${sub.subdomain}.workers.dev`;s.resources.origins=origins;write(root,s);
  }
  function workflow(s){const r=s.resources;return `# Managed by Proposal Builder setup ${s.id}\nname: Publish proposals\non:\n  push:\n    branches: [${JSON.stringify(r.branch)}]\n    paths: ["public/**", ".github/workflows/proposal-builder-${s.id.slice(0,6)}.yml"]\n  workflow_dispatch:\npermissions:\n  contents: read\nconcurrency:\n  group: proposal-hosting-${s.id}\n  cancel-in-progress: false\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@${workflowVersion.checkout}\n      - uses: actions/setup-node@${workflowVersion.node}\n        with:\n          node-version: '22'\n      - name: Publish to Cloudflare Pages\n        env:\n          CLOUDFLARE_API_TOKEN: \${{ secrets.PROPOSAL_CLOUDFLARE_${s.id.toUpperCase()} }}\n          CLOUDFLARE_ACCOUNT_ID: ${JSON.stringify(s.choice.accountId)}\n        run: npx --yes wrangler@${workflowVersion.wrangler} pages deploy public --project-name ${r.projectName} --branch ${JSON.stringify(r.branch)} --commit-hash \"\${{ github.sha }}\"\n`;}
  async function ensurePipeline(root){let s=read(root),api=gh(s),repo=s.resources.repo;
@@ -95,6 +96,58 @@ function createService(options={}) {
   await cleanup;return status(root);
   }finally{running.delete(rootDir(root));}
  }
- return {status,read,write,defer,reset,githubToken,detectGithub,useGithub,login,loginStatus:root=>ghAuth.status(root),cancelLogin:root=>{ghAuth.cancel(root);return ghAuth.status(root);},repositories,cloudToken,selectAccount,choose,step,start};
+ async function syncOrigins(root,website){
+  const s=read(root);
+  if(running.has(rootDir(root)))return {syncedWorker:false};
+  const hasWorker=Boolean(s.cloudflare?.token&&s.choice?.accountId&&s.resources?.workerName&&s.resources?.databaseId&&s.resources?.adminToken);
+  if(!hasWorker||!website)return {syncedWorker:false};
+  const cleanUrl=publishing.url(String(website).trim());
+  const combinedOrigins=cloudflare.normalizeOrigins([s.resources.website,s.resources.customWebsite,cleanUrl]);
+  if(!combinedOrigins)return {syncedWorker:false};
+  const version=epoch(root);
+  running.add(rootDir(root));
+  try{
+   const base=`/accounts/${s.choice.accountId}`;
+   await cf(s)(base+'/workers/scripts/'+s.resources.workerName,'PUT',cloudflare.workerParts(s.resources,s.resources.adminToken,combinedOrigins));
+   unchanged(root,version);
+   const latest=read(root);
+   latest.resources.customWebsite=cleanUrl;
+   latest.resources.origins=combinedOrigins;
+   write(root,latest);
+   return {syncedWorker:true,origins:combinedOrigins};
+  }finally{running.delete(rootDir(root));}
+ }
+ async function setCustomDomain(root,input={}){
+  if(running.has(rootDir(root)))throw new UserError('Đang tạo website và tracking. Chờ hoàn tất rồi đổi tên miền.',409);
+  const raw=String(input?.website||'').trim();
+  if(!raw)throw new UserError('Nhập địa chỉ tên miền HTTPS (ví dụ: https://proposal.tenmien.vn).',400);
+  const cleanUrl=publishing.url(raw);
+  const version=epoch(root);
+  const s=read(root);
+  const combinedOrigins=cloudflare.normalizeOrigins([s.resources?.website,s.resources?.customWebsite,cleanUrl]);
+  const hasWorker=Boolean(s.cloudflare?.token&&s.choice?.accountId&&s.resources?.workerName&&s.resources?.databaseId&&s.resources?.adminToken);
+  running.add(rootDir(root));
+  try{
+   if(hasWorker){
+    const base=`/accounts/${s.choice.accountId}`;
+    await cf(s)(base+'/workers/scripts/'+s.resources.workerName,'PUT',cloudflare.workerParts(s.resources,s.resources.adminToken,combinedOrigins));
+    unchanged(root,version);
+    const pubData=publishing.read(root);
+    pubData.settings={...pubData.settings,website:cleanUrl};
+    publishing.write(root,pubData);
+    const latest=read(root);
+    latest.resources.customWebsite=cleanUrl;
+    latest.resources.origins=combinedOrigins;
+    write(root,latest);
+    return {ok:true,syncedWorker:true,origins:combinedOrigins,settings:publishing.publicRead(root).settings,message:'Đã lưu tên miền mới và tự động cập nhật SITE_ORIGIN trên Worker.'};
+   }
+   unchanged(root,version);
+   const pubData=publishing.read(root);
+   pubData.settings={...pubData.settings,website:cleanUrl};
+   publishing.write(root,pubData);
+   return {ok:true,syncedWorker:false,origins:combinedOrigins,settings:publishing.publicRead(root).settings,message:'Đã lưu tên miền mới. Nếu dùng Worker cài thủ công, hãy thêm origin này vào biến SITE_ORIGIN trên Cloudflare.'};
+  }finally{running.delete(rootDir(root));}
+ }
+ return {status,read,write,defer,reset,githubToken,detectGithub,useGithub,login,loginStatus:root=>ghAuth.status(root),cancelLogin:root=>{ghAuth.cancel(root);return ghAuth.status(root);},repositories,cloudToken,selectAccount,choose,step,start,setCustomDomain,syncOrigins};
 }
 module.exports={createService,STEP_NAMES};

@@ -4,6 +4,16 @@ let days=30,links=[],loadId=0,installedPrompt=null;
 const el=(tag,props={},...children)=>{const node=document.createElement(tag);for(const [key,value]of Object.entries(props)){if(key.startsWith('on'))node.addEventListener(key.slice(2),value);else if(key==='class')node.className=value;else node.setAttribute(key,value);}node.append(...children.flat().filter(x=>x!==null&&x!==undefined));return node;};
 const button=(label,action,primary=false)=>el('button',{type:'button',class:primary?'primary':'',onclick:action},label);
 const time=iso=>iso?new Date(iso).toLocaleString('vi-VN'):'—';
+const formatDate=iso=>{const d=new Date(iso);if(!Number.isFinite(d.getTime()))return '';return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;};
+function accessTag(item){
+ const revoked=Boolean(item.revoked);
+ const exp=item.expiresAt||item.expires_at||null;
+ const expired=Boolean(exp&&Number.isFinite(Date.parse(exp))&&Date.parse(exp)<=Date.now());
+ if(revoked)return el('span',{class:'badge wait'},'Đang khóa');
+ if(expired)return el('span',{class:'badge wait'},'Hết hạn');
+ if(exp){const formatted=formatDate(exp);if(formatted)return el('span',{class:'badge private'},'Hạn '+formatted);}
+ return null;
+}
 const duration=seconds=>{seconds=Math.round(seconds||0);return seconds<60?`${seconds} giây`:`${Math.floor(seconds/60)} phút ${seconds%60} giây`;};
 async function api(endpoint,body){
  let response;
@@ -35,7 +45,7 @@ function renderList(){
  const list=el('div',{class:'list'}),views=links.reduce((n,x)=>n+x.views,0),seconds=links.reduce((n,x)=>n+x.seconds,0);
  const stats=el('div',{class:'stats'},[[links.filter(x=>x.sent&&Date.parse(x.sent)>Date.now()-days*86400000).length,'Link đã gửi'],[links.filter(x=>x.views>0).length,'Link được xem'],[views,'Phiên xem'],[duration(views?seconds/views:0),'Xem trung bình']].map(([value,label])=>el('div',{class:'stat'},el('p',{},label),el('strong',{},String(value)))));
  function draw(){const shown=links.filter(x=>(x.name+' '+x.recipient).toLocaleLowerCase().includes(search.value.toLocaleLowerCase())&&(filter.value==='all'||filter.value==='seen'&&x.views>0||filter.value==='unseen'&&!x.views));
- list.replaceChildren(...shown.map(item=>el('article',{class:'card'},el('div',{class:'card-top'},el('div',{},el('h3',{},item.name),el('p',{},item.recipient)),el('span',{class:'badge'+(item.views?'':' wait')},item.views?'Đã xem':'Chưa xem')),el('div',{class:'card-metrics'},el('span',{},el('strong',{},String(item.views)),' phiên'),el('span',{},duration(item.seconds))),el('small',{},'Gần nhất: '+time(item.lastSeen)),el('p',{class:'muted'},item.sent?'Đánh dấu gửi '+time(item.sent):'Chưa đánh dấu đã gửi'),el('div',{class:'actions'},button('Chi tiết',()=>detail(item),true),button('Sao chép link',async()=>{try{await navigator.clipboard.writeText(item.url);}catch{window.prompt('Sao chép link',item.url);}})))));
+ list.replaceChildren(...shown.map(item=>el('article',{class:'card'},el('div',{class:'card-top'},el('div',{},el('h3',{},item.name),el('p',{},item.recipient)),el('div',{class:'filters'},accessTag(item),el('span',{class:'badge'+(item.views?'':' wait')},item.views?'Đã xem':'Chưa xem'))),el('div',{class:'card-metrics'},el('span',{},el('strong',{},String(item.views)),' phiên'),el('span',{},duration(item.seconds))),el('small',{},'Gần nhất: '+time(item.lastSeen)),el('p',{class:'muted'},item.sent?'Đánh dấu gửi '+time(item.sent):'Chưa đánh dấu đã gửi'),el('div',{class:'actions'},button('Chi tiết',()=>detail(item),true),button('Sao chép link',async()=>{try{await navigator.clipboard.writeText(item.url);}catch{window.prompt('Sao chép link',item.url);}})))));
  if(!shown.length)list.append(el('div',{class:'empty'},links.length?'Không có link phù hợp.':'Chưa có link. Đồng bộ từ app desktop để xem tại đây.'));
  }
  search.addEventListener('input',draw);filter.addEventListener('change',draw);
@@ -47,7 +57,7 @@ async function detail(item){
  const content=el('section',{class:'card section'},el('h2',{},'Nội dung được xem'));
  for(const section of d.sections){const bar=el('span');bar.style.width=(Math.max(1,section.seconds/max*100))+'%';content.append(el('div',{class:'section'},el('div',{class:'row'},el('span',{},section.section),el('small',{},duration(section.seconds))),el('div',{class:'bar'},bar),el('small',{},'Cuộn cao nhất '+section.depth+'%')));}
  if(!d.sections.length)content.append(el('p',{},'Chưa có dữ liệu.'));
- app.replaceChildren(button('← Danh sách',()=>{loadId++;renderList();}),el('div',{class:'section'},el('h1',{},item.name),el('p',{},item.recipient),el('a',{href:item.url,target:'_blank',rel:'noopener noreferrer',class:'detail-link'},'Mở proposal')),el('div',{class:'stats section'},[[s.views||0,'Phiên xem'],[duration(s.seconds),'Thời gian hoạt động'],[(s.depth||0)+'%','Cuộn cao nhất']].map(([v,l])=>el('div',{class:'stat'},el('p',{},l),el('strong',{},String(v))))),el('p',{class:'muted'},'Lần đầu: '+time(s.firstSeen)),el('p',{class:'muted'},'Gần nhất: '+time(s.lastSeen)),content,
+ app.replaceChildren(button('← Danh sách',()=>{loadId++;renderList();}),el('div',{class:'section'},el('div',{class:'card-top'},el('div',{},el('h1',{},item.name),el('p',{},item.recipient)),accessTag(item)),el('a',{href:item.url,target:'_blank',rel:'noopener noreferrer',class:'detail-link'},'Mở proposal')),el('div',{class:'stats section'},[[s.views||0,'Phiên xem'],[duration(s.seconds),'Thời gian hoạt động'],[(s.depth||0)+'%','Cuộn cao nhất']].map(([v,l])=>el('div',{class:'stat'},el('p',{},l),el('strong',{},String(v))))),el('p',{class:'muted'},'Lần đầu: '+time(s.firstSeen)),el('p',{class:'muted'},'Gần nhất: '+time(s.lastSeen)),content,
  el('section',{class:'card section'},el('h2',{},'Tương tác'),d.clicks.length?d.clicks.map(x=>el('p',{},x.target+' · '+x.count+' lần')):el('p',{},'Chưa ghi nhận lượt bấm.')),
  el('section',{class:'card section'},el('h2',{},'Lịch sử phiên xem'),d.sessions.length?d.sessions.map(x=>el('div',{class:'session'},el('strong',{},time(x.firstSeen)),el('p',{},x.device+' · '+duration(x.seconds)),el('small',{},'Cuộn cao nhất '+x.depth+'%'))):el('p',{},'Chưa có phiên xem.')),el('p',{class:'muted section'},'Tối đa 100 phiên gần nhất. Thời gian xem là ước tính; không xác minh danh tính người mở.'));
  window.scrollTo(0,0);

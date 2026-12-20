@@ -29,14 +29,18 @@ async function api(name, body) {
   if (!response.ok) throw Object.assign(new Error(data.error), { data });
   return data;
 }
+const toastEl = $('toast');
 let toastTimer;
 function toast(message) {
   clearTimeout(toastTimer);
-  $('toast').textContent = message;
-  $('toast').hidden = false;
+  toastEl.textContent = message;
+  toastEl.hidden = false;
   // Hộp thoại đang mở nằm trên cùng, nên đưa thông báo vào trong nó.
-  ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append($('toast'));
-  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000);
+  ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(toastEl);
+  toastTimer = setTimeout(() => {
+    toastEl.hidden = true;
+    document.body.append(toastEl);
+  }, 5000);
 }
 // Bọc mọi việc bấm nút: lỗi thì báo cho người dùng.
 const attempt = (action) => async (...args) => { try { return await action(...args); } catch (error) { toast(error.message); } };
@@ -64,8 +68,9 @@ function openSheet(dialog, title, ...content) {
 }
 const badge = (text, kind) => h('span', { class: `badge badge--${kind}` }, text);
 const statusBadge = (approved) => (approved ? badge('Đã duyệt', 'ok') : badge('Nháp', 'wait'));
-const kindName = (type) => state.types[type].name;
+const kindName = (type) => state?.types?.[type]?.name || type;
 const when = (iso) => new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+const plainText = (text) => String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
 /* ---------- KHUNG XEM: máy tính hoặc điện thoại, thu nhỏ cho vừa chỗ ---------- */
 // Khung chạy cách ly (sandbox) nên giống hệt lúc mở từ ổ đĩa, và không gọi được chức năng của Builder.
@@ -99,15 +104,17 @@ async function sampleData(module) {
   data.programs = state.groups.filter((group) => data.flows.some((flow) => flow.programs.includes(group.id)));
   return JSON.stringify(data);
 }
-const groupsOf = (module) => [...new Set(module.tags.map((tag) => state.flowTags.find((item) => item.tag === tag)?.display).filter(Boolean))];
+const groupsOf = (module) => [...new Set((module.tags || []).map((tag) => state.flowTags.find((item) => item.tag === tag)?.display).filter(Boolean))];
 
 /* ---------- CHUYỂN MÀN HÌNH ---------- */
 const refresh = async () => { state = await api('state'); };
 async function route() {
   await flush();
-  await miniFlush();
+  if (typeof miniFlushAll === 'function') await miniFlushAll();
+  else if (typeof miniFlush === 'function') await miniFlush();
+  if (typeof quoteFlush === 'function') await quoteFlush();
   const hash = decodeURIComponent(location.hash.slice(1));
-  await refresh();
+  if (!state || !hash || hash === 'thu-vien' || hash === 'tracking' || hash === 'publishing') await refresh();
   if (hash === 'tracking') show('tracking');
   else if (hash === 'publishing') show('publishing');
   else if (hash === 'thu-vien') show('library');
@@ -131,25 +138,207 @@ for (const item of document.querySelectorAll('[data-screen]')) {
   item.addEventListener('click', () => { location.hash = ({publishing:'publishing',tracking:'tracking'})[item.dataset.screen] || SCREEN_HASH[item.dataset.screen] || (current ? `p/${current.id}` : ''); });
 }
 
+/* ---------- GỢI Ý HỒ SƠ NGƯỜI TƯ VẤN ---------- */
+function attachConsultantPicker({ anchor, nameInput, emailInput, zaloInput, onSelect, onDelete }) {
+  const inputs = [nameInput, emailInput, zaloInput];
+  const dropdown = h('div', { class: 'consultant-picker', role: 'listbox', 'aria-label': 'Hồ sơ người tư vấn đã lưu', hidden: true });
+  anchor.append(dropdown);
+  let activeInput = null;
+  let filtering = false;
+
+  const profiles = () => (Array.isArray(state?.consultants) ? state.consultants : []);
+  const close = () => { dropdown.hidden = true; };
+  const insidePicker = (target) => dropdown.contains(target) || inputs.some((el) => el === target || el.contains?.(target));
+
+  function draw() {
+    const all = profiles();
+    if (!all.length) return close();
+    const query = filtering && activeInput ? plainText(activeInput.value.trim()) : '';
+    const list = query ? all.filter((item) => plainText([item.name, item.email, item.zalo].filter(Boolean).join(' ')).includes(query)) : all;
+    if (!list.length) return close();
+    dropdown.replaceChildren(
+      h('div', { class: 'consultant-picker__head' }, 'Hồ sơ đã dùng gần đây'),
+      ...list.map((profile) => {
+        const sub = [profile.email, profile.zalo].filter(Boolean).join(' · ');
+        const avatar = profile.hasLogo && profile.logoUrl
+          ? h('img', { class: 'consultant-picker__logo', src: profile.logoUrl, alt: '' })
+          : h('span', { class: 'consultant-picker__avatar', 'aria-hidden': 'true' }, (profile.name || '?').trim()[0]?.toUpperCase() || '?');
+        const pickBtn = h('button', {
+          type: 'button',
+          class: 'consultant-picker__item',
+          role: 'option',
+          onclick: () => {
+            nameInput.value = profile.name || '';
+            emailInput.value = profile.email || '';
+            zaloInput.value = profile.zalo || '';
+            onSelect?.(profile);
+            close();
+          },
+        }, avatar, h('span', { class: 'consultant-picker__info' }, h('strong', {}, profile.name || 'Không tên'), sub && h('small', {}, sub)));
+        const delBtn = h('button', {
+          type: 'button',
+          class: 'icon-btn consultant-picker__del',
+          'aria-label': `Xóa hồ sơ ${profile.name || ''}`,
+          title: 'Xóa khỏi danh sách gợi ý',
+          onclick: attempt(async (event) => {
+            event.stopPropagation();
+            const res = await api('consultant-delete', { id: profile.id });
+            if (state) state.consultants = Array.isArray(res?.consultants) ? res.consultants : profiles().filter((item) => item.id !== profile.id);
+            onDelete?.(profile.id);
+            draw();
+            toast('Đã xóa hồ sơ khỏi danh sách gợi ý.');
+          }),
+        }, '×');
+        return h('div', { class: 'consultant-picker__row' }, pickBtn, delBtn);
+      }),
+    );
+    dropdown.hidden = false;
+  }
+
+  for (const input of inputs) {
+    input.addEventListener('focus', () => { activeInput = input; filtering = false; draw(); });
+    input.addEventListener('click', () => { activeInput = input; filtering = false; draw(); });
+    input.addEventListener('input', () => { activeInput = input; filtering = true; draw(); });
+  }
+  const onOutsidePointer = (event) => { if (!dropdown.hidden && !insidePicker(event.target)) close(); };
+  const onOutsideFocus = (event) => { if (!dropdown.hidden && !insidePicker(event.target)) close(); };
+  const onKeyDown = (event) => {
+    if (event.key === 'Escape' && !dropdown.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    }
+  };
+  document.addEventListener('pointerdown', onOutsidePointer);
+  document.addEventListener('focusin', onOutsideFocus);
+  document.addEventListener('keydown', onKeyDown, true);
+  return {
+    close,
+    cleanup() {
+      document.removeEventListener('pointerdown', onOutsidePointer);
+      document.removeEventListener('focusin', onOutsideFocus);
+      document.removeEventListener('keydown', onKeyDown, true);
+      dropdown.remove();
+    },
+  };
+}
+
+function duplicateProposal(item) {
+  const box = $('details');
+  const nameInput = h('input', { value: `${item.name} (bản sao)`, maxLength: 120, required: true, placeholder: 'Tên khách hàng mới' });
+  const submit = attempt(async (event) => {
+    if (event) event.preventDefault();
+    const nextName = nameInput.value.trim();
+    if (!nextName) throw new Error('Hãy điền tên cho proposal nhân bản.');
+    const { id } = await api('proposal-duplicate', { id: item.id, name: nextName });
+    box.close();
+    await refresh();
+    toast(`Đã nhân bản thành “${nextName}”.`);
+    location.hash = `p/${id}`;
+  });
+  box.replaceChildren(
+    h('h2', {}, 'Nhân bản proposal'),
+    h('form', { class: 'form', onsubmit: submit },
+      h('p', { class: 'muted' }, `Tạo bản sao đầy đủ cấu trúc và nội dung từ “${item.name}”.`),
+      h('label', { class: 'field' }, 'Tên khách hàng mới', nameInput),
+      h('div', { class: 'end' },
+        button('Thôi', () => box.close()),
+        h('button', { type: 'submit', class: 'btn btn--main' }, 'Nhân bản'))));
+  box.showModal();
+  nameInput.select();
+}
+const deleteProposal = attempt(async (item) => {
+  if (!await ask('Xóa proposal?', `Proposal “${item.name}” sẽ bị xóa vĩnh viễn. Không thể hoàn tác.`, 'Xóa proposal')) return;
+  await api('proposal-delete', { id: item.id });
+  if (current?.id === item.id) current = null;
+  await refresh();
+  renderHome();
+  toast(`Đã xóa proposal “${item.name}”.`);
+});
+
 function renderHome() {
-  $('proposals').replaceChildren(...state.proposals.map((item) => h('button', { type: 'button', class: 'home__item', onclick: () => { location.hash = `p/${item.id}`; } },
-    h('strong', {}, item.name), h('span', { class: 'muted' }, `Sửa lần cuối ${when(item.updatedAt)}`), h('span', {}, item.exportedAt ? badge(`Đã xuất ${when(item.exportedAt)}`, 'ok') : badge('Chưa xuất', 'wait')))));
+  $('proposals').replaceChildren(...state.proposals.map((item) => h('article', { class: 'home__item' },
+    h('button', { type: 'button', class: 'home__open', onclick: () => { location.hash = `p/${item.id}`; } },
+      h('strong', {}, item.name),
+      h('span', { class: 'muted' }, `Sửa lần cuối ${when(item.updatedAt)}`),
+      h('span', {}, item.exportedAt ? badge(`Đã xuất ${when(item.exportedAt)}`, 'ok') : badge('Chưa xuất', 'wait'))),
+    h('div', { class: 'home__actions' },
+      button('Nhân bản', (event) => { event.stopPropagation(); duplicateProposal(item); }, 'btn btn--small'),
+      button('Xóa', (event) => { event.stopPropagation(); deleteProposal(item); }, 'link link--danger')))));
   if (!state.proposals.length) $('proposals').append(h('p', {}, 'Chưa có proposal nào.'));
 }
-$('create').addEventListener('submit', attempt(async (event) => {
+
+const createForm = $('create');
+let createLogoId = '';
+let createLogoObjectUrl = '';
+function clearCreateLogoPreview() {
+  if (createLogoObjectUrl) { URL.revokeObjectURL(createLogoObjectUrl); createLogoObjectUrl = ''; }
+  createLogoId = '';
+  createForm.consultantLogo.value = '';
+  $('create-logo-preview').hidden = true;
+  $('create-logo-img').removeAttribute('src');
+  $('create-logo-label').textContent = '';
+}
+function showCreateLogoPreview(src, label) {
+  $('create-logo-img').src = src;
+  $('create-logo-label').textContent = label;
+  $('create-logo-preview').hidden = false;
+}
+createForm.consultantLogo.addEventListener('change', () => {
+  if (createLogoObjectUrl) { URL.revokeObjectURL(createLogoObjectUrl); createLogoObjectUrl = ''; }
+  createLogoId = '';
+  const file = createForm.consultantLogo.files[0];
+  if (file) {
+    createLogoObjectUrl = URL.createObjectURL(file);
+    showCreateLogoPreview(createLogoObjectUrl, file.name);
+  } else {
+    clearCreateLogoPreview();
+  }
+});
+$('create-logo-clear').addEventListener('click', clearCreateLogoPreview);
+const createConsultantPicker = attachConsultantPicker({
+  anchor: $('create-consultant-fields'),
+  nameInput: createForm.consultant,
+  emailInput: createForm.email,
+  zaloInput: createForm.zalo,
+  onSelect: (profile) => {
+    if (createLogoObjectUrl) { URL.revokeObjectURL(createLogoObjectUrl); createLogoObjectUrl = ''; }
+    createForm.consultantLogo.value = '';
+    if (profile.hasLogo && profile.logoUrl) {
+      createLogoId = profile.id;
+      showCreateLogoPreview(profile.logoUrl, `Logo đã lưu · ${profile.name}`);
+    } else {
+      clearCreateLogoPreview();
+    }
+  },
+  onDelete: (deletedId) => {
+    if (createLogoId && createLogoId === deletedId) clearCreateLogoPreview();
+  },
+});
+
+createForm.addEventListener('submit', attempt(async (event) => {
   event.preventDefault();
+  createConsultantPicker.close();
   const logoFile = event.target.consultantLogo.files[0];
-  if (!logoFile) throw new Error('Hãy chọn logo người tư vấn.');
-  const { id } = await api('create', { name: event.target.name.value, consultant: event.target.consultant.value,
-    email: event.target.email.value, zalo: event.target.zalo.value, logoType: logoFile.type, logoData: await readBase64(logoFile) });
+  const payload = {
+    name: event.target.name.value,
+    consultant: event.target.consultant.value,
+    email: event.target.email.value,
+    zalo: event.target.zalo.value,
+  };
+  if (logoFile) Object.assign(payload, { logoType: logoFile.type, logoData: await readBase64(logoFile) });
+  else if (createLogoId) payload.consultantLogoId = createLogoId;
+  const { id } = await api('create', payload);
   event.target.reset();
+  clearCreateLogoPreview();
+  refresh().catch(() => {});
   location.hash = `p/${id}`;
 }));
 
 /* ---------- TỰ LƯU ---------- */
 let saveTimer = null, saving = Promise.resolve(), saveError = '';
 const draft = () => ({ id: current.id, name: current.customer.name, sections: current.sections.map(({ dir, label, enabled, flows }) => ({ dir, label, enabled, flows: flows?.map((flow) => flow.dir) })) });
-function changed(delay = 500) {
+function changed(delay = 650) {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => flush(), delay);
   renderFoot();
@@ -158,6 +347,7 @@ async function flush() {
   if (saveTimer) {
     clearTimeout(saveTimer);
     saveTimer = null;
+    if (!current) return saving;
     const body = draft();
     saving = saving.then(async () => {
       try {
@@ -195,10 +385,10 @@ function reloadPreview() { stage.show(`/xem/${current.id}/?v=${++previewCount}#$
 addEventListener('message', ({ data, source }) => { if (data?.type === 'cnv:tab' && source === $('stage').querySelector('iframe')?.contentWindow) activeTab = data.id; });
 // File section vừa được sửa bên ngoài thì khung xem trước tự tải lại.
 setInterval(async () => {
-  if (!current || $('work').hidden || document.hidden || saveTimer) return;
+  if (!current || $('work').hidden || document.hidden || saveTimer || document.querySelector('dialog[open]')) return;
   const { id, stamp } = current;
   try { const next = await api(`stamp?id=${id}`); if (current?.id === id && current.stamp === stamp && next.stamp !== stamp) await reload(); } catch { /* Lần sau thử lại. */ }
-}, 1500);
+}, 4000);
 
 function issueList(test) {
   return current.issues.filter(test).map((issue) => h('div', { class: 'issue' }, issue.text,
@@ -323,30 +513,111 @@ $('edit-consultant').addEventListener('click', () => openConsultant());
 // Thông tin người làm proposal: tên, email, Zalo, logo. Sửa được sau khi tạo, không bắt buộc đổi logo mỗi lần.
 function openConsultant() {
   const info = current.consultant || {};
-  const name = h('input', { value: info.name || '', maxLength: 120, required: true });
-  const email = h('input', { type: 'email', value: info.email || '', maxLength: 254 });
-  const zalo = h('input', { value: info.zalo || '', maxLength: 40 });
+  const name = h('input', { value: info.name || '', maxLength: 120, required: true, placeholder: 'Họ và tên người tư vấn', autocomplete: 'off' });
+  const email = h('input', { type: 'email', value: info.email || '', maxLength: 254, placeholder: 'email@congty.vn', autocomplete: 'off' });
+  const zalo = h('input', { type: 'tel', value: info.zalo || '', maxLength: 40, placeholder: 'Số Zalo / điện thoại', autocomplete: 'off' });
   const fileInput = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/svg+xml' });
+  const previewImg = h('img', { alt: 'Logo người tư vấn' });
+  const previewLabel = h('span', { class: 'muted' });
+  const clearBtn = button('Bỏ chọn logo', () => clearLogoChoice(), 'link');
+  const previewBox = h('div', { class: 'creator-logo-preview', hidden: true }, previewImg, previewLabel, clearBtn);
+  const currentLogoSrc = info.logo ? `/output/${current.id}/${info.logo}` : '';
   const box = $('details');
+
+  let consultantLogoId = '';
+  let previewObjectUrl = '';
+  let clearExistingLogo = false;
+  function showPreview(src, label) {
+    if (src) {
+      previewImg.src = src;
+      previewLabel.textContent = label;
+      previewBox.hidden = false;
+    } else {
+      previewImg.removeAttribute('src');
+      previewLabel.textContent = '';
+      previewBox.hidden = true;
+    }
+  }
+  function clearLogoChoice() {
+    if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = ''; }
+    consultantLogoId = '';
+    fileInput.value = '';
+    clearExistingLogo = Boolean(currentLogoSrc);
+    showPreview('', '');
+  }
+  function restoreExistingPreview() {
+    if (!clearExistingLogo && currentLogoSrc) showPreview(currentLogoSrc, 'Logo hiện tại của proposal');
+    else showPreview('', '');
+  }
+  restoreExistingPreview();
+
+  fileInput.addEventListener('change', () => {
+    if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = ''; }
+    consultantLogoId = '';
+    const file = fileInput.files[0];
+    if (file) {
+      clearExistingLogo = false;
+      previewObjectUrl = URL.createObjectURL(file);
+      showPreview(previewObjectUrl, file.name);
+    } else {
+      restoreExistingPreview();
+    }
+  });
+
+  const fieldsWrap = h('div', { class: 'consultant-picker-wrap' },
+    h('label', { class: 'field' }, 'Tên', name),
+    h('label', { class: 'field' }, 'Email', email),
+    h('label', { class: 'field' }, 'Zalo', zalo));
+
+  const picker = attachConsultantPicker({
+    anchor: fieldsWrap,
+    nameInput: name,
+    emailInput: email,
+    zaloInput: zalo,
+    onSelect: (profile) => {
+      if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = ''; }
+      fileInput.value = '';
+      if (profile.hasLogo && profile.logoUrl) {
+        clearExistingLogo = false;
+        consultantLogoId = profile.id;
+        showPreview(profile.logoUrl, `Logo đã lưu · ${profile.name}`);
+      } else {
+        consultantLogoId = '';
+        restoreExistingPreview();
+      }
+    },
+    onDelete: (deletedId) => {
+      if (consultantLogoId && consultantLogoId === deletedId) {
+        consultantLogoId = '';
+        restoreExistingPreview();
+      }
+    },
+  });
+
   const save = attempt(async () => {
     if (!name.value.trim()) throw new Error('Hãy điền tên người làm proposal.');
     const file = fileInput.files[0];
     const body = { id: current.id, consultant: name.value, email: email.value, zalo: zalo.value };
     if (file) Object.assign(body, { logoType: file.type, logoData: await readBase64(file) });
+    else if (consultantLogoId) body.consultantLogoId = consultantLogoId;
+    else if (clearExistingLogo) body.logoData = null;
     await api('consultant', body);
     box.close();
     toast('Đã lưu thông tin người làm proposal.');
+    refresh().catch(() => {});
     await reload();
   });
+
   box.replaceChildren(h('h2', {}, 'Thông tin người làm proposal'),
     h('div', { class: 'form' },
-      h('label', { class: 'field' }, 'Tên', name),
-      h('label', { class: 'field' }, 'Email', email),
-      h('label', { class: 'field' }, 'Zalo', zalo),
-      h('label', { class: 'field' }, 'Đổi logo (bỏ trống nếu giữ nguyên)',
-        info.logo ? h('img', { src: `/output/${current.id}/${info.logo}`, alt: 'Logo người tư vấn hiện tại', style: 'max-height:48px;display:block;margin-bottom:6px' }) : null,
-        fileInput)),
+      fieldsWrap,
+      h('label', { class: 'field' }, 'Đổi logo (bỏ trống nếu giữ nguyên)', fileInput),
+      previewBox),
     h('div', { class: 'end' }, button('Thôi', () => box.close()), button('Lưu', save, 'btn btn--main')));
+  box.addEventListener('close', () => {
+    picker.cleanup();
+    if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = ''; }
+  }, { once: true });
   box.showModal();
 }
 for (const item of document.querySelectorAll('.work__switch button')) item.addEventListener('click', () => { item.closest('.work').dataset.view = item.dataset.view; markView(); });
@@ -358,30 +629,171 @@ const openPicker = attempt(async (type) => {
   await refresh();
   const has = (id) => current.sections.some((item) => item.module === id || item.flows?.some((flow) => flow.module === id));
   const list = state.modules.filter((item) => (type ? item.type === type && !has(item.id) : !['FLOW', 'OVERVIEW'].includes(item.type) && !(item.type === 'LOYALTY' && has(item.id))));
-  const pick = (module) => async () => { const done = await change('add', { module: module.id }); if (done) $('picker').close(); };
+  let busy = false;
+  const pick = (module) => async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      const done = await change('add', { module: module.id });
+      if (done) $('picker').close();
+    } finally {
+      busy = false;
+    }
+  };
   const title = { FLOW: 'Thêm luồng Loyalty', OVERVIEW: 'Chọn trang Tổng quan' }[type] || 'Thêm phần vào proposal';
-  openSheet($('picker'), title, h('div', { class: 'sheet__scroll' }, h('div', { class: 'cards' },
-    list.length ? list.map((module) => card(module, [button('Xem trước', () => openViewer(module), 'link'), button(type === 'OVERVIEW' ? 'Dùng trang này' : 'Thêm', pick(module), 'btn btn--main btn--small')])) : h('p', { class: 'empty' }, 'Không còn mục nào để thêm. Nhập thêm ở màn Thư viện.'))));
+  const pFilter = { kind: '', tag: '', text: '' };
+  const isFlow = type === 'FLOW';
+  const showKinds = type === '' || isFlow;
+  const presentTypes = [...new Set(list.map((item) => item.type))];
+  const kinds = isFlow
+    ? state.groups.filter((group) => list.some((item) => groupsOf(item).includes(group.id))).map((group) => [group.id, group.name])
+    : type === ''
+      ? [
+        ...Object.entries(state.types || {}).filter(([code]) => presentTypes.includes(code)).map(([code, item]) => [code, item.name]),
+        ...presentTypes.filter((code) => !state.types?.[code]).map((code) => [code, kindName(code)]),
+      ]
+      : [];
+  const inKind = (module, kind) => !kind || (isFlow ? groupsOf(module).includes(kind) : module.type === kind);
+  const availTags = (isFlow ? state.flowTags : state.sectionTags).filter((item) => list.some((module) => (module.tags || []).includes(item.tag)));
+
+  const placeholder = isFlow
+    ? 'Tìm luồng theo tên, mã, mô tả…'
+    : type === 'OVERVIEW'
+      ? 'Tìm trang Tổng quan theo tên, mã, mô tả…'
+      : 'Tìm phần theo tên, mã, loại, mô tả…';
+  const searchInput = h('input', {
+    type: 'search',
+    placeholder,
+    'aria-label': 'Tìm kiếm mục để thêm',
+    oninput: (event) => { pFilter.text = event.target.value; draw(); },
+  });
+  const tagSelect = h('select', {
+    'aria-label': 'Lọc theo thẻ',
+    hidden: !availTags.length,
+    onchange: (event) => { pFilter.tag = event.target.value; draw(); },
+  }, h('option', { value: '' }, 'Mọi thẻ'), ...availTags.map((item) => h('option', { value: item.tag }, item.name)));
+  const chipsWrap = h('div', {
+    class: 'chips',
+    role: 'group',
+    'aria-label': isFlow ? 'Lọc theo nhóm luồng' : 'Lọc theo loại phần',
+    hidden: !showKinds || !kinds.length,
+  });
+  const metaWrap = h('div', { class: 'picker__meta' });
+  const cardsWrap = h('div', { class: 'cards' });
+
+  function resetFilters() {
+    pFilter.kind = '';
+    pFilter.tag = '';
+    pFilter.text = '';
+    searchInput.value = '';
+    tagSelect.value = '';
+    draw();
+    searchInput.focus({ preventScroll: true });
+  }
+
+  function draw() {
+    const words = plainText(pFilter.text).split(/\s+/).filter(Boolean);
+    const bySearchAndTag = list.filter((item) => {
+      if (pFilter.tag && !(item.tags || []).includes(pFilter.tag)) return false;
+      if (!words.length) return true;
+      const keywords = Array.isArray(item.keywords) ? item.keywords : item.keywords ? [item.keywords] : [];
+      const hay = plainText([item.id, item.name, item.description, ...keywords, kindName(item.type)].join(' '));
+      return words.every((word) => hay.includes(word));
+    });
+    if (showKinds && kinds.length) {
+      chipsWrap.replaceChildren(...[['', 'Tất cả'], ...kinds].map(([id, name]) => {
+        const count = bySearchAndTag.filter((item) => inKind(item, id)).length;
+        return button(`${name} (${count})`, () => { pFilter.kind = id; draw(); }, '', { 'aria-pressed': String(pFilter.kind === id) });
+      }));
+    }
+    const found = bySearchAndTag.filter((item) => inKind(item, pFilter.kind));
+    const hasFilter = Boolean(pFilter.text.trim() || pFilter.kind || pFilter.tag);
+    metaWrap.replaceChildren(
+      h('span', { role: 'status' }, `Đang hiện ${found.length} / ${list.length} mục`),
+      hasFilter && button('Xóa bộ lọc', resetFilters, 'link'),
+    );
+    if (!list.length) {
+      cardsWrap.replaceChildren(h('p', { class: 'empty' }, 'Không còn mục nào để thêm. Nhập thêm ở màn Thư viện.'));
+      return;
+    }
+    if (!found.length) {
+      cardsWrap.replaceChildren(h('div', { class: 'picker__empty' },
+        h('p', {}, 'Không có mục nào khớp bộ lọc hiện tại.'),
+        button('Xóa bộ lọc', resetFilters, 'btn btn--small')));
+      return;
+    }
+    cardsWrap.replaceChildren(...found.map((module) => card(module, [
+      button('Xem trước', () => openViewer(module), 'link'),
+      button(type === 'OVERVIEW' ? 'Dùng trang này' : 'Thêm', pick(module), 'btn btn--main btn--small'),
+    ])));
+  }
+
+  const tools = h('div', { class: 'picker__tools' },
+    h('div', { class: 'picker__bar' }, searchInput, tagSelect),
+    chipsWrap,
+    metaWrap);
+  draw();
+  openSheet($('picker'), title, tools, h('div', { class: 'sheet__scroll' }, cardsWrap));
+  searchInput.focus({ preventScroll: true });
 });
+$('picker').addEventListener('close', () => $('picker').replaceChildren());
 
 /* ---------- THƯ VIỆN ---------- */
 const filter = { shelf: 'section', kind: '', tag: '', text: '' };
+function thumbWireframe(variant) {
+  if (variant === 'phone') {
+    return h('div', { class: 'thumb__frame thumb__frame--phone', 'aria-hidden': 'true' },
+      h('span', { class: 'thumb__bar' }),
+      h('span', { class: 'thumb__box thumb__box--accent' }),
+      h('span', { class: 'thumb__line' }),
+      h('span', { class: 'thumb__line thumb__line--short' }));
+  }
+  if (variant === 'flow') {
+    return h('div', { class: 'thumb__frame thumb__frame--flow', 'aria-hidden': 'true' },
+      h('span', { class: 'thumb__node thumb__node--active' }),
+      h('span', { class: 'thumb__node' }),
+      h('span', { class: 'thumb__node' }));
+  }
+  return h('div', { class: 'thumb__frame', 'aria-hidden': 'true' },
+    h('span', { class: 'thumb__bar' }),
+    h('div', { class: 'thumb__cols' },
+      h('span', { class: 'thumb__box thumb__box--accent' }),
+      h('span', { class: 'thumb__box' })),
+    h('span', { class: 'thumb__line thumb__line--short' }));
+}
+function resolveThumbSrc(thumbnail, folder = '') {
+  if (!thumbnail) return '';
+  if (/^(?:https?:|\/|data:)/i.test(thumbnail)) return thumbnail;
+  const clean = thumbnail.replace(/^\.?\//, '');
+  return folder ? `/${folder.replace(/^\/+|\/+$/g, '')}/${clean}` : `/${clean}`;
+}
+function thumbPreview({ kindLabel, metaLabel, variant, thumbnail, folder, name, onclick }) {
+  const thumbSrc = resolveThumbSrc(thumbnail, folder);
+  return h('button', { type: 'button', class: 'thumb', 'aria-label': `Xem trước ${name}`, onclick },
+    thumbSrc ? h('img', { class: 'thumb__img', src: thumbSrc, alt: '', loading: 'lazy' }) : null,
+    h('div', { class: 'thumb__top' },
+      h('span', { class: 'thumb__kind' }, kindLabel),
+      h('span', { class: 'thumb__meta' }, metaLabel)),
+    !thumbSrc && h('div', { class: 'thumb__wire' }, thumbWireframe(variant)),
+    h('span', { class: 'thumb__cue' }, 'Bấm để xem trước'));
+}
 function card(module, actions) {
-  const thumb = h('button', { type: 'button', class: 'thumb', 'aria-label': `Xem trước ${module.name}`, onclick: () => openViewer(module) });
-  // Chỉ dựng ảnh nhỏ khi thẻ hiện ra trên màn hình.
-  new IntersectionObserver(async ([entry], observer) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    const frame = h('iframe', { sandbox: SANDBOX, tabIndex: -1, title: '', 'aria-hidden': 'true', scrolling: 'no', name: await sampleData(module), src: `/${module.folder}/${module.html}` });
-    frame.style.transform = `scale(${thumb.clientWidth / 1280})`;
-    thumb.append(frame);
-  }).observe(thumb);
+  const variant = module.type === 'FLOW' ? 'flow' : module.type === 'MINIAPP' ? 'phone' : 'desktop';
+  const thumb = thumbPreview({
+    kindLabel: kindName(module.type),
+    metaLabel: `${module.id} · ${module.version}`,
+    variant,
+    thumbnail: module.thumbnail || '',
+    folder: module.folder || '',
+    name: module.name,
+    onclick: () => openViewer(module),
+  });
   const tags = module.type === 'FLOW' ? state.flowTags : state.sectionTags;
   return h('article', { class: 'card' }, thumb, h('div', { class: 'card__body' },
     h('div', { class: 'tagline' }, `${module.id} · ${module.version}`, statusBadge(module.status === 'approved')),
     h('h3', {}, module.name), module.description && h('p', { title: module.description }, module.description),
-    h('div', { class: 'tagline' }, module.tags.map((tag) => h('span', { class: 'badge' }, tags.find((item) => item.tag === tag)?.name || tag))),
-    h('div', { class: 'tagline' }, module.usedBy.length ? `Đang dùng: ${module.usedBy.join(', ')}` : 'Chưa proposal nào dùng'),
+    h('div', { class: 'tagline' }, (module.tags || []).map((tag) => h('span', { class: 'badge' }, tags.find((item) => item.tag === tag)?.name || tag))),
+    h('div', { class: 'tagline' }, module.usedBy?.length ? `Đang dùng: ${module.usedBy.join(', ')}` : 'Chưa proposal nào dùng'),
     h('div', { class: 'card__actions' }, actions)));
 }
 const money = (n) => `${Math.round(n).toLocaleString('vi-VN').replace(/,/g, '.')}đ`;
@@ -403,23 +815,21 @@ function renderPricing() {
   $('tag').hidden = true;
   $('tag').replaceChildren();
   filter.tag = '';
-  const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
-  const words = plain(filter.text).split(/\s+/).filter(Boolean);
-  const found = items.filter((item) => (!filter.kind || item.folder === filter.kind) && words.every((word) => plain([item.id, item.name, item.group, item.note || ''].join(' ')).includes(word)));
+  const words = plainText(filter.text).split(/\s+/).filter(Boolean);
+  const found = items.filter((item) => (!filter.kind || item.folder === filter.kind) && words.every((word) => plainText([item.id, item.name, item.group, item.note || ''].join(' ')).includes(word)));
   $('cards').replaceChildren(...found.map(priceCard));
   if (!found.length) $('cards').append(h('p', { class: 'empty' }, 'Không tìm thấy mục nào.'));
 }
-// Xem trước 1 tính năng SAB trong khung điện thoại: dựng khách mẫu tại chỗ, không cần trang demo tĩnh.
+// Xem trước 1 tính năng SAB trong khung điện thoại: chỉ mở iframe khi người dùng bấm xem trước.
 function featureCard(feature, all) {
-  const src = `/tinh-nang/${feature.id}/index.html`;
-  const thumb = h('button', { type: 'button', class: 'thumb', 'aria-label': `Xem trước ${feature.name}`, onclick: () => openFeatureViewer(feature) });
-  new IntersectionObserver(([entry], observer) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    const frame = h('iframe', { sandbox: SANDBOX, tabIndex: -1, title: '', 'aria-hidden': 'true', scrolling: 'no', src });
-    frame.style.transform = `scale(${thumb.clientWidth / 390})`;
-    thumb.append(frame);
-  }).observe(thumb);
+  const thumb = thumbPreview({
+    kindLabel: 'Tính năng Mini App',
+    metaLabel: `${feature.id} · ${feature.version}`,
+    variant: 'phone',
+    thumbnail: feature.thumbnail || '',
+    name: feature.name,
+    onclick: () => openFeatureViewer(feature),
+  });
   const needs = feature.requires.map((id) => all.find((item) => item.id === id)?.name || id);
   return h('article', { class: 'card' }, thumb, h('div', { class: 'card__body' },
     h('div', { class: 'tagline' }, `${feature.id} · ${feature.version}`, statusBadge(feature.approved)),
@@ -442,12 +852,86 @@ function renderFeatures() {
   $('tag').replaceChildren();
   filter.tag = '';
   const items = state.features;
-  const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
-  const words = plain(filter.text).split(/\s+/).filter(Boolean);
-  const found = items.filter((item) => words.every((word) => plain([item.id, item.name, item.about || ''].join(' ')).includes(word)));
+  const words = plainText(filter.text).split(/\s+/).filter(Boolean);
+  const found = items.filter((item) => words.every((word) => plainText([item.id, item.name, item.about || ''].join(' ')).includes(word)));
   $('cards').replaceChildren(...found.map((item) => featureCard(item, items)));
   if (!found.length) $('cards').append(h('p', { class: 'empty' }, 'Không tìm thấy mục nào.'));
 }
+const deleteSectionType = attempt(async (code, name, onAfter) => {
+  const label = name || kindName(code);
+  if (!await ask('Xóa loại section?', `Loại section “${label}” (${code}) sẽ bị xóa khỏi danh sách.`, 'Xóa loại section')) return false;
+  await api('section-type-delete', { code });
+  await refresh();
+  if (filter.kind === code) filter.kind = '';
+  if (!$('library').hidden) renderLibrary();
+  onAfter?.();
+  toast(`Đã xóa loại section “${label}”.`);
+  return true;
+});
+
+function openSectionTypeModal({ onCreated, onChanged } = {}) {
+  const box = $('details');
+  const nameInput = h('input', { maxLength: 60, required: true, placeholder: 'Ví dụ: Hồ sơ năng lực, Case Study, Lộ trình triển khai' });
+  const labelInput = h('input', { maxLength: 80, placeholder: 'Để trống để dùng giống tên loại section' });
+  const codeInput = h('input', { maxLength: 16, placeholder: 'Ví dụ: CASESTUDY' });
+  const submitBtn = h('button', { type: 'submit', class: 'btn btn--main' }, 'Tạo loại section');
+  const customWrap = h('div', { class: 'type-list', hidden: true });
+
+  function renderCustomList() {
+    const customs = Object.entries(state?.types || {}).filter(([, item]) => item?.custom);
+    customWrap.hidden = !customs.length;
+    if (!customs.length) { customWrap.replaceChildren(); return; }
+    customWrap.replaceChildren(
+      h('strong', {}, 'Loại section tự tạo'),
+      h('div', { class: 'type-list__items' }, customs.map(([code, item]) => {
+        const count = (state?.modules || []).filter((m) => m.type === code).length;
+        return h('div', { class: 'type-list__row' },
+          h('div', { class: 'type-list__info' },
+            h('strong', {}, item.name),
+            h('small', {}, `${code} · Tab: ${item.label || item.name} · ${count} module`)),
+          count === 0
+            ? button('Xóa', () => deleteSectionType(code, item.name, () => { renderCustomList(); onChanged?.(); }), 'link link--danger', { 'aria-label': `Xóa loại section ${item.name}` })
+            : badge('Đang dùng', 'ok'));
+      })));
+  }
+
+  const submit = attempt(async (event) => {
+    event.preventDefault();
+    const name = nameInput.value.trim();
+    if (!name) throw new Error('Hãy điền tên loại section.');
+    const payload = { name };
+    const label = labelInput.value.trim();
+    const code = codeInput.value.trim();
+    if (label) payload.label = label;
+    if (code) payload.code = code;
+    submitBtn.disabled = true;
+    try {
+      const created = await api('section-type-create', payload);
+      await refresh();
+      box.close();
+      if (!$('library').hidden) renderLibrary();
+      if (onCreated) onCreated(created.code, created.type);
+      else onChanged?.();
+      toast(`Đã tạo loại section “${created.type?.name || name}” (${created.code}).`);
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  renderCustomList();
+  box.replaceChildren(
+    h('h2', {}, 'Tạo loại section mới'),
+    h('form', { class: 'form', onsubmit: submit },
+      h('p', { class: 'muted' }, 'Dùng cho các trang tự do mới (Hồ sơ năng lực, Case Study, Lộ trình triển khai…) để nhập module và thêm vào proposal.'),
+      h('label', { class: 'field' }, 'Tên loại section', nameInput),
+      h('label', { class: 'field' }, 'Tên tab mặc định trong proposal', labelInput),
+      h('label', { class: 'field' }, 'Mã loại (tùy chọn)', codeInput, h('small', { class: 'muted' }, 'Để trống để máy tự tạo mã')),
+      h('div', { class: 'end' }, button('Thôi', () => box.close()), submitBtn)),
+    customWrap);
+  box.showModal();
+  nameInput.focus({ preventScroll: true });
+}
+
 function renderLibrary() {
   $('open-import').textContent = filter.shelf === 'feature' ? '+ Nhập tính năng' : '+ Nhập module';
   $('open-import').hidden = filter.shelf === 'pricing';
@@ -457,24 +941,45 @@ function renderLibrary() {
   $('tag').hidden = false;
   const flow = filter.shelf === 'element';
   const shelf = state.modules.filter((item) => (item.type === 'FLOW') === flow);
-  const kinds = flow ? state.groups.map((group) => [group.id, group.name]) : Object.entries(state.types).filter(([type]) => shelf.some((item) => item.type === type)).map(([type, item]) => [type, item.name]);
+  const kinds = flow
+    ? state.groups.map((group) => [group.id, group.name])
+    : Object.entries(state.types || {}).filter(([type, item]) => type !== 'FLOW' && (item.custom || shelf.some((m) => m.type === type))).map(([type, item]) => [type, item.name]);
+  if (filter.kind && !kinds.some(([id]) => id === filter.kind)) filter.kind = '';
   const inKind = (module, kind) => !kind || (flow ? groupsOf(module).includes(kind) : module.type === kind);
-  $('kinds').replaceChildren(...[['', 'Tất cả'], ...kinds].map(([id, name]) => button(`${name} (${shelf.filter((item) => inKind(item, id)).length})`, () => { filter.kind = id; renderLibrary(); }, '', { 'aria-pressed': String(filter.kind === id) })));
-  const tags = (flow ? state.flowTags : state.sectionTags).filter((item) => shelf.some((module) => module.tags.includes(item.tag)));
+  const chipNodes = [['', 'Tất cả'], ...kinds].map(([id, name]) => {
+    const count = shelf.filter((item) => inKind(item, id)).length;
+    const chipBtn = button(`${name} (${count})`, () => { filter.kind = id; renderLibrary(); }, '', { 'aria-pressed': String(filter.kind === id) });
+    if (!flow && id && state.types?.[id]?.custom && count === 0) {
+      return h('span', { class: 'chip-pill' },
+        chipBtn,
+        button('×', () => deleteSectionType(id, name), 'chip-pill__del', { 'aria-label': `Xóa loại section ${name}`, title: 'Xóa loại section này' }));
+    }
+    return chipBtn;
+  });
+  if (!flow) chipNodes.push(button('+ Loại section mới', () => openSectionTypeModal(), 'chip-add'));
+  $('kinds').replaceChildren(...chipNodes);
+  const tags = (flow ? state.flowTags : state.sectionTags).filter((item) => shelf.some((module) => (module.tags || []).includes(item.tag)));
   $('tag').replaceChildren(h('option', { value: '' }, 'Mọi thẻ'), ...tags.map((item) => h('option', { value: item.tag }, item.name)));
   $('tag').value = tags.some((item) => item.tag === filter.tag) ? filter.tag : (filter.tag = '');
-  const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
-  const words = plain(filter.text).split(/\s+/).filter(Boolean);
-  const found = shelf.filter((item) => inKind(item, filter.kind) && (!filter.tag || item.tags.includes(filter.tag)) && words.every((word) => plain([item.id, item.name, item.description, ...(item.keywords || [])].join(' ')).includes(word)));
+  const words = plainText(filter.text).split(/\s+/).filter(Boolean);
+  const found = shelf.filter((item) => inKind(item, filter.kind) && (!filter.tag || (item.tags || []).includes(filter.tag)) && words.every((word) => plainText([item.id, item.name, item.description, ...(item.keywords || []), kindName(item.type)].join(' ')).includes(word)));
   const after = (action) => attempt(async () => { await action(); await refresh(); renderLibrary(); });
   $('cards').replaceChildren(...found.map((module) => card(module, [
     button('Thêm vào proposal', () => addFromLibrary(module), 'btn btn--small'),
     module.status !== 'approved' && button('Duyệt', after(() => api('approve', { id: module.id, version: module.version })), 'btn btn--main btn--small'),
     button('Xem trước', () => openViewer(module), 'link'),
-    state.types[module.type].upload && !(module.frame && module.type === 'OVERVIEW') && button('Cập nhật bản mới', () => (module.type === 'QUOTE' ? updateQuote(module) : openImport(module)), 'link'),
+    state?.types?.[module.type]?.upload && !(module.frame && module.type === 'OVERVIEW') && button('Cập nhật bản mới', () => (module.type === 'QUOTE' ? updateQuote(module) : openImport(module)), 'link'),
     button('Sửa thông tin', () => openDetails(module), 'link'),
   ])));
-  if (!found.length) $('cards').append(h('p', { class: 'empty' }, 'Không tìm thấy mục nào.'));
+  if (!found.length) {
+    if (!flow && filter.kind && state.types?.[filter.kind]?.custom && !shelf.some((item) => item.type === filter.kind)) {
+      $('cards').append(h('div', { class: 'picker__empty' },
+        h('p', {}, `Chưa có module nào thuộc loại “${kindName(filter.kind)}”.`),
+        button('+ Nhập module ngay', () => openImport(null, filter.kind), 'btn btn--main btn--small')));
+    } else {
+      $('cards').append(h('p', { class: 'empty' }, 'Không tìm thấy mục nào.'));
+    }
+  }
 }
 for (const item of $('shelf').children) item.addEventListener('click', () => { Object.assign(filter, { shelf: item.dataset.shelf, kind: '', tag: '' }); renderLibrary(); });
 $('search').addEventListener('input', (event) => { filter.text = event.target.value; renderLibrary(); });
@@ -540,21 +1045,40 @@ function openDetails(module) {
 }
 
 /* ---------- NHẬP MODULE: chọn thư mục → tự kiểm tra → xem trước → khai báo → lưu ---------- */
-function openImport(module) {
-  let type = module?.type || '';
+function openImport(module, initialType = '') {
+  let type = module?.type || (initialType && state?.types?.[initialType]?.upload ? initialType : '');
   const side = h('div', { class: 'import__side' });
   const body = h('div', { class: 'import' });
   const result = h('div', { class: 'form' });
   const blank = () => h('div', { class: 'import__empty' }, h('p', {}, 'Bản xem trước hiện ở đây sau khi chọn thư mục.'));
   const input = h('input', { type: 'file', webkitdirectory: true, multiple: true, 'aria-label': 'Chọn thư mục', onchange: attempt(run) });
   const pick = h('label', { class: 'pick' }, h('span', {}, 'Chọn thư mục AI đã giao'), h('small', {}, 'Builder tự kiểm tra, chưa lưu gì vào thư viện.'), input);
-  const kinds = h('div', { class: 'chips' }, Object.entries(state.types).filter(([, item]) => item.upload).map(([id, item]) => button(item.name, () => { type = id; reset(); }, '', { 'data-kind': id })));
+  const kinds = h('div', { class: 'chips' });
+  function renderKinds() {
+    kinds.replaceChildren(
+      ...Object.entries(state.types || {}).filter(([, item]) => item.upload).map(([id, item]) => button(item.name, () => { type = id; reset(); }, '', { 'data-kind': id, 'aria-pressed': String(id === type) })),
+      button('+ Loại section mới', () => openSectionTypeModal({
+        onCreated: (code) => {
+          type = code;
+          renderKinds();
+          reset();
+        },
+        onChanged: () => {
+          const cleared = Boolean(type && !state?.types?.[type]?.upload);
+          if (cleared) type = '';
+          renderKinds();
+          if (cleared) reset();
+        },
+      }), 'chip-add'),
+    );
+  }
   function reset() {
-    for (const item of kinds.children) item.setAttribute('aria-pressed', String(item.dataset.kind === type));
+    for (const item of kinds.children) if (item.dataset.kind) item.setAttribute('aria-pressed', String(item.dataset.kind === type));
     pick.hidden = !type;
     result.replaceChildren();
     body.replaceChildren(side, blank());
   }
+  renderKinds();
   async function run() {
     const files = [...input.files].map((file) => [file.webkitRelativePath.split('/').slice(1).join('/') || file.name, file]).filter(([path]) => !path.split('/').some((part) => part.startsWith('.')));
     input.value = '';

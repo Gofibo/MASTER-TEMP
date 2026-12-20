@@ -7,7 +7,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { file: workspaceFile } = require('./workspace.cjs');
 const crypto = require('node:crypto');
-const { fail, TYPES, readJson, writeJson, listModules, findModule, isApproved, readGroups, readTags } = require('./library.cjs');
+const { fail, TYPES, TYPE_CODE, getTypes, readJson, writeJson, listModules, findModule, isApproved, readGroups, readTags } = require('./library.cjs');
+const consultants = require('./consultants.cjs');
 
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
 const DIR = /^[a-z0-9][a-z0-9-]*$/;
@@ -32,7 +33,12 @@ function load(root, id) {
   const file = path.join(folderOf(root, id), 'proposal.json');
   if (!fs.existsSync(file)) fail('Không tìm thấy proposal.', 404);
   const proposal = readJson(file);
-  const good = Array.isArray(proposal.sections) && proposal.sections.every((item) => DIR.test(item.dir) && TYPES[item.type] && (item.flows || []).every((flow) => DIR.test(flow.dir)));
+  const types = getTypes(root);
+  const good = Array.isArray(proposal.sections) && proposal.sections.every((item) => DIR.test(item.dir)
+    && typeof item.type === 'string'
+    && item.type !== 'FLOW'
+    && (Object.hasOwn(types, item.type) || TYPE_CODE.test(item.type))
+    && (item.flows || []).every((flow) => DIR.test(flow.dir)));
   if (!good) fail('Thư mục này không phải proposal của Builder bản hiện tại.', 404);
   return { ...proposal, id };
 }
@@ -97,7 +103,9 @@ function usable(root, id) {
   return findModule(root, id);
 }
 function newSection(root, proposal, module) {
-  const dir = freeName(TYPES[module.type].dir, (name) => proposal.sections.some((item) => item.dir === name) || fs.existsSync(liveDir(root, proposal.id, name)) || fs.existsSync(parkedDir(root, proposal.id, name)));
+  const types = getTypes(root);
+  const typeInfo = Object.hasOwn(types, module.type) ? types[module.type] : fail(`Không tìm thấy loại section ${module.type}.`, 400);
+  const dir = freeName(typeInfo.dir, (name) => proposal.sections.some((item) => item.dir === name) || fs.existsSync(liveDir(root, proposal.id, name)) || fs.existsSync(parkedDir(root, proposal.id, name)));
   const target = liveDir(root, proposal.id, dir);
   copyModule(module, target, '../../master');
   return { dir, type: module.type, module: module.id, version: module.version, html: module.html, hash: fingerprint(target) };
@@ -110,30 +118,50 @@ function newFlow(root, proposal, section, module) {
 }
 
 /* CÁC VIỆC NGƯỜI DÙNG LÀM */
-function create(root, { name, consultant, email, zalo, logoType, logoData }) {
+function resolveConsultantLogo(root, { logoType, logoData, consultantLogoId }) {
+  if (logoData === null) return { clear: true };
+  if (logoData !== undefined && logoData !== '') {
+    if (!LOGO[logoType] || typeof logoData !== 'string') fail('Logo cần là ảnh PNG, JPG, WEBP hoặc SVG.');
+    const content = Buffer.from(logoData, 'base64');
+    if (!content.length || content.length > 5 * 1024 * 1024) fail('Logo cần dưới 5 MB.');
+    return { buffer: content, ext: LOGO[logoType] };
+  }
+  if (consultantLogoId) {
+    const saved = consultants.getLogo(root, String(consultantLogoId));
+    if (!saved) fail('Không tìm thấy logo người tư vấn đã lưu.', 404);
+    return { buffer: saved.buffer, ext: saved.ext };
+  }
+  return null;
+}
+
+function create(root, { name, consultant, email, zalo, logoType, logoData, consultantLogoId }) {
   const clean = String(name || '').trim().slice(0, 120);
   const contactName = String(consultant || '').trim().slice(0, 120);
+  const contactEmail = String(email || '').trim().slice(0, 254);
   const contactZalo = String(zalo || '').trim().slice(0, 40);
   const slug = slugify(clean);
   if (!slug) fail('Hãy điền tên khách hàng.');
   const overview = listModules(root).find((item) => item.type === 'OVERVIEW') || fail('Thư viện chưa có trang Tổng quan.');
+  const logo = resolveConsultantLogo(root, { logoType, logoData, consultantLogoId });
   fs.mkdirSync(workspaceFile(root, 'output'), { recursive: true });
   const id = freeName(slug, (value) => fs.existsSync(folderOf(root, value)) || fs.existsSync(innerOf(root, value)));
-  const consultantInfo = { name: contactName, email: String(email || '').trim().slice(0, 254), zalo: contactZalo, logo: '' };
-  if (logoData !== undefined) {
-    if (!LOGO[logoType] || typeof logoData !== 'string') fail('Logo cần là ảnh PNG, JPG, WEBP hoặc SVG.');
-    const content = Buffer.from(logoData, 'base64');
-    if (!content.length || content.length > 5 * 1024 * 1024) fail('Logo cần dưới 5 MB.');
+  const consultantInfo = { name: contactName, email: contactEmail, zalo: contactZalo, logo: '' };
+  if (logo?.buffer) {
     const assets = path.join(folderOf(root, id), 'assets');
     fs.mkdirSync(assets, { recursive: true });
-    const logoName = `consultant-logo.${LOGO[logoType]}`;
-    fs.writeFileSync(path.join(assets, logoName), content);
+    const logoName = `consultant-logo.${logo.ext}`;
+    fs.writeFileSync(path.join(assets, logoName), logo.buffer);
     consultantInfo.logo = `assets/${logoName}`;
   }
   const proposal = { id, customer: { name: clean, logo: '' }, consultant: consultantInfo, sections: [] };
   fs.mkdirSync(path.join(folderOf(root, id), 'sections'), { recursive: true });
   proposal.sections.push({ ...newSection(root, proposal, overview), label: TYPES.OVERVIEW.label, enabled: true });
   store(root, proposal);
+  if (contactName || contactEmail || contactZalo || logo?.buffer) {
+    try {
+      consultants.record(root, { name: contactName, email: contactEmail, zalo: contactZalo, logoBuffer: logo?.buffer, logoExt: logo?.ext });
+    } catch { /* Lỗi ghi lịch sử tư vấn không làm hỏng proposal vừa tạo */ }
+  }
   return { id };
 }
 
@@ -167,13 +195,15 @@ function askBeforeReplace(root, id, item, folder, confirm) {
 }
 function add(root, { id, module: moduleId, confirm }) {
   const proposal = load(root, id);
+  const types = getTypes(root);
   const module = usable(root, moduleId);
+  if (!Object.hasOwn(types, module.type)) fail(`Không tìm thấy loại section ${module.type}.`, 400);
   let section;
   if (module.type === 'FLOW') {
     section = proposal.sections.find((item) => item.type === 'LOYALTY');
     if (!section) {
       const frame = listModules(root).find((item) => item.type === 'LOYALTY') || fail('Thư viện chưa có khung Loyalty.');
-      section = { ...newSection(root, proposal, frame), label: TYPES.LOYALTY.label, enabled: true, flows: [] };
+      section = { ...newSection(root, proposal, frame), label: types.LOYALTY.label, enabled: true, flows: [] };
       proposal.sections.push(section);
     }
     if (section.flows.some((flow) => flow.module === module.id)) fail('Luồng này đã có trong proposal.');
@@ -182,7 +212,7 @@ function add(root, { id, module: moduleId, confirm }) {
     const same = proposal.sections.find((item) => item.type === module.type);
     if (module.type === 'LOYALTY' && same) fail('Mỗi proposal chỉ có một phần Loyalty.');
     if (module.type === 'OVERVIEW' && same) return replace(root, { id, dir: same.dir, module: moduleId, confirm });
-    section = { ...newSection(root, proposal, module), label: TYPES[module.type].label, enabled: true,
+    section = { ...newSection(root, proposal, module), label: types[module.type].label, enabled: true,
       ...(module.type === 'LOYALTY' ? { flows: [] } : {}) };
     proposal.sections.push(section);
   }
@@ -222,26 +252,107 @@ function remove(root, { id, dir, flow: flowName, confirm }) {
   return { id };
 }
 
+function consultantIdentityKey(info = {}) {
+  const name = String(info.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const email = String(info.email || '').trim().toLowerCase();
+  const rawZalo = String(info.zalo || '').trim();
+  const zalo = rawZalo.replace(/\D/g, '') || rawZalo.toLowerCase();
+  return `${name}|${email}|${zalo}`;
+}
+
 // Thông tin người làm proposal: sửa được sau khi tạo, như "Cập nhật bản mới" của module thư viện.
-function setConsultant(root, { id, consultant, email, zalo, logoType, logoData }) {
+function setConsultant(root, { id, consultant, email, zalo, logoType, logoData, consultantLogoId }) {
   const proposal = load(root, id);
+  const logo = resolveConsultantLogo(root, { logoType, logoData, consultantLogoId });
   proposal.consultant ||= { name: '', email: '', zalo: '', logo: '' };
+  const prevKey = consultantIdentityKey(proposal.consultant);
   if (typeof consultant === 'string') proposal.consultant.name = consultant.trim().slice(0, 120);
   if (typeof email === 'string') proposal.consultant.email = email.trim().slice(0, 254);
   if (typeof zalo === 'string') proposal.consultant.zalo = zalo.trim().slice(0, 40);
-  if (logoData !== undefined) {
-    if (!LOGO[logoType] || typeof logoData !== 'string') fail('Logo cần là ảnh PNG, JPG, WEBP hoặc SVG.');
-    const content = Buffer.from(logoData, 'base64');
-    if (!content.length || content.length > 5 * 1024 * 1024) fail('Logo cần dưới 5 MB.');
-    const assets = path.join(folderOf(root, id), 'assets');
+  const nextKey = consultantIdentityKey(proposal.consultant);
+  const identityUnchanged = prevKey === nextKey;
+  const home = path.resolve(folderOf(root, id));
+  const assets = path.join(home, 'assets');
+  if (logo?.clear) {
+    if (fs.existsSync(assets)) {
+      for (const name of fs.readdirSync(assets)) if (/^consultant-logo\.\w+$/.test(name)) fs.rmSync(path.join(assets, name));
+    }
+    proposal.consultant.logo = '';
+  } else if (logo?.buffer) {
     fs.mkdirSync(assets, { recursive: true });
     for (const name of fs.readdirSync(assets)) if (/^consultant-logo\.\w+$/.test(name)) fs.rmSync(path.join(assets, name));
-    const logoName = `consultant-logo.${LOGO[logoType]}`;
-    fs.writeFileSync(path.join(assets, logoName), content);
+    const logoName = `consultant-logo.${logo.ext}`;
+    fs.writeFileSync(path.join(assets, logoName), logo.buffer);
     proposal.consultant.logo = `assets/${logoName}`;
   }
   store(root, proposal);
+  let recordLogoBuffer = logo?.buffer;
+  let recordLogoExt = logo?.ext;
+  if (!recordLogoBuffer && !logo?.clear && identityUnchanged && proposal.consultant.logo) {
+    const existing = path.resolve(home, proposal.consultant.logo);
+    if (existing.startsWith(home + path.sep) && fs.existsSync(existing)) {
+      recordLogoBuffer = fs.readFileSync(existing);
+      recordLogoExt = path.extname(existing).slice(1).toLowerCase();
+    }
+  }
+  if (proposal.consultant.name || proposal.consultant.email || proposal.consultant.zalo || recordLogoBuffer) {
+    try {
+      consultants.record(root, {
+        name: proposal.consultant.name,
+        email: proposal.consultant.email,
+        zalo: proposal.consultant.zalo,
+        logoBuffer: recordLogoBuffer,
+        logoExt: recordLogoExt,
+      });
+    } catch { /* Lỗi ghi lịch sử tư vấn không làm hỏng proposal đã lưu */ }
+  }
   return { id };
+}
+
+function duplicate(root, { id, name }) {
+  const source = load(root, id);
+  const rawName = typeof name === 'string' && name.trim()
+    ? name.trim().slice(0, 120)
+    : `${(source.customer?.name || id).slice(0, 108)} (Bản sao)`;
+  const slug = slugify(rawName) || slugify(id) || 'proposal';
+  const newId = freeName(slug, (value) => fs.existsSync(folderOf(root, value)) || fs.existsSync(innerOf(root, value)));
+  const srcFolder = folderOf(root, id);
+  const dstFolder = folderOf(root, newId);
+  try {
+    fs.mkdirSync(dstFolder, { recursive: true });
+    for (const part of ['sections', 'assets']) {
+      const from = path.join(srcFolder, part);
+      if (fs.existsSync(from)) fs.cpSync(from, path.join(dstFolder, part), { recursive: true });
+    }
+    const parkedFrom = innerOf(root, id, 'dang-tat');
+    if (fs.existsSync(parkedFrom)) {
+      const parkedTo = innerOf(root, newId, 'dang-tat');
+      fs.mkdirSync(path.dirname(parkedTo), { recursive: true });
+      fs.cpSync(parkedFrom, parkedTo, { recursive: true });
+    }
+    const cloned = JSON.parse(JSON.stringify(source));
+    cloned.id = newId;
+    cloned.customer = { ...(cloned.customer || {}), name: rawName };
+    delete cloned.exportedAt;
+    store(root, cloned);
+    return { id: newId };
+  } catch (error) {
+    fs.rmSync(dstFolder, { recursive: true, force: true });
+    fs.rmSync(innerOf(root, newId), { recursive: true, force: true });
+    throw error;
+  }
+}
+
+function deleteProposal(root, { id }) {
+  load(root, id);
+  const trashBase = workspaceFile(root, 'output', '_noi-bo', '_da-xoa');
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const trashName = freeName(`${id}-${stamp}`, (value) => fs.existsSync(path.join(trashBase, value)));
+  const trashDir = path.join(trashBase, trashName);
+  move(folderOf(root, id), trashDir);
+  const internalDir = innerOf(root, id);
+  if (fs.existsSync(internalDir)) move(internalDir, path.join(trashDir, '_noi-bo'));
+  return { id, deleted: true, trashedTo: trashDir };
 }
 
 function setLogo(root, { id, type, data }) {
@@ -293,6 +404,7 @@ function missingFiles(root, id, folder, html) {
 function findIssues(root, proposal) {
   const issues = [];
   const { id } = proposal;
+  const types = getTypes(root);
   if (!proposal.customer.name) issues.push({ where: 'customer', text: 'Chưa có tên khách hàng.' });
   const on = proposal.sections.filter((item) => item.enabled);
   if (!on.some((item) => item.type === 'OVERVIEW')) issues.push({ where: 'sections', text: 'Thiếu trang Tổng quan.' });
@@ -303,7 +415,8 @@ function findIssues(root, proposal) {
       if (!isApproved(root, item.module, item.version)) issues.push({ dir: section.dir, flow, text: `“${name}” chưa được duyệt.`, approve: { id: item.module, version: item.version } });
     };
     if (!section.label) issues.push({ dir: section.dir, text: 'Chưa có tên tab.' });
-    check(section, section.label || TYPES[section.type].name, sectionDir(root, id, section.dir));
+    const typeName = Object.hasOwn(types, section.type) ? types[section.type].name : section.type;
+    check(section, section.label || typeName, sectionDir(root, id, section.dir));
     if (section.type !== 'LOYALTY') continue;
     if (!section.flows.length) issues.push({ dir: section.dir, text: 'Loyalty đang bật nhưng chưa có luồng nào. Thêm luồng hoặc tắt phần này.' });
     for (const flow of section.flows) check(flow, flow.name, flowDir(root, id, section, flow), flow.dir);
@@ -339,10 +452,12 @@ function describe(root, id) {
 /* TRANG CHÍNH: khung index.html với dữ liệu proposal nhúng sẵn */
 function renderIndex(root, proposal) {
   const { customer } = proposal;
+  const types = getTypes(root);
   const display = new Map(readTags(root).map((item) => [item.tag, item.display]));
   const sections = proposal.sections.filter((item) => item.enabled)
     .map((section) => {
-      const entry = { id: section.dir, kind: section.type, label: section.label || TYPES[section.type].label, src: `sections/${section.dir}/${section.html}` };
+      const typeLabel = Object.hasOwn(types, section.type) ? types[section.type].label : section.type;
+      const entry = { id: section.dir, kind: section.type, label: section.label || typeLabel, src: `sections/${section.dir}/${section.html}` };
       if (section.type !== 'LOYALTY') return entry;
       const flows = section.flows.flatMap((flow) => {
         const file = path.join(flowDir(root, proposal.id, section, flow), flow.html);
@@ -352,10 +467,10 @@ function renderIndex(root, proposal) {
       });
       return { ...entry, flows, programs: readGroups(root).filter((group) => flows.some((flow) => flow.programs.includes(group.id))) };
     });
-  const title = `CNVCDP — Đề xuất giải pháp${customer.name ? ` | ${customer.name}` : ''}`;
-  const data = JSON.stringify({ title, customer, consultant: proposal.consultant || { name: '', zalo: '' }, sections }).replace(/</g, '\\u003c');
+  const title = `Đề xuất giải pháp${customer.name ? ` | ${customer.name}` : ''}`;
+  const data = JSON.stringify({ title, customer, consultant: proposal.consultant || { name: '', email: '', zalo: '', logo: '' }, sections }).replace(/</g, '\\u003c');
   const safeTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  return fs.readFileSync(workspaceFile(root, 'index.html'), 'utf8')
+  return fs.readFileSync(workspaceFile(root, 'master', 'template.html'), 'utf8')
     .replace(/<title>.*?<\/title>/, () => `<title>${safeTitle}</title>`)
     .replace('<!-- DỮ LIỆU PROPOSAL -->', () => `<script>window.CNV_PROPOSAL = ${data};</script>`);
 }
@@ -375,7 +490,10 @@ function exportProposal(root, { id }) {
   // Khung: chép mới hoàn toàn vào thư mục tạm rồi đổi chỗ.
   const staging = fs.mkdtempSync(path.join(home, '.khung-'));
   try {
-    fs.cpSync(workspaceFile(root, 'master'), staging, { recursive: true, filter: (source) => !/^\.|\.md$/.test(path.basename(source)) && (path.basename(source) !== 'tracking.js' || Boolean(publishing.settings.worker)) });
+    fs.cpSync(workspaceFile(root, 'master'), staging, { recursive: true, filter: (source) => {
+      const base = path.basename(source);
+      return !/^\.|\.md$/.test(base) && base !== 'template.html' && (base !== 'tracking.js' || Boolean(publishing.settings.worker));
+    } });
     fs.cpSync(workspaceFile(root, 'library', 'sections', '_shared'), path.join(staging, 'shared'), { recursive: true, filter: (source) => !path.basename(source).startsWith('.') });
     fs.rmSync(path.join(home, 'master'), { recursive: true, force: true });
     fs.renameSync(staging, path.join(home, 'master'));
@@ -424,4 +542,4 @@ function resolveOpen(root, { id, dir, flow: flowName, what }) {
   return real;
 }
 
-module.exports = { attachBridge, listProposals, load, create, save, add, replace, remove, setLogo, setConsultant, stamp, describe, renderIndex, exportProposal, resolveOpen, findIssues };
+module.exports = { attachBridge, listProposals, load, create, save, add, replace, remove, duplicate, deleteProposal, setLogo, setConsultant, stamp, describe, renderIndex, exportProposal, resolveOpen, findIssues };

@@ -54,9 +54,9 @@ test('browser collector excludes previews and hidden-frame clicks',async()=>{
  const vm=await import('node:vm');const source=fs.readFileSync(new URL('../master/tracking.js',import.meta.url),'utf8');
  const listeners={},events=[];let time=0,interval;
  const frameWindow={};const frame={contentWindow:frameWindow,getClientRects:()=>[]};
- const context={URLSearchParams,crypto:{randomUUID:()=> '33333333-3333-3333-3333-333333333333'},location:{search:'?r=11111111-1111-1111-1111-111111111111',hash:''},matchMedia:()=>({matches:false}),performance:{now:()=>time},Date,fetch:(url,options)=>{events.push(JSON.parse(options.body));return Promise.resolve();},setInterval:fn=>{interval=fn;},addEventListener:(name,fn)=>listeners[name]=fn,document:{hidden:false,querySelector:()=>({textContent:'Tổng quan'}),querySelectorAll:()=>[frame],createElement:()=>({style:{}}),body:{append(){}}}};
+ const context={URLSearchParams,crypto:{randomUUID:()=> '33333333-3333-3333-3333-333333333333'},location:{search:'?r=11111111-1111-1111-1111-111111111111',hash:'',href:'https://example.github.io/demo/?r=11111111-1111-1111-1111-111111111111'},matchMedia:()=>({matches:false}),performance:{now:()=>time},Date,fetch:(url,options)=>{if(String(url).includes('/check?'))return Promise.resolve(Response.json({active:true,expiresAt:null}));events.push(JSON.parse(options.body));return Promise.resolve(Response.json({ok:true}));},setInterval:fn=>{interval=fn;return 1;},clearInterval:()=>{},addEventListener:(name,fn)=>listeners[name]=fn,document:{hidden:false,querySelector:()=>({textContent:'Tổng quan'}),querySelectorAll:()=>[frame],createElement:()=>({style:{}}),body:{append(){}}}};
  context.window=context;context.parent=context;context.CNV_TRACKING={endpoint:'https://t',proposal:'demo'};
- vm.runInNewContext(source,context);assert.equal(events[0].kind,'open');assert.equal(events[0].section,'Tổng quan');
+ vm.runInNewContext(source,context);await new Promise(r=>setTimeout(r,10));assert.equal(events[0].kind,'open');assert.equal(events[0].section,'Tổng quan');
  listeners.message({source:frameWindow,data:{type:'cnv:tracking',action:'click',target:'Hidden'}});assert.equal(events.length,1);
  frame.getClientRects=()=>[{}];listeners.message({source:frameWindow,data:{type:'cnv:tracking',action:'click',target:'Zalo'}});assert.equal(events[1].target,'Zalo');
  time=15000;interval();assert.equal(events.at(-1).seconds,15);
@@ -89,4 +89,157 @@ test('mobile pairing is single use; cookies are scoped, read-only, and revocable
   const p3=await(await worker.fetch(req('/mobile/pair','POST',{},null,true),env)).json();const t3=new URLSearchParams(new URL(p3.url).hash.slice(1)).get('pair');const r3=await worker.fetch(req('/mobile/api/session','POST',{token:t3}),env);const c3=r3.headers.get('set-cookie').split(';')[0];
   assert.equal((await worker.fetch(req('/mobile/revoke','POST',{}),env)).status,401);assert.equal((await worker.fetch(req('/mobile/revoke','POST',{},null,true),env)).status,200);assert.equal((await worker.fetch(req('/mobile/api/links','GET',null,c3),env)).status,401);
  }finally{db.close();}
+});
+
+test('Phase 4: /check, 410 event blocking, multi-origin CORS, link pruning, and legacy DB migration',async()=>{
+ const {DatabaseSync}=await import('node:sqlite');
+ const db=new DatabaseSync(':memory:');
+ db.exec(fs.readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+ const DB={
+  prepare(sql){
+   return{
+    bind(...values){
+     const stmt=db.prepare(sql);
+     return{
+      async run(){return stmt.run(...values);},
+      async all(){return{results:stmt.all(...values)};},
+      async first(){return stmt.get(...values)||null;},
+     };
+    },
+   };
+  },
+  async batch(statements){return Promise.all(statements.map(x=>x.run()));},
+ };
+ const pagesOrigin='https://proposal-demo.pages.dev';
+ const customOrigin='https://proposal.tenmien.vn';
+ const env={SITE_ORIGIN:`${pagesOrigin},${customOrigin}`,ADMIN_TOKEN:'secret',DB};
+ const origin='https://tracking.example.com';
+ const activeId='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+ const expiredId='bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+ const revokedId='cccccccc-cccc-cccc-cccc-cccccccccccc';
+ const sessionId='dddddddd-dddd-dddd-dddd-dddddddddddd';
+ const futureIso=new Date(Date.now()+86400000*7).toISOString();
+ const pastIso=new Date(Date.now()-86400000).toISOString();
+ const nowIso=new Date().toISOString();
+
+ try{
+  const syncRes=await worker.fetch(new Request(origin+'/links',{
+   method:'POST',
+   headers:{Authorization:'Bearer secret','Content-Type':'application/json'},
+   body:JSON.stringify({links:[
+    {id:activeId,proposalId:'demo',name:'Demo',recipient:'A',url:`${customOrigin}/demo-a1b2c3/?r=${activeId}`,createdAt:nowIso,expiresAt:futureIso,revoked:false},
+    {id:expiredId,proposalId:'demo',name:'Demo',recipient:'B',url:`${pagesOrigin}/demo-a1b2c3/?r=${expiredId}`,createdAt:nowIso,expiresAt:pastIso,revoked:false},
+    {id:revokedId,proposalId:'demo',name:'Demo',recipient:'C',url:`${pagesOrigin}/demo-a1b2c3/?r=${revokedId}`,createdAt:nowIso,expiresAt:null,revoked:true},
+   ]}),
+  }),env);
+  assert.equal(syncRes.status,200);
+
+  // Preflight & multi-origin CORS on /check
+  const preflight=await worker.fetch(new Request(origin+'/check?link='+activeId,{method:'OPTIONS',headers:{Origin:customOrigin}}),env);
+  assert.equal(preflight.status,204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'),customOrigin);
+
+  // Forbidden origin rejected on /check
+  const badOrigin=await worker.fetch(new Request(origin+'/check?link='+activeId,{headers:{Origin:'https://evil.example'}}),env);
+  assert.equal(badOrigin.status,403);
+
+  // Active link via pages.dev origin
+  const cActive=await worker.fetch(new Request(origin+'/check?link='+activeId,{headers:{Origin:pagesOrigin}}),env);
+  assert.equal(cActive.status,200);
+  assert.equal(cActive.headers.get('access-control-allow-origin'),pagesOrigin);
+  assert.deepEqual(await cActive.json(),{active:true,expiresAt:futureIso});
+
+  // Expired link via custom origin
+  const cExpired=await worker.fetch(new Request(origin+'/check?link='+expiredId,{headers:{Origin:customOrigin}}),env);
+  assert.equal(cExpired.status,200);
+  assert.deepEqual(await cExpired.json(),{active:false,reason:'expired',expiresAt:pastIso});
+
+  // Revoked link
+  const cRevoked=await worker.fetch(new Request(origin+'/check?link='+revokedId,{headers:{Origin:customOrigin}}),env);
+  assert.equal(cRevoked.status,200);
+  assert.deepEqual(await cRevoked.json(),{active:false,reason:'revoked',expiresAt:null});
+
+  // POST /events accepts active on both origins, rejects expired & revoked with 410 without inserting
+  const postEvent=(link,reqOrigin,seq)=>worker.fetch(new Request(origin+'/events',{
+   method:'POST',
+   headers:{Origin:reqOrigin,'Content-Type':'text/plain'},
+   body:JSON.stringify({link,session:sessionId,seq,kind:'open',proposal:'demo',section:'Tổng quan',seconds:0,depth:0}),
+  }),env);
+  assert.equal((await postEvent(activeId,pagesOrigin,0)).status,200);
+  assert.equal((await postEvent(activeId,customOrigin,1)).status,200);
+  assert.equal((await postEvent(expiredId,customOrigin,0)).status,410);
+  assert.equal((await postEvent(revokedId,pagesOrigin,0)).status,410);
+  assert.equal(db.prepare('SELECT COUNT(*) as c FROM events WHERE link IN (?,?)').get(expiredId,revokedId).c,0);
+  assert.equal(db.prepare('SELECT COUNT(*) as c FROM events WHERE link=?').get(activeId).c,2);
+
+  // Mobile API exposes expiresAt and revoked, and pruning removes deleted links
+  const pair=await(await worker.fetch(new Request(origin+'/mobile/pair',{method:'POST',headers:{Authorization:'Bearer secret'}}),env)).json();
+  const token=new URLSearchParams(new URL(pair.url).hash.slice(1)).get('pair');
+  const sess=await worker.fetch(new Request(origin+'/mobile/api/session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({token})}),env);
+  const cookie=sess.headers.get('set-cookie').split(';')[0];
+
+  const list1=await(await worker.fetch(new Request(origin+'/mobile/api/links',{headers:{Cookie:cookie}}),env)).json();
+  assert.equal(list1.links.length,3);
+  const revRow=list1.links.find(x=>x.id===revokedId);
+  assert.equal(revRow.revoked,true);
+  assert.equal(revRow.expiresAt,null);
+  assert.equal(list1.links.find(x=>x.id===activeId).expiresAt,futureIso);
+
+  // Prune to 1 link
+  await worker.fetch(new Request(origin+'/links',{
+   method:'POST',
+   headers:{Authorization:'Bearer secret','Content-Type':'application/json'},
+   body:JSON.stringify({links:[{id:activeId,proposalId:'demo',name:'Demo',recipient:'A',url:`${customOrigin}/demo-a1b2c3/?r=${activeId}`,createdAt:nowIso,expiresAt:futureIso,revoked:false}]}),
+  }),env);
+  const list2=await(await worker.fetch(new Request(origin+'/mobile/api/links',{headers:{Cookie:cookie}}),env)).json();
+  assert.deepEqual(list2.links.map(x=>x.id),[activeId]);
+
+  // Prune empty list clears all links
+  await worker.fetch(new Request(origin+'/links',{
+   method:'POST',
+   headers:{Authorization:'Bearer secret','Content-Type':'application/json'},
+   body:JSON.stringify({links:[]}),
+  }),env);
+  const list3=await(await worker.fetch(new Request(origin+'/mobile/api/links',{headers:{Cookie:cookie}}),env)).json();
+  assert.equal(list3.links.length,0);
+ }finally{db.close();}
+
+ // Legacy D1 schema without expires_at/revoked migrates cleanly on sync and fails open on /check
+ const legacyDb=new DatabaseSync(':memory:');
+ legacyDb.exec(`
+  CREATE TABLE events (link TEXT, session TEXT, seq INTEGER, proposal TEXT, section TEXT, kind TEXT, seconds INTEGER, depth INTEGER, target TEXT, device TEXT, created TEXT, PRIMARY KEY(link,session,seq));
+  CREATE TABLE links (id TEXT PRIMARY KEY, proposal TEXT NOT NULL, name TEXT NOT NULL, recipient TEXT NOT NULL, url TEXT NOT NULL, created TEXT NOT NULL, sent TEXT);
+ `);
+ const legacyEnv={
+  SITE_ORIGIN:pagesOrigin,
+  ADMIN_TOKEN:'secret',
+  DB:{
+   prepare(sql){
+    return{
+     bind(...values){
+      const stmt=legacyDb.prepare(sql);
+      return{
+       async run(){return stmt.run(...values);},
+       async all(){return{results:stmt.all(...values)};},
+       async first(){return stmt.get(...values)||null;},
+      };
+     },
+    };
+   },
+   async batch(statements){return Promise.all(statements.map(x=>x.run()));},
+  },
+ };
+ try{
+  const checkBefore=await worker.fetch(new Request(origin+'/check?link='+activeId,{headers:{Origin:pagesOrigin}}),legacyEnv);
+  assert.equal(checkBefore.status,200);
+  assert.deepEqual(await checkBefore.json(),{active:true,expiresAt:null});
+  const syncLegacy=await worker.fetch(new Request(origin+'/links',{
+   method:'POST',
+   headers:{Authorization:'Bearer secret','Content-Type':'application/json'},
+   body:JSON.stringify({links:[{id:revokedId,proposalId:'demo',name:'Demo',recipient:'C',url:`${pagesOrigin}/demo/?r=${revokedId}`,createdAt:nowIso,expiresAt:null,revoked:true}]}),
+  }),legacyEnv);
+  assert.equal(syncLegacy.status,200);
+  const checkAfter=await worker.fetch(new Request(origin+'/check?link='+revokedId,{headers:{Origin:pagesOrigin}}),legacyEnv);
+  assert.deepEqual(await checkAfter.json(),{active:false,reason:'revoked',expiresAt:null});
+ }finally{legacyDb.close();}
 });
