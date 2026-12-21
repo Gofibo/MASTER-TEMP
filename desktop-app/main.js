@@ -57,7 +57,7 @@ async function ensureWorkspace(forceChoose = false) {
       try {
         // Kiểm tra đường dẫn hợp lệ (không nằm trong gói app, không chứa lẫn nhau) TRƯỚC khi xóa thư mục trống.
         workspaceMod.context(SYSTEM, target);
-        const meaningful = fs.readdirSync(target).filter((name) => name !== '.DS_Store');
+        const meaningful = fs.readdirSync(target).filter((name) => name !== '.DS_Store' && name !== 'desktop.ini' && name !== 'Thumbs.db');
         if (meaningful.length) {
           const { response } = await dialog.showMessageBox({
             type: 'warning',
@@ -71,7 +71,7 @@ async function ensureWorkspace(forceChoose = false) {
           if (!forceChoose) app.quit();
           return null;
         }
-        fs.rmSync(path.join(target, '.DS_Store'), { force: true });
+        for (const junk of ['.DS_Store', 'desktop.ini', 'Thumbs.db']) fs.rmSync(path.join(target, junk), { force: true });
         fs.rmdirSync(target); // migrate() tự tạo thư mục đích, không được có sẵn (dù trống).
         const { migrate } = require(path.join(SYSTEM, 'proposal-builder', 'migrate-workspace.cjs'));
         migrate(SYSTEM, target);
@@ -151,7 +151,7 @@ function setupAppMenu() {
     label: 'Dữ liệu',
     submenu: [
       {
-        label: 'Mở thư mục dữ liệu trong Finder',
+        label: isMac ? 'Mở thư mục dữ liệu trong Finder' : 'Mở thư mục dữ liệu trong Explorer',
         accelerator: 'CmdOrCtrl+Shift+O',
         click: () => { if (activeWorkspace) shell.openPath(activeWorkspace); },
       },
@@ -200,9 +200,11 @@ function setupAppMenu() {
 }
 
 function createWindow() {
+  const iconPath = process.platform === 'win32' ? path.join(__dirname, 'build', 'icon.ico') : undefined;
   const win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 1024, minHeight: 700,
     title: 'GOFIBO Proposal Builder',
+    ...(iconPath && fs.existsSync(iconPath) ? { icon: iconPath } : {}),
     webPreferences: { contextIsolation: true, nodeIntegration: false },
   });
   win.loadURL(`http://127.0.0.1:${activePort}/proposal-builder/`);

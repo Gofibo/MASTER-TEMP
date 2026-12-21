@@ -5,7 +5,7 @@ const {promisify}=require('node:util');
 const run=promisify(execFile);
 const {UserError}=require('./library.cjs');
 const sessions=new Map(),children=new Map();
-function candidates(){return [path.resolve(__dirname,`../tools/github-cli/${process.platform}-${process.arch}/gh`),path.resolve(__dirname,`../desktop-app/vendor/github-cli/${process.platform}-${process.arch}/gh`),'gh',...(process.platform==='darwin'?['/opt/homebrew/bin/gh','/usr/local/bin/gh']:[])];}
+function candidates(){const bin=process.platform==='win32'?'gh.exe':'gh';return [path.resolve(__dirname,`../tools/github-cli/${process.platform}-${process.arch}/${bin}`),path.resolve(__dirname,`../desktop-app/vendor/github-cli/${process.platform}-${process.arch}/${bin}`),bin,...(process.platform==='darwin'?['/opt/homebrew/bin/gh','/usr/local/bin/gh']:[])];}
 async function binary(){for(const file of candidates()){try{await run(file,['--version'],{timeout:10000});return file;}catch(error){if(error.code!=='ENOENT')continue;}}throw new UserError('Bản app thiếu thành phần đăng nhập GitHub. Hãy dùng bộ cài đầy đủ; người chạy mã nguồn cần chạy npm run prepare:tools trong desktop-app.',400);}
 function safeEnv(extra={}){const env={...process.env,...extra};delete env.GH_TOKEN;delete env.GITHUB_TOKEN;return env;}
 async function existingToken(){for(const file of candidates()){try{return(await run(file,['auth','token','--hostname','github.com'],{timeout:10000})).stdout.trim();}catch(error){if(error.code!=='ENOENT')continue;}}return '';}
@@ -25,7 +25,7 @@ async function begin(root,onComplete){
  const timeout=setTimeout(()=>{child.kill('SIGTERM');info.phase='error';info.message='Mã đăng nhập đã hết hạn. Bấm Kết nối GitHub để lấy mã mới.';},900000);timeout.unref();
  child.on('error',()=>{clearTimeout(timeout);info.phase='error';info.message='Không mở được kết nối GitHub. Thử lại hoặc dùng bộ cài đầy đủ.';});
  child.on('close',async code=>{if(children.get(key(root))===child)children.delete(key(root));clearTimeout(timeout);if(sessions.get(key(root))!==info||info.cancelled)return;if(code!==0){info.phase='error';info.message='Chưa hoàn tất đăng nhập GitHub. Bạn có thể thử lại, không cần tạo lại tài nguyên.';return;}
-  try{const token=(await run(exe,['auth','token','--hostname','github.com'],{env,timeout:10000})).stdout.trim();if(sessions.get(key(root))!==info||info.cancelled)return;await onComplete(token);info.phase='ready';info.code='';info.message='Đã kết nối GitHub.';fs.chmodSync(path.join(directory,'hosts.yml'),0o600);}
+  try{const token=(await run(exe,['auth','token','--hostname','github.com'],{env,timeout:10000})).stdout.trim();if(sessions.get(key(root))!==info||info.cancelled)return;await onComplete(token);info.phase='ready';info.code='';info.message='Đã kết nối GitHub.';if(process.platform!=='win32'){try{fs.chmodSync(path.join(directory,'hosts.yml'),0o600);}catch{}}}
   catch(error){info.phase='error';info.message=error instanceof UserError?error.message:'Đã đăng nhập nhưng chưa xác minh được tài khoản. Hãy thử kết nối lại.';}
  });
  return status(root);

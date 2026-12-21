@@ -2,12 +2,17 @@
   "name": "gofibo-proposal-desktop",
   "version": "1.2.0",
   "private": true,
-  "description": "GOFIBO Proposal Builder — Công cụ tạo Proposal, Mini App và Báo giá cho macOS.",
+  "description": "GOFIBO Proposal Builder — Công cụ tạo Proposal, Mini App và Báo giá cho macOS và Windows.",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "npm run prepare:tools && electron-builder --mac",
-    "prepare:tools": "node ../scripts/prepare-github-cli.mjs"
+    "dist": "npm run prepare:tools:mac && electron-builder --mac",
+    "dist:mac": "npm run prepare:tools:mac && electron-builder --mac",
+    "dist:win": "npm run prepare:tools:win && electron-builder --win --x64",
+    "dist:all": "npm run prepare:tools && electron-builder --mac --win --x64",
+    "prepare:tools": "node ../scripts/prepare-github-cli.mjs --platform all",
+    "prepare:tools:mac": "node ../scripts/prepare-github-cli.mjs --platform mac",
+    "prepare:tools:win": "node ../scripts/prepare-github-cli.mjs --platform win"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -21,7 +26,8 @@
     },
     "files": [
       "main.js",
-      "package.json"
+      "package.json",
+      "build/icon.ico"
     ],
     "extraResources": [
       {
@@ -73,16 +79,22 @@
           "!.wrangler",
           "!node_modules"
         ]
-      },
-      {
-        "from": "vendor/github-cli",
-        "to": "app/tools/github-cli"
       }
     ],
     "mac": {
       "identity": null,
       "icon": "build/icon.icns",
       "category": "public.app-category.business",
+      "extraResources": [
+        {
+          "from": "vendor/github-cli/darwin-arm64",
+          "to": "app/tools/github-cli/darwin-arm64"
+        },
+        {
+          "from": "vendor/github-cli/darwin-x64",
+          "to": "app/tools/github-cli/darwin-x64"
+        }
+      ],
       "target": [
         {
           "target": "dmg",
@@ -94,6 +106,35 @@
       ],
       "hardenedRuntime": false,
       "gatekeeperAssess": false
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "extraResources": [
+        {
+          "from": "vendor/github-cli/win32-x64",
+          "to": "app/tools/github-cli/win32-x64"
+        }
+      ],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "GOFIBO Proposal Builder",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "uninstallDisplayName": "GOFIBO Proposal Builder"
     },
     "asar": false
   },
