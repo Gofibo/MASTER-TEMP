@@ -3,10 +3,14 @@
 // - Dữ liệu hệ thống (code, khung mặc định, font, tông màu) nằm trong gói app, thay mới mỗi lần cập nhật.
 // - Dữ liệu khách (proposal, module thêm vào thư viện, Mini App của khách) nằm ở thư mục workspace người dùng tự chọn,
 //   ngoài gói app, không bị đụng tới khi cập nhật. Xem proposal-builder/workspace.cjs.
-const { app, BrowserWindow, dialog, shell, Menu } = require('electron');
+const { app, BrowserWindow, dialog, shell, Menu, nativeImage } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const https = require('node:https');
+
+if (process.platform === 'win32') {
+  app.setAppUserModelId('vn.gofibo.proposal-builder');
+}
 
 const PORT = 8765;
 const REPO = 'Gofibo/MASTER-TEMP'; // Dùng để kiểm tra bản mới qua GitHub Releases.
@@ -110,12 +114,109 @@ async function ensureWorkspace(forceChoose = false) {
   }
 }
 
+// Chụp ảnh xem trước (preview.png) bằng cửa sổ offscreen ẩn, chạy tuần tự từng việc một (concurrency = 1).
+function createThumbnailCapturer() {
+  let queue = Promise.resolve();
+
+  async function runCapture({ url, outputPath, width = 1280, height = 720, targetWidth = 640 }) {
+    const parsed = new URL(String(url));
+    if (parsed.protocol !== 'http:' || parsed.hostname !== '127.0.0.1') {
+      throw new Error('Chỉ cho phép chụp ảnh xem trước từ máy chủ nội bộ.');
+    }
+    const win = new BrowserWindow({
+      width,
+      height,
+      show: false,
+      backgroundColor: '#ffffff',
+      webPreferences: {
+        offscreen: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+      },
+    });
+    win.webContents.setAudioMuted(true);
+    win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+
+    let timer = null;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Quá thời gian chụp ảnh xem trước (10s).')), 10000);
+    });
+
+    try {
+      await Promise.race([
+        (async () => {
+          const isWrapperUrl = (href) => {
+            try { return new URL(href).pathname.startsWith('/__thumb/'); } catch { return false; }
+          };
+          const loaded = new Promise((resolve, reject) => {
+            let settled = false;
+            const cleanup = () => {
+              if (!win.isDestroyed()) {
+                win.webContents.removeListener('did-finish-load', onFinish);
+                win.webContents.removeListener('did-fail-load', onFail);
+              }
+            };
+            const onFinish = () => {
+              if (settled) return;
+              if (isWrapperUrl(win.webContents.getURL())) return;
+              settled = true;
+              cleanup();
+              resolve();
+            };
+            const onFail = (_event, errorCode, errorDescription, _validatedURL, isMainFrame) => {
+              if (settled || !isMainFrame || errorCode === -3) return;
+              settled = true;
+              cleanup();
+              reject(new Error(`Không tải được trang xem trước (${errorCode}: ${errorDescription}).`));
+            };
+            win.webContents.on('did-finish-load', onFinish);
+            win.webContents.on('did-fail-load', onFail);
+          });
+
+          try {
+            await win.loadURL(parsed.href);
+          } catch (error) {
+            if (!error || (error.code !== 'ERR_ABORTED' && error.errno !== -3)) throw error;
+          }
+          await loaded;
+
+          try {
+            await win.webContents.executeJavaScript('(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => true)');
+          } catch { /* ignore font readiness errors */ }
+          await new Promise((resolve) => setTimeout(resolve, 450));
+
+          const image = await win.webContents.capturePage();
+          const resized = targetWidth && targetWidth > 0 ? image.resize({ width: targetWidth }) : image;
+          const png = resized.toPNG();
+
+          fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+          const tempPath = `${outputPath}.tmp`;
+          fs.writeFileSync(tempPath, png);
+          fs.renameSync(tempPath, outputPath);
+        })(),
+        timeout,
+      ]);
+    } finally {
+      if (timer) clearTimeout(timer);
+      if (!win.isDestroyed()) win.destroy();
+    }
+  }
+
+  return function captureThumbnail(job) {
+    const task = queue.then(() => runCapture(job));
+    queue = task.catch(() => {});
+    return task;
+  };
+}
+
 async function bootServer(workspaceDir) {
   process.env.CNV_WORKSPACE_DIR = workspaceDir;
   process.env.CNV_BUILDER_EMBEDDED = '1';
   process.env.CNV_BUILDER_NO_AUTO_OPEN = '1';
   const { startServer } = require(path.join(SYSTEM, 'proposal-builder', 'server.js'));
-  serverHandle = await startServer({ port: PORT, embedded: true, noAutoOpen: true });
+  const captureThumbnail = createThumbnailCapturer();
+  serverHandle = await startServer({ port: PORT, embedded: true, noAutoOpen: true, captureThumbnail });
   activePort = serverHandle.port;
   activeWorkspace = workspaceDir;
   return serverHandle;
@@ -204,7 +305,7 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 1024, minHeight: 700,
     title: 'GOFIBO Proposal Builder',
-    ...(iconPath && fs.existsSync(iconPath) ? { icon: iconPath } : {}),
+    ...(iconPath && fs.existsSync(iconPath) ? { icon: nativeImage.createFromPath(iconPath) } : {}),
     webPreferences: { contextIsolation: true, nodeIntegration: false },
   });
   win.loadURL(`http://127.0.0.1:${activePort}/proposal-builder/`);

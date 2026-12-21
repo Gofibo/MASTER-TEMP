@@ -132,16 +132,31 @@ function removeSectionType(root, { code } = {}) {
   return { removed: targetCode, types: getTypes(root) };
 }
 
+const THUMBNAIL_FILES = ['preview.png', 'preview.webp', 'preview.jpg'];
+function detectThumbnail(dir) {
+  for (const fileName of THUMBNAIL_FILES) {
+    const full = path.join(dir, fileName);
+    if (!fs.existsSync(full)) continue;
+    try {
+      const stat = fs.statSync(full);
+      if (stat.isFile()) return { thumbnail: fileName, thumbnailStamp: Math.round(stat.mtimeMs) };
+    } catch { /* ignore */ }
+  }
+  return null;
+}
+
 function listModules(root) {
   const found = [];
   for (const folder of ['sections', 'loyalty-flows']) {
     const base = workspaceFile(root, 'library', folder);
     if (!fs.existsSync(base)) continue;
     for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
-      const file = path.join(base, entry.name, 'module.json');
+      const dir = path.join(base, entry.name);
+      const file = path.join(dir, 'module.json');
       if (!entry.isDirectory() || /^[._]/.test(entry.name) || !fs.existsSync(file)) continue;
       const meta = readJson(file);
-      found.push({ ...meta, type: typeOf(meta.id), flowType: meta.type, folder: `library/${folder}/${entry.name}`, directory: path.join(base, entry.name) });
+      const thumb = detectThumbnail(dir);
+      found.push({ ...meta, type: typeOf(meta.id), flowType: meta.type, folder: `library/${folder}/${entry.name}`, directory: dir, ...(thumb || {}) });
     }
   }
   return found.sort((a, b) => a.id.localeCompare(b.id));

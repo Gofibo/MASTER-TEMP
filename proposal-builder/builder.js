@@ -761,21 +761,189 @@ function thumbWireframe(variant) {
       h('span', { class: 'thumb__box' })),
     h('span', { class: 'thumb__line thumb__line--short' }));
 }
-function resolveThumbSrc(thumbnail, folder = '') {
-  if (!thumbnail) return '';
-  if (/^(?:https?:|\/|data:)/i.test(thumbnail)) return thumbnail;
-  const clean = thumbnail.replace(/^\.?\//, '');
-  return folder ? `/${folder.replace(/^\/+|\/+$/g, '')}/${clean}` : `/${clean}`;
+function resolveThumbSrc(thumbnail, folder = '', stamp = '') {
+  if (typeof thumbnail !== 'string') return '';
+  const raw = thumbnail.trim();
+  if (!raw || /^(?:javascript|vbscript|data):/i.test(raw)) return '';
+  let url;
+  if (/^(?:https?:\/\/|\/)/i.test(raw)) {
+    url = raw;
+  } else {
+    const clean = raw.replace(/^\.?\//, '');
+    const dir = String(folder || '').replace(/^\/+|\/+$/g, '');
+    url = dir ? `/${dir}/${clean}` : `/${clean}`;
+  }
+  const version = stamp !== undefined && stamp !== null ? String(stamp).trim() : '';
+  if (version && !/[?&]v=/.test(url)) {
+    url += `${url.includes('?') ? '&' : '?'}v=${encodeURIComponent(version)}`;
+  }
+  return url;
 }
-function thumbPreview({ kindLabel, metaLabel, variant, thumbnail, folder, name, onclick }) {
-  const thumbSrc = resolveThumbSrc(thumbnail, folder);
-  return h('button', { type: 'button', class: 'thumb', 'aria-label': `Xem trước ${name}`, onclick },
-    thumbSrc ? h('img', { class: 'thumb__img', src: thumbSrc, alt: '', loading: 'lazy' }) : null,
+function showThumbWireframe(thumbButton, variant) {
+  if (!thumbButton) return;
+  thumbButton.classList.remove('thumb--photo');
+  if (thumbButton.querySelector('.thumb__wire')) return;
+  const wire = h('div', { class: 'thumb__wire' }, thumbWireframe(variant));
+  const cue = thumbButton.querySelector('.thumb__cue');
+  if (cue) thumbButton.insertBefore(wire, cue);
+  else thumbButton.append(wire);
+}
+function mountThumbImage(thumbButton, src, variant, { animate = false } = {}) {
+  if (!thumbButton || !src) return;
+  thumbButton.querySelector('.thumb__img')?.remove();
+  const img = h('img', { class: animate ? 'thumb__img is-entering' : 'thumb__img', src, alt: '', loading: 'lazy' });
+  let settled = false;
+  const reveal = () => {
+    if (settled || !img.isConnected) return;
+    settled = true;
+    thumbButton.classList.add('thumb--photo');
+    thumbButton.querySelector('.thumb__wire')?.remove();
+    if (animate) requestAnimationFrame(() => img.classList.remove('is-entering'));
+  };
+  const fail = () => {
+    if (settled) return;
+    settled = true;
+    img.remove();
+    showThumbWireframe(thumbButton, variant);
+  };
+  img.addEventListener('error', fail, { once: true });
+  if (animate) img.addEventListener('load', reveal, { once: true });
+  thumbButton.prepend(img);
+  if (animate && img.complete && img.naturalWidth > 0) reveal();
+}
+// Hàng đợi nền chụp ảnh thu nhỏ (1 mục/lần, nghỉ 120ms giữa các mục để UI luôn mượt 60fps).
+const thumbQueue = {
+  attempted: new Set(),
+  queued: new Map(),
+  inFlight: new Map(),
+  pending: [],
+  running: false,
+  scheduled: false,
+  unsupported: false,
+  keyOf(kind, id, version = '') {
+    return `${kind}:${id}:${version || ''}`;
+  },
+  clearFor(kind, id) {
+    const prefix = `${kind}:${id}:`;
+    for (const key of [...this.attempted]) if (key.startsWith(prefix)) this.attempted.delete(key);
+  },
+  enqueue({ kind, id, version = '', folder = '', variant = 'desktop', thumbButton }) {
+    if (!kind || !id || !thumbButton) return;
+    if (!state?.canCaptureThumbnails || this.unsupported) return;
+    const key = this.keyOf(kind, id, version);
+    if (this.attempted.has(key)) {
+      const active = this.inFlight.get(key);
+      if (active) active.thumbButton = thumbButton;
+      return;
+    }
+    const existing = this.queued.get(key);
+    if (existing) {
+      existing.thumbButton = thumbButton;
+      return;
+    }
+    const item = { key, kind, id, version, folder, variant, thumbButton };
+    this.queued.set(key, item);
+    this.pending.push(item);
+    if (!this.running && !this.scheduled) {
+      this.scheduled = true;
+      setTimeout(() => {
+        this.scheduled = false;
+        this.drain();
+      }, 50);
+    }
+  },
+  async drain() {
+    if (this.running) return;
+    this.running = true;
+    try {
+      while (this.pending.length) {
+        if (this.unsupported || !state?.canCaptureThumbnails) {
+          this.pending.length = 0;
+          this.queued.clear();
+          break;
+        }
+        const item = this.pending.shift();
+        this.queued.delete(item.key);
+        if (!item.thumbButton?.isConnected) continue;
+        if (this.attempted.has(item.key)) continue;
+
+        const existingEntry = item.kind === 'feature'
+          ? state?.features?.find((f) => f.id === item.id)
+          : state?.modules?.find((m) => m.id === item.id);
+        if (existingEntry?.thumbnail) {
+          const existingSrc = resolveThumbSrc(
+            existingEntry.thumbnail,
+            item.kind === 'module' ? (existingEntry.folder || item.folder) : '',
+            item.kind === 'module' ? existingEntry.thumbnailStamp : '',
+          );
+          if (existingSrc) {
+            mountThumbImage(item.thumbButton, existingSrc, item.variant, { animate: true });
+            continue;
+          }
+        }
+
+        this.attempted.add(item.key);
+        this.inFlight.set(item.key, item);
+        try {
+          const endpoint = item.kind === 'feature' ? 'feature-thumbnail' : 'module-thumbnail';
+          const res = await api(endpoint, { id: item.id });
+          if (res?.unsupported) {
+            this.unsupported = true;
+            this.pending.length = 0;
+            this.queued.clear();
+            break;
+          }
+          if (res?.thumbnail) {
+            const targetEntry = item.kind === 'feature'
+              ? state?.features?.find((f) => f.id === item.id)
+              : state?.modules?.find((m) => m.id === item.id);
+            if (targetEntry) {
+              targetEntry.thumbnail = res.thumbnail;
+              if (item.kind === 'module' && res.thumbnailStamp !== undefined) {
+                targetEntry.thumbnailStamp = res.thumbnailStamp;
+              }
+            }
+            const nextSrc = resolveThumbSrc(
+              res.thumbnail,
+              item.kind === 'module' ? (targetEntry?.folder || item.folder) : '',
+              item.kind === 'module' ? (res.thumbnailStamp ?? targetEntry?.thumbnailStamp ?? '') : '',
+            );
+            if (nextSrc && item.thumbButton?.isConnected) {
+              mountThumbImage(item.thumbButton, nextSrc, item.variant, { animate: true });
+            }
+          }
+        } catch {
+          // Bỏ qua lỗi chụp lẻ để không lặp vô hạn và giữ wireframe ổn định.
+        } finally {
+          this.inFlight.delete(item.key);
+        }
+
+        if (this.pending.length) {
+          await new Promise((resolve) => setTimeout(resolve, 120));
+        }
+      }
+    } finally {
+      this.running = false;
+    }
+  },
+};
+function thumbPreview({ kindLabel, metaLabel, variant, thumbnail, thumbnailStamp, folder, name, onclick, isFeature = false, capture = null }) {
+  const thumbSrc = resolveThumbSrc(thumbnail, folder, thumbnailStamp);
+  const classes = ['thumb'];
+  if (thumbSrc) classes.push('thumb--photo');
+  if (isFeature) classes.push('thumb--feature');
+  const btn = h('button', { type: 'button', class: classes.join(' '), 'aria-label': `Xem trước ${name}`, onclick },
     h('div', { class: 'thumb__top' },
       h('span', { class: 'thumb__kind' }, kindLabel),
       h('span', { class: 'thumb__meta' }, metaLabel)),
     !thumbSrc && h('div', { class: 'thumb__wire' }, thumbWireframe(variant)),
     h('span', { class: 'thumb__cue' }, 'Bấm để xem trước'));
+  if (thumbSrc) {
+    mountThumbImage(btn, thumbSrc, variant, { animate: false });
+  } else if (capture && state?.canCaptureThumbnails) {
+    thumbQueue.enqueue({ ...capture, variant, thumbButton: btn });
+  }
+  return btn;
 }
 function card(module, actions) {
   const variant = module.type === 'FLOW' ? 'flow' : module.type === 'MINIAPP' ? 'phone' : 'desktop';
@@ -784,9 +952,11 @@ function card(module, actions) {
     metaLabel: `${module.id} · ${module.version}`,
     variant,
     thumbnail: module.thumbnail || '',
+    thumbnailStamp: module.thumbnailStamp || '',
     folder: module.folder || '',
     name: module.name,
     onclick: () => openViewer(module),
+    capture: { kind: 'module', id: module.id, version: module.version || '', folder: module.folder || '' },
   });
   const tags = module.type === 'FLOW' ? state.flowTags : state.sectionTags;
   return h('article', { class: 'card' }, thumb, h('div', { class: 'card__body' },
@@ -828,7 +998,9 @@ function featureCard(feature, all) {
     variant: 'phone',
     thumbnail: feature.thumbnail || '',
     name: feature.name,
+    isFeature: true,
     onclick: () => openFeatureViewer(feature),
+    capture: { kind: 'feature', id: feature.id, version: feature.version || '' },
   });
   const needs = feature.requires.map((id) => all.find((item) => item.id === id)?.name || id);
   return h('article', { class: 'card' }, thumb, h('div', { class: 'card__body' },
@@ -1098,6 +1270,7 @@ function openImport(module, initialType = '') {
     const form = detailsForm(type, module || {});
     const save = attempt(async () => {
       const saved = await api('import', { token: checked.token, ...form.value() });
+      thumbQueue.clearFor('module', saved.id);
       $('import').close();
       await refresh();
       Object.assign(filter, { shelf: type === 'FLOW' ? 'element' : 'section', kind: '', tag: '', text: '' });

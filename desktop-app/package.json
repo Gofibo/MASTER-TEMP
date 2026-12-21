@@ -1,6 +1,6 @@
 {
   "name": "gofibo-proposal-desktop",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "GOFIBO Proposal Builder — Công cụ tạo Proposal, Mini App và Báo giá cho macOS và Windows.",
   "main": "main.js",
@@ -9,7 +9,7 @@
     "dist": "npm run prepare:tools:mac && electron-builder --mac",
     "dist:mac": "npm run prepare:tools:mac && electron-builder --mac",
     "dist:win": "npm run prepare:tools:win && electron-builder --win --x64",
-    "dist:all": "npm run prepare:tools && electron-builder --mac --win --x64",
+    "dist:all": "npm run dist:mac && npm run dist:win",
     "prepare:tools": "node ../scripts/prepare-github-cli.mjs --platform all",
     "prepare:tools:mac": "node ../scripts/prepare-github-cli.mjs --platform mac",
     "prepare:tools:win": "node ../scripts/prepare-github-cli.mjs --platform win"
@@ -24,6 +24,7 @@
     "directories": {
       "output": "release"
     },
+    "afterPack": "scripts/after-pack.cjs",
     "files": [
       "main.js",
       "package.json",
@@ -56,12 +57,21 @@
         "to": "app/library",
         "filter": [
           "**/*",
-          "!old-versions"
+          "!old-versions/**",
+          "!sections/SEC-MINIAPP-004/**",
+          "!sections/quote/**",
+          "!loyalty-flows/ELE-FLOW-004/**",
+          "!loyalty-flows/ELE-FLOW-005/**",
+          "!loyalty-flows/ELE-FLOW-006/**"
         ]
       },
       {
         "from": "../docs",
-        "to": "app/docs"
+        "to": "app/docs",
+        "filter": [
+          "**/*",
+          "!reviews/**"
+        ]
       },
       {
         "from": "../templates",
@@ -89,18 +99,13 @@
         {
           "from": "vendor/github-cli/darwin-arm64",
           "to": "app/tools/github-cli/darwin-arm64"
-        },
-        {
-          "from": "vendor/github-cli/darwin-x64",
-          "to": "app/tools/github-cli/darwin-x64"
         }
       ],
       "target": [
         {
           "target": "dmg",
           "arch": [
-            "arm64",
-            "x64"
+            "arm64"
           ]
         }
       ],
