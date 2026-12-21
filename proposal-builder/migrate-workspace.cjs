@@ -66,6 +66,7 @@ function migrate(system, destination, { dryRun = false } = {}) {
     const manifest = { kind: 'cnv-proposal-workspace', format: workspace.FORMAT, createdAt: new Date().toISOString() };
     fs.writeFileSync(path.join(staging, workspace.MARKER), JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx' });
     fs.writeFileSync(path.join(staging, 'migration.json'), JSON.stringify({ ...summary, source: root.system, entries }, null, 2) + '\n');
+    workspace.syncAiGuides(stagedRoot);
     // Open validates layout before the directory is published for runtime use.
     workspace.open(root.system, staging);
     if (fs.existsSync(root.workspace)) throw new Error('Thư mục đích vừa được tạo bởi chương trình khác. Không ghi đè.');

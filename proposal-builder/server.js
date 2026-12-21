@@ -98,6 +98,7 @@ function createServer(options = {}) {
   const root = options.root !== undefined ? options.root : workspace.fromEnvironment(path.resolve(__dirname, '..'));
   const activeSetupService = options.setupService || setupService;
   miniFeatures.initialize(root);
+  try { workspace.syncAiGuides(root); } catch { /* Không chặn khởi động server nếu chỉ đọc. */ }
   const embedded = Boolean(options.embedded || process.env.CNV_BUILDER_EMBEDDED === '1');
   const stateTtlMs = options.stateTtlMs ?? STATE_CACHE_TTL_MS;
   const openHandler = options.openOnComputer || openOnComputer;
@@ -325,7 +326,14 @@ function createServer(options = {}) {
     publishing: () => publishing.publicRead(root),
     'publishing-health': () => publishing.health(root),
     'publishing-stats': (query) => publishing.stats(root, query),
-    workspace: () => ({ mode: typeof root === 'string' ? 'legacy' : 'workspace', directory: typeof root === 'string' ? root : root.workspace }),
+    workspace: () => ({ mode: typeof root === 'string' ? 'legacy' : 'workspace', directory: typeof root === 'string' ? root : root.workspace, guidesDirectory: workspace.guidesDir(root) }),
+    'ai-guides': () => {
+      const dir = workspace.guidesDir(root);
+      const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((name) => /\.(md|css)$/i.test(name)).sort() : [];
+      const promptPath = path.join(dir, 'PROMPT_MAU_CHO_AI.md');
+      const promptDoc = fs.existsSync(promptPath) ? fs.readFileSync(promptPath, 'utf8') : '';
+      return { directory: dir, files, promptDoc };
+    },
     fresh: () => ({ fresh: codeTime() === startedWith }),
     state: () => readState(),
     consultants: () => ({ consultants: consultants.list(root) }),
@@ -407,6 +415,13 @@ function createServer(options = {}) {
     'consultant-delete': (input) => { consultants.remove(root, input?.id); return { consultants: consultants.list(root) }; },
     export: (input) => proposals.exportProposal(root, input),
     open: (input) => { openHandler(proposals.resolveOpen(root, input), input.what === 'file'); return {}; },
+    'open-guides': () => {
+      try { workspace.syncAiGuides(root); } catch { /* ignore */ }
+      const dir = workspace.guidesDir(root);
+      if (!fs.existsSync(dir)) library.fail('Chưa tìm thấy thư mục tài liệu AI.', 404);
+      openHandler(dir, false);
+      return { directory: dir };
+    },
     check,
     import: (input) => {
       const saved = importPending(input);

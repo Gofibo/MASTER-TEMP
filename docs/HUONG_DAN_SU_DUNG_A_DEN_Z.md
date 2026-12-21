@@ -329,6 +329,7 @@ App điện thoại chỉ đọc thống kê (không lưu khóa quản trị, r�
 ### Cấu trúc Thư mục dữ liệu (Workspace) trên máy bạn
 ```text
 GOFIBO-Workspace/
+├── huong-dan-ai/            ← Toàn bộ tài liệu tham chiếu & bộ Prompt mẫu cho AI (tự cập nhật theo app)
 ├── library/
 │   ├── sections/            ← Các phần proposal (Tổng quan, CRM, Báo giá, loại tự tạo...)
 │   ├── loyalty-flows/       ← Các luồng Loyalty

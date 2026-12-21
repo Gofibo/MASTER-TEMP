@@ -257,6 +257,14 @@ function setupAppMenu() {
         click: () => { if (activeWorkspace) shell.openPath(activeWorkspace); },
       },
       {
+        label: 'Mở thư mục tài liệu AI (huong-dan-ai)',
+        click: () => {
+          if (!activeWorkspace) return;
+          const guidesPath = path.join(activeWorkspace, 'huong-dan-ai');
+          shell.openPath(fs.existsSync(guidesPath) ? guidesPath : activeWorkspace);
+        },
+      },
+      {
         label: 'Đổi thư mục dữ liệu...',
         click: () => { switchWorkspace(); },
       },

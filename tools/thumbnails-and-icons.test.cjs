@@ -375,3 +375,53 @@ test('server.js: __thumb wrapper, module/feature thumbnail capture, dedup, cache
   assert.equal(imported2.status, 200);
   await new Promise((resolve) => setTimeout(resolve, 100));
 });
+
+test('syncAiGuides exports AI reference docs & prompts to workspace/huong-dan-ai and exposes APIs', async (t) => {
+  const workspace = require('../proposal-builder/workspace.cjs');
+  const { migrate } = require('../proposal-builder/migrate-workspace.cjs');
+  const { createServer } = require('../proposal-builder/server.js');
+  const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gofibo-guides-')));
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+
+  const wsDir = path.join(temp, 'My-Workspace');
+  migrate(repoRoot, wsDir);
+
+  const guidesDir = path.join(wsDir, 'huong-dan-ai');
+  assert.ok(fs.existsSync(guidesDir), 'migrate must create huong-dan-ai inside workspace');
+  for (const name of ['PROMPT_MAU_CHO_AI.md', 'HUONG_DAN_SU_DUNG_A_DEN_Z.md', 'VISUAL_GUIDELINE.md', 'LOYALTY_FLOW_GUIDELINE.md', 'MODULE_AUTHORING.md', 'MINIAPP_FEATURE_GUIDELINE.md', 'tokens.css']) {
+    assert.ok(fs.existsSync(path.join(guidesDir, name)), `missing ${name} in workspace/huong-dan-ai`);
+  }
+
+  // User custom notes inside huong-dan-ai must be preserved on re-sync
+  const customNote = path.join(guidesDir, 'GHI_CHU_RIENG.md');
+  fs.writeFileSync(customNote, 'My note\n');
+  const wsRoot = workspace.open(repoRoot, wsDir);
+  const resync = workspace.syncAiGuides(wsRoot);
+  assert.equal(resync.synced, 0, 'unchanged guides should not rewrite unnecessarily');
+  assert.equal(fs.readFileSync(customNote, 'utf8'), 'My note\n');
+
+  // Test server APIs GET /api/workspace, GET /api/ai-guides, POST /api/open-guides
+  let openedTarget = null;
+  const srv = createServer({
+    root: wsRoot,
+    port: 8765,
+    embedded: true,
+    openOnComputer: (target, isFile) => { openedTarget = { target, isFile }; },
+  });
+  const client = makeInvoker({ ...srv, port: 8765 });
+
+  const wsInfo = await client.get('/api/workspace');
+  assert.equal(wsInfo.status, 200);
+  assert.equal(wsInfo.json().guidesDirectory, guidesDir);
+
+  const guidesApi = await client.get('/api/ai-guides');
+  assert.equal(guidesApi.status, 200);
+  assert.equal(guidesApi.json().directory, guidesDir);
+  assert.ok(guidesApi.json().files.includes('PROMPT_MAU_CHO_AI.md'));
+  assert.match(guidesApi.json().promptDoc, /Prompt tạo Section tự do/);
+
+  const openRes = await client.post('open-guides', {});
+  assert.equal(openRes.status, 200);
+  assert.equal(openedTarget.target, guidesDir);
+  assert.equal(openedTarget.isFile, false);
+});

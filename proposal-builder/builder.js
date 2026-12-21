@@ -1284,7 +1284,21 @@ function openImport(module, initialType = '') {
     body.replaceChildren(side, view.element);
     view.show(checked.preview, JSON.stringify({ customer: 'Tên khách', number: 1 }));
   }
-  side.append(...(module ? [h('p', {}, `Giữ nguyên mã ${module.id}. Lưu xong phiên bản tăng lên và trở về Nháp. Bản ${module.version} vẫn được giữ lại, proposal đang dùng không đổi.`)] : [h('div', { class: 'form' }, h('strong', {}, 'Loại module'), kinds)]), pick, result);
+  const aiGuidesBox = h('div', { class: 'starter-box' },
+    h('strong', {}, 'Tài liệu & Prompt chuẩn cho AI'),
+    h('p', { class: 'muted' }, 'Tài liệu tham chiếu nằm sẵn trong thư mục huong-dan-ai/ của Workspace — kéo thả cho AI để tạo module đạt chuẩn 100%.'),
+    h('div', { class: 'card__actions' },
+      button('Mở thư mục tài liệu AI', attempt(async () => {
+        const res = await api('open-guides', {});
+        toast(`Đã mở thư mục tài liệu AI (${res.directory}).`);
+      }), 'btn btn--small'),
+      button('Chép Prompt mẫu cho AI', attempt(async () => {
+        const res = await api('ai-guides');
+        const text = res.promptDoc || 'Xem file PROMPT_MAU_CHO_AI.md trong thư mục huong-dan-ai/.';
+        await navigator.clipboard.writeText(text);
+        toast('Đã chép bộ Prompt mẫu chuẩn cho AI. Dán vào Claude/ChatGPT kèm tài liệu trong huong-dan-ai/.');
+      }), 'link')));
+  side.append(...(module ? [h('p', {}, `Giữ nguyên mã ${module.id}. Lưu xong phiên bản tăng lên và trở về Nháp. Bản ${module.version} vẫn được giữ lại, proposal đang dùng không đổi.`)] : [h('div', { class: 'form' }, h('strong', {}, 'Loại module'), kinds)]), aiGuidesBox, pick, result);
   openSheet($('import'), module ? `Cập nhật “${module.name}”` : 'Nhập module', body);
   reset();
 }
