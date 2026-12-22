@@ -29,10 +29,32 @@ function renderBanners() {
 }
 
 const DEFAULT_SHORTCUT_ORDER = ['products', 'cart', 'news', 'zalo-oa'];
+const SHORTCUT_FALLBACK_META = {
+  'zalo-oa': { icon: 'support', label: 'Liên hệ' },
+  products: { icon: 'grid', label: 'Sản phẩm' },
+  cart: { icon: 'cart', label: 'Giỏ hàng' },
+  news: { icon: 'news', label: 'Tin tức' },
+  offers: { icon: 'ticket', label: 'Ưu đãi' },
+  'flash-sale': { icon: 'flash', label: 'Flash Sale' },
+  booking: { icon: 'clock', label: 'Đặt lịch' },
+  checkout: { icon: 'clip', label: 'Đơn hàng' },
+  points: { icon: 'coin', label: 'Tích điểm' },
+  tiers: { icon: 'star', label: 'Hạng TV' },
+  membership: { icon: 'member', label: 'Đăng ký' }
+};
 
 function shortcuts() {
   const all = SAB.slot('home.shortcut');
-  const byOwner = (id) => all.find((part) => part.owner === (id === 'account' ? 'core' : id));
+  const byOwner = (id) => {
+    const slotPart = all.find((part) => part.owner === (id === 'account' ? 'core' : id));
+    if (slotPart) return slotPart;
+    if (id && id !== 'account' && FEATURES.has(id)) {
+      const meta = SHORTCUT_FALLBACK_META[id] || {};
+      const manifest = MANIFESTS[id] || {};
+      return { owner: id, icon: meta.icon || manifest.icon || 'grid', label: meta.label || manifest.name || id, action: 'core:openFeature', value: id };
+    }
+    return null;
+  };
   let list = [];
   if (Array.isArray(CLIENT.shortcuts) && CLIENT.shortcuts.length) {
     for (const entry of CLIENT.shortcuts) {
@@ -61,7 +83,7 @@ function shortcuts() {
     const fallback = all.filter((part) => part.owner !== 'core').slice(0, 4);
     list = fallback.length ? fallback : all.slice(0, 1);
   }
-  return `<div class="shortcuts" style="--count:${Math.min(4, list.length)}">${list.map((part) => `<button type="button" ${act(part.action)}><span class="sic">${icon(part.icon)}</span><span>${esc(part.label)}</span></button>`).join('')}</div>`;
+  return `<div class="shortcuts" style="--count:${Math.min(4, list.length)}">${list.map((part) => `<button type="button" ${act(part.action, part.value)}><span class="sic">${icon(part.icon)}</span><span>${esc(part.label)}</span></button>`).join('')}</div>`;
 }
 
 function openFeatureById(id) {
@@ -171,6 +193,7 @@ const CORE = {
   actions: {
     home: () => SAB.root('home'),
     account: () => SAB.root('account'),
+    openFeature: (id) => openFeatureById(id),
     back: () => SAB.back(),
     close: () => SAB.close(),
     blank(params) { SAB.go('blank', params || {}); },

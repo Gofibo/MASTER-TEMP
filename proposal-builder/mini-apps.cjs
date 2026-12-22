@@ -152,9 +152,17 @@ function listFeatures(root, slug) {
     const manifest = source?.featureVersions[id] ? loadFeature(id, engine(root).store.folder(id,source.featureVersions[id])).manifest : latest;
     const {name,version,status,requires=[],replaces,options={},panel,hint,dataSchema} = manifest;
     const thumbnail = detectFeatureThumbnail(root, id);
+    const oaSubs = (panel?.subsFor?.['zalo-oa'] || []).map((sub) => ({
+      subId: sub.id,
+      id: String(sub.id || '').replace(/^msg-/, ''),
+      name: sub.name || sub.id,
+      intro: sub.intro || '',
+      purpose: sub.purpose || ''
+    }));
     return {id,name,version,latestVersion:latest.version,approved:status==='approved',requires,replaces:replaces || null,options,about:hint || panel?.purpose || '',dataSchema:dataSchema || null,
       compatible:featureRules.inRange(engine(root).store.contract.version,manifest.engine), engine:manifest.engine || {min:'1.0.0',maxExclusive:'2.0.0'},
       versions:engine(root).store.versions(id).map((entry)=>({version:entry.version,approved:entry.status==='approved',dataSchema:entry.dataSchema || null})),canRollback:Boolean(history[id]?.length),
+      ...(oaSubs.length ? { oaSubs } : {}),
       ...(thumbnail ? { thumbnail } : {})};
   }).sort((a,b)=>rank(a.id)-rank(b.id));
 }

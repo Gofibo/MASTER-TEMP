@@ -174,3 +174,81 @@ test('6. Zalo OA custom message template & Products multi-image + auto-clear sam
   app.act('zalo-oa:cta', 'products');
   assert.equal(app.state.nav.screen, 'products', 'Bấm CTA trên tin OA nhảy thẳng vào tính năng liên kết');
 });
+
+test('7. Workspace syncBuiltinFeatures upgrades old built-in features & client locks while keeping custom features', (t) => {
+  const root = createTestRoot(t);
+  const featuresDir = path.join(root.workspace, 'library', 'mini-app-features');
+  const clientsDir = path.join(root.workspace, 'customers', 'mini-apps');
+
+  // Giả lập workspace cũ: thiếu membership, zalo-oa ở 1.2.0, cart ở 1.0.0, có 1 tính năng tự thêm
+  fs.rmSync(path.join(featuresDir, 'membership'), { recursive: true, force: true });
+  const oaManifestFile = path.join(featuresDir, 'zalo-oa', 'feature.json');
+  const oaOld = JSON.parse(fs.readFileSync(oaManifestFile, 'utf8'));
+  oaOld.version = '1.2.0';
+  fs.writeFileSync(oaManifestFile, JSON.stringify(oaOld, null, 2));
+
+  const cartManifestFile = path.join(featuresDir, 'cart', 'feature.json');
+  const cartOld = JSON.parse(fs.readFileSync(cartManifestFile, 'utf8'));
+  cartOld.version = '1.0.0';
+  fs.writeFileSync(cartManifestFile, JSON.stringify(cartOld, null, 2));
+
+  const customDir = path.join(featuresDir, 'my-custom');
+  fs.mkdirSync(customDir, { recursive: true });
+  fs.writeFileSync(path.join(customDir, 'feature.json'), JSON.stringify({ id: 'my-custom', name: 'Riêng', version: '1.0.0' }));
+
+  const legacyClientDir = path.join(clientsDir, 'khach-cu');
+  fs.mkdirSync(legacyClientDir, { recursive: true });
+  fs.writeFileSync(path.join(legacyClientDir, 'features.lock.json'), JSON.stringify({ format: 1, versions: { 'zalo-oa': '1.2.0', cart: '1.0.0', 'my-custom': '1.0.0' } }));
+
+  const res = workspace.syncBuiltinFeatures(root);
+  assert.ok(res.synced.includes('membership'), 'Đã bổ sung tính năng mới membership');
+  assert.ok(res.synced.includes('zalo-oa'), 'Đã nâng cấp zalo-oa lên bản mới nhất');
+  assert.ok(res.synced.includes('cart'), 'Đã nâng cấp cart lên bản mới nhất');
+  assert.ok(res.upgradedClients >= 1, 'Đã nâng cấp lock tương thích cho khách cũ');
+
+  assert.equal(JSON.parse(fs.readFileSync(oaManifestFile, 'utf8')).version, '1.3.0');
+  assert.equal(JSON.parse(fs.readFileSync(cartManifestFile, 'utf8')).version, '1.1.0');
+  assert.ok(fs.existsSync(path.join(featuresDir, 'my-custom', 'feature.json')), 'Không xóa tính năng tự thêm');
+  assert.ok(fs.existsSync(path.join(featuresDir, '.versions', 'zalo-oa', '1.2.0', 'feature.json')), 'Vẫn giữ bản cũ trong .versions để rollback');
+
+  const upgradedLock = JSON.parse(fs.readFileSync(path.join(legacyClientDir, 'features.lock.json'), 'utf8'));
+  assert.equal(upgradedLock.versions['zalo-oa'], '1.3.0');
+  assert.equal(upgradedLock.versions.cart, '1.1.0');
+  assert.equal(upgradedLock.versions['my-custom'], '1.0.0');
+});
+
+test('8. Built-in OA messages exposed in listFeatures, can be overridden without duplication or hidden', (t) => {
+  const root = createTestRoot(t);
+  const { slug } = miniApps.create(root, { name: 'OA Builtin Manage' });
+  miniApps.save(root, { slug, features: ['membership', 'zalo-oa', 'products', 'cart', 'checkout', 'news'] });
+
+  const info = miniApps.describe(root, slug);
+  const newsFeature = info.features.find((f) => f.id === 'news');
+  const checkoutFeature = info.features.find((f) => f.id === 'checkout');
+  assert.ok(newsFeature.oaSubs.some((s) => s.id === 'news' && s.name === 'Tin bài viết mới'), 'listFeatures trả về mẫu OA có sẵn của Tin tức');
+  assert.equal(checkoutFeature.oaSubs.length, 4, 'listFeatures trả về đủ 4 mẫu OA có sẵn của Thanh toán');
+
+  // Tùy chỉnh mẫu "news" và ẩn mẫu "thanks"
+  miniApps.saveData(root, {
+    slug,
+    id: 'zalo-oa',
+    data: {
+      ...info.data['zalo-oa'],
+      hiddenMessages: ['thanks'],
+      messages: [
+        { id: 'news', name: 'Tin tức ưu đãi tháng này', target: 'news', title: 'Bản tin mới nhất', text: 'Xin chào {ten_khach}, xem bản tin mới nhé!', ctaLabel: 'Đọc ngay' }
+      ]
+    }
+  });
+
+  const app = loadDemo(root, slug);
+  const oaPanel = app.demo.features.find((f) => f.id === 'zalo-oa');
+  const subIds = oaPanel.subs.map((s) => s.id);
+  assert.ok(!subIds.includes('msg-thanks'), 'Mẫu Tin cảm ơn đã bị ẩn khỏi danh sách');
+  assert.equal(subIds.filter((x) => x === 'msg-news' || x === 'oa-msg:news').length, 1, 'Tùy chỉnh mẫu có sẵn không bị nhân đôi 2 dòng');
+  assert.equal(oaPanel.subs.find((s) => s.id === 'msg-news').name, 'Tin tức ưu đãi tháng này', 'Tên mẫu đã cập nhật theo bản tùy chỉnh');
+
+  app.state.shared.member = { name: 'Minh Anh', phone: '0931310xxx', birth: '2000-07-28', gender: 'Nữ', email: '' };
+  const html = app.render('msg-news');
+  assert.ok(html.includes('Bản tin mới nhất') && html.includes('Minh Anh') && html.includes('Đọc ngay'), 'Hiển thị đúng nội dung mẫu có sẵn sau khi tùy chỉnh');
+});

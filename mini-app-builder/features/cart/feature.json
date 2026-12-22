@@ -2,7 +2,7 @@
   "id": "cart",
   "name": "Giỏ hàng",
   "icon": "cart",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "approved",
   "requires": ["products"],
   "uses": ["checkout", "zalo-oa"],

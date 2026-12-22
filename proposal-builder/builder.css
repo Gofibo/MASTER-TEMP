@@ -648,3 +648,12 @@ a.link { display: inline-flex; align-items: center; }
 .img-strip__actions { display: flex; justify-content: space-between; padding: 2px 5px; font-size: 11px; }
 .img-strip__add { width: 88px; min-height: 94px; border: 1.5px dashed var(--cnv-border); border-radius: 8px; display: grid; place-items: center; text-align: center; padding: 6px; font-size: 12px; color: var(--cnv-primary-dark); cursor: pointer; background: #fafbfc; }
 .img-strip__add input { display: none; }
+.oa-builtin-list { display: grid; gap: 8px; margin-bottom: 10px; }
+.oa-builtin-card { padding: 10px 12px; border: 1px solid var(--cnv-border); border-radius: 10px; background: #fafbfc; display: grid; gap: 10px; }
+.oa-builtin-card.is-hidden { opacity: .68; background: #f3f4f6; }
+.oa-builtin-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.oa-builtin-info { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.oa-builtin-info p { margin: 0; font-size: 12px; }
+.oa-builtin-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.oa-builtin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: none; }
+.oa-builtin-form { padding-top: 10px; border-top: 1px solid var(--cnv-border); display: grid; gap: 8px; }

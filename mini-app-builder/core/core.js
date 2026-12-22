@@ -112,18 +112,41 @@ const fillBrand = (text) => text.replaceAll('{brand}', CLIENT.brand.name);
 function panelOf(id, manifest) {
   const has = (entry) => [].concat(entry.when || []).every((need) => FEATURES.has(need));
   const texts = ({ intro, purpose, steps }) => ({ intro: fillBrand(intro), purpose: fillBrand(purpose), steps: fillBrand(steps) });
-  const customSubs = id === 'zalo-oa' && Array.isArray(DATA['zalo-oa']?.messages)
-    ? DATA['zalo-oa'].messages.filter((msg) => msg && msg.id).map((msg) => ({
+  const rawBase = [...(manifest.panel.subs || []), ...enabled().flatMap((feature) => MANIFESTS[feature.id].panel.subsFor?.[id] || [])].filter(has);
+  if (id === 'zalo-oa') {
+    const oaData = DATA['zalo-oa'] || {};
+    const hidden = new Set(Array.isArray(oaData.hiddenMessages) ? oaData.hiddenMessages : []);
+    const customList = Array.isArray(oaData.messages) ? oaData.messages.filter((msg) => msg && msg.id) : [];
+    const overrideById = new Map(customList.map((msg) => [msg.id, msg]));
+    const baseOaIds = new Set();
+    const baseSubs = [];
+    for (const sub of rawBase) {
+      const oaId = String(sub.id || '').replace(/^msg-/, '');
+      baseOaIds.add(oaId);
+      if (hidden.has(oaId)) continue;
+      const custom = overrideById.get(oaId);
+      baseSubs.push({
+        id: sub.id,
+        icon: sub.icon || manifest.icon,
+        name: custom?.name || sub.name,
+        ...texts(sub)
+      });
+    }
+    const customSubs = customList.filter((msg) => !baseOaIds.has(msg.id)).map((msg) => ({
       id: `oa-msg:${msg.id}`, icon: 'chat', name: msg.name || msg.title || 'Mẫu tin OA',
       intro: fillBrand(`Mẫu tin nhắn Zalo OA của {brand}: ${msg.title || msg.name || ''}.`),
       purpose: 'Minh họa tin nhắn chăm sóc khách hàng qua Zalo OA có nút bấm nhảy thẳng vào tính năng trên Mini App.',
       steps: 'Xem nội dung tin nhắn và bấm nút hành động để nhảy vào tính năng liên kết.'
-    }))
-    : [];
-  const baseSubs = [...(manifest.panel.subs || []), ...enabled().flatMap((feature) => MANIFESTS[feature.id].panel.subsFor?.[id] || [])].filter(has).map((sub) => ({ id: sub.id, icon: sub.icon || manifest.icon, name: sub.name, ...texts(sub) }));
+    }));
+    return {
+      id, icon: manifest.icon, name: CLIENT.options?.[id]?.label || manifest.name, short: manifest.name, ...texts(manifest.panel),
+      subs: [...baseSubs, ...customSubs]
+    };
+  }
+  const baseSubs = rawBase.map((sub) => ({ id: sub.id, icon: sub.icon || manifest.icon, name: sub.name, ...texts(sub) }));
   return {
     id, icon: manifest.icon, name: CLIENT.options?.[id]?.label || manifest.name, short: manifest.name, ...texts(manifest.panel),
-    subs: [...baseSubs, ...customSubs]
+    subs: baseSubs
   };
 }
 

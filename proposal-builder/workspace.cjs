@@ -109,9 +109,104 @@ function syncAiGuides(root) {
   return { directory: targetDir, synced, mode: 'workspace' };
 }
 
+// Đồng bộ các tính năng Mini App chuẩn từ bộ cài sang Workspace khi nâng cấp app.
+// Không xóa tính năng người dùng tự thêm; giữ lại bản cũ trong .versions/ để vẫn có thể quay lại nếu cần.
+function compareSemver(a, b) {
+  const aa = String(a || '').split('.').map(Number);
+  const bb = String(b || '').split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((aa[i] || 0) !== (bb[i] || 0)) return (aa[i] || 0) - (bb[i] || 0);
+  return 0;
+}
+function syncBuiltinFeatures(root) {
+  if (typeof root === 'string') return { synced: [], upgradedClients: 0, mode: 'legacy' };
+  const srcBase = path.join(root.system, 'mini-app-builder', 'features');
+  const destBase = path.join(root.workspace, 'library', 'mini-app-features');
+  if (!fs.existsSync(srcBase)) return { synced: [], upgradedClients: 0, mode: 'workspace' };
+  fs.mkdirSync(destBase, { recursive: true });
+  const versionRe = /^\d+\.\d+\.\d+$/;
+  const idRe = /^[a-z][a-z0-9-]*$/;
+  const synced = [];
+  const builtinVersions = new Map();
+  for (const id of fs.readdirSync(srcBase).sort()) {
+    if (!idRe.test(id)) continue;
+    const srcDir = path.join(srcBase, id);
+    const srcManifestFile = path.join(srcDir, 'feature.json');
+    if (!fs.existsSync(srcManifestFile) || !fs.statSync(srcDir).isDirectory()) continue;
+    let srcManifest;
+    try { srcManifest = JSON.parse(fs.readFileSync(srcManifestFile, 'utf8')); } catch { continue; }
+    if (!srcManifest || srcManifest.id !== id || !versionRe.test(srcManifest.version || '')) continue;
+    builtinVersions.set(id, srcManifest.version);
+    const destDir = path.join(destBase, id);
+    const destManifestFile = path.join(destDir, 'feature.json');
+    const archiveOf = (ver) => path.join(destBase, '.versions', id, ver);
+    let needCopy = false;
+    if (!fs.existsSync(destManifestFile)) {
+      needCopy = true;
+    } else {
+      let destManifest;
+      try { destManifest = JSON.parse(fs.readFileSync(destManifestFile, 'utf8')); } catch { destManifest = null; }
+      const destVer = destManifest?.version;
+      if (!versionRe.test(destVer || '') || compareSemver(srcManifest.version, destVer) > 0) {
+        if (versionRe.test(destVer || '') && !fs.existsSync(path.join(archiveOf(destVer), 'feature.json'))) {
+          fs.mkdirSync(path.dirname(archiveOf(destVer)), { recursive: true });
+          fs.cpSync(destDir, archiveOf(destVer), { recursive: true });
+        }
+        needCopy = true;
+      }
+    }
+    if (needCopy) {
+      const staging = fs.mkdtempSync(path.join(destBase, `.sync-${id}-`));
+      try {
+        fs.cpSync(srcDir, staging, { recursive: true });
+        fs.rmSync(destDir, { recursive: true, force: true });
+        fs.renameSync(staging, destDir);
+      } catch (error) {
+        fs.rmSync(staging, { recursive: true, force: true });
+        throw error;
+      }
+      const verDir = archiveOf(srcManifest.version);
+      fs.mkdirSync(path.dirname(verDir), { recursive: true });
+      fs.rmSync(verDir, { recursive: true, force: true });
+      fs.cpSync(srcDir, verDir, { recursive: true });
+      synced.push(id);
+    } else if (!fs.existsSync(path.join(archiveOf(srcManifest.version), 'feature.json'))) {
+      fs.mkdirSync(path.dirname(archiveOf(srcManifest.version)), { recursive: true });
+      fs.cpSync(destDir, archiveOf(srcManifest.version), { recursive: true });
+    }
+  }
+  let upgradedClients = 0;
+  const clientsDir = path.join(root.workspace, 'customers', 'mini-apps');
+  if (fs.existsSync(clientsDir) && builtinVersions.size) {
+    for (const slug of fs.readdirSync(clientsDir)) {
+      const lockFile = path.join(clientsDir, slug, 'features.lock.json');
+      if (!fs.existsSync(lockFile)) continue;
+      try {
+        const lock = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
+        if (lock?.format !== 1 || !lock.versions || typeof lock.versions !== 'object') continue;
+        let changed = false;
+        for (const [id, lockedVer] of Object.entries(lock.versions)) {
+          const sysVer = builtinVersions.get(id);
+          if (!sysVer || !versionRe.test(lockedVer || '')) continue;
+          if (sysVer.split('.')[0] === lockedVer.split('.')[0] && compareSemver(sysVer, lockedVer) > 0) {
+            lock.versions[id] = sysVer;
+            changed = true;
+          }
+        }
+        if (changed) {
+          const tmp = `${lockFile}.tmp`;
+          fs.writeFileSync(tmp, JSON.stringify(lock, null, 2) + '\n');
+          fs.renameSync(tmp, lockFile);
+          upgradedClients += 1;
+        }
+      } catch { /* Bỏ qua file khóa lỗi để không chặn khởi động. */ }
+    }
+  }
+  return { synced, upgradedClients, mode: 'workspace' };
+}
+
 // Used by HTTP servers: resolve symlinks inside the selected resource tree only.
 function canServe(root, target, ...parts) {
   const { base } = locate(root, ...parts);
   return inside(canonical(base), canonical(target));
 }
-module.exports = { FORMAT, MARKER, CONFIG, ROUTES, AI_GUIDE_FILES, context, open, fromEnvironment, file, locate, guidesDir, syncAiGuides, canServe, canonical, inside };
+module.exports = { FORMAT, MARKER, CONFIG, ROUTES, AI_GUIDE_FILES, context, open, fromEnvironment, file, locate, guidesDir, syncAiGuides, syncBuiltinFeatures, canServe, canonical, inside };

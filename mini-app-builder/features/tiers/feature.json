@@ -2,7 +2,7 @@
   "id": "tiers",
   "name": "Hạng thành viên",
   "icon": "gift",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "approved",
   "requires": ["points"],
   "uses": ["checkout", "offers", "zalo-oa"],

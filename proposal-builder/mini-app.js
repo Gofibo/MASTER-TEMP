@@ -1030,12 +1030,31 @@ function newsEditor() {
     button('Thêm bài viết', () => { const cur = current(); set({ ...cur, articles: [...(cur.articles || []), { id: newId('bai'), title: '', category: cur.categories?.[0] || '', date: '', body: [] }] }, true); }, 'btn btn--small'));
 }
 
+const OA_BUILTIN_DEFAULTS = {
+  news: { title: 'Bài viết mới từ {brand}', text: 'Xin chào {ten_khach},\n{brand} vừa đăng bài viết mới dành cho bạn. Mời bạn xem ngay trên Mini App.', fields: [], ctaLabel: 'Đọc bài viết', target: 'news' },
+  order: { title: 'Xác nhận đơn hàng mới', text: 'Xin chào {ten_khach},\nCảm ơn bạn đã đặt hàng tại {brand}. Đơn hàng của bạn đang được tiếp nhận.', fields: [{ label: 'Mã đơn', value: '#DH001' }, { label: 'Trạng thái', value: 'Chờ thanh toán' }], ctaLabel: 'Xem chi tiết đơn hàng', target: 'checkout' },
+  paid: { title: 'Xác nhận đã thanh toán', text: 'Xin chào {ten_khach},\n{brand} đã nhận được thanh toán cho đơn hàng của bạn và đang chuẩn bị hàng.', fields: [{ label: 'Mã đơn', value: '#DH001' }, { label: 'Trạng thái', value: 'Đang xử lý' }], ctaLabel: 'Xem chi tiết đơn hàng', target: 'checkout' },
+  shipped: { title: 'Đơn hàng đang được giao', text: 'Xin chào {ten_khach},\nĐơn hàng của bạn đã bàn giao cho đơn vị vận chuyển. Bạn chú ý điện thoại nhận hàng nhé.', fields: [{ label: 'Mã đơn', value: '#DH001' }, { label: 'Trạng thái', value: 'Đang giao' }], ctaLabel: 'Theo dõi đơn hàng', target: 'checkout' },
+  thanks: { title: 'Cảm ơn bạn đã mua hàng', text: 'Xin chào {ten_khach},\nCảm ơn bạn đã tin tưởng và mua sắm tại {brand}. Hẹn gặp lại bạn ở lần mua tiếp theo.', fields: [], ctaLabel: 'Khám phá thêm', target: 'products' },
+  voucher: { title: 'Tặng bạn mã ưu đãi mới', text: 'Xin chào {ten_khach},\n{brand} gửi tặng bạn một ưu đãi riêng. Bấm vào nút bên dưới để lưu và sử dụng ngay.', fields: [{ label: 'Hạn dùng', value: '30 ngày' }], ctaLabel: 'Xem mã ưu đãi', target: 'offers' },
+  'flash-sale': { title: 'Flash Sale đang diễn ra', text: 'Xin chào {ten_khach},\n{brand} đang có chương trình giảm giá số lượng có hạn. Xem ngay kẻo lỡ nhé.', fields: [], ctaLabel: 'Xem Flash Sale', target: 'flash-sale' },
+  points: { title: 'Bạn vừa được cộng điểm', text: 'Xin chào {ten_khach},\nĐiểm thưởng từ giao dịch gần nhất đã được cộng vào tài khoản thành viên của bạn.', fields: [{ label: 'Điểm cộng', value: '+50 điểm' }], ctaLabel: 'Xem lịch sử tích điểm', target: 'points' },
+  tier: { title: 'Chúc mừng bạn lên hạng thành viên', text: 'Xin chào {ten_khach},\nChúc mừng bạn đã đạt hạng thành viên mới tại {brand} kèm nhiều quyền lợi ưu tiên.', fields: [], ctaLabel: 'Xem quyền lợi hạng', target: 'tiers' },
+  booking: { title: 'Xác nhận lịch hẹn', text: 'Xin chào {ten_khach},\nLịch hẹn của bạn tại {brand} đã được xác nhận. Hẹn gặp bạn đúng giờ nhé.', fields: [{ label: 'Trạng thái', value: 'Đã xác nhận' }], ctaLabel: 'Xem lịch hẹn', target: 'booking' }
+};
+
 function zaloOaEditor() {
-  const current = () => mini.data['zalo-oa'] || { name: mini.client.brand.name, welcome: '', reply: '', messages: [] };
+  const current = () => mini.data['zalo-oa'] || { name: mini.client.brand.name, welcome: '', reply: '', messages: [], hiddenMessages: [] };
   const data = current();
   const set = (next, redraw = false) => { dataChange('zalo-oa', next); if (redraw) renderMiniContent(); };
   const on = activeFeatures();
   const activeList = mini.features.filter((f) => on.has(f.id) && f.id !== 'zalo-oa');
+  const builtIns = activeList.flatMap((f) => (f.oaSubs || []).map((sub) => ({ ...sub, featureId: f.id, featureName: f.name })));
+  const builtInIds = new Set(builtIns.map((item) => item.id));
+  const hiddenSet = new Set(Array.isArray(data.hiddenMessages) ? data.hiddenMessages : []);
+  const allMsgs = Array.isArray(data.messages) ? data.messages : [];
+  const customOnly = allMsgs.filter((msg) => msg && !builtInIds.has(msg.id));
+
   const uploadCover = (msg) => {
     const send = attempt(async (payload) => { await miniReady(); await api('mini-data-image', { slug: mini.slug, id: 'zalo-oa', itemId: msg.id, ...payload }); await miniReload(true); });
     const pick = async (file) => { if (file) await send(await compressImageFile(file, { maxWidth: 1200, aspect16x9: true })); };
@@ -1044,15 +1063,18 @@ function zaloOaEditor() {
       h('span', {}, msg.cover ? h('img', { src: `/mini/${mini.slug}/${msg.cover}`, alt: '' }) : 'Chọn ảnh bìa mẫu tin (tùy chọn)'));
     return h('div', { class: 'field' }, 'Ảnh bìa (tùy chọn)', box, msg.cover && button('Bỏ ảnh', () => send({ data: null }), 'link'));
   };
-  const msgRow = (msg, index) => {
+
+  const msgForm = (msg, { isBuiltin = false } = {}) => {
     const upd = (key, value) => {
       const cur = current();
-      const next = [...(cur.messages || [])];
-      next[index] = { ...next[index], [key]: value };
-      set({ ...cur, messages: next });
+      const list = [...(cur.messages || [])];
+      const idx = list.findIndex((m) => m && m.id === msg.id);
+      if (idx < 0) return;
+      list[idx] = { ...list[idx], [key]: value };
+      set({ ...cur, messages: list });
     };
     const fieldsText = (msg.fields || []).map((f) => `${f.label || ''}: ${f.value || ''}`).join('\n');
-    return h('div', { class: 'content-row' },
+    return h('div', { class: isBuiltin ? 'oa-builtin-form' : 'content-row' },
       h('div', { class: 'pair' },
         h('label', { class: 'field' }, 'Tên mẫu tin (hiện ở danh sách demo)', h('input', { value: msg.name || '', maxLength: 80, placeholder: 'VD: Tặng ưu đãi riêng', oninput: (event) => upd('name', event.target.value) })),
         h('label', { class: 'field' }, 'Tính năng liên kết khi bấm CTA',
@@ -1073,16 +1095,63 @@ function zaloOaEditor() {
           upd('fields', parsed);
         } })),
       uploadCover(msg),
-      button('Xoá mẫu tin', () => { const cur = current(); set({ ...cur, messages: (cur.messages || []).filter((_, j) => j !== index) }, true); }, 'link link--danger'));
+      !isBuiltin && button('Xoá mẫu tin', () => { const cur = current(); set({ ...cur, messages: (cur.messages || []).filter((m) => m && m.id !== msg.id) }, true); }, 'link link--danger'));
   };
+
+  const toggleHide = (oaId) => {
+    const cur = current();
+    const list = new Set(Array.isArray(cur.hiddenMessages) ? cur.hiddenMessages : []);
+    if (list.has(oaId)) list.delete(oaId);
+    else list.add(oaId);
+    set({ ...cur, hiddenMessages: [...list] }, true);
+  };
+
+  const customizeBuiltIn = (item) => {
+    const cur = current();
+    const existing = (cur.messages || []).find((m) => m && m.id === item.id);
+    if (existing) return;
+    const preset = OA_BUILTIN_DEFAULTS[item.id] || { title: item.name, text: 'Xin chào {ten_khach},\n{brand} gửi đến bạn thông báo mới.', fields: [], ctaLabel: 'Xem ngay', target: item.featureId };
+    const nextHidden = (cur.hiddenMessages || []).filter((x) => x !== item.id);
+    set({
+      ...cur,
+      hiddenMessages: nextHidden,
+      messages: [...(cur.messages || []), { id: item.id, name: item.name, target: preset.target || item.featureId, title: preset.title, text: preset.text, fields: (preset.fields || []).map((f) => ({ ...f })), ctaLabel: preset.ctaLabel || 'Xem ngay' }]
+    }, true);
+  };
+
+  const resetBuiltIn = (oaId) => {
+    const cur = current();
+    set({ ...cur, messages: (cur.messages || []).filter((m) => m && m.id !== oaId) }, true);
+  };
+
+  const builtInRow = (item) => {
+    const override = allMsgs.find((m) => m && m.id === item.id);
+    const isHidden = hiddenSet.has(item.id);
+    const statusBadge = isHidden ? badge('Đang ẩn', 'wait') : (override ? badge('Đã tùy chỉnh', 'ok') : badge('Mặc định', 'new'));
+    return h('div', { class: `oa-builtin-card${isHidden ? ' is-hidden' : ''}` },
+      h('div', { class: 'oa-builtin-head' },
+        h('div', { class: 'oa-builtin-info' },
+          h('div', { class: 'oa-builtin-title' }, h('strong', {}, override?.name || item.name), badge(item.featureName), statusBadge),
+          item.intro && h('p', { class: 'muted' }, item.intro)),
+        h('div', { class: 'oa-builtin-actions' },
+          !isHidden && !override && button('Tùy chỉnh', () => customizeBuiltIn(item), 'btn btn--small'),
+          override && button('Khôi phục mặc định', () => resetBuiltIn(item.id), 'link'),
+          button(isHidden ? 'Hiện lại' : 'Ẩn', () => toggleHide(item.id), 'link'))),
+      !isHidden && override && msgForm(override, { isBuiltin: true }));
+  };
+
   return h('div', { class: 'content-block' },
     h('h3', {}, 'Thông tin Zalo OA'),
     h('label', { class: 'field' }, 'Tên Zalo OA', h('input', { value: data.name || '', maxLength: 120, oninput: (event) => set({ ...current(), name: event.target.value }) })),
     h('label', { class: 'field' }, 'Lời chào mừng khi mở chat', h('textarea', { rows: 2, value: data.welcome || '', oninput: (event) => set({ ...current(), welcome: event.target.value }) })),
     h('label', { class: 'field' }, 'Câu phản hồi mẫu khi khách nhắn thử', h('textarea', { rows: 2, value: data.reply || '', oninput: (event) => set({ ...current(), reply: event.target.value }) })),
-    h('h3', { style: 'margin-top:16px' }, 'Mẫu tin nhắn OA liên kết tính năng'),
-    h('p', { class: 'muted' }, 'Các mẫu tin mặc định theo tính năng đang bật vẫn tự có sẵn. Bạn có thể thêm mẫu tin riêng (vd: mời chơi game, gửi ưu đãi riêng) có nút CTA nhảy thẳng vào tính năng.'),
-    h('div', { class: 'rows' }, (data.messages || []).map(msgRow)),
+    h('h3', { style: 'margin-top:16px' }, `Mẫu tin nhắn có sẵn theo tính năng đang bật (${builtIns.length})`),
+    builtIns.length
+      ? h('div', { class: 'oa-builtin-list' }, ...builtIns.map(builtInRow))
+      : h('p', { class: 'muted' }, 'Chưa có tính năng nào tạo mẫu tin OA mặc định (vd: Tin tức, Thanh toán, Ưu đãi, Tích điểm, Đặt lịch...).'),
+    h('h3', { style: 'margin-top:16px' }, `Mẫu tin nhắn OA tự thêm (${customOnly.length})`),
+    h('p', { class: 'muted' }, 'Thêm mẫu tin riêng (vd: mời chơi game, gửi ưu đãi riêng) có nút CTA nhảy thẳng vào tính năng.'),
+    h('div', { class: 'rows' }, customOnly.map((msg) => msgForm(msg, { isBuiltin: false }))),
     button('+ Thêm mẫu tin OA', () => {
       const cur = current();
       const firstTarget = activeList.find((f) => f.id === 'offers')?.id || activeList[0]?.id || '';

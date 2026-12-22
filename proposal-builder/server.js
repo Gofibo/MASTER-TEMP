@@ -97,6 +97,7 @@ const codeTime = () => Math.max(...fs.readdirSync(__dirname).filter((name) => /\
 function createServer(options = {}) {
   const root = options.root !== undefined ? options.root : workspace.fromEnvironment(path.resolve(__dirname, '..'));
   const activeSetupService = options.setupService || setupService;
+  try { workspace.syncBuiltinFeatures(root); } catch { /* Không chặn khởi động server nếu chỉ đọc. */ }
   miniFeatures.initialize(root);
   try { workspace.syncAiGuides(root); } catch { /* Không chặn khởi động server nếu chỉ đọc. */ }
   const embedded = Boolean(options.embedded || process.env.CNV_BUILDER_EMBEDDED === '1');
