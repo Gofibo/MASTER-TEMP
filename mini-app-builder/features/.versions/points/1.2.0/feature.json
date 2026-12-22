@@ -1,0 +1,30 @@
+{
+  "id": "points",
+  "name": "Tích điểm",
+  "icon": "coin",
+  "version": "1.2.0",
+  "status": "approved",
+  "requires": [],
+  "uses": ["checkout", "tiers", "zalo-oa"],
+  "replaces": null,
+  "options": {},
+  "screens": ["points"],
+  "slots": ["account.summary", "account.row", "register.benefit", "oa.message"],
+  "opens": ["points.factor", "points.card"],
+  "handles": ["store.pay"],
+  "provides": ["points"],
+  "emits": [],
+  "listens": ["order.placed", "order.received"],
+  "words": ["Tích điểm", "tích điểm", "Điểm tích lũy"],
+  "panel": {
+    "intro": "Điểm tích lũy và các lần được cộng điểm.",
+    "purpose": "Khuyến khích khách quay lại mua tiếp.",
+    "steps": "Mua hàng và xác nhận đã nhận, rồi quay lại đây để xem điểm vừa cộng.",
+    "subs": [
+      { "id": "store-pay", "icon": "shop", "name": "Thanh toán tại cửa hàng", "intro": "Khách dùng dịch vụ hoặc mua hàng tại cửa hàng rồi trả tiền.", "purpose": "Cho thấy điểm tự cộng vào app, khách không phải làm gì.", "steps": "Mỗi lần mở mục này là một lần giả lập khách trả tiền. Xem dòng mới trong Lịch sử tích điểm." }
+    ],
+    "subsFor": { "zalo-oa": [
+      { "id": "msg-points", "icon": "coin", "name": "Tin cộng điểm", "intro": "Tin Zalo OA gửi mỗi khi khách được cộng điểm.", "purpose": "Cho khách biết ngay điểm vừa nhận và tổng điểm đang có.", "steps": "Bấm Xem lịch sử tích điểm để mở danh sách các lần cộng điểm." }
+    ] }
+  }
+}

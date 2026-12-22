@@ -1,0 +1,8 @@
+.po-card { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 56px; padding: 10px 16px; border-bottom: 1px solid var(--line); text-align: left; }
+.po-card b { flex: 1; font-size: var(--fs-l); }
+.po-card strong { font-size: var(--fs-xl); }
+.po-total { margin: 12px; padding: 18px; border-radius: var(--r-l); background: var(--brand); color: var(--on-brand); text-align: center; }
+.po-total strong { display: block; margin: 4px 0; font-size: 34px; line-height: 1.2; }
+.po-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
+.po-row small { display: block; color: var(--muted); font-size: var(--fs-s); }
+.po-row b { color: #187a3d; white-space: nowrap; }

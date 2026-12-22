@@ -1,0 +1,27 @@
+{
+  "id": "news",
+  "name": "Tin tức",
+  "icon": "news",
+  "version": "1.1.0",
+  "status": "approved",
+  "requires": [],
+  "uses": ["products", "zalo-oa"],
+  "replaces": null,
+  "options": {},
+  "screens": ["news", "article"],
+  "slots": ["home.shortcut", "home.block", "tab", "oa.message"],
+  "opens": [],
+  "handles": [],
+  "provides": [],
+  "emits": [],
+  "listens": [],
+  "words": ["Tin tức"],
+  "panel": {
+    "intro": "Bài viết và thông báo của {brand}.",
+    "purpose": "Chia sẻ kiến thức, giới thiệu chương trình và giữ khách quay lại.",
+    "steps": "Đổi danh mục hoặc mở một bài viết để đọc.",
+    "subsFor": { "zalo-oa": [
+      { "id": "msg-news", "icon": "news", "name": "Tin bài viết mới", "intro": "Tin Zalo OA báo có bài viết mới.", "purpose": "Đưa khách quay lại Mini App để đọc.", "steps": "Bấm vào một bài để đọc trong Mini App." }
+    ] }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "versions": {
+    "products": "1.1.0",
+    "cart": "1.0.0",
+    "checkout": "1.1.0",
+    "flash-sale": "1.2.0",
+    "offers": "1.1.0",
+    "points": "1.2.0",
+    "tiers": "1.1.0",
+    "news": "1.1.0",
+    "zalo-oa": "1.2.0"
+  }
+}

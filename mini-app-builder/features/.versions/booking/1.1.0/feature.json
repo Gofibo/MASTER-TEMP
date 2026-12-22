@@ -1,0 +1,28 @@
+{
+  "id": "booking",
+  "name": "Đặt lịch",
+  "icon": "clock",
+  "version": "1.1.0",
+  "status": "approved",
+  "requires": [],
+  "uses": ["zalo-oa", "points", "products", "checkout"],
+  "replaces": null,
+  "options": {},
+  "screens": ["booking"],
+  "slots": ["home.shortcut", "tab", "product.action", "oa.message", "oa.menu"],
+  "opens": [],
+  "handles": ["booking.start"],
+  "provides": [],
+  "emits": ["booking.confirmed"],
+  "listens": [],
+  "words": ["Đặt lịch", "đặt lịch", "Lịch hẹn", "lịch hẹn"],
+  "panel": {
+    "intro": "Khách chọn ngày giờ đến {brand} và nhận xác nhận ngay sau khi gửi.",
+    "purpose": "Giúp khách tự giữ chỗ, cửa hàng biết trước để sắp xếp.",
+    "steps": "Chọn ngày, giờ, thêm ghi chú nếu cần rồi bấm Gửi đặt lịch. Xác nhận lịch hẹn hiện ra ngay sau đó.",
+    "subs": [],
+    "subsFor": { "zalo-oa": [
+      { "id": "msg-booking", "icon": "clock", "name": "Tin xác nhận lịch hẹn", "intro": "Tin Zalo OA gửi khi khách đặt lịch thành công.", "purpose": "Giúp khách nhớ ngày giờ đã hẹn.", "steps": "Tin lấy đúng ngày giờ và ghi chú khách vừa gửi. Chưa đặt lịch thì hiện tin mẫu." }
+    ] }
+  }
+}

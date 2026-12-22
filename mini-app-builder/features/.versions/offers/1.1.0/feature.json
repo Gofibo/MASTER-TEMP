@@ -1,0 +1,32 @@
+{
+  "id": "offers",
+  "name": "Ưu đãi",
+  "icon": "ticket",
+  "version": "1.1.0",
+  "status": "approved",
+  "requires": [],
+  "uses": ["products", "checkout", "zalo-oa"],
+  "replaces": null,
+  "options": {
+    "redeemAtStore": { "type": "boolean", "default": false, "note": "Cho dùng mã tại cửa hàng kể cả khi có bán qua app. Không bán qua app thì luôn dùng tại cửa hàng" }
+  },
+  "screens": ["offers", "voucher-code"],
+  "slots": ["home.shortcut", "tab", "account.summary", "checkout.discount", "oa.message", "oa.menu", "register.benefit"],
+  "opens": [],
+  "handles": ["voucher.open"],
+  "provides": ["vouchers", "evaluateVoucher"],
+  "emits": ["voucher.used"],
+  "listens": ["order.placed"],
+  "words": ["Ưu đãi", "ưu đãi", "voucher", "Voucher"],
+  "panel": {
+    "intro": "Danh sách voucher thành viên với mã và điều kiện áp dụng.",
+    "purpose": "Cho khách lưu ưu đãi và sử dụng khi mua hàng.",
+    "steps": "Bấm Lưu rồi mở Ưu đãi của tôi để dùng. Khách chưa đăng ký sẽ được mời đăng ký.",
+    "subs": [
+      { "id": "my-offers", "name": "Ưu đãi của tôi", "intro": "Các voucher đã lưu và đã dùng.", "purpose": "Giúp khách tìm lại voucher khi cần.", "steps": "Lưu voucher ở mục Tất cả rồi quay lại đây." }
+    ],
+    "subsFor": { "zalo-oa": [
+      { "id": "msg-voucher", "icon": "ticket", "name": "Tin tặng ưu đãi", "intro": "Tin nhắn tặng voucher gửi qua Zalo OA.", "purpose": "Giúp khách nhận và dùng ưu đãi đúng lúc.", "steps": "Bấm Xem mã ưu đãi để mở voucher vừa nhận." }
+    ] }
+  }
+}

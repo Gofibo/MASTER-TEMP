@@ -1,0 +1,25 @@
+{
+  "id": "zalo-oa",
+  "name": "Zalo OA",
+  "icon": "chat",
+  "version": "1.2.0",
+  "status": "approved",
+  "requires": [],
+  "uses": ["checkout", "offers"],
+  "replaces": null,
+  "hint": "Thường luôn bật, vì các tính năng đều gửi tin cho khách qua đây. Chỉ tắt khi khách mua riêng gói Mini App.",
+  "options": {},
+  "screens": [],
+  "slots": ["home.block"],
+  "opens": ["oa.message", "oa.menu"],
+  "handles": ["contact.ask", "oa.invite", "oa.show"],
+  "provides": [],
+  "emits": [],
+  "listens": [],
+  "words": ["Zalo OA", "Official Account", "Quan tâm"],
+  "panel": {
+    "intro": "Khung chat và các mẫu tin từ Zalo OA của {brand}.",
+    "purpose": "Cho thấy khách được tư vấn và chăm sóc qua Zalo như thế nào.",
+    "steps": "Gõ nội dung để thử gửi tin, hoặc bấm các nút nhanh phía trên ô nhắn. Nếu có mẫu tin, chọn ở danh sách tính năng."
+  }
+}
