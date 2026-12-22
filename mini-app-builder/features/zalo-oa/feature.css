@@ -1,4 +1,5 @@
 .oa-invite { overflow: hidden; margin: 0 12px 4px; border: 1.5px solid var(--brand-text); border-radius: var(--r-l); background: #fff; }
+.oa-invite.acc { margin: 10px 0 0; border: 0; border-radius: 0; }
 .oa-invite p { padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .oa-invite div { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
 .oa-invite .lg { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; object-fit: contain; }

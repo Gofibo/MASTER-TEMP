@@ -15,6 +15,27 @@ function createEngine(context = workspace.fromEnvironment(path.resolve(__dirname
   const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
   const read = (...parts) => fs.readFileSync(path.join(HOME, ...parts), 'utf8');
 
+  const DEFAULT_MEMBER = { name: 'Minh Anh', phone: '0931310xxx', birth: '2000-07-28', gender: 'Nữ', email: '' };
+
+  // Đọc bộ icon từ thư mục visual/icons/ (nếu có), dùng core/icons.js làm dự phòng.
+  function loadIcons() {
+    const fallbackSrc = read('core', 'icons.js');
+    const icons = {};
+    for (const match of fallbackSrc.matchAll(/^\s*([a-zA-Z0-9_-]+):'([^']+)'/gm)) icons[match[1]] = match[2];
+    const dirs = [...new Set([path.join(HOME, 'visual', 'icons'), location('visual', 'icons')])];
+    for (const dir of dirs) {
+      if (!fs.existsSync(dir)) continue;
+      for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.svg')).sort()) {
+        const name = file.slice(0, -4);
+        if (!/^[a-zA-Z0-9_-]+$/.test(name)) continue;
+        const raw = fs.readFileSync(path.join(dir, file), 'utf8').replace(/<script[\s\S]*?<\/script>/gi, '');
+        const match = raw.match(/<svg[^>]*>([\s\S]*?)<\/svg>/i);
+        if (match && match[1].trim()) icons[name] = match[1].trim();
+      }
+    }
+    return icons;
+  }
+
   // ---- Tính năng ----
   const FEATURES = location('features');
   const CLIENTS = location('clients');
@@ -139,7 +160,8 @@ function createEngine(context = workspace.fromEnvironment(path.resolve(__dirname
     const errors = featureStore.graphIssues(list, store.contract, [...catalog.filter((feature) => !list.some((selected) => selected.id === feature.id)), ...list]), warnings = [...(client.needsConfirm || []).map((note) => `Cần xác nhận: ${note}`)];
     for (const { id, missing } of dropped) warnings.push(`Đã tắt thêm "${id}" vì "${missing}" đang tắt.`);
     if (!client.brand?.name) errors.push('Hồ sơ khách thiếu tên thương hiệu.');
-    if (!client.member?.name || !client.member?.phone) errors.push('Hồ sơ khách thiếu người dùng mẫu.');
+    const effectiveMember = { ...DEFAULT_MEMBER, ...(client.member?.birth && !['2000-01-15', '1994-12-06'].includes(client.member.birth) ? { birth: client.member.birth } : {}) };
+    const effectiveClient = { ...client, member: effectiveMember };
 
     // Nội dung ghi "needs": "offers" chỉ giữ lại khi tính năng đó đang bật.
     const on = new Set(list.map(({ id }) => id));
@@ -150,7 +172,7 @@ function createEngine(context = workspace.fromEnvironment(path.resolve(__dirname
       const { id, manifest, check } = feature;
       if (manifest.replaces && list.some((other) => other.id === manifest.replaces)) errors.push(`"${id}" thay cho "${manifest.replaces}", chỉ bật một trong hai.`);
       for (const intent of manifest.handles || []) { if (handled.has(intent)) errors.push(`"${id}" và "${handled.get(intent)}" cùng nhận việc "${intent}".`); handled.set(intent, id); }
-      const result = check(data[id], { client, data, on });
+      const result = check(data[id], { client: effectiveClient, data, on });
       errors.push(...result.errors.map((text) => `${manifest.name}: ${text}`));
       warnings.push(...result.warnings.map((text) => `${manifest.name}: ${text}`));
       if (manifest.status !== 'approved') warnings.push(`${manifest.name}: tính năng đang ở trạng thái Nháp.`);
@@ -158,7 +180,7 @@ function createEngine(context = workspace.fromEnvironment(path.resolve(__dirname
 
     const manifests = Object.fromEntries(list.map(({ id, manifest }) => [id, { name: manifest.name, icon: manifest.icon, panel: manifest.panel, options: manifest.options }]));
     const usedData = Object.fromEntries(list.filter(({ id }) => data[id]).map(({ id }) => [id, data[id]]));
-    const { needsConfirm = [], theme: _, features: __, ...publicClient } = client;
+    const { needsConfirm = [], theme: _, features: __, ...publicClient } = effectiveClient;
     const theme = themeOf(client);
     const frame = (name) => { const own = path.join(folder, 'frame', name); return fs.existsSync(own) ? fs.readFileSync(own, 'utf8') : read('frame', name); };
     const fonts = fs.readFileSync(path.join(REPO, 'master/visual/fonts.css'), 'utf8').replaceAll('../assets/fonts/', 'fonts/');
@@ -174,7 +196,7 @@ function createEngine(context = workspace.fromEnvironment(path.resolve(__dirname
       "(() => {\n'use strict';",
       `const CLIENT = ${embed({ ...publicClient, needsConfirm: needsConfirm.map((note) => note.split(':')[0]) })};`,
       `const DATA = ${embed(usedData)};`, `const MANIFESTS = ${embed(manifests)};`, `const THEME = ${embed(theme)};`,
-      read('core', 'icons.js'), read('core', 'core.js'), read('core', 'screens.js'),
+      `const ICONS = ${embed(loadIcons())};`, read('core', 'core.js'), read('core', 'screens.js'),
       ...list.map(({ js }) => `(() => {\n${js}})();`), read('core', 'end.js'), '})();\n'
     ].join('\n'));
     for (const name of ['mini-app.css', 'client.css', 'demo.js', 'mini-app.js']) if (!files.get('index.html').includes(`"${name}"`)) errors.push(`Trang khung chưa gọi ${name}.`);
@@ -193,14 +215,14 @@ function createEngine(context = workspace.fromEnvironment(path.resolve(__dirname
 
   // Khách trung tính dùng dữ liệu mẫu của từng tính năng: để thử tính năng khi chưa có khách nào dùng.
   const sampleClient = (features, more = {}) => ({ slug: 'mau', folder: path.join(CLIENTS, 'mau'),
-    client: { brand: { name: 'Thương hiệu Mẫu' }, member: { name: 'Khách Mẫu', phone: '0900 000 000', birth: '2000-01-15' }, contact: { hotline: '1900 0000' }, features: features.map(({ id }) => id), ...more },
+    client: { brand: { name: 'Thương hiệu Mẫu' }, member: { ...DEFAULT_MEMBER }, contact: { hotline: '1900 0000' }, features: features.map(({ id }) => id), ...more },
     data: Object.fromEntries(features.map(({ id, folder }) => {
       const samplePath = resolveFeatureFile(folder, 'data.sample.json', 'sample.json');
       if (!samplePath) throw new Error(`Tính năng "${id}" thiếu data.sample.json (hoặc sample.json).`);
       return [id, readJson(samplePath)];
     })) });
 
-  return { context, store, HOME, REPO, FEATURES, CLIENTS, DIST, resolveFeatureFile, sampleClient, loadFeature, listFeatures, loadClient, resolve, bundle, writeOut, scopeCss, themeOf, contrast, rgb, readJson };
+  return { context, store, HOME, REPO, FEATURES, CLIENTS, DIST, DEFAULT_MEMBER, loadIcons, resolveFeatureFile, sampleClient, loadFeature, listFeatures, loadClient, resolve, bundle, writeOut, scopeCss, themeOf, contrast, rgb, readJson };
 
 }
 module.exports = { ...createEngine(), createEngine };

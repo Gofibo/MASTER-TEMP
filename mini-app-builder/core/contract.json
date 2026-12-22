@@ -4,6 +4,7 @@
     "home.shortcut",
     "home.block",
     "account.summary",
+    "account.oa",
     "header.action",
     "tab",
     "account.row",
@@ -18,7 +19,8 @@
   "screens": [
     "home",
     "account",
-    "profile"
+    "profile",
+    "blank"
   ],
   "reservedIds": [
     "core",

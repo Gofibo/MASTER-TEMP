@@ -12,10 +12,17 @@ const featureRules = require('../mini-app-builder/tools/feature-store.cjs');
 
 const { fail, readJson, writeJson } = library;
 const IMAGE = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
-const START = ['products', 'news', 'zalo-oa']; // Khách tạo mới từ đầu bắt đầu với ba tính năng này.
-const TEXT = { brand: { name: 120, tagline: 160, industry: 120, intro: 600 }, contact: { hotline: 40, address: 240 }, member: { name: 80 } };
+const START = ['membership', 'zalo-oa', 'products', 'cart', 'news']; // Khách tạo mới từ đầu bắt đầu với các tính năng nền tảng + 4 lối tắt mặc định.
+const DEFAULT_MEMBER = { name: 'Minh Anh', phone: '0931310xxx', birth: '2000-07-28', gender: 'Nữ', email: '' };
+const TEXT = { brand: { name: 120, tagline: 160, industry: 120, intro: 600 }, contact: { hotline: 40, address: 240 } };
 // Tính năng có nội dung sửa được ở màn "Nội dung", với tên mảng chứa các món và trường ảnh của mỗi món.
-const DATA_FEATURES = { products: { list: 'products', image: 'image' }, 'flash-sale': { list: 'items' }, offers: { list: 'vouchers' }, news: { list: 'articles', image: 'image' } };
+const DATA_FEATURES = {
+  products: { list: 'products', image: 'image' },
+  'flash-sale': { list: 'items' },
+  offers: { list: 'vouchers' },
+  news: { list: 'articles', image: 'image' },
+  'zalo-oa': { list: 'messages', image: 'cover', optionalList: true }
+};
 
 const homeOf = (root) => path.join(typeof root === 'string' ? root : root.system, 'mini-app-builder');
 const miniPath = (root, ...parts) => workspaceFile(root, 'mini-app-builder', ...parts);
@@ -59,7 +66,7 @@ function stampOf(root, slug) {
     if (entry.isDirectory()) visit(file);
     else if (entry.name !== 'status.json' && !/^preview\.(png|webp|jpg)$/i.test(entry.name)) hash.update(file).update(String(fs.statSync(file).mtimeMs)).update(String(fs.statSync(file).size));
   } };
-  for (const dir of [folderOf(root, slug), ...['features', 'core', 'frame', 'tools'].map((name) => miniPath(root, name))]) visit(dir);
+  for (const dir of [folderOf(root, slug), ...['features', 'core', 'frame', 'tools', 'visual'].map((name) => miniPath(root, name))]) if (fs.existsSync(dir)) visit(dir);
   return hash.digest('hex');
 }
 
@@ -138,7 +145,7 @@ function listFeatures(root, slug) {
   const source = slug ? engine(root).loadClient(slug) : null;
   const historyFile = source && path.join(source.folder, 'feature-history.json');
   const history = historyFile && fs.existsSync(historyFile) ? readJson(historyFile) : {};
-  const order = ['zalo-oa', 'products', 'cart', 'checkout', 'flash-sale', 'offers', 'points', 'tiers', 'booking', 'news'];
+  const order = ['membership', 'zalo-oa', 'products', 'cart', 'checkout', 'flash-sale', 'offers', 'points', 'tiers', 'booking', 'news'];
   const rank = (id) => (order.includes(id) ? order.indexOf(id) : order.length);
   return all().map((id) => {
     const latest = loadFeature(id).manifest;
@@ -226,7 +233,7 @@ function create(root, { name, from }) {
       client.needsConfirm = ['Nội dung và ảnh: đang sao chép từ khách khác, cần thay bằng của khách này', ...(client.needsConfirm || []).filter((note) => /^[a-z]/.test(note) && !note.startsWith('contact.'))];
     } else {
       client = { brand: { name: clean }, theme: { brand: '#2F5D50', background: '#F4F5F6', corners: 'soft' }, contact: { hotline: '', address: '' },
-        member: { name: 'Khách Mẫu', phone: '0900 000 000', birth: '2000-01-15', gender: 'Nữ', email: '' }, features: START, options: {}, needsConfirm: [] };
+        member: { ...DEFAULT_MEMBER }, banners: [], shortcuts: ['products', 'cart', 'news', 'zalo-oa'], features: START, options: {}, needsConfirm: [] };
     }
     ensureData(root, folder, client, client.features);
     writeJson(clientFile(folder), client);
@@ -244,7 +251,6 @@ function save(root, input) {
     if (key === 'hotline') client.needsConfirm = (client.needsConfirm || []).filter((note) => !note.startsWith('contact.hotline'));
   }
   if (!client.brand.name) fail('Hãy điền tên khách hàng.');
-  if (!client.member.name) fail('Hãy điền tên người dùng mẫu.');
   for (const key of ['brand', 'background']) {
     const value = input.theme?.[key];
     if (value === undefined || value.toLowerCase() === client.theme?.[key]?.toLowerCase()) continue;
@@ -262,6 +268,35 @@ function save(root, input) {
     // Giữ thứ tự cũ, tính năng mới bật xếp sau.
     const wanted = new Set(input.features);
     client.features = [...client.features.filter((id) => wanted.has(id)), ...[...wanted].filter((id) => !client.features.includes(id))];
+  }
+  if (Array.isArray(input.banners)) {
+    const cleaned = [];
+    for (const item of input.banners.slice(0, 3)) {
+      if (!item || typeof item !== 'object') continue;
+      const image = String(item.image || '').trim();
+      if (!image || !/^assets\/[\w./-]+$/.test(image) || image.includes('..')) continue;
+      const target = String(item.target || '').trim();
+      const url = String(item.url || '').trim();
+      if (url && !/^https?:\/\//i.test(url)) fail('Đường link ngoài của banner cần bắt đầu bằng https:// hoặc http://.');
+      cleaned.push({ image, ...(target ? { target } : {}), ...(!target && url ? { url: url.slice(0, 500) } : {}) });
+    }
+    client.banners = cleaned;
+    delete client.brand.banner;
+    delete client.brand.bannerAlt;
+  }
+  if (Array.isArray(input.shortcuts)) {
+    const allowed = new Set([...known.map((f) => f.id), 'account']);
+    const seen = new Set();
+    const cleaned = [];
+    for (const entry of input.shortcuts) {
+      const id = typeof entry === 'string' ? entry : String(entry?.id || '').trim();
+      if (!id || !allowed.has(id) || seen.has(id)) continue;
+      seen.add(id);
+      const label = typeof entry === 'object' && entry?.label ? String(entry.label).trim().slice(0, 14) : '';
+      cleaned.push(label ? { id, label } : id);
+      if (cleaned.length >= 8) break;
+    }
+    if (cleaned.length) client.shortcuts = cleaned;
   }
   ensureData(root, folder, client, client.features);
   for (const { id, options } of known) for (const [key, rule] of Object.entries(options)) {
@@ -290,7 +325,7 @@ function saveData(root, { slug, id, data }) {
   if (!shape && !feature?.dataSchema) fail('Tính năng này không có nội dung để sửa ở đây.');
   const folder = folderOf(root, slug), client = readJson(clientFile(folder));
   if (!client.features.includes(id)) fail('Hãy bật tính năng này trước.');
-  if (!data || typeof data !== 'object' || Array.isArray(data) || (shape && !feature?.dataSchema && !Array.isArray(data[shape.list]))) fail('Dữ liệu không đúng khuôn.');
+  if (!data || typeof data !== 'object' || Array.isArray(data) || (shape && !shape.optionalList && !feature?.dataSchema && !Array.isArray(data[shape.list]))) fail('Dữ liệu không đúng khuôn.');
   if (Buffer.byteLength(JSON.stringify(data)) > 2 * 1024 * 1024) fail('Nội dung quá lớn.');
   const errors = featureRules.validate(feature?.dataSchema,data);
   if(errors.length) fail('Nội dung chưa đúng khuôn.',422,{issues:errors});
@@ -300,7 +335,7 @@ function saveData(root, { slug, id, data }) {
   if (client.needsConfirm?.includes(note)) { client.needsConfirm = client.needsConfirm.filter((item) => item !== note); writeJson(clientFile(folder), client); }
   return { slug };
 }
-function setDataImage(root, { slug, id, itemId, type, data, fieldPath }) {
+function setDataImage(root, { slug, id, itemId, type, data, fieldPath, field, imageIndex }) {
   if (fieldPath) {
     const feature = listFeatures(root,slug).find((item)=>item.id===id);
     if (!feature?.dataSchema || !Array.isArray(fieldPath) || !fieldPath.length || fieldPath.length>12) fail('Trường ảnh không hợp lệ.');
@@ -333,8 +368,31 @@ function setDataImage(root, { slug, id, itemId, type, data, fieldPath }) {
   if (!fs.existsSync(dataFile(folder, id))) fail('Chưa có nội dung để gắn ảnh.');
   const content = readJson(dataFile(folder, id)), item = content[shape.list]?.find((row) => row.id === itemId);
   if (!item) fail('Không tìm thấy món này.');
+  if (id === 'products' && field === 'images') {
+    const list = Array.isArray(item.images) ? [...item.images] : (item.image ? [item.image] : []);
+    if (data === null) {
+      if (Number.isInteger(imageIndex) && imageIndex >= 0 && imageIndex < list.length) list.splice(imageIndex, 1);
+    } else {
+      if (list.length >= 6 && !Number.isInteger(imageIndex)) fail('Mỗi sản phẩm tối đa 6 ảnh.');
+      if (!IMAGE[type] || typeof data !== 'string') fail('Cần ảnh PNG, JPG, WEBP hoặc SVG.');
+      const content2 = Buffer.from(data, 'base64');
+      if (!content2.length || content2.length > 5 * 1024 * 1024) fail('Ảnh cần dưới 5 MB.');
+      const name = `assets/${id}-${itemId}-${crypto.createHash('sha1').update(content2).digest('hex').slice(0, 8)}.${IMAGE[type]}`;
+      fs.mkdirSync(path.join(folder, 'assets'), { recursive: true });
+      fs.writeFileSync(path.join(folder, name), content2);
+      if (Number.isInteger(imageIndex) && imageIndex >= 0 && imageIndex < list.length) list[imageIndex] = name;
+      else list.push(name);
+    }
+    item.images = list.slice(0, 6);
+    item.image = item.images[0] || '';
+    writeJson(dataFile(folder, id), content);
+    return { slug };
+  }
   const old = item[shape.image];
-  if (data === null) { delete item[shape.image]; } else {
+  if (data === null) {
+    delete item[shape.image];
+    if (id === 'products' && Array.isArray(item.images)) item.images = item.images.filter((img) => img !== old);
+  } else {
     if (!IMAGE[type] || typeof data !== 'string') fail('Cần ảnh PNG, JPG, WEBP hoặc SVG.');
     const content2 = Buffer.from(data, 'base64');
     if (!content2.length || content2.length > 5 * 1024 * 1024) fail('Ảnh cần dưới 5 MB.');
@@ -342,12 +400,41 @@ function setDataImage(root, { slug, id, itemId, type, data, fieldPath }) {
     fs.mkdirSync(path.join(folder, 'assets'), { recursive: true });
     fs.writeFileSync(path.join(folder, name), content2);
     item[shape.image] = name;
+    if (id === 'products') {
+      const rest = (Array.isArray(item.images) ? item.images : []).filter((img) => img && img !== old && img !== name);
+      item.images = [name, ...rest].slice(0, 6);
+    }
   }
   const historyFile=path.join(folder,'feature-history.json');
   const historical=fs.existsSync(historyFile) && JSON.stringify(readJson(historyFile)).includes(JSON.stringify(old));
   if (!historical && old && old !== item[shape.image] && new RegExp(`^assets/${id}-[^/]+-[0-9a-f]{8}\\.\\w+$`).test(old)) fs.rmSync(path.join(folder, old), { force: true });
   writeJson(dataFile(folder, id), content);
   return { slug };
+}
+
+function uploadBanner(root, { slug, type, data, index }) {
+  const folder = folderOf(root, slug), client = readJson(clientFile(folder));
+  if (!Array.isArray(client.banners)) {
+    client.banners = client.brand?.banner ? [{ image: client.brand.banner }] : [];
+    delete client.brand.banner;
+    delete client.brand.bannerAlt;
+  }
+  if (data === null) {
+    if (Number.isInteger(index) && index >= 0 && index < client.banners.length) client.banners.splice(index, 1);
+  } else {
+    if (!Number.isInteger(index) && client.banners.length >= 3) fail('Tối đa 3 banner cho mỗi Mini App.');
+    if (!IMAGE[type] || typeof data !== 'string') fail('Cần ảnh PNG, JPG, WEBP hoặc SVG.');
+    const content = Buffer.from(data, 'base64');
+    if (!content.length || content.length > 5 * 1024 * 1024) fail('Ảnh cần dưới 5 MB.');
+    const name = `assets/banner-${crypto.createHash('sha1').update(content).digest('hex').slice(0, 8)}.${IMAGE[type]}`;
+    fs.mkdirSync(path.join(folder, 'assets'), { recursive: true });
+    fs.writeFileSync(path.join(folder, name), content);
+    if (Number.isInteger(index) && index >= 0 && index < client.banners.length) client.banners[index] = { ...client.banners[index], image: name };
+    else client.banners.push({ image: name });
+  }
+  client.banners = client.banners.slice(0, 3);
+  writeJson(clientFile(folder), client);
+  return { slug, banners: client.banners };
 }
 
 function featureAsset(root,{slug,id,type,data}) {
@@ -425,4 +512,4 @@ function deleteClient(root, { slug }) {
   return { slug, deleted: true, trashedTo: trashDir };
 }
 
-module.exports = { featureAsset, listClients, describe, create, save, deleteClient, setImage, saveData, setDataImage, exportClient, toLibrary, exportedFolder, previewFile, previewFeature, listFeatures, stampOf };
+module.exports = { featureAsset, listClients, describe, create, save, deleteClient, setImage, uploadBanner, saveData, setDataImage, exportClient, toLibrary, exportedFolder, previewFile, previewFeature, listFeatures, stampOf };

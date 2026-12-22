@@ -9,7 +9,7 @@
   "replaces": null,
   "options": {},
   "screens": ["checkout", "orders", "addresses"],
-  "slots": ["account.row", "oa.message"],
+  "slots": ["home.shortcut", "account.row", "oa.message"],
   "opens": ["checkout.discount", "checkout.shipping"],
   "handles": ["buy.now", "checkout.start"],
   "provides": [],

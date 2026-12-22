@@ -162,7 +162,7 @@ test('Tin Zalo ghi đúng số tiền của đơn mẫu; không bán qua app th�
 test('Đặt lịch: điền form, gửi là thấy tin Zalo đúng giờ; trả tiền tại cửa hàng thì tự cộng điểm', () => {
   const app = open(client(['booking', 'zalo-oa', 'points']));
   app.show('home'); app.state.shared.member = null;
-  app.press('Đặt lịch'); app.press('Cho phép');
+  app.press('Đặt lịch'); app.press('Quan tâm'); app.press('Cho phép');
   assert.equal(app.state.nav.screen, 'booking', 'đăng ký xong thì vào thẳng form');
   app.press('Gửi đặt lịch'); assert.equal(app.state.shared.bookings.length, 0, 'chưa chọn giờ thì chưa gửi');
   app.press(app.buttons().filter((text) => /\d\d\/\d\d$/.test(text))[1]);

@@ -1,0 +1,25 @@
+{
+  "id": "membership",
+  "name": "Đăng ký thành viên",
+  "icon": "member",
+  "version": "1.0.0",
+  "status": "approved",
+  "requires": [],
+  "uses": ["zalo-oa"],
+  "replaces": null,
+  "hint": "Mặc định bật. Khách xem app ở trạng thái Guest, chỉ xem được banner, sản phẩm, tin tức và Flash Sale; bấm các tính năng khác sẽ vào luồng đăng ký thành viên.",
+  "options": {},
+  "screens": [],
+  "slots": ["home.shortcut"],
+  "opens": [],
+  "handles": [],
+  "provides": [],
+  "emits": [],
+  "listens": [],
+  "words": [],
+  "panel": {
+    "intro": "Hành trình đăng ký thành viên trên Zalo Mini App của {brand}.",
+    "purpose": "Thu thập thông tin định danh (tên, số điện thoại Zalo) ngay từ lần đầu tương tác.",
+    "steps": "Từ Trang chủ (Guest) → xác nhận đồng ý chia sẻ thông tin Zalo → Tài khoản thành viên."
+  }
+}

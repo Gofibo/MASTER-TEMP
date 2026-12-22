@@ -11,6 +11,7 @@ const tick = (on) => `<span class="ca-tick${on ? ' on' : ''}">${on ? icon('check
 SAB.feature(ID, {
   initial: () => ({ items: {}, chosen: [] }),
   slots: {
+    'home.shortcut': () => ({ icon: 'cart', label: 'Giỏ hàng', action: 'cart:open', order: 12 }),
     'header.action': () => { const size = count(items()); return { html: `<button type="button" class="hbtn ca-bag" ${act('cart:open')} aria-label="Giỏ hàng (${size} món)">${icon('cart', 21)}${size ? `<em>${size}</em>` : ''}</button>` }; },
     tab: () => ({ icon: 'cart', label: 'Giỏ hàng', sheet: 'cart', action: 'cart:open' }),
     'products.footer': () => { const list = chosen(); return list.length ? { html: `<button type="button" class="ca-mini" ${act('cart:open')} aria-label="Mở giỏ hàng">${icon('cart', 22)} ${count(items())}</button><button type="button" class="bigbtn" ${act('cart:submit')}>${submitName()} · ${money(total(list))}</button>` } : null; }
@@ -32,7 +33,7 @@ SAB.feature(ID, {
       my.chosen = my.chosen.filter((id) => my.items[id]);
     }
   },
-  open: { cart() { SAB.do('product.browse'); SAB.sheet('cart'); } },
+  open: { cart() { if (SAB.needMember('cart:open')) return; SAB.do('product.browse'); SAB.sheet('cart'); } },
   sheets: {
     cart() {
       const list = items(), picked = chosen(), head = SAB.ui.sheetHead('Giỏ hàng');
@@ -43,7 +44,7 @@ SAB.feature(ID, {
     }
   },
   actions: {
-    open: () => SAB.sheet('cart'),
+    open() { if (SAB.needMember('cart:open')) return; SAB.sheet('cart'); },
     browse: () => SAB.do('product.browse'),
     toggle(id) { const my = SAB.my(ID); my.chosen = my.chosen.includes(id) ? my.chosen.filter((item) => item !== id) : [...my.chosen, id]; },
     all() { const my = SAB.my(ID), ids = Object.keys(my.items); my.chosen = my.chosen.length === ids.length ? [] : ids; },

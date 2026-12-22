@@ -15,7 +15,8 @@ function priceTag(product) {
   if (now == null) return '<span class="price">Giá liên hệ</span>';
   return `<span class="price">${money(now)}</span>${old > now ? `<span class="old">${money(old)}</span>` : ''}`;
 }
-const photo = (product) => product.image ? `<img class="pr-img" src="${esc(product.image)}" alt="${esc(product.name)}">` : `<span class="pr-none">${icon('box', 44, 1)}</span>`;
+const photoSrc = (product) => (Array.isArray(product?.images) && product.images[0]) || product?.image || '';
+const photo = (product) => photoSrc(product) ? `<img class="pr-img" src="${esc(photoSrc(product))}" alt="${esc(product.name)}">` : `<span class="pr-none">${icon('box', 44, 1)}</span>`;
 const badge = (product) => SAB.slot('product.badge', product).map((part) => part.html).join('');
 // Món đã có khu riêng ở Trang chủ (ví dụ Flash Sale) thì không lặp lại ở khu nổi bật.
 const featured = () => products.filter((product) => !SAB.slot('product.section', product).length).slice(0, SAB.option(ID, 'featured'));
@@ -78,12 +79,14 @@ SAB.feature(ID, {
         ${list.length ? `<div class="pr-grid">${list.map(card).join('')}</div>` : SAB.ui.empty({ icon: 'search', title: 'Chưa tìm thấy', text: 'Thử từ khóa hoặc danh mục khác.', button: `<button type="button" class="btn" ${act('products:clear')}>Xem tất cả</button>` })}` };
     },
     'product-detail'({ id }) {
-      const product = byId(id), images = product.images?.length > 1 ? product.images : null, count = images ? images.length : product.image ? 4 : 1;
-      const view = SAB.my(ID).view % count;
-      const picture = images ? `<img class="pr-img" src="${esc(images[view])}" alt="${esc(product.name)}">` : `<div class="pr-zoom" style="--zoom:${[1, 1.45, 1.2, .85][view]}">${photo(product)}</div>`;
+      const product = byId(id);
+      const images = Array.isArray(product.images) && product.images.length ? product.images : (product.image ? [product.image] : []);
+      const count = images.length;
+      const view = count > 1 ? SAB.my(ID).view % count : 0;
+      const picture = count ? `<img class="pr-img" src="${esc(images[view])}" alt="${esc(product.name)}">` : photo(product);
       const facts = [...(product.attributes || []), { label: 'Danh mục', value: product.category }].filter((fact) => fact.value);
       return { title: `Chi tiết ${label.toLocaleLowerCase('vi')}`, footerClass: 'pr-foot', footer: buttons(product),
-        body: `<div class="pr-gal">${picture}<button type="button" class="pr-sh" ${act('products:share', id)} aria-label="Chia sẻ">${icon('share', 24, 1.7)}</button>${count > 1 ? `<button type="button" class="pr-cnt" ${act('products:view')} aria-label="Đổi góc xem ảnh">${view + 1}/${count}</button>` : ''}</div>
+        body: `<div class="pr-gal">${picture}<button type="button" class="pr-sh" ${act('products:share', id)} aria-label="Chia sẻ">${icon('share', 24, 1.7)}</button>${count > 1 ? `<button type="button" class="pr-cnt" ${act('products:view')} aria-label="Xem ảnh tiếp theo">${view + 1}/${count}</button>` : ''}</div>
         <div class="pr-info">${product.sku ? `<div class="pr-sku">SKU: ${esc(product.sku)}</div>` : ''}<h1>${esc(product.name)}</h1><div>${priceTag(product)}</div>${badge(product)}</div>
         <button type="button" class="pr-bar" ${act('products:share', id)}><span class="c">${icon('share', 19)}</span><b>Chia sẻ ngay cho bạn bè</b>${icon('arrowR', 24, 1.6)}</button>
         <section class="pr-text"><h3>Thông tin chi tiết</h3><div class="pr-hero">${product.badge ? `<span class="new">${esc(product.badge)}</span>` : ''}<div class="nm">${esc(product.name)}</div>${photo(product)}</div><p>${esc(product.description)}</p><p>${facts.map((fact) => `<b>${esc(fact.label)}:</b> ${esc(fact.value)}`).join('<br>')}</p></section>` };

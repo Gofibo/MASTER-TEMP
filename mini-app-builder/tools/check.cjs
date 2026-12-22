@@ -39,9 +39,9 @@ function createChecker(engine = require('./build.cjs')) {
       if (/\bNaN\b|\bundefined\b|\bnull\b|\[object|Invalid Date/.test(html.replace(/data-value="[^"]*"/g, ''))) errors.add(`Có chữ lỗi (NaN, undefined…) ở ${trail}.`);
       if (/(^|[^\d.,])0đ/.test(text)) errors.add(`Có giá 0đ ở ${trail}.`);
       const body = html.match(/<div class="body"[^>]*>([\s\S]*)/);
-      if (!body || !textOf(body[1])) errors.add(`Màn hình trống ở ${trail}.`);
+      if (state.nav.screen !== 'blank' && (!body || !textOf(body[1]))) errors.add(`Màn hình trống ở ${trail}.`);
       if (/<button\b(?![^>]*data-action)(?![^>]*disabled)/.test(html)) errors.add(`Có nút không gắn việc gì ở ${trail}.`);
-      pages.set(key, { html, text, trail });
+      pages.set(key, { html, text, trail, screen: state.nav.screen });
       if (pages.size < limit) queue.push({ id, state, html, trail });
       return key;
     };
@@ -84,7 +84,7 @@ function createChecker(engine = require('./build.cjs')) {
     const errors = new Set(), warnings = new Set();
     const on = new Set(bundle.list.map(({ id }) => id));
     const panel = features.flatMap((feature) => [feature, ...feature.subs]).map(({ name, intro, purpose, steps }) => [name, intro, purpose, steps].join(' ')).join(' ');
-    const all = `${panel} ${pages.map(({ text }) => text).join(' ')}`;
+    const all = `${panel} ${pages.filter(({ screen }) => screen !== 'account' && screen !== 'blank').map(({ text }) => text).join(' ')}`;
     const own = JSON.stringify([source.client, bundle.data]);
     for (const id of listFeatures()) {
       if (on.has(id)) continue;

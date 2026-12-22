@@ -9,7 +9,7 @@
   "replaces": null,
   "options": {},
   "screens": [],
-  "slots": ["header.action", "tab", "products.footer"],
+  "slots": ["home.shortcut", "header.action", "tab", "products.footer"],
   "opens": [],
   "handles": ["cart.add"],
   "provides": [],

@@ -1,7 +1,7 @@
 const { esc, number, money, icon, act } = SAB.ui;
 const ID = 'checkout';
 const { shipping, payments, areas, address, illustrative } = SAB.data(ID);
-const STATUS = [['wait', 'Chờ thanh toán', 'boxclock'], ['process', 'Đang xử lý', 'handbox'], ['shipping', 'Đang giao', 'truck'], ['received', 'Đã nhận', 'star']];
+const STATUS = [['wait', 'Chờ thanh toán', 'boxclock'], ['process', 'Đang xử lý', 'handbox'], ['shipping', 'Đang giao', 'truck'], ['received', 'Đánh giá', 'star']];
 const NEXT = { wait: ['process', 'Tôi đã chuyển khoản'], process: ['shipping', 'Giả lập: cửa hàng giao hàng'], shipping: ['received', 'Đã nhận hàng'] };
 const statusName = (id) => STATUS.find(([key]) => key === id)[1];
 const way = (id) => payments.find((item) => item.id === id);
@@ -74,6 +74,7 @@ const brand = esc(SAB.client.brand.name);
 SAB.feature(ID, {
   initial: () => ({ items: [], source: '', pay: null, addresses: [{ name: SAB.client.member.name, phone: SAB.client.member.phone, ...address, main: true }], chosen: 0, tab: 'wait', count: 0, sample: null }),
   slots: {
+    'home.shortcut': () => ({ icon: 'clip', label: 'Đơn hàng', action: 'checkout:orders', order: 55 }),
     'account.row': () => {
       const orders = SAB.shared.orders, count = (id) => orders.filter((order) => order.status === id).length;
       return { icon: 'clip', label: 'Đơn hàng', right: 'Xem tất cả', action: 'checkout:orders', order: 10,

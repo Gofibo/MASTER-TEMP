@@ -624,3 +624,27 @@ a.link { display: inline-flex; align-items: center; }
   .quote-custom-box__foot .btn { width: 100%; }
   .quote-promo-seg button, .quote-discount__seg button { min-height: 36px; }
 }
+
+/* Mini App Builder: Banner nhiều ảnh, Lối tắt & Dải ảnh sản phẩm */
+.banner-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-weight: 600; }
+.banner-list { display: grid; gap: 10px; }
+.banner-item { padding: 10px; border: 1px solid var(--cnv-border); border-radius: 10px; background: #fff; display: grid; gap: 8px; }
+.banner-item__top { display: flex; align-items: center; gap: 10px; }
+.banner-item__thumb { width: 112px; height: 63px; object-fit: cover; border-radius: 6px; border: 1px solid var(--cnv-border); flex: none; background: #f3f4f6; }
+.banner-item__meta { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.banner-item__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.banner-add { display: flex; align-items: center; justify-content: center; margin-top: 8px; padding: 12px; border: 1.5px dashed var(--cnv-border); border-radius: 10px; cursor: pointer; font-size: 13px; color: var(--cnv-primary-dark); background: #fafbfc; }
+.banner-add input { display: none; }
+.shortcut-list { display: grid; gap: 6px; }
+.shortcut-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--cnv-border); border-radius: 8px; background: #fff; }
+.shortcut-row__idx { width: 20px; height: 20px; border-radius: 99px; background: #f1f5f9; display: grid; place-items: center; font-size: 11px; font-weight: 700; flex: none; }
+.shortcut-row__name { min-width: 96px; font-size: 13px; }
+.shortcut-row__label { flex: 1; min-width: 0; padding: 5px 8px !important; font-size: 13px !important; }
+.shortcut-add { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.img-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.img-strip__item { position: relative; width: 88px; border: 1px solid var(--cnv-border); border-radius: 8px; overflow: hidden; background: #fff; display: grid; }
+.img-strip__item img { width: 88px; height: 72px; object-fit: cover; display: block; }
+.img-strip__badge { position: absolute; top: 4px; left: 4px; padding: 1px 5px; border-radius: 4px; background: rgba(17, 17, 17, .78); color: #fff; font-size: 10px; font-weight: 600; }
+.img-strip__actions { display: flex; justify-content: space-between; padding: 2px 5px; font-size: 11px; }
+.img-strip__add { width: 88px; min-height: 94px; border: 1.5px dashed var(--cnv-border); border-radius: 8px; display: grid; place-items: center; text-align: center; padding: 6px; font-size: 12px; color: var(--cnv-primary-dark); cursor: pointer; background: #fafbfc; }
+.img-strip__add input { display: none; }

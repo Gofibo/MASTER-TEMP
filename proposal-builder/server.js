@@ -440,6 +440,7 @@ function createServer(options = {}) {
     'mini-save': (input) => miniApps.save(root, input),
     'mini-delete': (input) => miniApps.deleteClient(root, input),
     'mini-image': (input) => miniApps.setImage(root, input),
+    'mini-banner': (input) => miniApps.uploadBanner(root, input),
     'mini-data-save': (input) => miniApps.saveData(root, input),
     'mini-data-import-preview': (input) => miniDataImport.previewImport(root, input),
     'mini-data-import-apply': (input) => miniDataImport.applyImport(root, input),

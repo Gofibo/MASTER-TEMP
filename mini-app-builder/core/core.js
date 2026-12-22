@@ -85,10 +85,14 @@ const SAB = {
 
   // Khách chưa đăng ký: mở bảng đăng ký, xong thì làm tiếp việc đang dở.
   // invite: mời quan tâm OA trước rồi mới tới bảng đăng ký, nếu đang bật Zalo OA.
-  needMember(action, value, { invite = false } = {}) {
+  needMember(action, value, { invite = true, goAccountOnRegister = false } = {}) {
     if (S.shared.member) return false;
     S.resume = action ? { action, value } : null;
-    if (invite && SAB.can('oa.invite')) SAB.do('oa.invite'); else SAB.sheet('register');
+    if (invite && SAB.can('oa.invite')) SAB.do('oa.invite', { goAccountOnRegister });
+    else {
+      if (goAccountOnRegister) SAB.root('account');
+      SAB.sheet('register');
+    }
     return true;
   }
 };
@@ -108,10 +112,18 @@ const fillBrand = (text) => text.replaceAll('{brand}', CLIENT.brand.name);
 function panelOf(id, manifest) {
   const has = (entry) => [].concat(entry.when || []).every((need) => FEATURES.has(need));
   const texts = ({ intro, purpose, steps }) => ({ intro: fillBrand(intro), purpose: fillBrand(purpose), steps: fillBrand(steps) });
+  const customSubs = id === 'zalo-oa' && Array.isArray(DATA['zalo-oa']?.messages)
+    ? DATA['zalo-oa'].messages.filter((msg) => msg && msg.id).map((msg) => ({
+      id: `oa-msg:${msg.id}`, icon: 'chat', name: msg.name || msg.title || 'Mẫu tin OA',
+      intro: fillBrand(`Mẫu tin nhắn Zalo OA của {brand}: ${msg.title || msg.name || ''}.`),
+      purpose: 'Minh họa tin nhắn chăm sóc khách hàng qua Zalo OA có nút bấm nhảy thẳng vào tính năng trên Mini App.',
+      steps: 'Xem nội dung tin nhắn và bấm nút hành động để nhảy vào tính năng liên kết.'
+    }))
+    : [];
+  const baseSubs = [...(manifest.panel.subs || []), ...enabled().flatMap((feature) => MANIFESTS[feature.id].panel.subsFor?.[id] || [])].filter(has).map((sub) => ({ id: sub.id, icon: sub.icon || manifest.icon, name: sub.name, ...texts(sub) }));
   return {
     id, icon: manifest.icon, name: CLIENT.options?.[id]?.label || manifest.name, short: manifest.name, ...texts(manifest.panel),
-    // Tính năng khác góp thêm mục con qua panel.subsFor, ví dụ mẫu tin Zalo của Thanh toán.
-    subs: [...(manifest.panel.subs || []), ...enabled().flatMap((feature) => MANIFESTS[feature.id].panel.subsFor?.[id] || [])].filter(has).map((sub) => ({ id: sub.id, icon: sub.icon || manifest.icon, name: sub.name, ...texts(sub) }))
+    subs: [...baseSubs, ...customSubs]
   };
 }
 
@@ -119,15 +131,17 @@ function panelOf(id, manifest) {
 function open(id) {
   SAB.root('home');
   S.toast = ''; S.resume = null; S.form = {};
+  if (typeof id === 'string' && id.startsWith('oa-msg:')) return SAB.do('oa.show', id.slice(7));
   const opener = find('open', id);
   if (opener) opener();
   else if (find('screens', id)) SAB.root(id);
 }
 
 function initial() {
+  const startAsGuest = FEATURES.has('membership');
   S = { message: '', toast: '', form: {}, resume: null, acted: false,
     nav: { screen: 'home', params: {}, stack: [], sheet: null, overlay: null },
-    shared: { member: { ...CLIENT.member }, orders: [], pointEntries: [], bookings: [], usedVouchers: [], oaFollowed: false },
+    shared: { member: startAsGuest ? null : { ...CLIENT.member }, orders: [], pointEntries: [], bookings: [], usedVouchers: [], oaFollowed: false },
     features: {} };
   for (const feature of enabled()) S.features[feature.id] = feature.initial ? feature.initial() : {};
   return S;
@@ -184,7 +198,39 @@ function mount(id, scroll) {
   queueMicrotask(() => {
     for (const box of document.querySelectorAll(`[data-view="${id}"] [data-scroll]`)) box.scrollTop = scroll[box.dataset.scroll] || 0;
     document.querySelector(`[data-view="${id}"] .toast`)?.addEventListener('animationend', (event) => event.target.remove(), { once: true });
-    const root = document.querySelector(`[data-view="${id}"]`), count = root?.querySelector('[data-countdown]'), state = S;
+    const root = document.querySelector(`[data-view="${id}"]`), state = S;
+    if (!root) return;
+    // Tự lướt banner mỗi 3 giây + hỗ trợ vuốt ngang & bấm chấm.
+    const carousel = root.querySelector('.bnr-carousel');
+    if (carousel) {
+      const track = carousel.querySelector('.bnr-track');
+      const dots = [...carousel.querySelectorAll('.bnr-dots button')];
+      const total = dots.length;
+      let idx = 0, paused = false, startX = null;
+      const show = (next) => {
+        idx = ((next % total) + total) % total;
+        if (track) track.style.transform = `translateX(-${idx * 100}%)`;
+        dots.forEach((dot, i) => dot.classList.toggle('on', i === idx));
+      };
+      dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+      carousel.addEventListener('pointerdown', (e) => { startX = e.clientX; paused = true; });
+      carousel.addEventListener('pointerup', (e) => {
+        if (startX !== null) {
+          const dx = e.clientX - startX;
+          if (Math.abs(dx) > 36) show(dx < 0 ? idx + 1 : idx - 1);
+        }
+        startX = null; paused = false;
+      });
+      carousel.addEventListener('pointercancel', () => { startX = null; paused = false; });
+      const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (total > 1 && !reduceMotion) {
+        const bnrTimer = setInterval(() => {
+          if (!root.isConnected) return clearInterval(bnrTimer);
+          if (!paused) show(idx + 1);
+        }, 3000);
+      }
+    }
+    const count = root.querySelector('[data-countdown]');
     if (!count) return;
     const timer = setInterval(() => {
       if (!root.isConnected) return clearInterval(timer);

@@ -1,50 +1,144 @@
-// MÀN HÌNH CỦA LÕI: Trang chủ, Tài khoản, Chỉnh sửa thông tin, đăng ký thành viên, gọi hotline.
+// MÀN HÌNH CỦA LÕI: Trang chủ, Tài khoản, Chỉnh sửa thông tin, đăng ký thành viên, gọi hotline, trang trống.
 function greeting(big) {
   const member = S.shared.member;
-  if (!member) return `<button type="button" class="hi" ${act('core:register')}><span class="ava g">${icon('user', 22)}</span><span><b>Xin chào, Khách</b><small>Chạm để đăng ký thành viên</small></span></button>`;
-  return `<div class="hi${big ? ' acc' : ''}"><span class="ava">${esc(member.name[0])}</span><span><b>${big ? '' : 'Xin chào, '}${esc(member.name)}</b><small>${esc(member.phone)}</small></span></div>`;
+  if (!member) {
+    return `<button type="button" class="hi${big ? ' acc' : ''}" ${act('core:register')}><span class="ava g">${icon('user', 22)}</span><span>${big ? '<small>Xin chào,</small><b>Guest</b>' : '<b>Xin chào, Guest</b>'}</span></button>`;
+  }
+  return `<div class="hi${big ? ' acc' : ''}"><span class="ava m">${esc(member.name[0])}</span><span><b>${big ? '' : 'Xin chào, '}${esc(member.name)}</b><small>${esc(member.phone)}</small></span></div>`;
 }
 
-function shortcuts() {
-  const chosen = CLIENT.shortcuts;
-  let list = SAB.slot('home.shortcut');
-  if (chosen) list = chosen.map((id) => list.find((part) => part.owner === (id === 'account' ? 'core' : id))).filter(Boolean);
-  // Tài khoản đã có ở tab dưới: lẻ một nút sang dòng mới thì bỏ bớt nó.
-  else if (list.length % 4 === 1) list = list.filter((part) => part.owner !== 'core');
-  list = list.slice(0, 8);
-  // Chỉ còn mỗi lối tắt Tài khoản thì bỏ cả khối, vì tab dưới đã có.
-  if (!list.some((part) => part.owner !== 'core')) return '';
-  return `<div class="shortcuts" style="--count:${Math.min(4, list.length)}">${list.map((part) => `<button type="button" ${act(part.action)}><span class="sic">${icon(part.icon)}</span>${esc(part.label)}</button>`).join('')}</div>`;
+function activeBanners() {
+  if (Array.isArray(CLIENT.banners)) return CLIENT.banners.filter((b) => b && b.image).slice(0, 3);
+  if (CLIENT.brand?.banner) return [{ image: CLIENT.brand.banner, alt: CLIENT.brand.bannerAlt || CLIENT.brand.name }];
+  return [];
 }
+
+function renderBanners() {
+  const list = activeBanners();
+  if (!list.length) return '';
+  const slide = (item, idx) => {
+    const hasTarget = Boolean(item.target && FEATURES.has(item.target));
+    const hasUrl = Boolean(!hasTarget && item.url && /^https?:\/\//i.test(item.url));
+    const img = `<img src="${esc(item.image)}" alt="${esc(item.alt || CLIENT.brand.name)}">`;
+    return (hasTarget || hasUrl)
+      ? `<button type="button" class="bnr-slide" ${act('core:banner', idx)}>${img}</button>`
+      : `<div class="bnr-slide">${img}</div>`;
+  };
+  const dots = list.length > 1 ? `<div class="bnr-dots" aria-label="Chọn banner">${list.map((_, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" aria-label="Banner ${i + 1}"></button>`).join('')}</div>` : '';
+  return `<div class="hero-wrap"><div class="bnr bnr-carousel"><div class="bnr-track">${list.map(slide).join('')}</div>${dots}</div></div>`;
+}
+
+const DEFAULT_SHORTCUT_ORDER = ['products', 'cart', 'news', 'zalo-oa'];
+
+function shortcuts() {
+  const all = SAB.slot('home.shortcut');
+  const byOwner = (id) => all.find((part) => part.owner === (id === 'account' ? 'core' : id));
+  let list = [];
+  if (Array.isArray(CLIENT.shortcuts) && CLIENT.shortcuts.length) {
+    for (const entry of CLIENT.shortcuts) {
+      const id = typeof entry === 'string' ? entry : entry?.id;
+      const part = byOwner(id);
+      if (!part) continue;
+      const customLabel = typeof entry === 'object' && entry?.label ? String(entry.label).trim().slice(0, 14) : '';
+      list.push(customLabel ? { ...part, label: customLabel } : part);
+    }
+  } else {
+    const picked = new Set();
+    for (const id of DEFAULT_SHORTCUT_ORDER) {
+      const part = byOwner(id);
+      if (part) { list.push(part); picked.add(part.owner); }
+    }
+    if (list.length < 4) {
+      for (const part of all) {
+        if (part.owner === 'core' || picked.has(part.owner)) continue;
+        list.push(part); picked.add(part.owner);
+        if (list.length >= 4) break;
+      }
+    }
+  }
+  list = list.slice(0, 8);
+  if (!list.length) {
+    const fallback = all.filter((part) => part.owner !== 'core').slice(0, 4);
+    list = fallback.length ? fallback : all.slice(0, 1);
+  }
+  return `<div class="shortcuts" style="--count:${Math.min(4, list.length)}">${list.map((part) => `<button type="button" ${act(part.action)}><span class="sic">${icon(part.icon)}</span><span>${esc(part.label)}</span></button>`).join('')}</div>`;
+}
+
+function openFeatureById(id) {
+  if (!FEATURES.has(id)) return;
+  const feature = FEATURES.get(id);
+  if (feature.open?.[id]) return feature.open[id]();
+  const shortcut = SAB.slot('home.shortcut').find((part) => part.owner === id);
+  if (shortcut) return dispatch(shortcut.action);
+  if (feature.screens?.[id]) return SAB.root(id);
+}
+
+const GUEST_EXEMPT_BANNER_TARGETS = new Set(['products', 'news', 'flash-sale']);
+const DEFAULT_ORDER_STATUSES = [['wait', 'Chờ thanh toán', 'boxclock'], ['process', 'Đang xử lý', 'handbox'], ['shipping', 'Đang giao', 'truck'], ['received', 'Đánh giá', 'star']];
 
 const CORE = {
   handles: {
     // Tính năng chat (Zalo OA) nhận việc này trước; không có thì gọi hotline.
-    'contact.ask': () => CLIENT.contact?.hotline ? (payload) => SAB.sheet('hotline', payload) : undefined
+    'contact.ask': () => CLIENT.contact?.hotline ? (payload) => SAB.sheet('hotline', payload) : undefined,
+    'core.openFeature': () => (id) => openFeatureById(id)
   },
   slots: {
     'home.shortcut': () => ({ icon: 'user', label: 'Tài khoản', action: 'core:account', order: 99 })
   },
   open: {
-    guest() { S.shared.member = null; SAB.needMember(null, null, { invite: true }); }
+    guest() { S.shared.member = null; S.shared.oaFollowed = false; SAB.root('home'); SAB.needMember('core:account', undefined, { invite: true, goAccountOnRegister: true }); }
   },
   screens: {
     home() {
       const { brand } = CLIENT;
       const blocks = SAB.slot('home.block').map((part) => part.html).join('');
-      const banner = brand.banner ? `<img src="${esc(brand.banner)}" alt="${esc(brand.bannerAlt || brand.name)}">`
-        : `<div class="bnr-text"><b>${esc(brand.name)}</b>${brand.tagline ? `<span>${esc(brand.tagline)}</span>` : ''}</div>`;
-      return { title: brand.name, profile: greeting(), body: `<div class="hero-wrap"><div class="bnr">${banner}</div></div>${shortcuts()}${blocks}` };
+      const bannerHtml = renderBanners();
+      return { title: brand.name, profile: greeting(), body: `${bannerHtml || '<div class="hero-strip"></div>'}${shortcuts()}${blocks}` };
     },
     account() {
       const guest = !S.shared.member;
-      const benefits = SAB.slot('register.benefit').map((part) => part.text);
-      const summary = guest
-        ? `<button type="button" class="regc" ${act('core:register')}><span class="av">${icon('user', 26, 1.6)}</span><span class="t"><b>Đăng ký thành viên</b><small>${esc(benefits.join(', ') || 'Lưu thông tin cho lần sau')}</small></span>${ui.chevron()}</button>`
-        : SAB.slot('account.summary').map((part) => part.html).join('');
-      const rows = [{ icon: 'gear', label: 'Chỉnh sửa thông tin', action: 'core:profile', order: 0 }, ...SAB.slot('account.row')].sort((a, b) => (a.order ?? 50) - (b.order ?? 50));
-      return { title: 'Tài khoản', profile: greeting(true), body: `${summary ? `<div class="hero-wrap acc"><div class="acc-card">${summary}</div></div>` : ''}
+      let summary;
+      if (guest) {
+        summary = `<button type="button" class="regc" ${act('core:register')}><span class="av">${icon('user', 24, 1.6)}</span><span class="t"><b>Đăng ký thành viên</b><small>Tích điểm đổi thưởng, mở rộng tiện ích</small></span>${ui.chevron()}</button>`;
+      } else {
+        const parts = SAB.slot('account.summary');
+        const hasPointsSummary = parts.some((part) => part.owner === 'points');
+        const hasOffersSummary = parts.some((part) => part.owner === 'offers');
+        const items = [...parts];
+        if (!hasPointsSummary) {
+          items.push({ order: 10, html: `<button type="button" class="po-card" ${act('core:blank', { title: 'Hạng thành viên' })}><b>Thành viên</b>${icon('coin', 20, 1.6)}<strong>0</strong>${ui.chevron()}</button>` });
+        }
+        if (!hasOffersSummary) {
+          items.push({ order: 30, html: `<button type="button" class="mrow" ${act('core:blank', { title: 'Ưu đãi' })}><span class="gi">${icon('gift', 20, 1.6)}</span><span class="lb">Ưu đãi</span>${ui.chevron()}</button>` });
+        }
+        summary = items.sort((a, b) => (a.order ?? 50) - (b.order ?? 50)).map((part) => part.html).join('');
+      }
+
+      const featureRows = SAB.slot('account.row');
+      const hasCheckout = featureRows.some((part) => part.owner === 'checkout');
+      const hasPoints = featureRows.some((part) => part.owner === 'points');
+      const rows = [
+        { icon: 'gear', label: 'Chỉnh sửa thông tin', action: 'core:profile', order: 0 },
+        ...featureRows
+      ];
+      if (!hasCheckout) {
+        rows.push({
+          icon: 'clip', label: 'Đơn hàng', right: 'Xem tất cả', action: 'core:blank', value: { title: 'Đơn hàng' }, order: 10,
+          after: `<div class="ck-status">${DEFAULT_ORDER_STATUSES.map(([, name, symbol]) => `<button type="button" ${act('core:blank', { title: 'Đơn hàng' })}>${icon(symbol, 34, 1.2)}<span>${name}</span></button>`).join('')}</div>`
+        });
+      }
+      if (!hasPoints) {
+        rows.push({ icon: 'clock', label: 'Lịch sử tích điểm', action: 'core:blank', value: { title: 'Lịch sử tích điểm' }, order: 20 });
+      }
+      if (!hasCheckout) {
+        rows.push({ icon: 'book', label: 'Sổ địa chỉ', action: 'core:blank', value: { title: 'Sổ địa chỉ' }, order: 30 });
+      }
+      rows.sort((a, b) => (a.order ?? 50) - (b.order ?? 50));
+
+      const oaBlock = guest ? SAB.slot('account.oa').map((part) => part.html).join('') : '';
+      return { title: 'Tài khoản', profile: greeting(true), body: `<div class="hero-wrap acc"><div class="acc-card">${summary}</div></div>
         <div class="mlist">${rows.map((row) => ui.row(guest ? { ...row, action: 'core:register', value: undefined } : row) + (guest ? '' : row.after || '')).join('')}</div>
+        ${oaBlock}
         <section class="qr"><p>Chia sẻ mã QR này để kết bạn nhanh chóng, bảo mật</p>${brandMark('lg')}<h3>${esc(CLIENT.brand.name)}</h3>${ui.qr(CLIENT.brand.name)}
         <div class="qra"><button type="button" ${act('core:qr', 'save')}>${icon('download', 20, 1.6)} Tải xuống</button><button type="button" ${act('core:qr', 'share')}>${icon('share', 20, 1.6)} Chia sẻ</button></div></section>
         <div class="pwr">POWERED BY CNV CDP</div>` };
@@ -56,13 +150,16 @@ const CORE = {
         body: `<div class="form">${field('Họ và tên', 'name')}<label>Số điện thoại<input value="${esc(member.phone)}" readonly></label>${field('Ngày sinh', 'birth', 'date')}
         <label>Giới tính<select data-bind="profile.gender">${['Nữ', 'Nam', 'Khác'].map((value) => `<option${member.gender === value ? ' selected' : ''}>${value}</option>`).join('')}</select></label>${field('Email', 'email', 'email')}</div>
         <p class="hint">Số điện thoại lấy từ Zalo, dùng để định danh khách hàng trên CNV CDP.</p>` };
+    },
+    blank({ title } = {}) {
+      return { title: title || '', body: '<div class="blank-page"></div>' };
     }
   },
   sheets: {
     register() {
       const { name } = CLIENT.member, brand = esc(CLIENT.brand.name);
-      return `<div class="grab"></div><div class="zsheet">${brandMark('lg')}<h3>Cho phép ${brand} nhận các thông tin của bạn</h3><p>${brand} cần các thông tin dưới đây từ tài khoản Zalo của bạn để phục vụ bạn trong quá trình sử dụng.</p>
-        <div class="zrows"><div class="zrow"><span class="zi">${icon('user', 26, 1.5)}</span><span class="m"><b>${esc(name)}</b><small>Tên, ảnh đại diện Zalo</small></span></div><div class="zrow"><span class="zi">${icon('phone', 26, 1.5)}</span><span class="m"><b>Số điện thoại liên kết với Zalo</b></span></div></div>
+      return `<div class="grab"></div><div class="zsheet">${brandMark('lg')}<h3>Cho phép ${brand} nhận các thông tin của bạn</h3><p>${brand} cần truy cập các thông tin dưới đây từ tài khoản Zalo của bạn để phục vụ bạn trong quá trình sử dụng.</p>
+        <div class="zrows"><div class="zrow"><span class="zi"><span class="zava">${esc(name[0])}</span></span><span class="m"><b>${esc(name)}</b><small>Tên, ảnh đại diện Zalo</small></span><span class="ztog on" aria-hidden="true"></span></div><div class="zrow"><span class="zi">${icon('phone', 24, 1.5)}</span><span class="m"><b>Số điện thoại liên kết với Zalo</b></span><span class="ztog on" aria-hidden="true"></span></div></div>
         <div class="zbtns"><button type="button" ${act('core:refuse')}>Từ chối</button><button type="button" class="p" ${act('core:accept')}>Cho phép</button></div></div>`;
     },
     hotline({ about: subject } = {}) {
@@ -76,8 +173,21 @@ const CORE = {
     account: () => SAB.root('account'),
     back: () => SAB.back(),
     close: () => SAB.close(),
-    register() { SAB.needMember(); },
-    refuse() { SAB.close(); SAB.toast('Bạn có thể đăng ký thành viên bất cứ lúc nào'); },
+    blank(params) { SAB.go('blank', params || {}); },
+    banner(index) {
+      const item = activeBanners()[index];
+      if (!item) return;
+      if (item.target && FEATURES.has(item.target)) {
+        if (!GUEST_EXEMPT_BANNER_TARGETS.has(item.target) && SAB.needMember('core:banner', index, { invite: true })) return;
+        return openFeatureById(item.target);
+      }
+      if (item.url && /^https?:\/\//i.test(item.url)) {
+        if (SAB.needMember('core:banner', index, { invite: true })) return;
+        if (typeof window !== 'undefined') window.open(item.url, '_blank', 'noopener,noreferrer');
+      }
+    },
+    register() { SAB.needMember('core:account', undefined, { invite: true, goAccountOnRegister: true }); },
+    refuse() { SAB.close(); },
     accept() {
       const resume = S.resume;
       S.shared.member = { ...CLIENT.member };
@@ -101,7 +211,6 @@ const CORE = {
 };
 
 const CORE_PANEL = {
-  home: { name: 'Trang chủ', icon: 'home', panel: { intro: 'Màn hình đầu tiên khi khách mở Mini App {brand}.', purpose: 'Giúp khách truy cập nhanh các nội dung chính.', steps: 'Chọn một lối tắt, một mục trên trang hoặc tab bên dưới.', subs: [
-    { id: 'guest', name: 'Khách chưa đăng ký', icon: 'user', intro: 'Trải nghiệm Mini App khi chưa là thành viên.', purpose: 'Mô phỏng bước xin quyền tên và số điện thoại để đăng ký.', steps: 'Chọn Từ chối để xem tự do hoặc Cho phép để trở thành thành viên.' }] } },
+  home: { name: 'Trang chủ', icon: 'home', panel: { intro: 'Màn hình đầu tiên khi khách mở Mini App {brand}.', purpose: 'Giúp khách truy cập nhanh các nội dung chính.', steps: 'Chọn một lối tắt, một mục trên trang hoặc tab bên dưới.' } },
   account: { name: 'Tài khoản', icon: 'user', panel: { intro: 'Khu vực thông tin cá nhân của thành viên.', purpose: 'Cho khách xem và cập nhật thông tin của mình.', steps: 'Chọn một mục trong Tài khoản để mở màn hình tương ứng.' } }
 };

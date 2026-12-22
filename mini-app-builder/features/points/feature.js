@@ -24,6 +24,7 @@ SAB.feature(ID, {
   provides: { points: total },
   handles: { 'store.pay': payAtStore },
   slots: {
+    'home.shortcut': () => ({ icon: 'coin', label: 'Tích điểm', action: 'points:open', order: 60 }),
     'account.summary': () => {
       const card = SAB.slot('points.card')[0] || { label: 'Điểm tích lũy', action: 'points:open' };
       return { order: 10, html: `<button type="button" class="po-card" ${act(card.action)}><b>${esc(card.label)}</b>${icon(card.icon || 'coin', 20, 1.6)}<strong>${number(total())}</strong>${chevron()}</button>` };

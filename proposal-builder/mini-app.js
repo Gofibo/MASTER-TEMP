@@ -161,15 +161,181 @@ function buildMiniForm() {
   $('mini-form').replaceChildren(
     h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Thông tin khách'), h('a', { class: 'link', href: '#mini-app' }, 'Danh sách khách')),
       h('div', { class: 'form form--mini' }, text('Tên khách hàng', 'brand', 'name', { max: 120 }),
-        h('div', { class: 'pair' }, image('logo', 'Logo', 'Không có thì dùng chữ cái đầu'), image('banner', 'Banner trang chủ', 'Ảnh ngang')),
+        image('logo', 'Logo', 'Không có thì dùng chữ cái đầu'),
         text('Câu giới thiệu ngắn', 'brand', 'tagline', { hint: 'Ví dụ: Một giờ cho riêng bạn' }),
         h('div', { class: 'pair' }, color('Màu thương hiệu', 'brand', '#2f5d50'), color('Màu nền app', 'background', '#f4f5f6')),
         h('div', { class: 'field' }, 'Kiểu góc', h('div', { class: 'segment', id: 'mini-corners', role: 'group', 'aria-label': 'Kiểu góc' }, [['sharp', 'Vuông'], ['soft', 'Bo vừa'], ['round', 'Bo tròn']].map(([id, name]) => button(name, () => { miniChange('theme', 'corners', id, 50); renderMini(); }, '', { 'data-corner': id })))),
-        text('Người dùng mẫu trong app', 'member', 'name', { max: 80 }),
+        h('div', { class: 'field', id: 'mini-banners' }),
         h('div', { id: 'mini-hotline', hidden: true }, text('Hotline cho nút Liên hệ (khi tắt Zalo OA)', 'contact', 'hotline', { max: 40 })))),
+    h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Lối tắt trang chủ'), h('span', { class: 'muted', id: 'mini-shortcuts-count' })), h('div', { id: 'mini-shortcuts' })),
     h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Tính năng'), h('span', { class: 'muted', id: 'mini-total' }), button('+ Tính Năng', openFeaturePicker, 'btn btn--small')), h('ul', { class: 'rows', id: 'mini-features' })),
     h('section', { class: 'block', id: 'mini-notes' }));
   $('mini-form').scrollTop = 0;
+}
+
+async function compressImageFile(file, { maxWidth = 1200, aspect16x9 = false } = {}) {
+  const mime = inferImageMime(file);
+  if (!mime || mime === 'image/svg+xml' || typeof createImageBitmap !== 'function') {
+    return { type: mime || file.type, data: file.size ? await readBase64(file) : '' };
+  }
+  try {
+    const bmp = await createImageBitmap(file);
+    let sx = 0, sy = 0, sw = bmp.width, sh = bmp.height;
+    if (aspect16x9 && sw > 0 && sh > 0) {
+      const targetRatio = 16 / 9, curRatio = sw / sh;
+      if (curRatio > targetRatio) { sw = Math.round(sh * targetRatio); sx = Math.round((bmp.width - sw) / 2); }
+      else if (curRatio < targetRatio) { sh = Math.round(sw / targetRatio); sy = Math.round((bmp.height - sh) / 2); }
+    }
+    const scale = sw > maxWidth ? maxWidth / sw : 1;
+    const dw = Math.max(1, Math.round(sw * scale)), dh = Math.max(1, Math.round(sh * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = dw; canvas.height = dh;
+    canvas.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, dw, dh);
+    bmp.close?.();
+    const outType = mime === 'image/png' ? 'image/png' : 'image/jpeg';
+    const dataUrl = canvas.toDataURL(outType, 0.85);
+    return { type: outType, data: dataUrl.split(',')[1] || '' };
+  } catch {
+    return { type: mime || file.type, data: file.size ? await readBase64(file) : '' };
+  }
+}
+
+function currentBanners() {
+  if (Array.isArray(mini.client.banners)) return mini.client.banners;
+  return mini.client.brand?.banner ? [{ image: mini.client.brand.banner }] : [];
+}
+
+function renderBannersSection(on) {
+  const box = $('mini-banners');
+  if (!box) return;
+  const list = currentBanners();
+  const activeList = mini.features.filter((f) => on.has(f.id));
+  const saveList = (next) => { miniChange('banners', null, next, 120); renderMini(); };
+  const upload = attempt(async (file, index) => {
+    if (!file) return;
+    await miniReady();
+    const payload = await compressImageFile(file, { maxWidth: 1200, aspect16x9: true });
+    await api('mini-banner', { slug: mini.slug, ...payload, ...(Number.isInteger(index) ? { index } : {}) });
+    await miniReload(true);
+  });
+  const cards = list.map((item, idx) => {
+    const missingTarget = Boolean(item.target && !on.has(item.target));
+    return h('div', { class: 'banner-item' },
+      h('div', { class: 'banner-item__top' },
+        h('img', { class: 'banner-item__thumb', src: `/mini/${mini.slug}/${item.image}`, alt: `Banner ${idx + 1}` }),
+        h('div', { class: 'banner-item__meta' },
+          h('strong', {}, `Banner ${idx + 1}`),
+          missingTarget && badge('Tính năng đích đang tắt', 'wait'),
+          h('div', { class: 'banner-item__actions' },
+            idx > 0 && button('↑', () => { const next = [...list]; [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]]; saveList(next); }, 'btn btn--small', { title: 'Đưa lên' }),
+            idx < list.length - 1 && button('↓', () => { const next = [...list]; [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]]; saveList(next); }, 'btn btn--small', { title: 'Đưa xuống' }),
+            button('Xoá', () => saveList(list.filter((_, j) => j !== idx)), 'link link--danger')))),
+      h('div', { class: 'pair' },
+        h('label', { class: 'field' }, 'Nhảy tới tính năng',
+          h('select', {
+            onchange: (event) => {
+              const target = event.target.value;
+              const next = list.map((b, j) => j === idx ? { image: b.image, ...(target ? { target } : (b.url ? { url: b.url } : {})) } : b);
+              saveList(next);
+            }
+          },
+          h('option', { value: '', selected: !item.target }, '— Không gắn tính năng —'),
+          ...activeList.map((f) => h('option', { value: f.id, selected: item.target === f.id }, f.name)),
+          missingTarget ? h('option', { value: item.target, selected: true }, `${featureOf(item.target)?.name || item.target} (đang tắt)`) : null)),
+        h('label', { class: 'field' }, 'Hoặc link ngoài (https://)',
+          h('input', {
+            type: 'url',
+            value: item.target ? '' : (item.url || ''),
+            disabled: Boolean(item.target),
+            placeholder: item.target ? 'Đang gắn tính năng' : 'https://...',
+            oninput: (event) => {
+              const url = event.target.value.trim();
+              const next = list.map((b, j) => j === idx ? { image: b.image, ...(url ? { url } : {}) } : b);
+              miniChange('banners', null, next, 500);
+            }
+          }))));
+  });
+  const addBox = list.length < 3 ? h('label', { class: 'banner-add' },
+    h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/svg+xml', onchange: (event) => { upload(event.target.files[0]); event.target.value = ''; } }),
+    h('span', {}, `+ Thêm banner (${list.length}/3 · tỉ lệ 16:9, tự lướt sau 3 giây)`)) : null;
+  box.replaceChildren(
+    h('div', { class: 'banner-head' }, h('span', {}, `Banner trang chủ (${list.length}/3)`), h('small', { class: 'muted' }, 'Không có banner sẽ tự ẩn trong app')),
+    h('div', { class: 'banner-list' }, ...cards),
+    addBox);
+}
+
+const DEFAULT_SHORTCUT_IDS = ['products', 'cart', 'news', 'zalo-oa'];
+const SHORTCUT_DEFAULT_LABELS = { 'zalo-oa': 'Liên hệ', products: 'Sản phẩm', cart: 'Giỏ hàng', news: 'Tin tức', offers: 'Ưu đãi', 'flash-sale': 'Flash Sale', booking: 'Đặt lịch', checkout: 'Đơn hàng', points: 'Tích điểm', tiers: 'Hạng TV', membership: 'Đăng ký', account: 'Tài khoản' };
+
+function resolvedShortcuts(on) {
+  const raw = Array.isArray(mini.client.shortcuts) && mini.client.shortcuts.length ? mini.client.shortcuts : null;
+  const list = [];
+  const seen = new Set();
+  if (raw) {
+    for (const entry of raw) {
+      const id = typeof entry === 'string' ? entry : entry?.id;
+      if (!id || seen.has(id) || (id !== 'account' && !on.has(id))) continue;
+      seen.add(id);
+      list.push({ id, label: (typeof entry === 'object' && entry?.label) || '' });
+    }
+  } else {
+    for (const id of DEFAULT_SHORTCUT_IDS) {
+      if (on.has(id) && !seen.has(id)) { seen.add(id); list.push({ id, label: '' }); }
+    }
+    for (const f of mini.features) {
+      if (list.length >= 4) break;
+      if (on.has(f.id) && !seen.has(f.id)) { seen.add(f.id); list.push({ id: f.id, label: '' }); }
+    }
+  }
+  if (!list.length) {
+    const first = mini.features.find((f) => on.has(f.id));
+    list.push({ id: first ? first.id : 'account', label: '' });
+  }
+  return list.slice(0, 8);
+}
+
+function renderShortcutsSection(on) {
+  const box = $('mini-shortcuts');
+  if (!box) return;
+  const list = resolvedShortcuts(on);
+  const saveList = (next) => {
+    const payload = next.map((item) => item.label ? { id: item.id, label: item.label.slice(0, 14) } : item.id);
+    miniChange('shortcuts', null, payload, 120);
+    renderMini();
+  };
+  $('mini-shortcuts-count').textContent = `${list.length}/8 nút (4 nút/hàng)`;
+  const chosenIds = new Set(list.map((item) => item.id));
+  const available = mini.features.filter((f) => on.has(f.id) && !chosenIds.has(f.id));
+  const rows = list.map((item, idx) => {
+    const defLabel = SHORTCUT_DEFAULT_LABELS[item.id] || featureOf(item.id)?.name || item.id;
+    return h('div', { class: 'shortcut-row' },
+      h('span', { class: 'shortcut-row__idx' }, String(idx + 1)),
+      h('strong', { class: 'shortcut-row__name' }, featureOf(item.id)?.name || 'Tài khoản'),
+      h('input', {
+        class: 'shortcut-row__label',
+        value: item.label || '',
+        maxLength: 14,
+        placeholder: defLabel,
+        'aria-label': `Tên nút ${defLabel}`,
+        oninput: (event) => {
+          const val = event.target.value.trim().slice(0, 14);
+          const next = list.map((s, j) => j === idx ? { ...s, label: val } : s);
+          miniChange('shortcuts', null, next.map((s) => s.label ? { id: s.id, label: s.label } : s.id), 450);
+        }
+      }),
+      idx > 0 && button('↑', () => { const next = [...list]; [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]]; saveList(next); }, 'btn btn--small', { title: 'Đưa lên' }),
+      idx < list.length - 1 && button('↓', () => { const next = [...list]; [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]]; saveList(next); }, 'btn btn--small', { title: 'Đưa xuống' }),
+      button('Bỏ', () => {
+        if (list.length <= 1) return toast('Cần giữ lại ít nhất 1 lối tắt.');
+        saveList(list.filter((_, j) => j !== idx));
+      }, 'link', { disabled: list.length <= 1 }));
+  });
+  const addBar = list.length < 8 && available.length
+    ? h('div', { class: 'shortcut-add' },
+      h('span', { class: 'muted' }, 'Thêm nút:'),
+      ...available.map((f) => button(`+ ${SHORTCUT_DEFAULT_LABELS[f.id] || f.name}`, () => saveList([...list, { id: f.id, label: '' }]), 'btn btn--small')))
+    : null;
+  box.replaceChildren(h('div', { class: 'shortcut-list' }, ...rows), addBar);
 }
 
 /* ---------- TÍNH NĂNG ---------- */
@@ -234,12 +400,14 @@ function renderMini() {
     // Ô đang gõ giữ nguyên, ô khác lấy bản mới nhất.
     if (part !== 'options' && part !== 'theme' && input !== document.activeElement) input.value = mini.client[part]?.[key] || '';
   }
-  for (const kind of ['logo', 'banner']) {
-    const name = mini.client.brand[kind];
-    $(`mini-${kind}`).replaceChildren(name ? h('img', { src: `/mini/${mini.slug}/${name}`, alt: '' }) : 'Kéo thả ảnh vào đây hoặc bấm để chọn');
-    $(`mini-${kind}-remove`).hidden = !name;
-  }
+  const typingInBanners = $('mini-banners')?.contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
+  const typingInShortcuts = $('mini-shortcuts')?.contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
+  const logoName = mini.client.brand.logo;
+  $('mini-logo').replaceChildren(logoName ? h('img', { src: `/mini/${mini.slug}/${logoName}`, alt: '' }) : 'Kéo thả ảnh vào đây hoặc bấm để chọn');
+  $('mini-logo-remove').hidden = !logoName;
   for (const item of $('mini-corners').children) item.setAttribute('aria-pressed', String(item.dataset.corner === (mini.client.theme?.corners || 'soft')));
+  if (!typingInBanners) renderBannersSection(on);
+  if (!typingInShortcuts) renderShortcutsSection(on);
   // Không có OA thì nút Liên hệ gọi hotline, nên mới cần khai số.
   $('mini-hotline').hidden = on.has('zalo-oa');
   const shown = mini.features.filter((feature) => mini.client.features.includes(feature.id));
@@ -690,6 +858,34 @@ function dataImageField(id, item, label = 'Ảnh') {
 }
 const newId = (prefix) => `${prefix}-${Date.now().toString(36)}`;
 
+function productImagesField(product, upd) {
+  const list = Array.isArray(product.images) && product.images.length ? product.images : (product.image ? [product.image] : []);
+  const send = attempt(async (payload) => { await miniReady(); await api('mini-data-image', { slug: mini.slug, id: 'products', itemId: product.id, field: 'images', ...payload }); await miniReload(true); });
+  const pick = async (files) => {
+    const picked = [...(files || [])].slice(0, Math.max(0, 6 - list.length));
+    for (const file of picked) {
+      const compressed = await compressImageFile(file, { maxWidth: 1200 });
+      await send(compressed);
+    }
+  };
+  const setOrder = (next) => {
+    upd('images', next);
+    upd('image', next[0] || '');
+    renderMiniContent();
+  };
+  return h('div', { class: 'field' }, `Ảnh sản phẩm (${list.length}/6 · ảnh đầu là ảnh đại diện)`,
+    h('div', { class: 'img-strip' },
+      ...list.map((src, idx) => h('div', { class: 'img-strip__item' },
+        h('img', { src: `/mini/${mini.slug}/${src}`, alt: `Ảnh ${idx + 1}` }),
+        idx === 0 && h('span', { class: 'img-strip__badge' }, 'Ảnh chính'),
+        h('div', { class: 'img-strip__actions' },
+          idx > 0 && button('Chính', () => { const next = [src, ...list.filter((_, j) => j !== idx)]; setOrder(next); }, 'link'),
+          button('Xoá', () => send({ data: null, imageIndex: idx }), 'link link--danger')))),
+      list.length < 6 && h('label', { class: 'img-strip__add' },
+        h('input', { type: 'file', multiple: true, accept: 'image/png,image/jpeg,image/webp,image/svg+xml', onchange: (event) => { pick(event.target.files); event.target.value = ''; } }),
+        h('span', {}, '+ Thêm ảnh'))));
+}
+
 function productsEditor() {
   const current = () => mini.data.products || { categories: [], products: [] };
   const data = current();
@@ -713,14 +909,14 @@ function productsEditor() {
         h('label', { class: 'field' }, 'Giá gốc (nếu đang giảm)', h('input', { type: 'number', min: 0, value: product.oldPrice ?? '', oninput: (event) => upd('oldPrice', event.target.value === '' ? null : Number(event.target.value)) })),
         h('label', { class: 'field' }, 'Tồn kho', h('input', { type: 'number', min: 0, value: product.stock ?? '', placeholder: 'Không giới hạn', oninput: (event) => upd('stock', event.target.value === '' ? null : Number(event.target.value)) }))),
       h('label', { class: 'field' }, 'Mô tả ngắn', h('textarea', { maxLength: 400, value: product.description || '', oninput: (event) => upd('description', event.target.value) })),
-      dataImageField('products', product),
+      productImagesField(product, upd),
       button('Xoá sản phẩm', () => { const cur = current(); set({ ...cur, products: cur.products.filter((_, j) => j !== index) }, true); }, 'link link--danger'));
   };
   return h('div', { class: 'content-block' }, h('h3', {}, 'Sản phẩm'),
     aiImportBar('products'),
     h('label', { class: 'field' }, 'Nhóm hàng (cách nhau bằng dấu phẩy)', h('input', { value: (data.categories || []).join(', '), oninput: (event) => { const cur = current(); set({ ...cur, categories: event.target.value.split(',').map((item) => item.trim()).filter(Boolean) }); } })),
     h('div', { class: 'rows' }, (data.products || []).map(row)),
-    button('Thêm sản phẩm', () => { const cur = current(); set({ ...cur, products: [...(cur.products || []), { id: newId('sp'), sku: '', name: '', category: cur.categories?.[0] || '', price: null, oldPrice: null, stock: null, image: '', description: '', attributes: [] }] }, true); }, 'btn btn--small'));
+    button('Thêm sản phẩm', () => { const cur = current(); set({ ...cur, products: [...(cur.products || []), { id: newId('sp'), sku: '', name: '', category: cur.categories?.[0] || '', price: null, oldPrice: null, stock: null, image: '', images: [], description: '', attributes: [] }] }, true); }, 'btn btn--small'));
 }
 
 function flashSaleEditor() {
@@ -834,8 +1030,68 @@ function newsEditor() {
     button('Thêm bài viết', () => { const cur = current(); set({ ...cur, articles: [...(cur.articles || []), { id: newId('bai'), title: '', category: cur.categories?.[0] || '', date: '', body: [] }] }, true); }, 'btn btn--small'));
 }
 
+function zaloOaEditor() {
+  const current = () => mini.data['zalo-oa'] || { name: mini.client.brand.name, welcome: '', reply: '', messages: [] };
+  const data = current();
+  const set = (next, redraw = false) => { dataChange('zalo-oa', next); if (redraw) renderMiniContent(); };
+  const on = activeFeatures();
+  const activeList = mini.features.filter((f) => on.has(f.id) && f.id !== 'zalo-oa');
+  const uploadCover = (msg) => {
+    const send = attempt(async (payload) => { await miniReady(); await api('mini-data-image', { slug: mini.slug, id: 'zalo-oa', itemId: msg.id, ...payload }); await miniReload(true); });
+    const pick = async (file) => { if (file) await send(await compressImageFile(file, { maxWidth: 1200, aspect16x9: true })); };
+    const box = h('label', { class: 'logo logo--data' },
+      h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/svg+xml', onchange: (event) => { pick(event.target.files[0]); event.target.value = ''; } }),
+      h('span', {}, msg.cover ? h('img', { src: `/mini/${mini.slug}/${msg.cover}`, alt: '' }) : 'Chọn ảnh bìa mẫu tin (tùy chọn)'));
+    return h('div', { class: 'field' }, 'Ảnh bìa (tùy chọn)', box, msg.cover && button('Bỏ ảnh', () => send({ data: null }), 'link'));
+  };
+  const msgRow = (msg, index) => {
+    const upd = (key, value) => {
+      const cur = current();
+      const next = [...(cur.messages || [])];
+      next[index] = { ...next[index], [key]: value };
+      set({ ...cur, messages: next });
+    };
+    const fieldsText = (msg.fields || []).map((f) => `${f.label || ''}: ${f.value || ''}`).join('\n');
+    return h('div', { class: 'content-row' },
+      h('div', { class: 'pair' },
+        h('label', { class: 'field' }, 'Tên mẫu tin (hiện ở danh sách demo)', h('input', { value: msg.name || '', maxLength: 80, placeholder: 'VD: Tặng ưu đãi riêng', oninput: (event) => upd('name', event.target.value) })),
+        h('label', { class: 'field' }, 'Tính năng liên kết khi bấm CTA',
+          h('select', { onchange: (event) => upd('target', event.target.value) },
+            h('option', { value: '', selected: !msg.target }, '— Chỉ mở Trang chủ —'),
+            ...activeList.map((f) => h('option', { value: f.id, selected: msg.target === f.id }, f.name))))),
+      h('div', { class: 'pair' },
+        h('label', { class: 'field' }, 'Tiêu đề tin nhắn', h('input', { value: msg.title || '', maxLength: 140, placeholder: 'VD: Quà tặng dành riêng cho bạn', oninput: (event) => upd('title', event.target.value) })),
+        h('label', { class: 'field' }, 'Chữ trên nút CTA', h('input', { value: msg.ctaLabel || '', maxLength: 40, placeholder: 'VD: Nhận ưu đãi ngay', oninput: (event) => upd('ctaLabel', event.target.value) }))),
+      h('label', { class: 'field' }, 'Nội dung tin nhắn (gõ {ten_khach} để tự điền Minh Anh)',
+        h('textarea', { rows: 3, value: msg.text || '', placeholder: 'Xin chào {ten_khach}, bạn nhận được một ưu đãi đặc biệt...', oninput: (event) => upd('text', event.target.value) })),
+      h('label', { class: 'field' }, 'Bảng thông tin ngắn (tùy chọn, mỗi dòng dạng Nhãn: Giá trị)',
+        h('textarea', { rows: 2, value: fieldsText, placeholder: 'Mã ưu đãi: WELCOME10\nHạn dùng: 30 ngày', oninput: (event) => {
+          const parsed = event.target.value.split('\n').map((line) => {
+            const at = line.indexOf(':');
+            return at < 0 ? null : { label: line.slice(0, at).trim(), value: line.slice(at + 1).trim() };
+          }).filter((item) => item && (item.label || item.value));
+          upd('fields', parsed);
+        } })),
+      uploadCover(msg),
+      button('Xoá mẫu tin', () => { const cur = current(); set({ ...cur, messages: (cur.messages || []).filter((_, j) => j !== index) }, true); }, 'link link--danger'));
+  };
+  return h('div', { class: 'content-block' },
+    h('h3', {}, 'Thông tin Zalo OA'),
+    h('label', { class: 'field' }, 'Tên Zalo OA', h('input', { value: data.name || '', maxLength: 120, oninput: (event) => set({ ...current(), name: event.target.value }) })),
+    h('label', { class: 'field' }, 'Lời chào mừng khi mở chat', h('textarea', { rows: 2, value: data.welcome || '', oninput: (event) => set({ ...current(), welcome: event.target.value }) })),
+    h('label', { class: 'field' }, 'Câu phản hồi mẫu khi khách nhắn thử', h('textarea', { rows: 2, value: data.reply || '', oninput: (event) => set({ ...current(), reply: event.target.value }) })),
+    h('h3', { style: 'margin-top:16px' }, 'Mẫu tin nhắn OA liên kết tính năng'),
+    h('p', { class: 'muted' }, 'Các mẫu tin mặc định theo tính năng đang bật vẫn tự có sẵn. Bạn có thể thêm mẫu tin riêng (vd: mời chơi game, gửi ưu đãi riêng) có nút CTA nhảy thẳng vào tính năng.'),
+    h('div', { class: 'rows' }, (data.messages || []).map(msgRow)),
+    button('+ Thêm mẫu tin OA', () => {
+      const cur = current();
+      const firstTarget = activeList.find((f) => f.id === 'offers')?.id || activeList[0]?.id || '';
+      set({ ...cur, messages: [...(cur.messages || []), { id: newId('oa'), name: 'Mẫu tin ưu đãi mới', target: firstTarget, title: 'Ưu đãi dành riêng cho bạn', text: 'Xin chào {ten_khach},\n{brand} gửi tặng bạn ưu đãi đặc biệt ngay hôm nay.', fields: [], ctaLabel: 'Xem ngay' }] }, true);
+    }, 'btn btn--small'));
+}
+
 // Mỗi tính năng có nội dung riêng mở trong popup, thay vì vẽ nối tiếp nhau trên trang dài.
-const CONTENT_EDITORS = { products: productsEditor, 'flash-sale': flashSaleEditor, offers: offersEditor, news: newsEditor };
+const CONTENT_EDITORS = { products: productsEditor, 'flash-sale': flashSaleEditor, offers: offersEditor, news: newsEditor, 'zalo-oa': zaloOaEditor };
 let contentOpenId = null;
 function openMiniContent(id) {
   contentOpenId = id;

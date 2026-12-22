@@ -9,7 +9,7 @@
   "replaces": null,
   "options": {},
   "screens": ["points"],
-  "slots": ["account.summary", "account.row", "register.benefit", "oa.message"],
+  "slots": ["home.shortcut", "account.summary", "account.row", "register.benefit", "oa.message"],
   "opens": ["points.factor", "points.card"],
   "handles": ["store.pay"],
   "provides": ["points"],

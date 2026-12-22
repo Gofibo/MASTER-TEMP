@@ -1,0 +1,176 @@
+'use strict';
+// Kiểm thử 6 hạng mục nâng cấp Mini App Builder:
+// 1. Banner nhiều ảnh (tối đa 3, ẩn khi trống, nhảy tới tính năng / link ngoài, Guest xem sản phẩm/tin tức không cần đăng ký)
+// 2. Lối tắt trang chủ (4 mặc định: Sản phẩm, Giỏ hàng, Tin tức, Liên hệ; tối đa 8; chỉ chọn tính năng đang bật)
+// 3. Khách hàng mẫu Minh Anh (0931310xxx, Nữ, 28/07/2000) & bộ icon visual/icons/
+// 4. Tính năng Đăng ký thành viên (luồng 4 màn hình, giữ trạng thái thành viên, từ chối tắt im lặng)
+// 5. Trang Tài khoản (Guest có khối OA, Member luôn có các dòng mặc định -> trang trống nếu tắt tính năng, Hạng 0 điểm = Thành viên)
+// 6. Zalo OA sửa nội dung + mẫu tin nhắn liên kết tính năng & Sản phẩm nhiều ảnh + tự xóa dữ liệu mẫu khi import
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const vm = require('node:vm');
+
+const workspace = require('../proposal-builder/workspace.cjs');
+const { migrate } = require('../proposal-builder/migrate-workspace.cjs');
+const miniApps = require('../proposal-builder/mini-apps.cjs');
+const miniDataImport = require('../proposal-builder/mini-data-import.cjs');
+const { createEngine } = require('../mini-app-builder/tools/build.cjs');
+
+const system = path.resolve(__dirname, '..');
+const PNG_TINY = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64').toString('base64');
+
+function createTestRoot(t) {
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-ux-')));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const target = path.join(home, 'workspace');
+  migrate(system, target);
+  return workspace.open(system, target);
+}
+
+function loadDemo(root, slug) {
+  const engine = createEngine(root);
+  const source = engine.loadClient(slug);
+  const built = engine.bundle(source);
+  assert.deepEqual(built.errors, [], `bundle lỗi: ${built.errors.join('; ')}`);
+  const window = { open: (url) => { window._openedUrl = url; } };
+  vm.runInNewContext(built.files.get('demo.js'), { window, Date, Math, JSON, console, Intl });
+  const demo = window.cnvMiniDemo;
+  const state = demo.initial();
+  const render = (id = 'home') => demo.render(id, state);
+  const act = (action, value) => {
+    demo.act({ dataset: { action, ...(value !== undefined ? { value: JSON.stringify(value) } : {}) }, closest: () => ({ querySelectorAll: () => [] }) }, state);
+  };
+  return { demo, state, render, act, window, built };
+}
+
+test('1-3. Default Minh Anh, visual SVG icons, multi-banner (hide when empty, max 3, guest exemptions) & default 4 shortcuts', (t) => {
+  const root = createTestRoot(t);
+  const { slug } = miniApps.create(root, { name: 'Si Green Test' });
+  const engine = createEngine(root);
+  const icons = engine.loadIcons();
+  assert.ok(icons.support && icons.member && icons.home, 'Đọc được icon từ thư mục visual/icons/ kèm support và member');
+
+  // Chưa có banner -> không hiện khối banner trong preview
+  let app = loadDemo(root, slug);
+  let html = app.render('home');
+  assert.ok(!html.includes('bnr-carousel'), 'Không có banner thì ẩn hẳn trong preview');
+  assert.ok(html.includes('Xin chào, Guest'), 'Mở đầu là trạng thái Guest');
+  assert.ok(html.includes('Sản phẩm') && html.includes('Giỏ hàng') && html.includes('Tin tức') && html.includes('Liên hệ'), '4 lối tắt mặc định đầy đủ');
+
+  // Thêm 2 banner: banner 1 -> products (Guest xem thẳng), banner 2 -> link ngoài (Guest phải đăng ký)
+  miniApps.uploadBanner(root, { slug, type: 'image/png', data: PNG_TINY });
+  miniApps.uploadBanner(root, { slug, type: 'image/png', data: PNG_TINY });
+  const desc = miniApps.describe(root, slug);
+  assert.equal(desc.client.banners.length, 2);
+  miniApps.save(root, {
+    slug,
+    banners: [
+      { image: desc.client.banners[0].image, target: 'products' },
+      { image: desc.client.banners[1].image, url: 'https://gofibo.vn' }
+    ]
+  });
+
+  app = loadDemo(root, slug);
+  html = app.render('home');
+  assert.ok(html.includes('bnr-carousel') && html.includes('bnr-dots'), 'Có 2 banner thì hiển thị carousel + chấm');
+
+  // Guest bấm banner 0 (products) -> vào thẳng Sản phẩm không cần đăng ký
+  app.act('core:banner', 0);
+  app.render('home');
+  assert.equal(app.state.nav.screen, 'products');
+  assert.equal(app.state.shared.member, null);
+
+  // Guest bấm banner 1 (link ngoài) -> bật luồng đăng ký (OA follow -> register)
+  app.act('core:home');
+  app.act('core:banner', 1);
+  assert.equal(app.state.nav.sheet?.name, 'oa-follow');
+});
+
+test('4-5. Membership 4-screen flow, silent refuse, Account screen (Guest OA + Member blank pages + 0pt Thành viên)', (t) => {
+  const root = createTestRoot(t);
+  const { slug } = miniApps.create(root, { name: 'Thu Cuc Test' });
+  const app = loadDemo(root, slug);
+
+  // Mở tính năng Đăng ký thành viên -> màn 1-2: Home (Guest) + popup Quan tâm OA
+  app.render('membership');
+  assert.equal(app.state.nav.screen, 'home');
+  assert.equal(app.state.nav.sheet?.name, 'oa-follow');
+  assert.equal(app.state.shared.member, null);
+
+  // Bấm Quan tâm -> màn 3: Account (Guest) + bảng Cho phép Zalo có tên Minh Anh
+  app.act('zalo-oa:follow', { register: true, goAccountOnRegister: true });
+  const screen3 = app.render('membership');
+  assert.equal(app.state.nav.screen, 'account');
+  assert.equal(app.state.nav.sheet?.name, 'register');
+  assert.ok(screen3.includes('Minh Anh'), 'Bảng xin quyền hiển thị Minh Anh');
+
+  // Thử bấm Từ chối -> tắt popup, không có toast
+  app.act('core:refuse');
+  assert.equal(app.state.nav.sheet, null);
+  assert.equal(app.state.toast, '');
+
+  // Đăng ký thật -> màn 4: Account (Member Minh Anh - 0931310xxx)
+  app.act('core:register');
+  app.act('core:accept');
+  const screen4 = app.render('account');
+  assert.equal(app.state.shared.member.name, 'Minh Anh');
+  assert.equal(app.state.shared.member.phone, '0931310xxx');
+  assert.equal(app.state.shared.member.birth, '2000-07-28');
+  assert.ok(screen4.includes('Thành viên') && screen4.includes('Ưu đãi') && screen4.includes('Đơn hàng') && screen4.includes('Lịch sử tích điểm') && screen4.includes('Sổ địa chỉ'));
+
+  // Bấm vào dòng thuộc tính năng chưa bật (Đơn hàng) -> mở trang trống hoàn toàn
+  app.act('core:blank', { title: 'Đơn hàng' });
+  const blankHtml = app.render('account');
+  assert.equal(app.state.nav.screen, 'blank');
+  assert.ok(!blankHtml.includes('Chưa có dữ liệu'), 'Trang trống không có chữ Chưa có dữ liệu');
+});
+
+test('6. Zalo OA custom message template & Products multi-image + auto-clear sample data on merge import', (t) => {
+  const root = createTestRoot(t);
+  const { slug } = miniApps.create(root, { name: 'OA & Products Test' });
+
+  // Thêm mẫu tin nhắn OA liên kết tới Sản phẩm
+  const oaData = miniApps.describe(root, slug).data['zalo-oa'];
+  miniApps.saveData(root, {
+    slug,
+    id: 'zalo-oa',
+    data: {
+      ...oaData,
+      messages: [
+        { id: 'promo-1', name: 'Ưu đãi ra mắt', target: 'products', title: 'Quà tặng đặc biệt', text: 'Xin chào {ten_khach}!', ctaLabel: 'Xem sản phẩm ngay', fields: [{ label: 'Mã', value: 'WELCOME' }] }
+      ]
+    }
+  });
+
+  // Import sản phẩm thật ở chế độ merge với nhiều ảnh SKU.png & SKU-2.png
+  const applied = miniDataImport.applyImport(root, {
+    slug,
+    id: 'products',
+    format: 'json',
+    mode: 'merge',
+    text: JSON.stringify({
+      categories: ['Chăm sóc da'],
+      products: [{ sku: 'SRM-01', name: 'Sữa rửa mặt dịu nhẹ', category: 'Chăm sóc da', price: 250000 }]
+    }),
+    images: [
+      { name: 'SRM-01.png', type: 'image/png', data: PNG_TINY },
+      { name: 'SRM-01-2.png', type: 'image/png', data: PNG_TINY }
+    ]
+  });
+
+  assert.equal(applied.data.products.length, 1, 'Đã tự động xóa 2 sản phẩm mẫu mau-01, mau-02');
+  assert.deepEqual(applied.data.categories, ['Chăm sóc da'], 'Đã tự động xóa 2 danh mục mẫu Nhóm A, Nhóm B');
+  assert.equal(applied.data.products[0].images.length, 2, 'Ghép đủ 2 ảnh SKU.png và SKU-2.png');
+
+  // Kiểm tra runtime OA message & CTA nhảy sang Sản phẩm (kể cả khi chưa follow OA nhưng đã là thành viên)
+  const app = loadDemo(root, slug);
+  app.state.shared.member = { name: 'Minh Anh', phone: '0931310xxx', birth: '2000-07-28', gender: 'Nữ', email: '' };
+  app.state.shared.oaFollowed = false;
+  const oaHtml = app.render('oa-msg:promo-1');
+  assert.ok(oaHtml.includes('Quà tặng đặc biệt') && oaHtml.includes('Minh Anh') && oaHtml.includes('Xem sản phẩm ngay'), 'Hiện mẫu tin OA tùy chỉnh kèm tên Minh Anh và nút CTA');
+  app.act('zalo-oa:cta', 'products');
+  assert.equal(app.state.nav.screen, 'products', 'Bấm CTA trên tin OA nhảy thẳng vào tính năng liên kết');
+});

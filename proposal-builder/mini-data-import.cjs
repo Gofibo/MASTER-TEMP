@@ -248,6 +248,7 @@ const HEADER_MAPS = {
     oldprice: 'oldPrice', giagoc: 'oldPrice', giacu: 'oldPrice', gianiemyet: 'oldPrice',
     stock: 'stock', tonkho: 'stock', soluong: 'stock', kho: 'stock',
     image: 'image', anh: 'image', hinhanh: 'image', tenanh: 'image', fileanh: 'image',
+    images: 'images', anhphu: 'images', cacanh: 'images', danhsachanh: 'images', gallery: 'images',
     badge: 'badge', nhan: 'badge', tag: 'badge',
     description: 'description', mota: 'description', chitiet: 'description',
     attributes: 'attributes', thuoctinh: 'attributes', thongso: 'attributes',
@@ -434,6 +435,52 @@ function matchImage(imageIndex, { image, sku, id, label }) {
   return null;
 }
 
+const SAMPLE_PRODUCT_IDS = new Set(['mau-01', 'mau-02']);
+const SAMPLE_PRODUCT_CATEGORIES = new Set(['Nhóm A', 'Nhóm B']);
+
+function parseImagesField(value) {
+  if (Array.isArray(value)) return value.map((item) => String(item || '').trim()).filter(Boolean);
+  if (typeof value === 'string') return value.split('|').map((item) => item.trim()).filter(Boolean);
+  return [];
+}
+
+function matchProductImages(imageIndex, { image, images, sku, id, label }) {
+  const results = [];
+  const seenNames = new Set();
+  const pushImg = (imgObj) => {
+    if (!imgObj || seenNames.has(imgObj.lowerName) || results.length >= 6) return;
+    seenNames.add(imgObj.lowerName);
+    results.push(imgObj);
+  };
+  const explicitList = [...parseImagesField(images)];
+  if (image && !explicitList.includes(image)) explicitList.unshift(String(image).trim());
+  for (const ref of explicitList) {
+    const base = baseNameOf(ref).toLowerCase();
+    if (base && imageIndex.byExact.has(base)) { pushImg(imageIndex.byExact.get(base)); continue; }
+    const refStem = normalizeToken(stemOf(base));
+    if (refStem && imageIndex.byStem.get(refStem)?.length === 1) pushImg(imageIndex.byStem.get(refStem)[0]);
+  }
+  if (sku && imageIndex.valid.length) {
+    const skuNorm = normalizeToken(sku);
+    if (skuNorm) {
+      for (const img of imageIndex.byStem.get(skuNorm) || []) pushImg(img);
+      const numbered = [];
+      for (const img of imageIndex.valid) {
+        const rawStem = stemOf(img.name).toLowerCase();
+        const m = rawStem.match(/^(.+?)[-_](\d+)$/);
+        if (m && normalizeToken(m[1]) === skuNorm) numbered.push({ num: Number(m[2]), img });
+      }
+      numbered.sort((a, b) => a.num - b.num);
+      for (const entry of numbered) pushImg(entry.img);
+    }
+  }
+  if (!results.length) {
+    const single = matchImage(imageIndex, { image, sku, id, label });
+    if (single) pushImg(single);
+  }
+  return results;
+}
+
 function parseSource(featureId, format, rawText) {
   const cleaned = stripBomAndFence(rawText);
   if (!cleaned) fail('Chưa có dữ liệu để nhập. Hãy dán JSON hoặc chọn file JSON/CSV.');
@@ -514,7 +561,12 @@ function analyzeImport(root, input = {}, { writeLock = false } = {}) {
   let matchedImages = 0;
 
   if (featureId === 'products') {
-    const existingList = Array.isArray(existing?.products) ? existing.products : [];
+    const rawExistingList = Array.isArray(existing?.products) ? existing.products : [];
+    const incomingIds = new Set(records.map((r) => String(r.id ?? '').trim()).filter(Boolean));
+    // Tự động xóa 2 sản phẩm mẫu (mau-01, mau-02) khi import dữ liệu thật (kể cả chế độ merge).
+    const existingList = records.length
+      ? rawExistingList.filter((item) => !SAMPLE_PRODUCT_IDS.has(item.id) || incomingIds.has(item.id))
+      : rawExistingList;
     const existingBySku = new Map();
     const existingById = new Map();
     for (const item of existingList) {
@@ -590,17 +642,29 @@ function analyzeImport(root, input = {}, { writeLock = false } = {}) {
         rowErrors.push('Tồn kho không được âm.');
       }
 
-      const matched = matchImage(imageIndex, { image: raw.image, sku, id: itemId, label: name });
+      const matchedList = matchProductImages(imageIndex, { image: raw.image, images: raw.images, sku, id: itemId, label: name });
+      let finalImages = [];
       let finalImage = '';
-      if (matched) {
-        matchedImages += 1;
-        finalImage = `assets/${matched.name}`;
-        imageAssignments.push({ itemIndex: normalizedItems.length, key: sku || itemId, imageObj: matched });
+      if (matchedList.length) {
+        matchedImages += matchedList.length;
+        matchedList.forEach((imgObj, gIdx) => {
+          finalImages.push(`assets/${imgObj.name}`);
+          imageAssignments.push({ itemIndex: normalizedItems.length, galleryIndex: gIdx, key: gIdx ? `${sku || itemId}-${gIdx + 1}` : (sku || itemId), imageObj: imgObj });
+        });
+        finalImage = finalImages[0] || '';
       } else {
-        const keptDisk = safeExistingAsset(folder, raw.image);
-        if (keptDisk) finalImage = keptDisk;
-        else if (mode === 'merge' && matchedExisting?.image) finalImage = matchedExisting.image;
-        else rowWarnings.push('Chưa có ảnh phù hợp.');
+        const diskRefs = [...parseImagesField(raw.images), ...(raw.image ? [raw.image] : [])]
+          .map((ref) => safeExistingAsset(folder, ref))
+          .filter(Boolean);
+        if (diskRefs.length) {
+          finalImages = [...new Set(diskRefs)].slice(0, 6);
+          finalImage = finalImages[0];
+        } else if (mode === 'merge' && (matchedExisting?.images?.length || matchedExisting?.image)) {
+          finalImages = Array.isArray(matchedExisting.images) && matchedExisting.images.length ? [...matchedExisting.images].slice(0, 6) : [matchedExisting.image];
+          finalImage = finalImages[0] || '';
+        } else {
+          rowWarnings.push('Chưa có ảnh phù hợp.');
+        }
       }
 
       const action = mode === 'merge' && matchedExisting ? 'update' : 'add';
@@ -618,6 +682,7 @@ function analyzeImport(root, input = {}, { writeLock = false } = {}) {
         oldPrice: Number.isFinite(oldPrice) ? oldPrice : null,
         stock: Number.isFinite(stock) ? stock : null,
         image: finalImage,
+        ...(finalImages.length ? { images: finalImages } : {}),
         description: String(raw.description ?? (mode === 'merge' ? matchedExisting?.description || '' : '')).trim(),
         attributes: raw.attributes !== undefined && raw.attributes !== '' ? parseAttributes(raw.attributes) : (mode === 'merge' ? matchedExisting?.attributes || [] : []),
       };
@@ -635,7 +700,7 @@ function analyzeImport(root, input = {}, { writeLock = false } = {}) {
         label,
         action,
         status,
-        matchedImage: matched ? matched.name : (finalImage || null),
+        matchedImage: matchedList.length > 1 ? `${matchedList[0].name} (+${matchedList.length - 1} ảnh)` : (matchedList[0]?.name || finalImage || null),
         messages: [...rowErrors, ...rowWarnings],
       });
     });
@@ -653,7 +718,10 @@ function analyzeImport(root, input = {}, { writeLock = false } = {}) {
         else mergedList.push(incoming);
       }
     }
-    const previewData = { categories: [...categories], products: mergedList };
+    // Tự động loại bỏ danh mục mẫu ("Nhóm A", "Nhóm B") nếu không còn sản phẩm nào thuộc 2 nhóm này.
+    const usedCategories = new Set(mergedList.map((item) => item.category).filter(Boolean));
+    const finalCategories = [...categories].filter((cat) => !SAMPLE_PRODUCT_CATEGORIES.has(cat) || usedCategories.has(cat));
+    const previewData = { categories: finalCategories, products: mergedList };
     return buildResult({ runtime, writeLock, folder, client, featureId, mode, rows, errors, warnings, added, updated, matchedImages, previewData, normalizedItems, imageAssignments });
   }
 
@@ -1157,7 +1225,13 @@ function applyImport(root, input) {
       fs.writeFileSync(fullPath, imageObj.buffer);
       if (!existedBefore) createdFiles.push(fullPath);
       const relAsset = `assets/${fileName}`;
-      normalizedItems[itemIndex].image = relAsset;
+      if (Number.isInteger(assignment.galleryIndex)) {
+        if (!Array.isArray(normalizedItems[itemIndex].images)) normalizedItems[itemIndex].images = [];
+        normalizedItems[itemIndex].images[assignment.galleryIndex] = relAsset;
+        if (assignment.galleryIndex === 0) normalizedItems[itemIndex].image = relAsset;
+      } else {
+        normalizedItems[itemIndex].image = relAsset;
+      }
       savedImages.push({ from: imageObj.name, to: relAsset });
     }
 
@@ -1183,6 +1257,37 @@ function applyImport(root, input) {
     // Ghi atomic vào data/<id>.json và gỡ nhắc việc needsConfirm
     fs.mkdirSync(path.join(folder, 'data'), { recursive: true });
     writeJson(path.join(folder, 'data', `${featureId}.json`), response.previewData);
+
+    // Khi vừa thay thế sản phẩm mẫu (mau-01) bằng sản phẩm thật, tự cập nhật lại tham chiếu mẫu ở Tin tức / Flash Sale để không báo lỗi thiếu mau-01.
+    if (featureId === 'products') {
+      const productsList = response.previewData.products || [];
+      const hasSample = productsList.some((p) => p.id === 'mau-01');
+      const firstReal = productsList.find((p) => p.price > 0) || productsList[0];
+      if (!hasSample && firstReal) {
+        const newsPath = path.join(folder, 'data', 'news.json');
+        if (fs.existsSync(newsPath)) {
+          const newsData = readJson(newsPath);
+          let changed = false;
+          for (const art of newsData.articles || []) {
+            if (art.product === 'mau-01') { art.product = firstReal.id; changed = true; }
+          }
+          if (changed) writeJson(newsPath, newsData);
+        }
+        const fsPath = path.join(folder, 'data', 'flash-sale.json');
+        if (fs.existsSync(fsPath)) {
+          const fsData = readJson(fsPath);
+          let changed = false;
+          for (const item of fsData.items || []) {
+            if (item.id === 'mau-01') {
+              item.id = firstReal.id;
+              if (firstReal.price > 0) item.price = Math.max(1, Math.round(firstReal.price * 0.75 / 1000) * 1000);
+              changed = true;
+            }
+          }
+          if (changed) writeJson(fsPath, fsData);
+        }
+      }
+    }
 
     const sampleNote = `${featureId}: ${SAMPLE_NOTE}`;
     if (Array.isArray(client.needsConfirm) && client.needsConfirm.includes(sampleNote)) {

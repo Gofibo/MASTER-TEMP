@@ -9,7 +9,7 @@
   "replaces": null,
   "options": {},
   "screens": ["tiers"],
-  "slots": ["points.card", "points.factor", "checkout.shipping", "oa.message"],
+  "slots": ["home.shortcut", "points.card", "points.factor", "checkout.shipping", "oa.message"],
   "opens": [],
   "handles": [],
   "provides": [],
