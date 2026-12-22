@@ -207,13 +207,13 @@ test('7. Workspace syncBuiltinFeatures upgrades old built-in features & client l
   assert.ok(res.upgradedClients >= 1, 'Đã nâng cấp lock tương thích cho khách cũ');
 
   assert.equal(JSON.parse(fs.readFileSync(oaManifestFile, 'utf8')).version, '1.3.0');
-  assert.equal(JSON.parse(fs.readFileSync(cartManifestFile, 'utf8')).version, '1.1.0');
+  assert.equal(JSON.parse(fs.readFileSync(cartManifestFile, 'utf8')).version, '1.2.0');
   assert.ok(fs.existsSync(path.join(featuresDir, 'my-custom', 'feature.json')), 'Không xóa tính năng tự thêm');
   assert.ok(fs.existsSync(path.join(featuresDir, '.versions', 'zalo-oa', '1.2.0', 'feature.json')), 'Vẫn giữ bản cũ trong .versions để rollback');
 
   const upgradedLock = JSON.parse(fs.readFileSync(path.join(legacyClientDir, 'features.lock.json'), 'utf8'));
   assert.equal(upgradedLock.versions['zalo-oa'], '1.3.0');
-  assert.equal(upgradedLock.versions.cart, '1.1.0');
+  assert.equal(upgradedLock.versions.cart, '1.2.0');
   assert.equal(upgradedLock.versions['my-custom'], '1.0.0');
 });
 
@@ -251,4 +251,61 @@ test('8. Built-in OA messages exposed in listFeatures, can be overridden without
   app.state.shared.member = { name: 'Minh Anh', phone: '0931310xxx', birth: '2000-07-28', gender: 'Nữ', email: '' };
   const html = app.render('msg-news');
   assert.ok(html.includes('Bản tin mới nhất') && html.includes('Minh Anh') && html.includes('Đọc ngay'), 'Hiển thị đúng nội dung mẫu có sẵn sau khi tùy chỉnh');
+});
+
+test('9. Always starts as Guest (even without membership feature), Reset returns Guest, + & Mua ngay open cart, no duplicate hero in product detail', (t) => {
+  const root = createTestRoot(t);
+  const { slug } = miniApps.create(root, { name: 'Shop Flow Test' });
+  // Tắt membership để kiểm tra khách cũ vẫn bắt đầu ở Guest
+  miniApps.save(root, { slug, features: ['zalo-oa', 'products', 'cart', 'checkout'] });
+
+  // Thêm 1 sản phẩm "Giá liên hệ" (price: null)
+  const prodData = miniApps.describe(root, slug).data.products;
+  miniApps.saveData(root, {
+    slug,
+    id: 'products',
+    data: {
+      ...prodData,
+      products: [
+        ...prodData.products,
+        { id: 'sp-contact', name: 'Mặt dây đá quý', category: prodData.categories[0], price: null, description: 'Mô tả chữ thuần túy', attributes: [{ label: 'Màu sắc', value: 'Xanh đen' }] }
+      ]
+    }
+  });
+
+  const app = loadDemo(root, slug);
+  // 1. Luôn bắt đầu ở trạng thái Guest
+  assert.equal(app.state.shared.member, null, 'Trạng thái ban đầu luôn là Guest');
+  assert.ok(app.render('home').includes('Xin chào, Guest'));
+
+  // 2. Đăng ký thành viên rồi kiểm tra nút + trên cả sản phẩm Giá liên hệ
+  app.state.shared.member = { name: 'Minh Anh', phone: '0931310xxx', birth: '2000-07-28', gender: 'Nữ', email: '' };
+  const listHtml = app.render('products');
+  assert.ok(listHtml.includes('Thêm Mặt dây đá quý vào giỏ'), 'Sản phẩm Giá liên hệ vẫn có dấu + thêm vào giỏ');
+
+  // Bấm dấu + -> popup chọn số lượng -> Xác nhận -> mở ngay Giỏ hàng
+  app.act('products:pick', { id: 'sp-contact', intent: 'cart.add', openCart: true });
+  assert.equal(app.state.nav.sheet?.name, 'product-quantity');
+  app.act('products:confirm', { id: 'sp-contact', intent: 'cart.add', openCart: true });
+  assert.equal(app.state.nav.sheet?.name, 'cart', 'Bấm Xác nhận từ dấu + mở ngay Giỏ hàng');
+  const cartHtml = app.render('products');
+  assert.ok(cartHtml.includes('Sản phẩm đã chọn (1)') && cartHtml.includes('Giá liên hệ') && cartHtml.includes('Thanh toán ngay · 1 sản phẩm'));
+
+  // 3 & 4. Vào chi tiết sản phẩm: đủ 3 nút (Chat ngay, Thêm vào giỏ hàng, Mua ngay) và KHÔNG lặp tên + ảnh trong Thông tin chi tiết
+  app.act('core:close');
+  app.act('do:product.open', 'sp-contact');
+  const detailHtml = app.render('products');
+  assert.ok(detailHtml.includes('Chat ngay') && detailHtml.includes('Thêm vào giỏ hàng') && detailHtml.includes('Mua ngay'), 'Chi tiết sản phẩm có đủ 3 nút');
+  assert.ok(!detailHtml.includes('pr-hero'), 'Đã bỏ khối lặp tên và ảnh trong Thông tin chi tiết');
+  assert.ok(detailHtml.includes('Mô tả chữ thuần túy') && detailHtml.includes('Màu sắc:</b> Xanh đen'));
+
+  // Bấm Mua ngay -> popup chọn số lượng -> Xác nhận -> thêm vào giỏ & mở Giỏ hàng
+  app.act('products:pick', { id: 'sp-contact', intent: 'cart.add', openCart: true });
+  assert.equal(app.state.nav.sheet?.name, 'product-quantity');
+  app.act('products:confirm', { id: 'sp-contact', intent: 'cart.add', openCart: true });
+  assert.equal(app.state.nav.sheet?.name, 'cart');
+
+  // Reset demo -> quay về trạng thái Guest
+  const resetState = app.demo.initial();
+  assert.equal(resetState.shared.member, null, 'Reset demo quay về trạng thái Guest');
 });

@@ -18,27 +18,29 @@ const priced = (items) => items.map(({ id, quantity }) => {
     quantity,
     name: product.name,
     size: product.size,
-    price: pricing.now,
-    regularPrice: pricing.regular,
+    price: pricing.now ?? 0,
+    regularPrice: pricing.regular ?? 0,
+    unpriced: pricing.now == null,
     isFlashSale: Boolean(pricing.isFlashSale)
   };
 });
 
 // Nơi duy nhất tính tiền: tạm tính, trừ voucher, cộng phí giao.
 function totals(items) {
+  const allUnpriced = items.length > 0 && items.every((item) => item.unpriced);
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const offers = SAB.slot('checkout.discount', { subtotal, items }), free = SAB.slot('checkout.shipping', { subtotal }).find((part) => part.free);
   const discount = Math.min(subtotal, offers.reduce((sum, part) => sum + part.amount, 0));
   const enough = shipping.freeFrom != null && subtotal >= shipping.freeFrom;
-  const ship = enough || free ? 0 : shipping.fee;
-  return { subtotal, discount, ship, total: subtotal - discount + ship, shipNote: !ship && shipping.fee ? (enough ? `Đơn từ ${money(shipping.freeFrom)}` : free.label) : '', html: offers.map((part) => part.html).join('') };
+  const ship = allUnpriced || enough || free ? 0 : shipping.fee;
+  return { subtotal, discount, ship, total: subtotal - discount + ship, allUnpriced, shipNote: !ship && shipping.fee && !allUnpriced ? (enough ? `Đơn từ ${money(shipping.freeFrom)}` : free.label) : '', html: offers.map((part) => part.html).join('') };
 }
 
 function createOrder(items, pay, status, sample = false) {
   const my = SAB.my(ID), list = priced(items);
-  const { subtotal, discount, ship, total } = sample ? (({ subtotal: sum, ship: fee }) => ({ subtotal: sum, discount: 0, ship: fee, total: sum + fee }))(totals(list)) : totals(list);
+  const { subtotal, discount, ship, total, allUnpriced } = sample ? (({ subtotal: sum, ship: fee, allUnpriced: unp }) => ({ subtotal: sum, discount: 0, ship: fee, total: sum + fee, allUnpriced: unp }))(totals(list)) : totals(list);
   my.count += 1;
-  return { id: `DH${100200 + my.count}`, date: new Date().toLocaleDateString('vi-VN'), items: list, subtotal, discount, ship, total, pay, status, sample };
+  return { id: `DH${100200 + my.count}`, date: new Date().toLocaleDateString('vi-VN'), items: list, subtotal, discount, ship, total, allUnpriced, pay, status, sample };
 }
 
 function start(items, source) {
@@ -52,7 +54,7 @@ function openAddress(index) {
   SAB.sheet('checkout-address', { index });
 }
 
-const itemRow = (item, quantity = true) => `<div class="ck-item"><span class="th">${photo(item.id)}</span><div class="m">${esc(item.name)}<small>${esc(item.size)}${item.size ? ' · ' : ''}x${item.quantity}</small></div>${quantity ? `<b>${money(item.price * item.quantity)}</b>` : ''}</div>`;
+const itemRow = (item, quantity = true) => `<div class="ck-item"><span class="th">${photo(item.id)}</span><div class="m">${esc(item.name)}<small>${esc(item.size)}${item.size ? ' · ' : ''}x${item.quantity}</small></div>${quantity ? `<b>${item.unpriced ? 'Giá liên hệ' : money(item.price * item.quantity)}</b>` : ''}</div>`;
 
 // Đơn mẫu cho các mẫu tin Zalo khi khách chưa đặt đơn nào.
 function sampleOrder(status) {
@@ -101,12 +103,12 @@ SAB.feature(ID, {
     checkout() {
       const my = SAB.my(ID), items = priced(my.items), sum = totals(items), to = my.addresses[my.chosen], pay = way(my.pay);
       const line = (label, value, note = '', kind = '') => `<div class="ck-line ${kind}"><span>${label}${note ? `<small>${esc(note)}</small>` : ''}</span><span>${value}</span></div>`;
-      return { title: 'Thanh toán', footerClass: 'ck-foot', footer: `<div class="ck-total"><span>Tổng thanh toán</span><b>${money(sum.total)}</b></div><button type="button" class="bigbtn" ${act('checkout:place')}>Đặt hàng</button>`,
+      return { title: 'Thanh toán', footerClass: 'ck-foot', footer: `<div class="ck-total"><span>Tổng thanh toán</span><b>${sum.allUnpriced ? 'Giá liên hệ' : money(sum.total)}</b></div><button type="button" class="bigbtn" ${act('checkout:place')}>Đặt hàng</button>`,
         body: `<section class="ck-box"><div class="hd"><h3>Người nhận hàng</h3><button type="button" ${act('checkout:pickAddress')}>Thay đổi</button></div>${to ? `<p>${icon('user', 18)}<b>${esc(to.name)} | ${esc(to.phone)}</b></p><p>${icon('pin', 18)}${esc(to.line)}, ${esc(to.area)}</p>` : '<p>Chưa có địa chỉ nhận hàng</p>'}</section><div class="ck-mail"></div>
         <section class="ck-box"><h3>Sản phẩm đã chọn (${items.reduce((count, item) => count + item.quantity, 0)})</h3>${items.map((item) => itemRow(item)).join('')}<label class="ck-note">Ghi chú<input data-bind="checkout.note" value="${esc(SAB.form['checkout.note'])}" placeholder="Lưu ý cho người bán"></label></section>
         ${sum.html}
         <section class="ck-box"><h3>Phương thức thanh toán</h3><button type="button" class="ck-way" ${act('checkout:pickPay')}>${icon(pay ? pay.icon : 'wallet', 24, 1.6)}<span>${esc(pay ? pay.label : 'Chọn phương thức thanh toán')}</span>${SAB.ui.chevron()}</button></section>
-        <section class="ck-box"><h3>Chi tiết thanh toán</h3>${line('Tạm tính', money(sum.subtotal))}${sum.discount ? line('Giảm giá', `−${money(sum.discount)}`, '', 'less') : ''}${line('Phí vận chuyển', sum.ship ? money(sum.ship) : 'Miễn phí', sum.shipNote)}</section>` };
+        <section class="ck-box"><h3>Chi tiết thanh toán</h3>${line('Tạm tính', sum.allUnpriced ? 'Giá liên hệ' : money(sum.subtotal))}${sum.discount ? line('Giảm giá', `−${money(sum.discount)}`, '', 'less') : ''}${line('Phí vận chuyển', sum.ship ? money(sum.ship) : 'Miễn phí', sum.shipNote)}</section>` };
     },
     orders() {
       const { tab } = SAB.my(ID), orders = SAB.shared.orders, list = orders.filter((order) => order.status === tab);
@@ -114,7 +116,7 @@ SAB.feature(ID, {
         const bank = order.status === 'wait' && way(order.pay)?.bank, next = NEXT[order.status];
         return `<article class="ck-order"><div class="top-line"><span><b>#${order.id}</b> · ${order.date}</span><strong>${statusName(order.status)}</strong></div>${order.items.map((item) => itemRow(item, false)).join('')}
           ${bank ? `<div class="ck-bank"><b>Chuyển khoản tới</b> ${illustrative ? SAB.ui.demoTag() : ''}<br>${esc(bank.name)} · ${esc(bank.number)}<br>${esc(bank.owner)}<br>Nội dung: ${order.id}</div>` : ''}
-          <div class="end"><span>${esc(way(order.pay)?.label)}<br><b>Tổng: ${money(order.total)}</b></span>${next ? `<button type="button" ${act('checkout:next', order.id)}>${next[1]}</button>` : order.rated ? '<span>Đã đánh giá</span>' : `<button type="button" ${act('checkout:rate', order.id)}>Đánh giá</button>`}</div></article>`;
+          <div class="end"><span>${esc(way(order.pay)?.label)}<br><b>Tổng: ${order.allUnpriced ? 'Giá liên hệ' : money(order.total)}</b></span>${next ? `<button type="button" ${act('checkout:next', order.id)}>${next[1]}</button>` : order.rated ? '<span>Đã đánh giá</span>' : `<button type="button" ${act('checkout:rate', order.id)}>Đánh giá</button>`}</div></article>`;
       };
       return { title: 'Đơn hàng', body: `<div class="ck-tabs">${STATUS.map(([id, name]) => `<button type="button" aria-pressed="${tab === id}" ${act('checkout:tab', id)}>${name}${orders.some((order) => order.status === id) ? ` (${orders.filter((order) => order.status === id).length})` : ''}</button>`).join('')}</div>
         ${list.length ? list.map(card).join('') : SAB.ui.empty({ icon: 'box', title: 'Chưa có đơn hàng', text: 'Đơn ở trạng thái này sẽ hiện tại đây.', button: `<button type="button" class="btn" ${act('do:product.browse')}>Chọn hàng</button>` })}` };

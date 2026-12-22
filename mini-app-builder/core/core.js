@@ -161,10 +161,9 @@ function open(id) {
 }
 
 function initial() {
-  const startAsGuest = FEATURES.has('membership');
   S = { message: '', toast: '', form: {}, resume: null, acted: false,
     nav: { screen: 'home', params: {}, stack: [], sheet: null, overlay: null },
-    shared: { member: startAsGuest ? null : { ...CLIENT.member }, orders: [], pointEntries: [], bookings: [], usedVouchers: [], oaFollowed: false },
+    shared: { member: null, orders: [], pointEntries: [], bookings: [], usedVouchers: [], oaFollowed: false },
     features: {} };
   for (const feature of enabled()) S.features[feature.id] = feature.initial ? feature.initial() : {};
   return S;

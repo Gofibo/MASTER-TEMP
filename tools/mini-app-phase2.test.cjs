@@ -466,7 +466,7 @@ test('4. Products (sku) & Offers evaluateVoucher runtime calculation & backward 
 
   // 4A. Kiểm tra phiên bản offers/checkout đã nâng lên 1.1.0, badge SKU & placeholder tìm kiếm
   assert.equal(engine.loadFeature('offers').manifest.version, '1.1.0');
-  assert.equal(engine.loadFeature('checkout').manifest.version, '1.2.0');
+  assert.equal(engine.loadFeature('checkout').manifest.version, '1.3.0');
   app.show('product-detail'); // mở sp-a có SKU
   assert.ok(app.text().includes('SKU: CF-ARA-250'));
   app.show('products');
@@ -475,6 +475,7 @@ test('4. Products (sku) & Offers evaluateVoucher runtime calculation & backward 
   assert.ok(app.text().includes('Phin pha Inox'));
 
   // 4B. Thẻ voucher hiển thị nhãn "Tối đa 50.000đ" cho CAPHE15
+  app.state.shared.member = { ...source.client.member };
   app.show('offers');
   assert.ok(app.text().includes('Tối đa 50.000đ'));
 
@@ -490,7 +491,7 @@ test('4. Products (sku) & Offers evaluateVoucher runtime calculation & backward 
   app.press('Xác nhận');
 
   app.show('cart');
-  app.press('Thanh toán ngay');
+  app.press('Thanh toán ngay · 3 sản phẩm');
   assert.ok(app.text().includes('450.000đ'));
 
   // Test GIAM100K (min 500k, subtotal 450k -> thiếu 50.000đ)
@@ -573,9 +574,10 @@ test('4. Products (sku) & Offers evaluateVoucher runtime calculation & backward 
     ],
   };
   const normApp = openMiniRuntime(engine, normSource, features);
+  normApp.state.shared.member = { ...normSource.client.member };
   normApp.show('product-detail'); normApp.press('Thêm vào giỏ hàng'); normApp.press('+'); normApp.press('Xác nhận');
   normApp.show('flash-sale'); normApp.press('Phin pha Inox'); normApp.press('Thêm vào giỏ hàng'); normApp.press('Xác nhận');
-  normApp.show('cart'); normApp.press('Thanh toán ngay');
+  normApp.show('cart'); normApp.press('Thanh toán ngay · 3 sản phẩm');
   normApp.press('Áp dụng', { 'offers.code': 'NORM1' });
   assert.ok(normApp.text().includes('−25.000đ'), 'category không dấu & sku bỏ gạch ngang vẫn khớp');
   normApp.press('Bỏ mã');

@@ -20,20 +20,20 @@ const photo = (product) => photoSrc(product) ? `<img class="pr-img" src="${esc(p
 const badge = (product) => SAB.slot('product.badge', product).map((part) => part.html).join('');
 // Món đã có khu riêng ở Trang chủ (ví dụ Flash Sale) thì không lặp lại ở khu nổi bật.
 const featured = () => products.filter((product) => !SAB.slot('product.section', product).length).slice(0, SAB.option(ID, 'featured'));
-const sellable = (product, intent) => priceOf(product).now != null && product.stock !== 0 && SAB.can(intent);
+const sellable = (product, intent) => product.stock !== 0 && SAB.can(intent);
 
 const card = (product) => `<div class="pr-card"><button type="button" class="pr-link" ${act('do:product.open', product.id)}><span class="pr-im">${photo(product)}</span><span class="pr-in"><span class="n">${esc(product.name)}</span><span class="sz">${esc(product.size)}</span><span class="pr">${priceTag(product)}</span></span></button>${badge(product) ? `<div class="pr-badge">${badge(product)}</div>` : ''}${
-  sellable(product, 'cart.add') ? `<button type="button" class="pr-plus" ${act('products:pick', { id: product.id, intent: 'cart.add' })} aria-label="Thêm ${esc(product.name)} vào giỏ">${icon('plus', 18, 2.4)}</button>` : ''}</div>`;
+  sellable(product, 'cart.add') ? `<button type="button" class="pr-plus" ${act('products:pick', { id: product.id, intent: 'cart.add', openCart: true })} aria-label="Thêm ${esc(product.name)} vào giỏ">${icon('plus', 18, 2.4)}</button>` : ''}</div>`;
 
-// Nút cuối trang: tùy tính năng nào đang bật, xem mục 3 của spec.
+// Nút cuối trang: có Giỏ hàng/Thanh toán hiện đủ 3 nút (Chat ngay, Thêm vào giỏ hàng, Mua ngay).
 function buttons(product) {
   const add = sellable(product, 'cart.add'), buy = sellable(product, 'buy.now'), ask = SAB.can('contact.ask');
   const extra = SAB.slot('product.action', product).map((part) => part.html);
   const main = [...extra];
   if (add) main.push(`<button type="button" class="bo" ${act('products:pick', { id: product.id, intent: 'cart.add' })}>Thêm vào giỏ hàng</button>`);
-  if (buy) main.push(`<button type="button" class="bf" ${act('products:pick', { id: product.id, intent: 'buy.now' })}>Mua ngay</button>`);
+  if (add || buy) main.push(`<button type="button" class="bf" ${act('products:pick', { id: product.id, intent: add ? 'cart.add' : 'buy.now', openCart: true })}>Mua ngay</button>`);
   else if (ask) main.push(`<button type="button" class="bf" ${act('do:contact.ask', { about: product.name })}>Liên hệ tư vấn</button>`);
-  const chat = buy && ask ? `<button type="button" class="pr-chat" ${act('do:contact.ask', { about: product.name })}>${icon('chat', 24, 1.6)}Chat ngay</button>` : '';
+  const chat = (add || buy) && ask ? `<button type="button" class="pr-chat" ${act('do:contact.ask', { about: product.name })}>${icon('chat', 24, 1.6)}Chat ngay</button>` : '';
   return chat + main.join('');
 }
 
@@ -89,15 +89,15 @@ SAB.feature(ID, {
         body: `<div class="pr-gal">${picture}<button type="button" class="pr-sh" ${act('products:share', id)} aria-label="Chia sẻ">${icon('share', 24, 1.7)}</button>${count > 1 ? `<button type="button" class="pr-cnt" ${act('products:view')} aria-label="Xem ảnh tiếp theo">${view + 1}/${count}</button>` : ''}</div>
         <div class="pr-info">${product.sku ? `<div class="pr-sku">SKU: ${esc(product.sku)}</div>` : ''}<h1>${esc(product.name)}</h1><div>${priceTag(product)}</div>${badge(product)}</div>
         <button type="button" class="pr-bar" ${act('products:share', id)}><span class="c">${icon('share', 19)}</span><b>Chia sẻ ngay cho bạn bè</b>${icon('arrowR', 24, 1.6)}</button>
-        <section class="pr-text"><h3>Thông tin chi tiết</h3><div class="pr-hero">${product.badge ? `<span class="new">${esc(product.badge)}</span>` : ''}<div class="nm">${esc(product.name)}</div>${photo(product)}</div><p>${esc(product.description)}</p><p>${facts.map((fact) => `<b>${esc(fact.label)}:</b> ${esc(fact.value)}`).join('<br>')}</p></section>` };
+        <section class="pr-text"><h3>Thông tin chi tiết</h3>${product.description ? `<p>${esc(product.description)}</p>` : ''}${facts.length ? `<p>${facts.map((fact) => `<b>${esc(fact.label)}:</b> ${esc(fact.value)}`).join('<br>')}</p>` : ''}</section>` };
     }
   },
   sheets: {
-    'product-quantity'({ id, intent }) {
+    'product-quantity'({ id, intent, openCart }) {
       const product = byId(id), { quantity } = SAB.my(ID), max = product.stock ?? 99;
       const step = (by, sign, off) => `<button type="button" ${act('products:quantity', { by, max })}${off ? ' disabled' : ''} aria-label="${by < 0 ? 'Bớt' : 'Thêm'}">${sign}</button>`;
       return `<div class="pr-pick"><span class="th">${photo(product)}</span><div class="m"><b>${esc(product.name)}</b><div>${priceTag(product)}</div>${product.stock == null ? '' : `<small>Kho: ${product.stock}</small>`}</div><button type="button" class="x" ${act('core:close')} aria-label="Đóng">${icon('x', 24, 1.6)}</button></div>
-        <div class="pr-qty"><span>Số lượng</span><span class="step">${step(-1, '−', quantity <= 1)}<b>${quantity}</b>${step(1, '+', quantity >= max)}</span></div><button type="button" class="bigbtn" ${act('products:confirm', { id, intent })}>Xác nhận</button>`;
+        <div class="pr-qty"><span>Số lượng</span><span class="step">${step(-1, '−', quantity <= 1)}<b>${quantity}</b>${step(1, '+', quantity >= max)}</span></div><button type="button" class="bigbtn" ${act('products:confirm', { id, intent, openCart })}>Xác nhận</button>`;
     }
   },
   overlays: {
@@ -121,7 +121,7 @@ SAB.feature(ID, {
     view() { SAB.my(ID).view += 1; },
     pick: (value) => pick(value),
     quantity({ by, max }) { const my = SAB.my(ID); my.quantity = Math.min(max, Math.max(1, my.quantity + by)); },
-    confirm({ id, intent }) { SAB.close(); SAB.do(intent, { id, quantity: SAB.my(ID).quantity }); },
+    confirm({ id, intent, openCart }) { SAB.close(); SAB.do(intent, { id, quantity: SAB.my(ID).quantity, openCart: Boolean(openCart) }); },
     share(id) { SAB.my(ID).friends = []; SAB.overlay('product-share', { id }); },
     copy() { SAB.close(); SAB.toast('Đã sao chép đường dẫn'); },
     friends(id) { SAB.overlay('product-friends', { id }); },

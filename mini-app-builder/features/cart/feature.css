@@ -14,4 +14,6 @@
 .ca-item small { color: var(--muted); font-size: var(--fs-s); }
 .ca-item .line { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
 .ca-sum { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 10px; }
+.ca-sum > div { text-align: right; }
 .ca-sum b { font-size: var(--fs-xl); }
+.ca-save { display: block; margin-top: 2px; color: #b52d22; font-size: var(--fs-s); }
