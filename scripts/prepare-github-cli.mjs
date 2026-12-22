@@ -14,7 +14,6 @@ const requested = platformArgIndex >= 0 ? String(process.argv[platformArgIndex +
 
 const ALL_TARGETS = [
   { group: 'mac', dir: 'darwin-arm64', archive: `gh_${version}_macOS_arm64.zip`, exePattern: /(^|\/)bin\/gh$/, binName: 'gh', mode: 0o755 },
-  { group: 'mac', dir: 'darwin-x64', archive: `gh_${version}_macOS_amd64.zip`, exePattern: /(^|\/)bin\/gh$/, binName: 'gh', mode: 0o755 },
   { group: 'win', dir: 'win32-x64', archive: `gh_${version}_windows_amd64.zip`, exePattern: /(^|\/)bin\/gh\.exe$/i, binName: 'gh.exe', mode: 0o755 },
 ];
 

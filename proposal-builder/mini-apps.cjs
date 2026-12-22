@@ -57,7 +57,7 @@ function stampOf(root, slug) {
   const visit = (dir) => { for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a,b)=>a.name.localeCompare(b.name))) {
     const file = path.join(dir, entry.name);
     if (entry.isDirectory()) visit(file);
-    else if (entry.name !== 'status.json') hash.update(file).update(String(fs.statSync(file).mtimeMs)).update(String(fs.statSync(file).size));
+    else if (entry.name !== 'status.json' && !/^preview\.(png|webp|jpg)$/i.test(entry.name)) hash.update(file).update(String(fs.statSync(file).mtimeMs)).update(String(fs.statSync(file).size));
   } };
   for (const dir of [folderOf(root, slug), ...['features', 'core', 'frame', 'tools'].map((name) => miniPath(root, name))]) visit(dir);
   return hash.digest('hex');
@@ -119,6 +119,20 @@ function listClients(root) {
     return { slug, name: client.brand.name, logo: client.brand.logo || '', color: client.theme?.brand || '#2f5d50', features: client.features.length, updatedAt: fs.statSync(clientFile(folder)).mtime.toISOString(), exportedAt: status.exported?.at || null, module: status.library?.id || null };
   }).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
+const FEATURE_THUMBNAIL_FILES = ['preview.png', 'preview.webp', 'preview.jpg'];
+function detectFeatureThumbnail(root, id) {
+  const folder = miniPath(root, 'features', id);
+  for (const fileName of FEATURE_THUMBNAIL_FILES) {
+    const full = path.join(folder, fileName);
+    if (!fs.existsSync(full)) continue;
+    try {
+      const stat = fs.statSync(full);
+      if (stat.isFile()) return `/api/feature-thumbnail?id=${encodeURIComponent(id)}&v=${Math.round(stat.mtimeMs)}`;
+    } catch { /* ignore */ }
+  }
+  return null;
+}
+
 function listFeatures(root, slug) {
   const { listFeatures: all, loadFeature } = engine(root);
   const source = slug ? engine(root).loadClient(slug) : null;
@@ -130,9 +144,11 @@ function listFeatures(root, slug) {
     const latest = loadFeature(id).manifest;
     const manifest = source?.featureVersions[id] ? loadFeature(id, engine(root).store.folder(id,source.featureVersions[id])).manifest : latest;
     const {name,version,status,requires=[],replaces,options={},panel,hint,dataSchema} = manifest;
+    const thumbnail = detectFeatureThumbnail(root, id);
     return {id,name,version,latestVersion:latest.version,approved:status==='approved',requires,replaces:replaces || null,options,about:hint || panel?.purpose || '',dataSchema:dataSchema || null,
       compatible:featureRules.inRange(engine(root).store.contract.version,manifest.engine), engine:manifest.engine || {min:'1.0.0',maxExclusive:'2.0.0'},
-      versions:engine(root).store.versions(id).map((entry)=>({version:entry.version,approved:entry.status==='approved',dataSchema:entry.dataSchema || null})),canRollback:Boolean(history[id]?.length)};
+      versions:engine(root).store.versions(id).map((entry)=>({version:entry.version,approved:entry.status==='approved',dataSchema:entry.dataSchema || null})),canRollback:Boolean(history[id]?.length),
+      ...(thumbnail ? { thumbnail } : {})};
   }).sort((a,b)=>rank(a.id)-rank(b.id));
 }
 function describe(root, slug) {

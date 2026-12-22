@@ -58,9 +58,60 @@ function locate(root, ...parts) {
   return { base, file: path.join(base, logical.slice(route[0].length)) };
 }
 const file = (root, ...parts) => locate(root, ...parts).file;
+const AI_GUIDE_FILES = [
+  ['docs/PROMPT_MAU_CHO_AI.md', 'PROMPT_MAU_CHO_AI.md'],
+  ['docs/HUONG_DAN_SU_DUNG_A_DEN_Z.md', 'HUONG_DAN_SU_DUNG_A_DEN_Z.md'],
+  ['docs/VISUAL_GUIDELINE.md', 'VISUAL_GUIDELINE.md'],
+  ['docs/MODULE_AUTHORING.md', 'MODULE_AUTHORING.md'],
+  ['docs/LOYALTY_FLOW_GUIDELINE.md', 'LOYALTY_FLOW_GUIDELINE.md'],
+  ['docs/MINIAPP_UPLOAD_SPEC.md', 'MINIAPP_UPLOAD_SPEC.md'],
+  ['docs/MINIAPP_FEATURE_GUIDELINE.md', 'MINIAPP_FEATURE_GUIDELINE.md'],
+  ['docs/specs/mini-app-business-logic.md', 'mini-app-business-logic.md'],
+  ['docs/specs/quote-builder-saas.md', 'quote-builder-saas.md'],
+  ['docs/SECTION_01_OVERVIEW.md', 'SECTION_01_OVERVIEW.md'],
+  ['docs/SECTION_04_POS_INTEGRATION.md', 'SECTION_04_POS_INTEGRATION.md'],
+  ['docs/SECTION_05_CDP.md', 'SECTION_05_CDP.md'],
+  ['docs/SECTION_06_CRM.md', 'SECTION_06_CRM.md'],
+  ['docs/SECTION_07_QUOTE.md', 'SECTION_07_QUOTE.md'],
+  ['master/tokens.css', 'tokens.css'],
+];
+
+function guidesDir(root) {
+  return typeof root === 'string' ? path.join(root, 'docs') : path.join(root.workspace, 'huong-dan-ai');
+}
+
+// Đồng bộ bộ tài liệu tham chiếu AI ra thư mục `huong-dan-ai/` ngay trong Workspace người dùng.
+// Không xóa bất kỳ file nào người dùng tự thêm vào đó; chỉ cập nhật các file hướng dẫn chuẩn đi kèm app.
+function syncAiGuides(root) {
+  if (typeof root === 'string') return { directory: guidesDir(root), synced: 0, mode: 'legacy' };
+  const targetDir = guidesDir(root);
+  fs.mkdirSync(targetDir, { recursive: true });
+  let synced = 0;
+  for (const [srcRel, destName] of AI_GUIDE_FILES) {
+    const src = path.join(root.system, srcRel);
+    if (!fs.existsSync(src)) continue;
+    const dest = path.join(targetDir, destName);
+    const content = fs.readFileSync(src);
+    let unchanged = false;
+    if (fs.existsSync(dest)) {
+      try {
+        const current = fs.readFileSync(dest);
+        unchanged = current.length === content.length && current.equals(content);
+      } catch { unchanged = false; }
+    }
+    if (!unchanged) {
+      const tmp = `${dest}.tmp`;
+      fs.writeFileSync(tmp, content);
+      fs.renameSync(tmp, dest);
+      synced += 1;
+    }
+  }
+  return { directory: targetDir, synced, mode: 'workspace' };
+}
+
 // Used by HTTP servers: resolve symlinks inside the selected resource tree only.
 function canServe(root, target, ...parts) {
   const { base } = locate(root, ...parts);
   return inside(canonical(base), canonical(target));
 }
-module.exports = { FORMAT, MARKER, CONFIG, ROUTES, context, open, fromEnvironment, file, locate, canServe, canonical, inside };
+module.exports = { FORMAT, MARKER, CONFIG, ROUTES, AI_GUIDE_FILES, context, open, fromEnvironment, file, locate, guidesDir, syncAiGuides, canServe, canonical, inside };

@@ -49,6 +49,9 @@ function assetCacheControl(segments, ext) {
   if ((logical.startsWith('master/assets/') || logical.includes('/master/assets/')) && CACHEABLE_MASTER_ASSET.test(ext)) {
     return 'public, max-age=86400';
   }
+  if (logical.startsWith('library/') && /(?:^|\/)preview\.(?:png|webp|jpg)$/i.test(logical)) {
+    return 'public, max-age=3600';
+  }
   return 'no-store';
 }
 
@@ -95,18 +98,177 @@ function createServer(options = {}) {
   const root = options.root !== undefined ? options.root : workspace.fromEnvironment(path.resolve(__dirname, '..'));
   const activeSetupService = options.setupService || setupService;
   miniFeatures.initialize(root);
+  try { workspace.syncAiGuides(root); } catch { /* Không chặn khởi động server nếu chỉ đọc. */ }
   const embedded = Boolean(options.embedded || process.env.CNV_BUILDER_EMBEDDED === '1');
   const stateTtlMs = options.stateTtlMs ?? STATE_CACHE_TTL_MS;
   const openHandler = options.openOnComputer || openOnComputer;
+  const captureThumbnail = typeof options.captureThumbnail === 'function' ? options.captureThumbnail : null;
   const startedWith = codeTime();
 
   let activePort = options.port !== undefined ? Number(options.port) : Number(process.env.CNV_BUILDER_PORT || 8765);
   let pending = null;
   let stateCache = null; // { value, at }
   let stateBuildCount = 0;
+  const inFlightModuleThumbs = new Map();
+  const inFlightFeatureThumbs = new Map();
 
   function invalidateStateCache() {
     stateCache = null;
+  }
+
+  const encodeUrlPath = (value) => String(value || '').split('/').filter(Boolean).map(encodeURIComponent).join('/');
+  const safeInlineJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+
+  function resolveFeatureDir(id) {
+    if (typeof id !== 'string' || !id || !miniApps.listFeatures(root).some((item) => item.id === id)) {
+      library.fail('Không tìm thấy tính năng này.', 404);
+    }
+    const base = workspace.file(root, 'mini-app-builder', 'features');
+    const dir = workspace.file(root, 'mini-app-builder', 'features', id);
+    if (!workspace.inside(workspace.canonical(base), workspace.canonical(dir))) {
+      library.fail('Không tìm thấy tính năng này.', 404);
+    }
+    return dir;
+  }
+
+  function readFeatureThumbnail(id) {
+    let dir;
+    try {
+      dir = resolveFeatureDir(id);
+    } catch {
+      return null;
+    }
+    const canonicalDir = workspace.canonical(dir);
+    for (const fileName of ['preview.png', 'preview.webp', 'preview.jpg']) {
+      const fullPath = path.join(dir, fileName);
+      if (!fs.existsSync(fullPath)) continue;
+      let stat;
+      try { stat = fs.statSync(fullPath); } catch { continue; }
+      if (!stat.isFile()) continue;
+      if (!workspace.inside(canonicalDir, workspace.canonical(fullPath))) continue;
+      const ext = path.extname(fileName).toLowerCase();
+      return { buffer: fs.readFileSync(fullPath), mime: mime[ext] || 'application/octet-stream' };
+    }
+    return null;
+  }
+
+  function renderModuleThumbWrapper(id) {
+    const mod = library.findModule(root, id);
+    const sampleData = { customer: 'Khách hàng mẫu', number: 1 };
+    if (mod.type === 'LOYALTY') {
+      const display = new Map(library.readTags(root).map((item) => [item.tag, item.display]));
+      const sampleFlows = library.listModules(root)
+        .filter((item) => item.type === 'FLOW')
+        .slice(0, 4)
+        .flatMap((flow) => {
+          const flowFile = path.join(flow.directory, flow.html);
+          if (!fs.existsSync(flowFile)) return [];
+          const flowUrl = `http://127.0.0.1:${activePort}/${encodeUrlPath(flow.folder)}/${encodeUrlPath(flow.html)}`;
+          return [{
+            name: flow.name,
+            description: flow.description || '',
+            type: flow.flowType || 'Mobile Journey',
+            url: flowUrl,
+            programs: [...new Set((flow.tags || []).map((tag) => display.get(tag)).filter(Boolean))],
+            html: fs.readFileSync(flowFile, 'utf8'),
+          }];
+        });
+      sampleData.flows = sampleFlows;
+      sampleData.programs = library.readGroups(root).filter((group) => sampleFlows.some((flow) => flow.programs.includes(group.id)));
+    }
+    const safeModuleUrl = `/${encodeUrlPath(mod.folder)}/${encodeUrlPath(mod.html)}`;
+    const safeJson = safeInlineJson(JSON.stringify(sampleData));
+    const safeTarget = safeInlineJson(safeModuleUrl);
+    return `<!doctype html><meta charset="utf-8"><title>Preview</title><script>window.name=${safeJson};location.replace(${safeTarget});</script>`;
+  }
+
+  async function captureModuleThumbnail(id, { force = false } = {}) {
+    const mod = library.findModule(root, typeof id === 'string' ? id : '');
+    const outPath = path.join(mod.directory, 'preview.png');
+    if (!force && fs.existsSync(outPath)) {
+      const stat = fs.statSync(outPath);
+      if (stat.isFile()) {
+        return { id: mod.id, thumbnail: 'preview.png', thumbnailStamp: Math.round(stat.mtimeMs) };
+      }
+    }
+    if (!captureThumbnail) {
+      return { id: mod.id, thumbnail: '', unsupported: true };
+    }
+    if (inFlightModuleThumbs.has(mod.id)) {
+      return inFlightModuleThumbs.get(mod.id);
+    }
+    const job = (async () => {
+      await captureThumbnail({
+        url: `http://127.0.0.1:${activePort}/__thumb/module/${encodeURIComponent(mod.id)}`,
+        outputPath: outPath,
+        width: 1280,
+        height: 720,
+        targetWidth: 640,
+      });
+      invalidateStateCache();
+      if (!fs.existsSync(outPath)) {
+        library.fail('Không tạo được ảnh xem trước cho module.', 500);
+      }
+      const stat = fs.statSync(outPath);
+      return { id: mod.id, thumbnail: 'preview.png', thumbnailStamp: Math.round(stat.mtimeMs) };
+    })().finally(() => {
+      if (inFlightModuleThumbs.get(mod.id) === job) inFlightModuleThumbs.delete(mod.id);
+    });
+    inFlightModuleThumbs.set(mod.id, job);
+    return job;
+  }
+
+  async function captureFeatureThumbnail(id, { force = false } = {}) {
+    const featureId = typeof id === 'string' ? id : '';
+    const featureDir = resolveFeatureDir(featureId);
+    const outPath = path.join(featureDir, 'preview.png');
+    if (!force && fs.existsSync(outPath)) {
+      const stat = fs.statSync(outPath);
+      if (stat.isFile()) {
+        const stamp = Math.round(stat.mtimeMs);
+        return { id: featureId, thumbnail: `/api/feature-thumbnail?id=${encodeURIComponent(featureId)}&v=${stamp}` };
+      }
+    }
+    if (!captureThumbnail) {
+      return { id: featureId, thumbnail: '', unsupported: true };
+    }
+    if (inFlightFeatureThumbs.has(featureId)) {
+      return inFlightFeatureThumbs.get(featureId);
+    }
+    const job = (async () => {
+      await captureThumbnail({
+        url: `http://127.0.0.1:${activePort}/tinh-nang/${encodeURIComponent(featureId)}/index.html`,
+        outputPath: outPath,
+        width: 390,
+        height: 700,
+        targetWidth: 360,
+      });
+      invalidateStateCache();
+      if (!fs.existsSync(outPath)) {
+        library.fail('Không tạo được ảnh xem trước cho tính năng.', 500);
+      }
+      const stat = fs.statSync(outPath);
+      const stamp = Math.round(stat.mtimeMs);
+      return { id: featureId, thumbnail: `/api/feature-thumbnail?id=${encodeURIComponent(featureId)}&v=${stamp}` };
+    })().finally(() => {
+      if (inFlightFeatureThumbs.get(featureId) === job) inFlightFeatureThumbs.delete(featureId);
+    });
+    inFlightFeatureThumbs.set(featureId, job);
+    return job;
+  }
+
+  function scheduleModuleThumbnail(id) {
+    if (!captureThumbnail || !id) return;
+    Promise.resolve()
+      .then(() => captureModuleThumbnail(id, { force: true }))
+      .catch(() => {});
+  }
+
+  function scheduleFeatureThumbnail(id) {
+    if (!captureThumbnail || !id) return;
+    Promise.resolve()
+      .then(() => captureFeatureThumbnail(id, { force: true }))
+      .catch(() => {});
   }
 
   function check(input) {
@@ -134,6 +296,7 @@ function createServer(options = {}) {
     stateBuildCount += 1;
     const list = proposals.listProposals(root);
     const value = {
+      canCaptureThumbnails: Boolean(captureThumbnail),
       types: library.getTypes(root),
       groups: library.readGroups(root),
       flowTags: library.readTags(root),
@@ -163,7 +326,14 @@ function createServer(options = {}) {
     publishing: () => publishing.publicRead(root),
     'publishing-health': () => publishing.health(root),
     'publishing-stats': (query) => publishing.stats(root, query),
-    workspace: () => ({ mode: typeof root === 'string' ? 'legacy' : 'workspace', directory: typeof root === 'string' ? root : root.workspace }),
+    workspace: () => ({ mode: typeof root === 'string' ? 'legacy' : 'workspace', directory: typeof root === 'string' ? root : root.workspace, guidesDirectory: workspace.guidesDir(root) }),
+    'ai-guides': () => {
+      const dir = workspace.guidesDir(root);
+      const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((name) => /\.(md|css)$/i.test(name)).sort() : [];
+      const promptPath = path.join(dir, 'PROMPT_MAU_CHO_AI.md');
+      const promptDoc = fs.existsSync(promptPath) ? fs.readFileSync(promptPath, 'utf8') : '';
+      return { directory: dir, files, promptDoc };
+    },
     fresh: () => ({ fresh: codeTime() === startedWith }),
     state: () => readState(),
     consultants: () => ({ consultants: consultants.list(root) }),
@@ -222,8 +392,14 @@ function createServer(options = {}) {
     'publishing-link-delete': (input) => publicationJobs.deleteLink(root, input),
     'publishing-sent': (input) => { publishing.sent(root, input); return publishing.publicRead(root); },
     'feature-check': (input) => miniFeatures.checked(root, input),
-    'feature-import': (input) => miniFeatures.save(root, input),
+    'feature-import': (input) => {
+      const saved = miniFeatures.save(root, input);
+      scheduleFeatureThumbnail(saved?.id);
+      return saved;
+    },
     'feature-approve': (input) => miniFeatures.approve(root, input),
+    'module-thumbnail': (input) => captureModuleThumbnail(input?.id, { force: Boolean(input?.force) }),
+    'feature-thumbnail': (input) => captureFeatureThumbnail(input?.id, { force: Boolean(input?.force) }),
     'mini-feature-check': (input) => miniFeatures.change(root, input, { apply: false }),
     'mini-feature-version': (input) => miniFeatures.change(root, input),
     'mini-feature-rollback': (input) => miniFeatures.change(root, input, { rollback: true }),
@@ -239,8 +415,19 @@ function createServer(options = {}) {
     'consultant-delete': (input) => { consultants.remove(root, input?.id); return { consultants: consultants.list(root) }; },
     export: (input) => proposals.exportProposal(root, input),
     open: (input) => { openHandler(proposals.resolveOpen(root, input), input.what === 'file'); return {}; },
+    'open-guides': () => {
+      try { workspace.syncAiGuides(root); } catch { /* ignore */ }
+      const dir = workspace.guidesDir(root);
+      if (!fs.existsSync(dir)) library.fail('Chưa tìm thấy thư mục tài liệu AI.', 404);
+      openHandler(dir, false);
+      return { directory: dir };
+    },
     check,
-    import: importPending,
+    import: (input) => {
+      const saved = importPending(input);
+      scheduleModuleThumbnail(saved?.id);
+      return saved;
+    },
     approve: (input) => library.approve(root, input),
     module: (input) => library.updateModule(root, input),
     'section-type-create': (input) => library.addSectionType(root, input),
@@ -259,13 +446,21 @@ function createServer(options = {}) {
     'mini-feature-asset': (input) => miniApps.featureAsset(root, input),
     'mini-data-image': (input) => miniApps.setDataImage(root, input),
     'mini-export': (input) => miniApps.exportClient(root, input),
-    'mini-library': (input) => miniApps.toLibrary(root, input),
+    'mini-library': (input) => {
+      const saved = miniApps.toLibrary(root, input);
+      scheduleModuleThumbnail(saved?.id);
+      return saved;
+    },
     'mini-open': (input) => { openHandler(miniApps.exportedFolder(root, input), false); return {}; },
     'quote-create': (input) => quoteBuilder.create(root, input),
     'quote-save': (input) => quoteBuilder.save(root, input),
     'quote-duplicate': (input) => quoteBuilder.duplicate(root, input),
     'quote-delete': (input) => quoteBuilder.deleteQuote(root, input),
-    'quote-library': (input) => quoteBuilder.toLibrary(root, input),
+    'quote-library': (input) => {
+      const saved = quoteBuilder.toLibrary(root, input);
+      scheduleModuleThumbnail(saved?.id);
+      return saved;
+    },
     'quote-custom-item': (input) => pricing.addCustomItem(root, input),
     'quote-logo': (input) => quoteBuilder.setLogo(root, input),
   };
@@ -300,6 +495,22 @@ function createServer(options = {}) {
         'X-Content-Type-Options': 'nosniff',
       });
       response.end(request.method === 'HEAD' ? undefined : logo.buffer);
+      return;
+    }
+    if ((request.method === 'GET' || request.method === 'HEAD') && name === 'feature-thumbnail') {
+      const id = url.searchParams.get('id') || '';
+      const thumb = readFeatureThumbnail(id);
+      if (!thumb) {
+        response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }).end('Not found');
+        return;
+      }
+      response.writeHead(200, {
+        'Content-Type': thumb.mime,
+        'Content-Length': thumb.buffer.length,
+        'Cache-Control': 'public, max-age=3600',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      response.end(request.method === 'HEAD' ? undefined : thumb.buffer);
       return;
     }
     if (request.method === 'GET' && Object.hasOwn(reads, name)) return run(reads[name], url.searchParams, false);
@@ -354,6 +565,19 @@ function createServer(options = {}) {
     if (segments.some((part) => part.startsWith('.proposal-') || part === '.cnv-workspace.json')) { response.writeHead(403).end(); return; }
     if (segments.some((segment) => segment === '..' || segment.startsWith('.') || segment.includes('\\') || segment.includes('\0'))) {
       response.writeHead(403).end();
+      return;
+    }
+    if (segments[0] === '__thumb') {
+      if (segments[1] !== 'module' || segments.length !== 3) {
+        response.writeHead(404).end('Not found');
+        return;
+      }
+      try {
+        const html = renderModuleThumbWrapper(segments[2]);
+        sendContent('index.html', html, 'no-store');
+      } catch (error) {
+        response.writeHead(error instanceof library.UserError ? error.status : 500).end('Not found');
+      }
       return;
     }
     // Gói đang nhập: file của gói lấy từ bộ nhớ, phần dùng chung (master, _shared) lấy từ thư viện.
