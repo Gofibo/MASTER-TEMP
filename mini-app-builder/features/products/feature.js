@@ -20,7 +20,8 @@ const photo = (product) => photoSrc(product) ? `<img class="pr-img" src="${esc(p
 const badge = (product) => SAB.slot('product.badge', product).map((part) => part.html).join('');
 // Món đã có khu riêng ở Trang chủ (ví dụ Flash Sale) thì không lặp lại ở khu nổi bật.
 const featured = () => products.filter((product) => !SAB.slot('product.section', product).length).slice(0, SAB.option(ID, 'featured'));
-const sellable = (product, intent) => product.stock !== 0 && SAB.can(intent);
+const maxStock = (product) => (Number(product?.stock) > 0 ? Number(product.stock) : 99);
+const sellable = (product, intent) => SAB.can(intent);
 
 const card = (product) => `<div class="pr-card"><button type="button" class="pr-link" ${act('do:product.open', product.id)}><span class="pr-im">${photo(product)}</span><span class="pr-in"><span class="n">${esc(product.name)}</span><span class="sz">${esc(product.size)}</span><span class="pr">${priceTag(product)}</span></span></button>${badge(product) ? `<div class="pr-badge">${badge(product)}</div>` : ''}${
   sellable(product, 'cart.add') ? `<button type="button" class="pr-plus" ${act('products:pick', { id: product.id, intent: 'cart.add', openCart: true })} aria-label="Thêm ${esc(product.name)} vào giỏ">${icon('plus', 18, 2.4)}</button>` : ''}</div>`;
@@ -94,9 +95,9 @@ SAB.feature(ID, {
   },
   sheets: {
     'product-quantity'({ id, intent, openCart }) {
-      const product = byId(id), { quantity } = SAB.my(ID), max = product.stock ?? 99;
+      const product = byId(id), { quantity } = SAB.my(ID), max = maxStock(product);
       const step = (by, sign, off) => `<button type="button" ${act('products:quantity', { by, max })}${off ? ' disabled' : ''} aria-label="${by < 0 ? 'Bớt' : 'Thêm'}">${sign}</button>`;
-      return `<div class="pr-pick"><span class="th">${photo(product)}</span><div class="m"><b>${esc(product.name)}</b><div>${priceTag(product)}</div>${product.stock == null ? '' : `<small>Kho: ${product.stock}</small>`}</div><button type="button" class="x" ${act('core:close')} aria-label="Đóng">${icon('x', 24, 1.6)}</button></div>
+      return `<div class="pr-pick"><span class="th">${photo(product)}</span><div class="m"><b>${esc(product.name)}</b><div>${priceTag(product)}</div>${Number(product.stock) > 0 ? `<small>Kho: ${product.stock}</small>` : ''}</div><button type="button" class="x" ${act('core:close')} aria-label="Đóng">${icon('x', 24, 1.6)}</button></div>
         <div class="pr-qty"><span>Số lượng</span><span class="step">${step(-1, '−', quantity <= 1)}<b>${quantity}</b>${step(1, '+', quantity >= max)}</span></div><button type="button" class="bigbtn" ${act('products:confirm', { id, intent, openCart })}>Xác nhận</button>`;
     }
   },

@@ -1,6 +1,6 @@
 {
   "name": "gofibo-proposal-desktop",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "private": true,
   "description": "GOFIBO Proposal Builder — Công cụ tạo Proposal, Mini App và Báo giá cho macOS và Windows.",
   "main": "main.js",
