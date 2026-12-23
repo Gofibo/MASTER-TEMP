@@ -258,18 +258,27 @@ function createServer(options = {}) {
     return job;
   }
 
+  // Gộp các lần lưu liên tiếp: chỉ chụp 1 lần sau khi ngừng lưu một lúc (đặt CNV_THUMB_DEBOUNCE_MS=0 để chụp ngay).
+  const thumbTimers = new Map();
+  const thumbDelay = () => { const v = Number(process.env.CNV_THUMB_DEBOUNCE_MS); return Number.isFinite(v) && v >= 0 ? v : 2500; };
+  function debounceThumbnail(key, run) {
+    const wait = thumbDelay();
+    const fire = () => { thumbTimers.delete(key); Promise.resolve().then(run).catch(() => {}); };
+    clearTimeout(thumbTimers.get(key));
+    if (wait === 0) { fire(); return; }
+    const timer = setTimeout(fire, wait);
+    timer.unref?.();
+    thumbTimers.set(key, timer);
+  }
+
   function scheduleModuleThumbnail(id) {
     if (!captureThumbnail || !id) return;
-    Promise.resolve()
-      .then(() => captureModuleThumbnail(id, { force: true }))
-      .catch(() => {});
+    debounceThumbnail('m:' + id, () => captureModuleThumbnail(id, { force: true }));
   }
 
   function scheduleFeatureThumbnail(id) {
     if (!captureThumbnail || !id) return;
-    Promise.resolve()
-      .then(() => captureFeatureThumbnail(id, { force: true }))
-      .catch(() => {});
+    debounceThumbnail('f:' + id, () => captureFeatureThumbnail(id, { force: true }));
   }
 
   function check(input) {
@@ -341,6 +350,7 @@ function createServer(options = {}) {
     proposal: (query) => proposals.describe(root, query.get('id')),
     stamp: (query) => proposals.stamp(root, query.get('id')),
     minis: () => miniApps.listClients(root),
+    'mini-templates': () => miniApps.listTemplates(root),
     'feature-versions': (query) => miniFeatures.versions(root, query.get('id')),
     'feature-starter': (query) => miniFeatures.starterBundle(root, {
       id: query.get('id') || undefined,
@@ -617,6 +627,14 @@ function createServer(options = {}) {
         const name = segments.slice(version ? 4 : 2).join('/') || 'index.html', content = miniApps.previewFeature(root, segments[1], name, version);
         if (content === null) response.writeHead(404).end('Not found'); else sendContent(name, content);
       } catch (error) { response.writeHead(error.status || 500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(error.status ? error.message : 'Không dựng được tính năng này.'); }
+      return;
+    }
+    // App mẫu (khu demo/): xem thử trước khi chọn làm khuôn cho dự án mới.
+    if (segments[0] === 'mau') {
+      try {
+        const name = segments.slice(2).join('/') || 'index.html', content = miniApps.previewTemplate(root, segments[1], name);
+        if (content === null) response.writeHead(404).end('Not found'); else sendContent(name, content);
+      } catch (error) { response.writeHead(error.status || 500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(error.status ? error.message : 'Không ghép được app mẫu này.'); }
       return;
     }
     // Mini App đang làm: ghép tại chỗ từ hồ sơ khách mới nhất.

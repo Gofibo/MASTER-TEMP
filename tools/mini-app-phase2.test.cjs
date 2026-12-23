@@ -466,7 +466,7 @@ test('4. Products (sku) & Offers evaluateVoucher runtime calculation & backward 
 
   // 4A. Kiểm tra phiên bản offers/checkout đã nâng lên 1.1.0, badge SKU & placeholder tìm kiếm
   assert.equal(engine.loadFeature('offers').manifest.version, '1.1.0');
-  assert.equal(engine.loadFeature('checkout').manifest.version, '1.3.0');
+  assert.equal(engine.loadFeature('checkout').manifest.version, '1.4.0');
   app.show('product-detail'); // mở sp-a có SKU
   assert.ok(app.text().includes('SKU: CF-ARA-250'));
   app.show('products');

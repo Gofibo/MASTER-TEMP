@@ -1,5 +1,8 @@
 'use strict';
 
+// Bài kiểm thử cần chụp preview ngay, không chờ độ trễ gộp lần lưu.
+process.env.CNV_THUMB_DEBOUNCE_MS = '0';
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

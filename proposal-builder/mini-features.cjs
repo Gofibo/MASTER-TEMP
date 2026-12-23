@@ -17,7 +17,8 @@ const resolveSample = (folder) => fs.existsSync(path.join(folder, 'data.sample.j
 function runCheck(input) {
   const system=typeof input.root==='string'?input.root:input.root.system;
   const result=spawnSync(process.execPath,[path.join(system,'mini-app-builder/tools/feature-check-worker.cjs')],{
-    input:JSON.stringify(input),encoding:'utf8',timeout:15000,maxBuffer:2*1024*1024
+    input:JSON.stringify(input),encoding:'utf8',timeout:15000,maxBuffer:2*1024*1024,
+    env:{...process.env,ELECTRON_RUN_AS_NODE:'1'}
   });
   if(result.error || result.status!==0) return {errors:['Gói không hoàn tất kiểm tra trong giới hạn cho phép. Kiểm tra vòng lặp hoặc lỗi xử lý trong tính năng.']};
   try {return JSON.parse(result.stdout);} catch {return {errors:['Không đọc được kết quả kiểm tra gói.']};}
