@@ -207,13 +207,13 @@ test('7. Workspace syncBuiltinFeatures upgrades old built-in features & client l
   assert.ok(res.upgradedClients >= 1, 'Đã nâng cấp lock tương thích cho khách cũ');
 
   assert.equal(JSON.parse(fs.readFileSync(oaManifestFile, 'utf8')).version, '1.3.0');
-  assert.equal(JSON.parse(fs.readFileSync(cartManifestFile, 'utf8')).version, '1.4.0');
+  assert.equal(JSON.parse(fs.readFileSync(cartManifestFile, 'utf8')).version, '1.5.0');
   assert.ok(fs.existsSync(path.join(featuresDir, 'my-custom', 'feature.json')), 'Không xóa tính năng tự thêm');
   assert.ok(fs.existsSync(path.join(featuresDir, '.versions', 'zalo-oa', '1.2.0', 'feature.json')), 'Vẫn giữ bản cũ trong .versions để rollback');
 
   const upgradedLock = JSON.parse(fs.readFileSync(path.join(legacyClientDir, 'features.lock.json'), 'utf8'));
   assert.equal(upgradedLock.versions['zalo-oa'], '1.3.0');
-  assert.equal(upgradedLock.versions.cart, '1.4.0');
+  assert.equal(upgradedLock.versions.cart, '1.5.0');
   assert.equal(upgradedLock.versions['my-custom'], '1.0.0');
 });
 
