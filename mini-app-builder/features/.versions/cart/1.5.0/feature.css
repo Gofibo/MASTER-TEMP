@@ -1,0 +1,19 @@
+.ca-bag { position: relative; }
+.ca-bag em { position: absolute; top: 4px; right: 0; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #c9382c; color: #fff; font-size: var(--fs-xs); font-style: normal; font-weight: 700; }
+.ca-mini { display: flex; flex: none; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--brand-text); border-radius: var(--r-s); color: var(--brand-text); font-weight: 700; }
+.ca-all { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.ca-all button { display: flex; align-items: center; gap: 12px; min-height: 50px; font-weight: 600; }
+.ca-tick { display: grid; flex: none; place-items: center; width: 22px; height: 22px; border: 1.5px solid #8b8b8b; border-radius: 4px; }
+.ca-tick.on { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+.ca-del { min-height: 44px; padding: 0 4px; color: #b52d22; }
+.ca-item { display: flex; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.ca-pick { display: grid; flex: none; place-items: center start; width: 32px; min-height: 62px; }
+.ca-item .th { flex: none; width: 62px; height: 62px; overflow: hidden; border-radius: var(--r-s); }
+.ca-item .m { flex: 1; min-width: 0; }
+.ca-item .m > :is(b, small, strong) { display: block; }
+.ca-item small { color: var(--muted); font-size: var(--fs-s); }
+.ca-item .line { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.ca-sum { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 10px; }
+.ca-sum > div { text-align: right; }
+.ca-sum b { font-size: var(--fs-xl); }
+.ca-save { display: block; margin-top: 2px; color: #b52d22; font-size: var(--fs-s); }

@@ -127,6 +127,35 @@ function listClients(root) {
     return { slug, name: client.brand.name, logo: client.brand.logo || '', color: client.theme?.brand || '#2f5d50', features: client.features.length, updatedAt: fs.statSync(clientFile(folder)).mtime.toISOString(), exportedAt: status.exported?.at || null, module: status.library?.id || null };
   }).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
+/* APP MẪU: các hồ sơ trong mini-app-builder/demo/ (đi kèm bộ cài, chỉ đọc). Tạo dự án mới thì chép từ một app mẫu. */
+const templateBase = (root) => path.join(homeOf(root), 'demo');
+function templateFolder(root, slug) {
+  const folder = path.join(templateBase(root), String(slug || ''));
+  if (!/^[a-z0-9-]+$/.test(slug || '') || !fs.existsSync(clientFile(folder))) fail('Không tìm thấy app mẫu này.', 404);
+  return folder;
+}
+function listTemplates(root) {
+  const base = templateBase(root);
+  if (!fs.existsSync(base)) return [];
+  return fs.readdirSync(base).filter((slug) => !slug.startsWith('_') && !slug.startsWith('.') && fs.existsSync(clientFile(path.join(base, slug)))).sort().map((slug) => {
+    const client = readJson(clientFile(path.join(base, slug)));
+    return { slug, name: client.brand.name, description: client.brand.tagline || '', industry: client.brand.industry || '', color: client.theme?.brand || '#2f5d50', logo: client.brand.logo ? `assets/${path.basename(client.brand.logo)}` : '', features: client.features };
+  });
+}
+const templateBuilt = new Map();
+function previewTemplate(root, slug, name) {
+  const folder = templateFolder(root, slug);
+  if (!templateBuilt.has(slug) || templateBuilt.get(slug).root !== root) {
+    const { loadClient, bundle } = engine(root);
+    try { templateBuilt.set(slug, { root, files: bundle(loadClient(slug, { demo: true })).files }); } catch (error) { fail(error.message); }
+  }
+  const content = templateBuilt.get(slug).files.get(name);
+  if (content === undefined) {
+    if (/^assets\/[\w.-]+$/.test(name)) { const file = path.join(folder, name); if (fs.existsSync(file)) return fs.readFileSync(file); }
+    return null;
+  }
+  return name === 'index.html' ? frameWrap(content) : content;
+}
 const FEATURE_THUMBNAIL_FILES = ['preview.png', 'preview.webp', 'preview.jpg'];
 function detectFeatureThumbnail(root, id) {
   const folder = miniPath(root, 'features', id);
@@ -219,10 +248,17 @@ function rename(value, from, name) {
   }
   return text;
 }
-function create(root, { name, from }) {
+// Tính năng của app mẫu còn Nháp thì khách mới dùng bản đã duyệt gần nhất; chưa có bản duyệt thì không mang theo.
+function approvedSnapshot(root, id) {
+  const folder = miniPath(root, 'features', '.versions', id);
+  if (!fs.existsSync(folder)) return null;
+  const found = fs.readdirSync(folder).filter((version) => { const file = path.join(folder, version, 'feature.json'); return fs.existsSync(file) && readJson(file).status === 'approved'; }).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  return found.pop() || null;
+}
+function create(root, { name, from, template }) {
   const clean = String(name || '').trim().slice(0, 120), slug = slugify(clean);
   if (!slug) fail('Hãy điền tên khách hàng.');
-  const origin = from ? folderOf(root, from) : null;
+  const origin = template ? templateFolder(root, template) : from ? folderOf(root, from) : null;
   const base = miniPath(root, 'clients'), taken = (value) => ['clients', 'dist'].some((dir) => fs.existsSync(miniPath(root, dir, value)));
   let id = slug;
   for (let n = 2; taken(id); n += 1) id = `${slug}-${n}`;
@@ -231,10 +267,21 @@ function create(root, { name, from }) {
   try {
     let client;
     if (origin) {
-      client = engine(root).loadClient(from).client;
-      fs.copyFileSync(path.join(origin,'features.lock.json'),path.join(folder,'features.lock.json'));
+      client = engine(root).loadClient(template || from, { demo: Boolean(template) }).client;
+      if (template) {
+        const { loadFeature } = engine(root), versions = {};
+        client.features = client.features.filter((id) => {
+          if (loadFeature(id).manifest.status === 'approved') return true;
+          const version = approvedSnapshot(root, id);
+          if (version) versions[id] = version;
+          return Boolean(version);
+        });
+        client.shortcuts = (client.shortcuts || []).filter((id) => id === 'account' || client.features.includes(id));
+        writeJson(path.join(folder, 'features.lock.json'), { format: 1, versions });
+      } else fs.copyFileSync(path.join(origin, 'features.lock.json'), path.join(folder, 'features.lock.json'));
       const old = client.brand;
       for (const part of ['assets', 'data']) if (fs.existsSync(path.join(origin, part))) fs.cpSync(path.join(origin, part), path.join(folder, part), { recursive: true });
+      if (template && fs.existsSync(path.join(folder, 'data'))) for (const file of fs.readdirSync(path.join(folder, 'data'))) if (!client.features.includes(file.replace(/\.json$/, ''))) fs.rmSync(path.join(folder, 'data', file));
       if (fs.existsSync(path.join(folder, 'data'))) for (const file of fs.readdirSync(path.join(folder, 'data'))) writeJson(path.join(folder, 'data', file), rename(readJson(path.join(folder, 'data', file)), old, clean));
       // Dấu hiệu nhận diện và liên hệ của khách cũ không mang theo.
       client.brand = { name: clean, industry: old.industry || '' };
@@ -527,4 +574,4 @@ function deleteClient(root, { slug }) {
   return { slug, deleted: true, trashedTo: trashDir };
 }
 
-module.exports = { featureAsset, listClients, describe, create, save, deleteClient, setImage, uploadBanner, saveData, setDataImage, exportClient, toLibrary, exportedFolder, previewFile, previewFeature, listFeatures, stampOf };
+module.exports = { featureAsset, listClients, listTemplates, previewTemplate, describe, create, save, deleteClient, setImage, uploadBanner, saveData, setDataImage, exportClient, toLibrary, exportedFolder, previewFile, previewFeature, listFeatures, stampOf };

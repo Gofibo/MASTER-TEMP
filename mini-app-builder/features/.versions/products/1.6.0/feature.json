@@ -1,0 +1,199 @@
+{
+  "id": "products",
+  "name": "Sản phẩm",
+  "icon": "grid",
+  "version": "1.6.0",
+  "status": "draft",
+  "engine": {
+    "min": "1.0.0",
+    "maxExclusive": "2.0.0"
+  },
+  "dataSchema": {
+    "type": "object",
+    "title": "Sản phẩm",
+    "required": [
+      "categories",
+      "products"
+    ],
+    "properties": {
+      "categories": {
+        "type": "array",
+        "title": "Danh mục",
+        "maxItems": 50,
+        "items": {
+          "type": "string",
+          "title": "Tên danh mục",
+          "minLength": 1
+        }
+      },
+      "products": {
+        "type": "array",
+        "title": "Sản phẩm",
+        "maxItems": 500,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "name"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "title": "Mã sản phẩm",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "title": "Tên",
+              "minLength": 1
+            },
+            "size": {
+              "type": "string",
+              "title": "Quy cách"
+            },
+            "category": {
+              "type": "string",
+              "title": "Danh mục"
+            },
+            "price": {
+              "type": "integer",
+              "title": "Giá bán (để trống nếu chưa có giá)",
+              "nullable": true,
+              "minimum": 0
+            },
+            "oldPrice": {
+              "type": "integer",
+              "title": "Giá gốc",
+              "nullable": true,
+              "minimum": 0
+            },
+            "stock": {
+              "type": "integer",
+              "title": "Tồn kho",
+              "nullable": true,
+              "minimum": 0
+            },
+            "image": {
+              "type": "string",
+              "title": "Ảnh chính",
+              "format": "image"
+            },
+            "images": {
+              "type": "array",
+              "title": "Ảnh khác",
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "title": "Ảnh",
+                "format": "image"
+              }
+            },
+            "badge": {
+              "type": "string",
+              "title": "Nhãn"
+            },
+            "description": {
+              "type": "string",
+              "title": "Mô tả",
+              "format": "textarea"
+            },
+            "attributes": {
+              "type": "array",
+              "title": "Thuộc tính",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "title": "Tên"
+                  },
+                  "value": {
+                    "type": "string",
+                    "title": "Giá trị"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requires": [],
+  "uses": [
+    "cart",
+    "checkout",
+    "flash-sale",
+    "zalo-oa"
+  ],
+  "replaces": null,
+  "options": {
+    "label": {
+      "type": "text",
+      "default": "Sản phẩm",
+      "label": "Tên",
+      "note": "Tên gọi, ví dụ Dịch vụ, Thực đơn"
+    },
+    "featured": {
+      "type": "number",
+      "default": 4,
+      "note": "Số sản phẩm ở Trang chủ"
+    }
+  },
+  "screens": [
+    "products",
+    "product-detail"
+  ],
+  "slots": [
+    "home.shortcut",
+    "home.block",
+    "tab"
+  ],
+  "opens": [
+    "product.price",
+    "product.badge",
+    "product.action",
+    "products.footer",
+    "product.section",
+    "product.info",
+    "products.category"
+  ],
+  "handles": [
+    "product.browse",
+    "product.open",
+    "product.pick"
+  ],
+  "provides": [
+    "product",
+    "products",
+    "productPrice",
+    "productPricing",
+    "productPhoto"
+  ],
+  "emits": [],
+  "listens": [],
+  "words": [
+    "Sản phẩm nổi bật",
+    "Xem sản phẩm"
+  ],
+  "panel": {
+    "intro": "Danh mục, ảnh, quy cách và giá của {brand}.",
+    "purpose": "Giúp khách tìm món theo nhu cầu và xem thông tin trước khi quyết định.",
+    "steps": "Chọn danh mục hoặc gõ tên để tìm, rồi mở một món để xem chi tiết.",
+    "subs": [
+      {
+        "id": "product-detail",
+        "icon": "box",
+        "name": "Chi tiết",
+        "intro": "Ảnh, giá và mô tả của một món mẫu.",
+        "purpose": "Minh họa cách khách tìm hiểu, chia sẻ hoặc hỏi tư vấn.",
+        "steps": "Đổi góc xem ảnh, bấm Chia sẻ hoặc các nút ở cuối màn hình."
+      }
+    ]
+  }
+}

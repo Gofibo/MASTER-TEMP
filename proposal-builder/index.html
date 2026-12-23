@@ -90,13 +90,14 @@
   <main class="home" id="minis" hidden>
     <section class="home__new">
       <h1>Mini App mới</h1>
-      <p>Điền tên khách, chọn bắt đầu từ nội dung mẫu hoặc chép từ một khách đã có.</p>
+      <p>Chọn một app mẫu bên dưới, đặt tên khách hàng rồi bấm Tạo. Sau đó chỉnh nội dung, ảnh, tính năng theo khách.</p>
       <form id="mini-create">
         <input name="name" required maxlength="120" placeholder="Tên khách hàng" aria-label="Tên khách hàng">
         <select name="from" aria-label="Bắt đầu từ"></select>
         <button class="btn btn--main">Tạo Mini App</button>
       </form>
     </section>
+    <section><h2>App mẫu</h2><div class="home__list" id="mini-templates"></div></section>
     <section><h2>Đang có</h2><div class="home__list" id="mini-list"></div></section>
   </main>
 

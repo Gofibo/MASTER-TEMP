@@ -1,0 +1,230 @@
+{
+  "categories": [
+    "Nhóm A",
+    "Nhóm B",
+    "Nhóm C",
+    "Nhóm D"
+  ],
+  "products": [
+    {
+      "id": "sp-01",
+      "name": "Sản phẩm mẫu 01",
+      "size": "Cỡ nhỏ",
+      "category": "Nhóm A",
+      "price": 590000,
+      "oldPrice": 690000,
+      "stock": 185,
+      "image": "assets/sp-01.png",
+      "badge": "NEW",
+      "description": "Mô tả ngắn của sản phẩm mẫu 01. Thay bằng nội dung thật của khách.",
+      "attributes": [
+        {
+          "label": "Quy cách",
+          "value": "Hộp"
+        },
+        {
+          "label": "Ghi chú",
+          "value": "Dữ liệu giả định"
+        }
+      ]
+    },
+    {
+      "id": "sp-02",
+      "name": "Sản phẩm mẫu 02",
+      "size": "Cỡ vừa",
+      "category": "Nhóm A",
+      "price": 520000,
+      "oldPrice": 620000,
+      "stock": 120,
+      "image": "assets/sp-02.png",
+      "badge": "NEW",
+      "description": "Mô tả ngắn của sản phẩm mẫu 02. Thay bằng nội dung thật của khách.",
+      "attributes": [
+        {
+          "label": "Quy cách",
+          "value": "Hộp"
+        },
+        {
+          "label": "Ghi chú",
+          "value": "Dữ liệu giả định"
+        }
+      ]
+    },
+    {
+      "id": "sp-03",
+      "name": "Sản phẩm mẫu 03",
+      "size": "Cỡ lớn",
+      "category": "Nhóm A",
+      "price": 320000,
+      "oldPrice": 380000,
+      "stock": 240,
+      "image": "assets/sp-03.png",
+      "badge": "NEW",
+      "description": "Mô tả ngắn của sản phẩm mẫu 03. Thay bằng nội dung thật của khách.",
+      "attributes": [
+        {
+          "label": "Quy cách",
+          "value": "Hộp"
+        },
+        {
+          "label": "Ghi chú",
+          "value": "Dữ liệu giả định"
+        }
+      ]
+    },
+    {
+      "id": "sp-04",
+      "name": "Sản phẩm mẫu 04",
+      "size": "Cỡ nhỏ",
+      "category": "Nhóm B",
+      "price": 240000,
+      "oldPrice": 290000,
+      "stock": 210,
+      "image": "assets/sp-04.png",
+      "badge": "NEW",
+      "description": "Mô tả ngắn của sản phẩm mẫu 04. Thay bằng nội dung thật của khách.",
+      "attributes": [
+        {
+          "label": "Quy cách",
+          "value": "Hộp"
+        },
+        {
+          "label": "Ghi chú",
+          "value": "Dữ liệu giả định"
+        }
+      ]
+    },
+    {
+      "id": "sp-05",
+      "name": "Sản phẩm mẫu 05",
+      "size": "Cỡ vừa",
+      "category": "Nhóm C",
+      "price": 360000,
+      "oldPrice": 430000,
+      "stock": 150,
+      "image": "assets/sp-05.png",
+      "badge": "NEW",
+      "description": "Mô tả ngắn của sản phẩm mẫu 05. Thay bằng nội dung thật của khách.",
+      "attributes": [
+        {
+          "label": "Quy cách",
+          "value": "Hộp"
+        },
+        {
+          "label": "Ghi chú",
+          "value": "Dữ liệu giả định"
+        }
+      ]
+    },
+    {
+      "id": "sp-06",
+      "name": "Sản phẩm mẫu 06",
+      "size": "Cỡ lớn",
+      "category": "Nhóm D",
+      "price": 380000,
+      "oldPrice": 450000,
+      "stock": 130,
+      "image": "assets/sp-06.png",
+      "badge": "NEW",
+      "description": "Mô tả ngắn của sản phẩm mẫu 06. Thay bằng nội dung thật của khách.",
+      "attributes": [
+        {
+          "label": "Quy cách",
+          "value": "Hộp"
+        },
+        {
+          "label": "Ghi chú",
+          "value": "Dữ liệu giả định"
+        }
+      ]
+    },
+    {
+      "id": "sp-07",
+      "name": "Sản phẩm mẫu 07",
+      "size": "Cỡ nhỏ",
+      "category": "Nhóm A",
+      "price": 450000,
+      "oldPrice": 540000,
+      "stock": 90,
+      "image": "assets/sp-07.png",
+      "badge": "NEW",
+      "description": "Mô tả ngắn của sản phẩm mẫu 07. Thay bằng nội dung thật của khách.",
+      "attributes": [
+        {
+          "label": "Quy cách",
+          "value": "Hộp"
+        },
+        {
+          "label": "Ghi chú",
+          "value": "Dữ liệu giả định"
+        }
+      ]
+    },
+    {
+      "id": "sp-08",
+      "name": "Sản phẩm mẫu 08",
+      "size": "Cỡ vừa",
+      "category": "Nhóm B",
+      "price": 280000,
+      "oldPrice": 330000,
+      "stock": 160,
+      "image": "assets/sp-08.png",
+      "badge": "NEW",
+      "description": "Mô tả ngắn của sản phẩm mẫu 08. Thay bằng nội dung thật của khách.",
+      "attributes": [
+        {
+          "label": "Quy cách",
+          "value": "Hộp"
+        },
+        {
+          "label": "Ghi chú",
+          "value": "Dữ liệu giả định"
+        }
+      ]
+    },
+    {
+      "id": "sp-09",
+      "name": "Sản phẩm mẫu 09",
+      "size": "Cỡ lớn",
+      "category": "Nhóm B",
+      "price": 260000,
+      "oldPrice": 310000,
+      "stock": 200,
+      "image": "assets/sp-09.png",
+      "badge": "NEW",
+      "description": "Mô tả ngắn của sản phẩm mẫu 09. Thay bằng nội dung thật của khách.",
+      "attributes": [
+        {
+          "label": "Quy cách",
+          "value": "Hộp"
+        },
+        {
+          "label": "Ghi chú",
+          "value": "Dữ liệu giả định"
+        }
+      ]
+    },
+    {
+      "id": "sp-10",
+      "name": "Sản phẩm mẫu 10",
+      "size": "Cỡ nhỏ",
+      "category": "Nhóm D",
+      "price": 420000,
+      "oldPrice": 500000,
+      "stock": 110,
+      "image": "assets/sp-10.png",
+      "badge": "NEW",
+      "description": "Mô tả ngắn của sản phẩm mẫu 10. Thay bằng nội dung thật của khách.",
+      "attributes": [
+        {
+          "label": "Quy cách",
+          "value": "Hộp"
+        },
+        {
+          "label": "Ghi chú",
+          "value": "Dữ liệu giả định"
+        }
+      ]
+    }
+  ]
+}

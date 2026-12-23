@@ -4,6 +4,18 @@ File duy nhất AI cần đọc để làm một gói tính năng mới cho `min
 
 **Nguyên tắc:** tính năng là gói rời. Bật thì nối vào các chỗ lõi mở sẵn, tắt thì mất sạch. Làm tính năng mới **không được sửa tính năng khác**. Cần chỗ nối chưa có thì dừng, báo người dùng để bổ sung lõi.
 
+## 0. Ba khu dữ liệu, không lẫn nhau
+
+| Khu | Thư mục | Dùng để | Kiểm thử lõi có quét không |
+|---|---|---|---|
+| 1. Lõi và tính năng | `core/`, `features/` | Mã dùng chung cho mọi khách | Có |
+| 2. Khách | `clients/<khách>/` | Hồ sơ khách thật hoặc case đang làm. Không phân biệt khách thử với khách thật | **Không** |
+| 3. Demo | `demo/<tên>/` | Phát triển tính năng mới và chạy kiểm thử. Luôn dùng bản mới nhất của tính năng, kể cả Nháp | Có |
+
+- Làm tính năng mới thì thêm tính năng vào hồ sơ trong `demo/` để thử. Không thêm vào khách.
+- Phát hành tính năng không tự đổi khách: mỗi khách ghim phiên bản trong `features.lock.json`. Muốn lên bản mới thì làm từng khách (mục "Khách đang dùng bản nào?").
+- Khách hỏng không làm đỏ bộ kiểm thử lõi. Khi cần kiểm tra khách thì chạy `node mini-app-builder/tools/sab.cjs build <khách>`.
+
 ## 1. Khi nào làm tính năng mới
 
 | Khách cần | Cách làm |

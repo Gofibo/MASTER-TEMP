@@ -1,0 +1,101 @@
+{
+  "illustrative": true,
+  "categories": [
+    "Tin chung",
+    "Khuyến mãi"
+  ],
+  "articles": [
+    {
+      "id": "tin-1",
+      "title": "Bài viết mẫu 1",
+      "category": "Khuyến mãi",
+      "image": "assets/news-1.png",
+      "date": "09:27, 08/12/2026",
+      "views": 66,
+      "product": "sp-01",
+      "body": [
+        "Nội dung bài viết mẫu, thay bằng nội dung thật của khách.",
+        {
+          "needs": "checkout",
+          "text": "Đoạn nội dung mẫu, chỉ hiện khi tính năng liên quan được bật."
+        },
+        {
+          "needs": "zalo-oa",
+          "text": "Đoạn nội dung mẫu, chỉ hiện khi tính năng liên quan được bật."
+        }
+      ]
+    },
+    {
+      "id": "tin-2",
+      "title": "Bài viết mẫu 2",
+      "category": "Tin chung",
+      "image": "assets/news-2.png",
+      "date": "10:11, 05/12/2026",
+      "views": 48,
+      "product": "sp-01",
+      "body": [
+        "Nội dung bài viết mẫu, thay bằng nội dung thật của khách.",
+        "Nội dung bài viết mẫu, thay bằng nội dung thật của khách.",
+        "Nội dung bài viết mẫu, thay bằng nội dung thật của khách."
+      ]
+    },
+    {
+      "id": "tin-3",
+      "title": "Bài viết mẫu 3",
+      "category": "Tin chung",
+      "image": "assets/news-3.png",
+      "date": "17:44, 01/12/2026",
+      "views": 39,
+      "product": "sp-05",
+      "body": [
+        "Nội dung bài viết mẫu, thay bằng nội dung thật của khách.",
+        "Nội dung bài viết mẫu, thay bằng nội dung thật của khách.",
+        "Nội dung bài viết mẫu, thay bằng nội dung thật của khách."
+      ]
+    },
+    {
+      "id": "tin-4",
+      "title": "Bài viết mẫu 4",
+      "category": "Tin chung",
+      "image": "assets/news-4.png",
+      "date": "20:05, 28/11/2026",
+      "views": 25,
+      "product": "sp-10",
+      "body": [
+        "Nội dung bài viết mẫu, thay bằng nội dung thật của khách.",
+        "Nội dung bài viết mẫu, thay bằng nội dung thật của khách."
+      ]
+    },
+    {
+      "id": "tin-5",
+      "title": "Bài viết mẫu 5",
+      "category": "Khuyến mãi",
+      "image": "assets/news-5.png",
+      "date": "08:30, 25/11/2026",
+      "views": 71,
+      "product": "sp-02",
+      "body": [
+        "Nội dung bài viết mẫu, thay bằng nội dung thật của khách.",
+        "Nội dung bài viết mẫu, thay bằng nội dung thật của khách.",
+        {
+          "needs": "checkout",
+          "text": "Đoạn nội dung mẫu, chỉ hiện khi tính năng liên quan được bật."
+        }
+      ],
+      "needs": "offers"
+    },
+    {
+      "id": "tin-6",
+      "title": "Bài viết mẫu 6",
+      "category": "Khuyến mãi",
+      "image": "assets/news-6.png",
+      "date": "14:12, 20/11/2026",
+      "views": 33,
+      "product": "sp-06",
+      "body": [
+        "Nội dung bài viết mẫu, thay bằng nội dung thật của khách.",
+        "Nội dung bài viết mẫu, thay bằng nội dung thật của khách."
+      ]
+    }
+  ]
+}

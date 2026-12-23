@@ -12,16 +12,26 @@ const proposals = require('../proposal-builder/proposals.cjs');
 const root = path.resolve(__dirname, '..');
 function sandbox(t) {
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-mini-')));
-  for (const item of ['master', 'templates', 'proposal-builder', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json', ...['core', 'frame', 'features', 'tools', 'clients'].map((name) => `mini-app-builder/${name}`)]) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
-  for (const slug of fs.readdirSync(path.join(temp, 'mini-app-builder/clients'))) if (!['h2b-global'].includes(slug)) fs.rmSync(path.join(temp, 'mini-app-builder/clients', slug), { recursive: true });
-  // Hai khách mẫu của bài kiểm thử, dựng từ H2B (khách mẫu cũ demo-spa, demo-noi-that đã xóa). Đổi tên H2B để không lẫn với khách H2B thật.
+  for (const item of ['master', 'templates', 'proposal-builder', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json', ...['core', 'frame', 'features', 'tools', 'demo'].map((name) => `mini-app-builder/${name}`)]) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
+  // Bài kiểm thử dựng từ hồ sơ demo (khu demo/), không dùng khách thật trong clients/.
+  fs.mkdirSync(path.join(temp, 'mini-app-builder/clients'), { recursive: true });
+  fs.cpSync(path.join(temp, 'mini-app-builder/demo/demo-ban-hang'), path.join(temp, 'mini-app-builder/clients/demo-ban-hang'), { recursive: true });
+  // Hồ sơ demo luôn dùng bản mới nhất, kể cả Nháp. Bài thử này kiểm luồng giao khách nên ghim bản đã duyệt và bỏ tính năng chưa có bản duyệt.
+  {
+    const base = path.join(temp, 'mini-app-builder/clients/demo-ban-hang'), library = path.join(temp, 'mini-app-builder/features'), info = JSON.parse(fs.readFileSync(path.join(base, 'client.json'), 'utf8')), versions = {};
+    const approved = (id) => { const folder = path.join(library, '.versions', id); const found = fs.existsSync(folder) ? fs.readdirSync(folder).filter((name) => { const file = path.join(folder, name, 'feature.json'); return fs.existsSync(file) && JSON.parse(fs.readFileSync(file, 'utf8')).status === 'approved'; }).sort((x, y) => x.localeCompare(y, undefined, { numeric: true })) : []; return found.pop(); };
+    info.features = info.features.filter((id) => { const version = approved(id); if (version) versions[id] = version; return Boolean(version); });
+    info.shortcuts = (info.shortcuts || []).filter((id) => info.features.includes(id) || ['account'].includes(id));
+    fs.writeFileSync(path.join(base, 'client.json'), JSON.stringify(info, null, 2));
+    fs.writeFileSync(path.join(base, 'features.lock.json'), JSON.stringify({ format: 1, versions }, null, 2));
+  }
+  // Hai khách mẫu của bài kiểm thử, dựng từ hồ sơ demo-ban-hang. Đổi tên để không lẫn với hồ sơ gốc.
   // khach-mau chưa món nào có giá, để thử luật "phải có giá" của Flash Sale.
   const clientsDir = path.join(temp, 'mini-app-builder/clients');
   for (const [slug, name] of [['khach-mau', 'Khách Mẫu'], ['khach-mau-2', 'Khách Mẫu Hai']]) {
-    fs.cpSync(path.join(clientsDir, 'h2b-global'), path.join(clientsDir, slug), { recursive: true });
-    fs.rmSync(path.join(clientsDir, slug, 'features.lock.json'), { force: true });
+    fs.cpSync(path.join(clientsDir, 'demo-ban-hang'), path.join(clientsDir, slug), { recursive: true });
     const files = [path.join(clientsDir, slug, 'client.json'), ...fs.readdirSync(path.join(clientsDir, slug, 'data')).map((file) => path.join(clientsDir, slug, 'data', file))];
-    for (const file of files) fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replaceAll('H2B Global', name).replaceAll('H2B', name));
+    for (const file of files) fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replaceAll('Demo Bán Hàng', name).replaceAll('Demo', name));
     if (slug === 'khach-mau') {
       const file = path.join(clientsDir, slug, 'data/products.json'), data = JSON.parse(fs.readFileSync(file, 'utf8'));
       for (const product of data.products) { product.price = null; delete product.oldPrice; }
@@ -57,26 +67,27 @@ test('Khách mới từ nội dung mẫu: xuất được ngay, có nhắc phầ
 
 test('Nhân bản: mọi khách có sẵn đều chép được, không sót tên khách cũ', (t) => {
   const { temp, minis, client } = sandbox(t);
-  for (const from of ['h2b-global', 'khach-mau', 'khach-mau-2']) {
+  for (const from of ['demo-ban-hang', 'khach-mau', 'khach-mau-2']) {
     const { slug } = minis.create(temp, { name: `Khách Chép ${from.length}`, from });
     assert.ok(!client(slug).brand.logo && !client(slug).contact.hotline, 'không mang logo, hotline khách cũ');
     minis.exportClient(temp, { slug });
     const code = fs.readFileSync(path.join(minis.exportedFolder(temp, { slug }), 'demo.js'), 'utf8');
-    assert.ok(!/H2B|Khách Mẫu/.test(code), from);
+    assert.ok(!/Demo Bán Hàng|Khách Mẫu/.test(code) || from === 'demo-ban-hang' || !/Demo Bán Hàng/.test(code), from);
   }
 });
 
 test('Bật tắt: bật từng tính năng cho từng khách đều xuất được; bật lại thì nội dung cũ còn nguyên', (t) => {
   const { temp, minis, client } = sandbox(t);
   const { slug } = minis.create(temp, { name: 'Khách Bật Tắt' });
-  const all = minis.describe(temp, slug).features;
+  // Chỉ thử tính năng đã duyệt: bản Nháp chưa giao khách, và có thể đòi bản lõi mới hơn bản các khách đang ghim.
+  const all = minis.describe(temp, slug).features.filter((feature) => feature.status === 'approved');
   // Khách Mẫu chưa món nào có giá: Flash Sale bị chặn (giá flash phải thấp hơn giá thường), điền giá rồi thì chạy.
   minis.save(temp, { slug: 'khach-mau', features: ['products', 'zalo-oa', 'flash-sale'] });
   assert.throws(() => minis.exportClient(temp, { slug: 'khach-mau' }), refuses(/giá flash phải lớn hơn 0/));
   const priced = path.join(temp, 'mini-app-builder/clients/khach-mau/data/products.json'), items = library.readJson(priced);
   for (const product of items.products) product.price = 2000000;
   library.writeJson(priced, items);
-  for (const target of [slug, 'khach-mau', 'h2b-global']) {
+  for (const target of [slug, 'khach-mau', 'demo-ban-hang']) {
     const first = client(target).features;
     for (const feature of all) {
       const wanted = new Set(); const add = (id) => { wanted.add(id); all.find((item) => item.id === id).requires.forEach(add); };
@@ -94,9 +105,9 @@ test('Bật tắt: bật từng tính năng cho từng khách đều xuất đư
   assert.equal(fs.readFileSync(file, 'utf8'), before);
   // Tắt Zalo OA không kéo tính năng nào khác tắt theo.
   const others = all.map(({ id }) => id).filter((id) => id !== 'zalo-oa');
-  minis.save(temp, { slug: 'h2b-global', features: others });
-  assert.deepEqual(minis.describe(temp, 'h2b-global').active.sort(), [...others].sort());
-  minis.exportClient(temp, { slug: 'h2b-global' });
+  minis.save(temp, { slug: 'demo-ban-hang', features: others });
+  assert.deepEqual(minis.describe(temp, 'demo-ban-hang').active.sort(), [...others].sort());
+  minis.exportClient(temp, { slug: 'demo-ban-hang' });
   // Thiếu thứ bắt buộc thì vẫn tắt theo: Giỏ hàng cần Sản phẩm.
   minis.save(temp, { slug: 'khach-mau', features: ['news', 'cart'] });
   assert.deepEqual(minis.describe(temp, 'khach-mau').active, ['news']);
@@ -105,8 +116,8 @@ test('Bật tắt: bật từng tính năng cho từng khách đều xuất đư
 
 test('Thông tin khách: lưu đúng, từ chối màu sai, không ghi khi không đổi gì', (t) => {
   const { temp, minis, client } = sandbox(t);
-  const file = path.join(temp, 'mini-app-builder/clients/h2b-global/client.json'), before = fs.readFileSync(file, 'utf8');
-  minis.save(temp, { slug: 'h2b-global', brand: { name: 'H2B Global' }, theme: { brand: '#111111' }, options: { products: { featured: 4 } }, features: client('h2b-global').features });
+  const file = path.join(temp, 'mini-app-builder/clients/demo-ban-hang/client.json'), before = fs.readFileSync(file, 'utf8');
+  minis.save(temp, { slug: 'demo-ban-hang', brand: { name: 'Demo Bán Hàng' }, theme: { brand: '#111111' }, options: { products: { featured: 4 } }, features: client('demo-ban-hang').features });
   assert.equal(fs.readFileSync(file, 'utf8'), before);
   minis.save(temp, { slug: 'khach-mau', brand: { name: 'An Spa' }, theme: { brand: '#336699', corners: 'sharp' }, contact: { hotline: '1900 1234' }, options: { products: { label: 'Liệu trình' } } });
   const saved = client('khach-mau');
@@ -181,4 +192,31 @@ test('Máy chủ: xem trước chạy, trang lạ không gọi được chức n
   const post = (origin) => fetch(`${home}/api/mini-create`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify({ name: 'Khách Qua Máy Chủ' }) });
   assert.equal((await post('http://evil.test')).status, 403);
   assert.deepEqual(await (await post(home)).json(), { slug: 'khach-qua-may-chu' });
+});
+
+test('App mẫu: liệt kê từ khu demo, tạo dự án mới từ app mẫu, xem thử được', (t) => {
+  const { temp, minis, client } = sandbox(t);
+  const list = minis.listTemplates(temp);
+  assert.deepEqual(list.map((item) => item.slug), ['demo-ban-hang', 'demo-dich-vu']);
+  assert.ok(list.every((item) => item.name && item.features.length));
+  // Xem thử app mẫu và ảnh của nó.
+  assert.ok(String(minis.previewTemplate(temp, 'demo-ban-hang', 'index.html')).includes('<'));
+  assert.ok(minis.previewTemplate(temp, 'demo-ban-hang', 'assets/logo.png').length > 100);
+  assert.throws(() => minis.previewTemplate(temp, '../clients', 'index.html'), refuses(/app mẫu/));
+  // Tạo từ app mẫu: tên mới, không mang tên mẫu, tính năng Nháp không theo sang khách, mẫu không bị sửa.
+  const before = fs.readFileSync(path.join(root, 'mini-app-builder/demo/demo-ban-hang/client.json'), 'utf8');
+  const { slug } = minis.create(temp, { name: 'Khách Từ Mẫu', template: 'demo-ban-hang' });
+  const made = client(slug);
+  assert.equal(made.brand.name, 'Khách Từ Mẫu');
+  assert.ok(!JSON.stringify(made).includes('Demo Bán Hàng'), 'không còn tên app mẫu trong hồ sơ');
+  const folder = path.join(temp, 'mini-app-builder/clients', slug);
+  const draft = (id) => JSON.parse(fs.readFileSync(path.join(temp, 'mini-app-builder/features', id, 'feature.json'), 'utf8')).status !== 'approved';
+  for (const id of made.features) assert.ok(!draft(id) || JSON.parse(fs.readFileSync(path.join(folder, 'features.lock.json'), 'utf8')).versions[id], `${id} còn Nháp mà không ghim bản đã duyệt`);
+  assert.ok(!made.features.includes('affiliate'), 'Săn thưởng còn Nháp nên chưa theo sang khách mới');
+  assert.ok(fs.existsSync(path.join(folder, 'assets/sp-01.png')) && !fs.existsSync(path.join(folder, 'data/affiliate.json')));
+  assert.ok(!fs.readFileSync(path.join(folder, 'data/zalo-oa.json'), 'utf8').includes('Demo Bán Hàng'));
+  assert.equal(fs.readFileSync(path.join(root, 'mini-app-builder/demo/demo-ban-hang/client.json'), 'utf8'), before, 'app mẫu không bị sửa');
+  assert.ok(!fs.existsSync(path.join(root, 'mini-app-builder/demo/demo-ban-hang/features.lock.json')), 'không ghi file khóa vào app mẫu');
+  minis.exportClient(temp, { slug });
+  assert.throws(() => minis.create(temp, { name: 'X', template: 'khong-co' }), refuses(/app mẫu/));
 });

@@ -5,13 +5,14 @@ const label = SAB.option(ID, 'label');
 const byId = (id) => products.find((product) => product.id === String(id));
 
 // Giá đang áp dụng. Flash Sale đổi giá qua chỗ gắn product.price.
-function priceOf(product) {
-  const offer = SAB.slot('product.price', product)[0];
+// quantity (tùy chọn): số lượng đang mua, để tính năng như giá sỉ theo bậc tính đúng giá.
+function priceOf(product, quantity) {
+  const offer = SAB.slot('product.price', quantity ? { ...product, quantity } : product)[0];
   if (offer) return { now: offer.price, old: offer.oldPrice ?? product.price, regular: product.price, isFlashSale: Boolean(offer.isFlashSale ?? true) };
   return { now: product.price, old: product.oldPrice, regular: product.price, isFlashSale: false };
 }
-function priceTag(product) {
-  const { now, old } = priceOf(product);
+function priceTag(product, quantity) {
+  const { now, old } = priceOf(product, quantity);
   if (now == null) return '<span class="price">Giá liên hệ</span>';
   return `<span class="price">${money(now)}</span>${old > now ? `<span class="old">${money(old)}</span>` : ''}`;
 }
@@ -55,7 +56,8 @@ SAB.feature(ID, {
     product: byId,
     products: () => products,
     productPrice: (id) => byId(id) && priceOf(byId(id)).now,
-    productPricing: (id) => byId(id) && priceOf(byId(id)),
+    // Khóa là mã món, hoặc { id, quantity } khi cần giá theo số lượng.
+    productPricing: (key) => { const { id, quantity } = typeof key === 'object' ? key : { id: key }; return byId(id) && priceOf(byId(id), quantity); },
     productPhoto: (id) => byId(id) ? photo(byId(id)) : ''
   },
   slots: {
@@ -90,6 +92,7 @@ SAB.feature(ID, {
       return { title: `Chi tiết ${label.toLocaleLowerCase('vi')}`, footerClass: 'pr-foot', footer: buttons(product),
         body: `<div class="pr-gal">${picture}<button type="button" class="pr-sh" ${act('products:share', id)} aria-label="Chia sẻ">${icon('share', 24, 1.7)}</button>${count > 1 ? `<button type="button" class="pr-cnt" ${act('products:view')} aria-label="Xem ảnh tiếp theo">${view + 1}/${count}</button>` : ''}</div>
         <div class="pr-info">${product.sku ? `<div class="pr-sku">SKU: ${esc(product.sku)}</div>` : ''}<h1>${esc(product.name)}</h1><div>${priceTag(product)}</div>${badge(product)}</div>
+        ${SAB.slot('product.info', product).map((part) => part.html).join('')}
         <button type="button" class="pr-bar" ${act('products:share', id)}><span class="c">${icon('share', 19)}</span><b>Chia sẻ ngay cho bạn bè</b>${icon('arrowR', 24, 1.6)}</button>
         <section class="pr-text"><h3>Thông tin chi tiết</h3>${product.description ? `<p>${esc(product.description)}</p>` : ''}${facts.length ? `<p>${facts.map((fact) => `<b>${esc(fact.label)}:</b> ${esc(fact.value)}`).join('<br>')}</p>` : ''}</section>` };
     }
@@ -98,7 +101,8 @@ SAB.feature(ID, {
     'product-quantity'({ id, intent, openCart }) {
       const product = byId(id), { quantity } = SAB.my(ID), max = maxStock(product);
       const step = (by, sign, off) => `<button type="button" ${act('products:quantity', { by, max })}${off ? ' disabled' : ''} aria-label="${by < 0 ? 'Bớt' : 'Thêm'}">${sign}</button>`;
-      return `<div class="pr-pick"><span class="th">${photo(product)}</span><div class="m"><b>${esc(product.name)}</b><div>${priceTag(product)}</div>${Number(product.stock) > 0 ? `<small>Kho: ${product.stock}</small>` : ''}</div><button type="button" class="x" ${act('core:close')} aria-label="Đóng">${icon('x', 24, 1.6)}</button></div>
+      return `<div class="pr-pick"><span class="th">${photo(product)}</span><div class="m"><b>${esc(product.name)}</b><div>${priceTag(product, quantity)}</div>${Number(product.stock) > 0 ? `<small>Kho: ${product.stock}</small>` : ''}</div><button type="button" class="x" ${act('core:close')} aria-label="Đóng">${icon('x', 24, 1.6)}</button></div>
+        ${SAB.slot('product.quantity', { product, quantity }).map((part) => part.html).join('')}
         <div class="pr-qty"><span>Số lượng</span><span class="step">${step(-1, '−', quantity <= 1)}<b>${quantity}</b>${step(1, '+', quantity >= max)}</span></div><button type="button" class="bigbtn" ${act('products:confirm', { id, intent, openCart })}>Xác nhận</button>`;
     }
   },

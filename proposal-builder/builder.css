@@ -80,6 +80,7 @@ p, .muted { color: var(--cnv-body); }
 .consultant-picker__del:hover { color: var(--cnv-error); background: #FEF1F1; }
 .home__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 12px; }
 .home__item { display: flex; flex-direction: column; border: 1px solid var(--cnv-border); border-radius: var(--cnv-radius-card); background: var(--cnv-white); overflow: hidden; transition: border-color var(--cnv-motion-hover), box-shadow var(--cnv-motion-hover); }
+.home__item--picked { border-color: var(--cnv-primary); box-shadow: var(--cnv-shadow-sm); }
 .home__item:hover { border-color: var(--cnv-primary); box-shadow: var(--cnv-shadow-sm); }
 .home__open { flex: 1; display: grid; align-content: start; gap: 6px; width: 100%; padding: 18px; border: 0; background: none; text-align: left; }
 .home__open:focus-visible { outline-offset: -3px; border-radius: var(--cnv-radius-card) var(--cnv-radius-card) 0 0; }

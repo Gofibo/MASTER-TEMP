@@ -1,0 +1,36 @@
+{
+  "brand": {
+    "name": "Demo Dịch Vụ",
+    "shortName": "Demo",
+    "tagline": "App mẫu dịch vụ: đặt lịch, bảo hành.",
+    "industry": "Dịch vụ",
+    "intro": "App mẫu dịch vụ có đặt lịch hẹn, bảo hành, tin tức và Zalo OA."
+  },
+  "theme": {
+    "brand": "#0F766E",
+    "soft": "#e6f4f1",
+    "background": "#f2f2f2",
+    "corners": "soft"
+  },
+  "contact": {
+    "hotline": "1900 0000",
+    "address": ""
+  },
+  "member": {
+    "name": "Minh Anh",
+    "phone": "0931310xxx",
+    "birth": "2000-07-28",
+    "gender": "Nữ",
+    "email": ""
+  },
+  "features": [
+    "products",
+    "booking",
+    "news",
+    "zalo-oa",
+    "warranty"
+  ],
+  "shortcuts": [],
+  "options": {},
+  "needsConfirm": []
+}

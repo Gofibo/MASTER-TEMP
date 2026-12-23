@@ -1,0 +1,33 @@
+{
+  "rate": 0.1,
+  "referralCode": "MAU2026",
+  "intro": {
+    "title": "Chương trình Săn thưởng",
+    "text": "Chia sẻ sản phẩm cho bạn bè, nhận hoa hồng khi họ mua hàng qua đường dẫn của bạn.",
+    "benefits": [
+      "Nhận hoa hồng cho mỗi đơn hàng thành công qua link của bạn.",
+      "Theo dõi lượt xem, giỏ hàng và đơn đặt của từng người bạn giới thiệu.",
+      "Rút hoa hồng đã đối soát về tài khoản ngân hàng."
+    ]
+  },
+  "members": [
+    { "name": "Người mẫu A", "phone": "0900 000 ***", "joinedDaysAgo": 2, "events": [
+      { "kind": "commission", "daysAgo": 2, "time": "21:40", "orderId": "MAU-001", "amount": 100000, "status": "done" },
+      { "kind": "order", "daysAgo": 2, "time": "21:18", "orderId": "MAU-001", "amount": 1000000, "productId": "sp-01" },
+      { "kind": "cart", "daysAgo": 2, "time": "21:17", "productId": "sp-01" },
+      { "kind": "view", "daysAgo": 2, "time": "21:16", "productId": "sp-01" }
+    ] },
+    { "name": "Người mẫu B", "phone": "0900 111 ***", "joinedDaysAgo": 4, "events": [
+      { "kind": "commission", "daysAgo": 3, "time": "15:50", "orderId": "MAU-002", "amount": 60000, "status": "pending" },
+      { "kind": "order", "daysAgo": 3, "time": "15:31", "orderId": "MAU-002", "amount": 600000, "productId": "sp-01" },
+      { "kind": "view", "daysAgo": 4, "time": "15:27", "productId": "sp-01" }
+    ] },
+    { "name": "Người mẫu C", "phone": "0900 222 ***", "joinedDaysAgo": 6, "events": [
+      { "kind": "view", "daysAgo": 6, "time": "13:25", "productId": "sp-01" }
+    ] }
+  ],
+  "chart": {
+    "last": { "done": [0, 840, 0, 320, 0, 0, 0], "pending": [0, 0, 0, 0, 0, 0, 0] },
+    "this": { "done": [0, 0, 1040, 0, 0, 0, 0], "pending": [0, 0, 0, 0, 760, 0, 0] }
+  }
+}

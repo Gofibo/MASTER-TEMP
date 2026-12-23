@@ -8,12 +8,12 @@ let miniTimer = null, miniSaving = Promise.resolve(), miniError = '', miniDraft 
 let dataDraft = {}, dataTimers = {}; // Nội dung (sản phẩm, Flash Sale, voucher, bài viết) đang chờ lưu, theo mã tính năng.
 
 /* ---------- DANH SÁCH KHÁCH ---------- */
-let minis = [];
+let minis = [], templates = [];
 const initialOf = (name) => name.trim()[0]?.toUpperCase() || '?';
 const miniMark = (item) => (item.logo ? h('img', { class: 'mini-mark', src: `/mini/${item.slug}/${item.logo}`, alt: '' }) : h('span', { class: 'mini-mark', style: `background:${item.color}`, 'aria-hidden': 'true' }, initialOf(item.name)));
 async function openMini(slug) {
   if (miniDraft && miniDraft.slug !== slug) { toast(`Phần vừa gõ chưa lưu được: ${miniError}`); miniDraft = null; }
-  if (!slug) { mini = null; minis = await api('minis'); return show('minis'); }
+  if (!slug) { mini = null; [minis, templates] = await Promise.all([api('minis'), api('mini-templates')]); return show('minis'); }
   if (mini?.slug !== slug) { miniUnit = ''; miniIssues = []; miniError = ''; dataDraft = {}; }
   try { mini = await api(`mini?slug=${encodeURIComponent(slug)}`); } catch (error) { mini = null; toast(error.message); location.hash = 'mini-app'; return; }
   buildMiniForm();
@@ -28,8 +28,31 @@ const deleteMini = attempt(async (item) => {
   renderMinis();
   toast(`Đã xóa Mini App “${item.name}”.`);
 });
+const templateMark = (item) => (item.logo ? h('img', { class: 'mini-mark', src: `/mau/${item.slug}/${item.logo}`, alt: '' }) : h('span', { class: 'mini-mark', style: `background:${item.color}`, 'aria-hidden': 'true' }, initialOf(item.name)));
+function pickTemplate(slug) {
+  const form = $('mini-create');
+  form.from.value = `t:${slug}`;
+  form.elements.name.focus();
+  renderTemplates();
+}
+function renderTemplates() {
+  const chosen = $('mini-create').from.value;
+  $('mini-templates').replaceChildren(...templates.map((item) => h('article', { class: `home__item${chosen === `t:${item.slug}` ? ' home__item--picked' : ''}` },
+    h('button', { type: 'button', class: 'home__open home__open--mini', onclick: () => pickTemplate(item.slug) },
+      templateMark(item),
+      h('span', { class: 'home__text' }, h('strong', {}, item.name), h('span', { class: 'muted' }, `${item.description || item.industry} · ${item.features.length} tính năng`),
+        h('span', { class: 'tagline' }, chosen === `t:${item.slug}` ? badge('Đang chọn', 'ok') : badge('Bấm để dùng mẫu này', 'new')))),
+    h('div', { class: 'home__actions' }, h('a', { class: 'link', href: `/mau/${item.slug}/`, target: '_blank', rel: 'noopener' }, 'Xem thử')))));
+  if (!templates.length) $('mini-templates').append(h('p', {}, 'Chưa có app mẫu.'));
+}
 function renderMinis() {
-  $('mini-create').from.replaceChildren(h('option', { value: '' }, 'Bắt đầu từ nội dung mẫu'), ...minis.map((item) => h('option', { value: item.slug }, `Chép từ ${item.name}`)));
+  const previous = $('mini-create').from.value;
+  $('mini-create').from.replaceChildren(
+    ...(templates.length ? [h('optgroup', { label: 'App mẫu' }, ...templates.map((item) => h('option', { value: `t:${item.slug}` }, `Từ app mẫu: ${item.name}`)))] : []),
+    h('optgroup', { label: 'Khác' }, h('option', { value: '' }, 'Bắt đầu từ nội dung trống'), ...minis.map((item) => h('option', { value: `c:${item.slug}` }, `Chép từ khách: ${item.name}`))));
+  const options = [...$('mini-create').from.options].map((option) => option.value);
+  $('mini-create').from.value = previous && options.includes(previous) ? previous : (templates[0] ? `t:${templates[0].slug}` : '');
+  renderTemplates();
   $('mini-list').replaceChildren(...minis.map((item) => h('article', { class: 'home__item' },
     h('button', { type: 'button', class: 'home__open home__open--mini', onclick: () => { location.hash = `m/${item.slug}`; } },
       miniMark(item),
@@ -39,10 +62,12 @@ function renderMinis() {
       button('Xóa', (event) => { event.stopPropagation(); deleteMini(item); }, 'link link--danger')))));
   if (!minis.length) $('mini-list').append(h('p', {}, 'Chưa có khách nào.'));
 }
+$('mini-create').from.addEventListener('change', renderTemplates);
 $('mini-create').addEventListener('submit', attempt(async (event) => {
   event.preventDefault();
   const form = event.target;
-  const { slug } = await api('mini-create', { name: form.elements.name.value, from: form.elements.from.value });
+  const [kind, source] = form.elements.from.value.split(/:(.*)/s);
+  const { slug } = await api('mini-create', { name: form.elements.name.value, ...(kind === 't' ? { template: source } : kind === 'c' ? { from: source } : {}) });
   form.reset();
   location.hash = `m/${slug}`;
 }));

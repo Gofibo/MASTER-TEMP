@@ -1,0 +1,58 @@
+{
+  "id": "agent",
+  "name": "Đại lý",
+  "icon": "shop",
+  "version": "1.0.0",
+  "status": "draft",
+  "engine": { "min": "1.0.0", "maxExclusive": "2.0.0" },
+  "requires": [],
+  "uses": [],
+  "replaces": null,
+  "options": {},
+  "dataSchema": {
+    "type": "object",
+    "title": "Đại lý",
+    "required": ["intro", "terms"],
+    "properties": {
+      "illustrative": { "type": "boolean", "title": "Nội dung minh họa (chưa xác nhận với khách)" },
+      "intro": {
+        "type": "object", "title": "Trang giới thiệu chương trình", "required": ["title", "text", "benefits", "steps"],
+        "properties": {
+          "title": { "type": "string", "title": "Tiêu đề", "minLength": 1 },
+          "text": { "type": "string", "title": "Mô tả ngắn", "format": "textarea" },
+          "benefits": { "type": "array", "title": "Quyền lợi", "minItems": 1, "maxItems": 8, "items": { "type": "string", "title": "Quyền lợi", "minLength": 1 } },
+          "steps": { "type": "array", "title": "Quy trình", "minItems": 1, "maxItems": 6, "items": { "type": "string", "title": "Bước", "minLength": 1 } }
+        }
+      },
+      "terms": {
+        "type": "array", "title": "Điều kiện và chính sách đại lý", "minItems": 1, "maxItems": 12,
+        "items": {
+          "type": "object", "required": ["title", "text"],
+          "properties": {
+            "title": { "type": "string", "title": "Mục", "minLength": 1 },
+            "text": { "type": "string", "title": "Nội dung", "format": "textarea", "minLength": 1 }
+          }
+        }
+      }
+    }
+  },
+  "screens": ["agent", "agent-form", "agent-pending", "agent-policy"],
+  "slots": ["home.shortcut", "home.block", "account.row"],
+  "opens": ["agent.section"],
+  "handles": [],
+  "provides": ["agentStatus"],
+  "emits": [],
+  "listens": [],
+  "words": ["Đại lý", "đại lý"],
+  "panel": {
+    "intro": "Khách của {brand} đăng ký làm đại lý, chờ duyệt và xem chính sách đại lý.",
+    "purpose": "Mở kênh bán sỉ: cửa hàng nhận hồ sơ, duyệt rồi áp dụng điều kiện đại lý cho khách đó.",
+    "steps": "Chọn Đại lý ở Trang chủ hoặc Tài khoản, xem quyền lợi, gửi đăng ký, chờ duyệt (bấm Giả lập: Admin duyệt). Đã duyệt thì xem Chính sách đại lý. Giá sỉ, đơn tối thiểu, hạng do tính năng Giá sỉ cho đại lý đảm nhiệm.",
+    "subs": [
+      { "id": "agent", "icon": "shop", "name": "Giới thiệu đại lý", "intro": "Quyền lợi, điều kiện và quy trình trở thành đại lý.", "purpose": "Khách hiểu mình được gì trước khi đăng ký.", "steps": "Bấm Đăng ký đại lý ở cuối trang." },
+      { "id": "agent-form", "icon": "clip", "name": "Đăng ký đại lý", "intro": "Điền tên cửa hàng, địa chỉ và mô tả ngắn.", "purpose": "Thu thập hồ sơ để cửa hàng tư vấn.", "steps": "Điền các ô có dấu *, bấm Gửi đăng ký." },
+      { "id": "agent-pending", "icon": "hourglass", "name": "Chờ duyệt", "intro": "Trạng thái hồ sơ sau khi gửi.", "purpose": "Khách vẫn mua giá lẻ trong lúc chờ.", "steps": "Bấm Giả lập: Admin duyệt hoặc Từ chối." },
+      { "id": "agent-policy", "icon": "book", "name": "Chính sách đại lý", "intro": "Điều kiện và chính sách dành cho đại lý đã duyệt.", "purpose": "Đại lý tra cứu quy định bất cứ lúc nào.", "steps": "Bấm Giả lập: Admin thu hồi quyền để thử khách quay về giá lẻ." }
+    ]
+  }
+}

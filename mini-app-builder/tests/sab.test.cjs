@@ -214,7 +214,7 @@ test('Tin tức có tin gửi qua OA; thông tin cửa hàng không nằm ở Tr
 });
 
 test('Trang chủ: Flash Sale có khu riêng, không lẫn với 4 sản phẩm thường; hết giờ thì khu đó mất', () => {
-  const source = loadClient('h2b-global'), app = open(source), cards = () => (app.html().match(/class="pr-card"/g) || []).length, tiles = () => (app.html().match(/class="fl-tile"/g) || []).length;
+  const source = loadClient('demo-ban-hang', { demo: true }), app = open(source), cards = () => (app.html().match(/class="pr-card"/g) || []).length, tiles = () => (app.html().match(/class="fl-tile"/g) || []).length;
   app.show('home');
   assert.equal(cards(), 4); assert.ok(tiles() >= 3);
   for (const { id } of source.data['flash-sale'].items) { const { name } = source.data.products.products.find((product) => product.id === id); assert.ok(!app.html().split('class="pr-grid"')[1].split('class="ne-grid')[0].includes(name), name); }
@@ -223,8 +223,9 @@ test('Trang chủ: Flash Sale có khu riêng, không lẫn với 4 sản phẩm 
   assert.equal(tiles(), 0); assert.equal(cards(), 4);
 });
 
-test('Mọi hồ sơ khách đều tạo gói được, không lẫn khách khác', () => {
-  for (const slug of fs.readdirSync(path.join(HOME, 'clients')).filter((name) => fs.existsSync(path.join(HOME, 'clients', name, 'client.json')))) { const source = loadClient(slug); assert.deepEqual(checkBundle(bundle(source), source).errors, [], slug); }
+// Khu 3 (demo/) là dữ liệu kiểm thử của lõi. Khu clients/ là khách, kiểm thử lõi không quét để một case dở không làm đỏ cả bộ.
+test('Mọi hồ sơ demo đều tạo gói được, không lẫn hồ sơ khác', () => {
+  for (const slug of fs.readdirSync(path.join(HOME, 'demo')).filter((name) => fs.existsSync(path.join(HOME, 'demo', name, 'client.json')))) { const source = loadClient(slug, { demo: true }); assert.deepEqual(checkBundle(bundle(source), source).errors, [], slug); }
 });
 
 test('Trang dịch vụ có nút Đặt lịch khi không bán qua app, điền sẵn tên dịch vụ', () => {
@@ -293,6 +294,7 @@ test('CSS của tính năng không lọt ra ngoài điện thoại', () => {
 });
 
 test('Lõi và tính năng không chứa tên khách nào', () => {
+  // Chỉ khu clients/ (khách thật) mới có tên khách cần tránh; hồ sơ demo là tên giả định.
   const names = fs.readdirSync(path.join(HOME, 'clients')).filter((slug) => fs.existsSync(path.join(HOME, 'clients', slug, 'client.json'))).flatMap((slug) => { const { brand } = loadClient(slug).client; return [brand.name, brand.shortName].filter(Boolean); });
   const walk = (folder) => fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? walk(path.join(folder, entry.name)) : [path.join(folder, entry.name)]);
   for (const file of ['core', 'features', 'frame'].flatMap((name) => walk(path.join(HOME, name)))) { const text = fs.readFileSync(file, 'utf8'); for (const name of names) assert.ok(!text.includes(name), `${file} còn "${name}"`); }
@@ -414,4 +416,79 @@ test('Thanh chân trang: đủ 5 nút thì nút giữa nổi bật; chọn đư�
   // Ít hơn 5 nút thì không có nút nổi bật.
   const few = open(client(['products', 'news'])); few.show('home');
   assert.equal((labels(few).match(/class="main"/g) || []).length, 0);
+});
+
+test('Săn thưởng: đăng ký, chờ duyệt, xem hoa hồng, rút tiền và chia sẻ sản phẩm', () => {
+  const app = open(client(['affiliate', 'products']));
+  const mine = () => app.state.features.affiliate;
+  const tap = (start) => app.press(app.buttons().find((text) => text.startsWith(start)));
+  // Khách chưa đăng ký thành viên: bấm Affiliate thì được mời đăng ký, xong vào trang giới thiệu.
+  app.show('home'); app.state.shared.member = null;
+  tap('Affiliate'); app.press('Cho phép');
+  assert.equal(app.state.nav.screen, 'affiliate');
+  assert.ok(app.text().includes('Quyền lợi'));
+  app.press('Đăng ký tham gia');
+  assert.equal(mine().status, 'pending'); assert.equal(app.state.nav.screen, 'affiliate-pending');
+  // Chờ duyệt: sản phẩm chưa có nhãn hoa hồng. Admin từ chối thì quay về trang giới thiệu.
+  app.show('products'); assert.ok(!app.html().includes('af-tag')); app.show('product-detail'); assert.ok(!app.html().includes('af-info'), 'chưa duyệt thì chưa có khung hoa hồng');
+  app.show('affiliate-pending'); app.press('Giả lập: Admin từ chối');
+  assert.equal(mine().status, 'none'); assert.equal(app.state.nav.screen, 'affiliate');
+  app.press('Đăng ký tham gia'); app.press('Giả lập: Admin duyệt');
+  assert.equal(mine().status, 'approved'); assert.equal(app.state.nav.screen, 'affiliate-dash');
+  // Số liệu tính từ dữ liệu mẫu: 100.000đ đã đối soát, 60.000đ chờ đối soát.
+  assert.ok(app.text().includes('100.000đ') && app.text().includes('60.000đ') && app.text().includes('160.000đ'));
+  app.show('products'); assert.ok(app.html().includes('af-tag') && app.text().includes('Hoa hồng 12.000đ'), 'nhãn hoa hồng = 10% giá'); app.show('product-detail'); assert.ok(app.text().includes('Thông tin hoa hồng') && app.text().includes('Hoa hồng (10%)'), 'khung hoa hồng ở trang chi tiết');
+  // Rút hoa hồng: chỉ rút phần đã đối soát, rút xong thì không còn gì để rút.
+  app.show('affiliate-dash'); app.press('Rút hoa hồng'); app.state.nav.sheet && assert.equal(app.state.nav.sheet.name, 'affiliate-withdraw');
+  app.press('Gửi yêu cầu rút'); assert.equal(mine().withdrawn, 100000);
+  assert.ok(app.text().includes('Chưa có'), 'rút hết thì hiện Chưa có');
+  // Thành viên: xem chi tiết một người, lọc theo hoạt động.
+  app.show('affiliate-dash'); app.press('Người giới thiệu'); assert.equal(mine().tab, 'mem');
+  tap('N Người mẫu A'); assert.equal(app.state.nav.screen, 'affiliate-member');
+  assert.ok(app.text().includes('Đã đặt đơn #MAU-001'));
+  app.press('Hoa hồng'); assert.ok(app.text().includes('Hoa hồng đơn #MAU-001') && !app.text().includes('Đã xem'));
+  // Chia sẻ: bắt buộc chọn bạn mới gửi.
+  app.show('affiliate-share'); app.press('Chia sẻ'); assert.equal(app.state.nav.sheet.name, 'affiliate-friends');
+  app.press(app.buttons().find((text) => text.startsWith('Gửi cho'))); assert.ok(app.state.toast.includes('ít nhất một người'));
+  tap('A An'); assert.equal(mine().friends.join(), 'An');
+  app.press('Gửi cho 1 người bạn đã chọn'); assert.ok(app.state.toast.includes('MAU2026'));
+});
+
+test('Đại lý và Giá sỉ: đăng ký, duyệt, giá theo bậc, đơn tối thiểu, miễn ship, hạng', () => {
+  const source = client(['agent', 'wholesale', 'products', 'cart', 'checkout']);
+  source.data.products.products[0].stock = 50; // đủ hàng để mua tới bậc giá cao
+  source.data.checkout.shipping.freeFrom = null; // chỉ quyền lợi đại lý mới miễn ship
+  const app = open(source);
+  const mine = () => app.state.features.agent;
+  // Khách lẻ: giá bán lẻ, chưa có nhãn hay khung đại lý.
+  app.show('products'); assert.ok(app.text().includes('120.000đ') && !app.html().includes('ws-tag'));
+  app.show('product-detail'); assert.ok(!app.text().includes('Bảng giá đại lý'));
+  // Đăng ký: thiếu thông tin thì chưa gửi; gửi rồi vẫn là khách lẻ cho tới khi được duyệt.
+  app.show('agent-form'); app.press('Gửi đăng ký'); assert.equal(mine().status, 'none');
+  app.press('Gửi đăng ký', { 'agent.shop': 'Cửa hàng <b>A</b>', 'agent.address': '1 Đường B' });
+  assert.equal(mine().status, 'pending'); assert.equal(app.state.nav.screen, 'agent-pending');
+  assert.ok(app.text().includes('Cửa hàng <b>A</b>') && !app.html().includes('<b>A</b></b>'), 'tên cửa hàng được chống chèn mã');
+  app.show('products'); assert.ok(!app.html().includes('ws-tag'), 'đang chờ duyệt vẫn giá lẻ');
+  app.show('agent-pending'); app.press('Giả lập: Admin từ chối'); assert.equal(mine().status, 'none');
+  app.show('agent-form'); app.press('Gửi đăng ký', { 'agent.shop': 'Cửa hàng A', 'agent.address': '1 Đường B' });
+  app.press('Giả lập: Admin duyệt'); assert.equal(mine().status, 'approved'); assert.equal(app.state.nav.screen, 'agent-policy');
+  assert.ok(app.text().includes('Điều kiện đặt hàng đại lý') && app.text().includes('Từ 12'), 'chính sách có bảng bậc giá của Giá sỉ');
+  // Đại lý: giá bậc đầu −10%, nhãn giá thấp nhất −30%, khung bảng giá ở trang chi tiết.
+  app.show('products'); assert.ok(app.text().includes('108.000đ') && app.text().includes('Giá đại lý từ 84.000đ'));
+  app.show('product-detail'); assert.ok(app.text().includes('Bảng giá đại lý') && app.text().includes('96.000đ') && app.text().includes('84.000đ'));
+  // Đơn tối thiểu: mua 1 món thì giỏ cảnh báo và không sang Thanh toán được.
+  app.press('Mua ngay'); assert.ok(app.text().includes('mua thêm 5 để đạt −20%'), 'gợi ý lên bậc ở bảng chọn số lượng');
+  app.press('Xác nhận'); assert.ok(app.text().includes('Còn thiếu 392.000đ'));
+  tap(app, 'Thanh toán ngay'); assert.notEqual(app.state.nav.screen, 'checkout'); assert.ok(app.state.toast.includes('tối thiểu'));
+  // Mua 6 món: lên bậc −20%, đủ 576.000đ thì thanh toán được, miễn ship, đơn ghi đúng giá đã chốt.
+  app.show('product-detail'); app.press('Thêm vào giỏ hàng'); for (let step = 0; step < 4; step++) app.press('+'); app.press('Xác nhận');
+  app.show('cart'); assert.ok(!app.text().includes('Còn thiếu'));
+  tap(app, 'Thanh toán ngay'); assert.equal(app.state.nav.screen, 'checkout');
+  assert.ok(app.text().includes('Quyền lợi đại lý'));
+  const placed = order(app);
+  assert.equal(JSON.stringify([placed.items[0].quantity, placed.items[0].price, placed.subtotal, placed.ship]), '[6,96000,576000,0]');
+  // Hạng: đơn đã đặt cộng vào doanh số; thu hồi quyền thì về giá lẻ.
+  app.show('wholesale-rank'); assert.ok(app.text().includes('Hạng đại lý') && app.text().includes('đạt hạng Bạc'));
+  app.show('agent-policy'); app.press('Giả lập: Admin thu hồi quyền'); assert.equal(mine().status, 'none');
+  app.show('products'); assert.ok(app.text().includes('120.000đ') && !app.html().includes('ws-tag'));
 });

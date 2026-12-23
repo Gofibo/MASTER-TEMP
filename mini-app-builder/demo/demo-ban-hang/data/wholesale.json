@@ -1,0 +1,15 @@
+{
+  "illustrative": true,
+  "tiers": [
+    { "min": 1, "off": 0.1 },
+    { "min": 6, "off": 0.2 },
+    { "min": 12, "off": 0.3 }
+  ],
+  "minOrder": 500000,
+  "freeShipping": true,
+  "ranks": [
+    { "name": "Đại lý", "minRevenue": 0, "extraOff": 0, "benefits": ["Giá sỉ theo số lượng từng sản phẩm."] },
+    { "name": "Bạc", "minRevenue": 20000000, "extraOff": 0.02, "benefits": ["Thêm 2% chiết khấu mọi đơn."] },
+    { "name": "Vàng", "minRevenue": 60000000, "extraOff": 0.05, "benefits": ["Thêm 5% chiết khấu mọi đơn.", "Nhân viên phụ trách riêng."] }
+  ]
+}

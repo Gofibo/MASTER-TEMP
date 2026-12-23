@@ -10,7 +10,7 @@ const photo = (id) => SAB.read('productPhoto', id);
 // Món hàng kèm giá đang áp dụng. Đặt xong thì giá này được ghi lại trong đơn, không tính lại nữa.
 const priced = (items) => items.map(({ id, quantity }) => {
   const product = SAB.read('product', id);
-  const pricing = SAB.read('productPricing', id) || { now: SAB.read('productPrice', id), regular: product.price, isFlashSale: false };
+  const pricing = SAB.read('productPricing', { id, quantity }) || { now: SAB.read('productPrice', id), regular: product.price, isFlashSale: false };
   return {
     id,
     sku: product.sku || '',
@@ -45,6 +45,9 @@ function createOrder(items, pay, status, sample = false) {
 
 function start(items, source) {
   if (SAB.needMember('do:checkout.start', { items, source })) return;
+  // Tính năng khác có thể chặn đặt hàng (ví dụ đơn tối thiểu của đại lý) bằng chỗ nối checkout.rule.
+  const blocked = SAB.slot('checkout.rule', { items: priced(items) }).find((part) => part.block);
+  if (blocked) return SAB.toast(blocked.message);
   Object.assign(SAB.my(ID), { items, source });
   SAB.go('checkout');
 }

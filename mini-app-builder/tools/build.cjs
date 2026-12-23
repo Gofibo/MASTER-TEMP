@@ -39,6 +39,8 @@ function createEngine(context = workspace.fromEnvironment(path.resolve(__dirname
   // ---- Tính năng ----
   const FEATURES = location('features');
   const CLIENTS = location('clients');
+  // Khu 3: hồ sơ demo dùng để phát triển tính năng và chạy kiểm thử. Khu clients/ là khách thật, kiểm thử lõi không quét.
+  const DEMOS = path.join(HOME, 'demo');
   const DIST = location('dist');
   function resolveFeatureFile(folder, primary, legacy) {
     const first = path.join(folder, primary);
@@ -128,10 +130,10 @@ function createEngine(context = workspace.fromEnvironment(path.resolve(__dirname
   }
 
   // ---- Hồ sơ khách ----
-  function loadClient(slug, { only, brand } = {}) {
-    const folder = path.join(CLIENTS, slug);
+  function loadClient(slug, { only, brand, demo = false } = {}) {
+    const folder = path.join(demo ? DEMOS : CLIENTS, slug);
     if (!/^[a-z0-9-]+$/.test(slug) || !fs.existsSync(path.join(folder, 'client.json'))) throw new Error(`Chưa có hồ sơ khách "${slug}".`);
-    store.recover(folder);
+    if (!demo) store.recover(folder);
     const client = readJson(path.join(folder, 'client.json'));
     if (only) client.features = only;
     if (brand) client.theme = { ...client.theme, brand, soft: undefined };
@@ -140,7 +142,8 @@ function createEngine(context = workspace.fromEnvironment(path.resolve(__dirname
       const file = path.join(folder, 'data', `${id}.json`);
       if (fs.existsSync(file)) data[id] = readJson(file);
     }
-    const featureVersions = store.lock(folder, client).versions;
+    // Hồ sơ demo luôn dùng bản mới nhất của tính năng, không ghim phiên bản và không ghi gì vào thư mục demo.
+    const featureVersions = demo ? {} : store.lock(folder, client).versions;
     return { slug, folder, client, data, featureVersions };
   }
 
@@ -222,7 +225,7 @@ function createEngine(context = workspace.fromEnvironment(path.resolve(__dirname
       return [id, readJson(samplePath)];
     })) });
 
-  return { context, store, HOME, REPO, FEATURES, CLIENTS, DIST, DEFAULT_MEMBER, loadIcons, resolveFeatureFile, sampleClient, loadFeature, listFeatures, loadClient, resolve, bundle, writeOut, scopeCss, themeOf, contrast, rgb, readJson };
+  return { context, store, HOME, REPO, FEATURES, CLIENTS, DEMOS, DIST, DEFAULT_MEMBER, loadIcons, resolveFeatureFile, sampleClient, loadFeature, listFeatures, loadClient, resolve, bundle, writeOut, scopeCss, themeOf, contrast, rgb, readJson };
 
 }
 module.exports = { ...createEngine(), createEngine };

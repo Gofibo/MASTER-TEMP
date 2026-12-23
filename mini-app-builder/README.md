@@ -8,6 +8,7 @@ Tạo Mini App mô phỏng cho từng khách, xuất thư mục hoàn chỉnh đ
 | `frame/` | Khung điện thoại và phần trình diễn bên ngoài |
 | `features/` | Thư viện tính năng, mỗi tính năng một thư mục |
 | `clients/` | Hồ sơ từng khách |
+| `demo/` | Hồ sơ demo để phát triển tính năng mới và chạy kiểm thử. Không phải khách, luôn dùng bản tính năng mới nhất kể cả Nháp |
 | `dist/` | Gói tạo ra, có đưa lên GitHub để pull về máy khác là xem được. Không sửa tay |
 
 ## Giao diện

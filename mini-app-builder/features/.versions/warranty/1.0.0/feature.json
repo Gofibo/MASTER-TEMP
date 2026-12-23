@@ -1,0 +1,257 @@
+{
+  "id": "warranty",
+  "name": "Bảo hành",
+  "icon": "shield",
+  "version": "1.0.0",
+  "status": "draft",
+  "engine": {
+    "min": "1.0.0",
+    "maxExclusive": "2.0.0"
+  },
+  "requires": [],
+  "uses": [
+    "zalo-oa"
+  ],
+  "replaces": null,
+  "options": {},
+  "dataSchema": {
+    "type": "object",
+    "title": "Bảo hành",
+    "required": [
+      "products",
+      "requestTypes",
+      "verify"
+    ],
+    "properties": {
+      "products": {
+        "type": "array",
+        "title": "Sản phẩm có tem bảo hành",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "code",
+            "serial",
+            "months"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "title": "Mã nội bộ",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "title": "Tên sản phẩm",
+              "minLength": 1
+            },
+            "code": {
+              "type": "string",
+              "title": "Mã sản phẩm",
+              "minLength": 1
+            },
+            "serial": {
+              "type": "string",
+              "title": "Số seri",
+              "minLength": 1
+            },
+            "months": {
+              "type": "integer",
+              "title": "Thời gian bảo hành (tháng)",
+              "minimum": 1,
+              "maximum": 120
+            },
+            "image": {
+              "type": "string",
+              "title": "Ảnh sản phẩm",
+              "format": "image"
+            }
+          }
+        }
+      },
+      "verify": {
+        "type": "object",
+        "title": "Cách xác thực khi kích hoạt",
+        "required": [
+          "card",
+          "invoice"
+        ],
+        "properties": {
+          "card": {
+            "type": "boolean",
+            "title": "Mã bảo mật trên thẻ cào"
+          },
+          "invoice": {
+            "type": "boolean",
+            "title": "Ảnh hóa đơn mua hàng"
+          }
+        }
+      },
+      "requestTypes": {
+        "type": "array",
+        "title": "Loại yêu cầu",
+        "minItems": 1,
+        "maxItems": 10,
+        "items": {
+          "type": "string",
+          "title": "Loại yêu cầu",
+          "minLength": 1
+        }
+      },
+      "activated": {
+        "type": "array",
+        "title": "Sản phẩm đã kích hoạt sẵn (minh họa)",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "required": [
+            "itemId",
+            "daysAgo"
+          ],
+          "properties": {
+            "itemId": {
+              "type": "string",
+              "title": "Mã nội bộ của sản phẩm",
+              "minLength": 1
+            },
+            "daysAgo": {
+              "type": "integer",
+              "title": "Đã kích hoạt cách đây (ngày)",
+              "minimum": 0,
+              "maximum": 3650
+            }
+          }
+        }
+      },
+      "requests": {
+        "type": "array",
+        "title": "Yêu cầu mẫu (minh họa)",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "type",
+            "status",
+            "daysAgo"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "title": "Mã yêu cầu",
+              "minLength": 1
+            },
+            "type": {
+              "type": "string",
+              "title": "Loại yêu cầu",
+              "minLength": 1
+            },
+            "itemId": {
+              "type": "string",
+              "title": "Mã nội bộ của sản phẩm"
+            },
+            "status": {
+              "type": "string",
+              "title": "Trạng thái",
+              "enum": [
+                "processing",
+                "replied",
+                "closed"
+              ]
+            },
+            "daysAgo": {
+              "type": "integer",
+              "title": "Cập nhật cách đây (ngày)",
+              "minimum": 0,
+              "maximum": 3650
+            },
+            "description": {
+              "type": "string",
+              "title": "Mô tả",
+              "format": "textarea"
+            },
+            "reply": {
+              "type": "string",
+              "title": "Phản hồi",
+              "format": "textarea"
+            }
+          }
+        }
+      }
+    }
+  },
+  "screens": [
+    "warranty",
+    "warranty-products",
+    "warranty-detail",
+    "warranty-scan",
+    "warranty-form",
+    "warranty-info",
+    "warranty-verify",
+    "warranty-done",
+    "warranty-requests",
+    "warranty-request",
+    "warranty-request-new"
+  ],
+  "slots": [
+    "home.shortcut",
+    "account.row",
+    "oa.message"
+  ],
+  "opens": [],
+  "handles": [],
+  "provides": [],
+  "emits": [],
+  "listens": [],
+  "words": [
+    "Kích hoạt bảo hành",
+    "Yêu cầu bảo hành",
+    "Sản phẩm đã kích hoạt"
+  ],
+  "panel": {
+    "intro": "Khu Bảo hành trong Tài khoản của {brand}: sản phẩm đã kích hoạt, kích hoạt bảo hành mới và yêu cầu bảo hành.",
+    "purpose": "Khách tự kích hoạt bảo hành bằng cách quét mã QR trên sản phẩm, theo dõi hạn bảo hành và gửi yêu cầu hỗ trợ ngay trong app.",
+    "steps": "Vào Tài khoản, chọn Bảo hành. Chọn Kích hoạt bảo hành để quét mã QR, kiểm tra thông tin, xác thực bằng hóa đơn hoặc thẻ cào rồi gửi. Sau đó xem sản phẩm ở mục Sản phẩm đã kích hoạt hoặc gửi Yêu cầu bảo hành.",
+    "subs": [
+      {
+        "id": "warranty-products",
+        "icon": "box",
+        "name": "Sản phẩm đã kích hoạt",
+        "intro": "Danh sách sản phẩm khách đã kích hoạt bảo hành, kèm hạn bảo hành.",
+        "purpose": "Khách tra cứu nhanh sản phẩm nào còn bảo hành, đến khi nào.",
+        "steps": "Bấm một sản phẩm để xem chi tiết, hoặc Gửi yêu cầu bảo hành từ trang chi tiết."
+      },
+      {
+        "id": "warranty-scan",
+        "icon": "scan",
+        "name": "Kích hoạt bảo hành",
+        "intro": "Quét mã QR trên sản phẩm, kiểm tra thông tin rồi xác thực để kích hoạt.",
+        "purpose": "Biết sản phẩm là hàng chính hãng và bắt đầu tính hạn bảo hành đúng ngày.",
+        "steps": "Bấm khung quét (giả lập), kiểm tra thông tin, chọn cách xác thực rồi Gửi yêu cầu. Kết quả hiện ngay trong app."
+      },
+      {
+        "id": "warranty-requests",
+        "icon": "support",
+        "name": "Yêu cầu bảo hành",
+        "intro": "Gửi yêu cầu hỗ trợ kỹ thuật hoặc bảo hành và theo dõi trạng thái xử lý.",
+        "purpose": "Khách có một nơi gửi và theo dõi yêu cầu, cửa hàng không bỏ sót.",
+        "steps": "Bấm Tạo yêu cầu mới, chọn loại, sản phẩm, mô tả vấn đề và đính kèm ảnh. Lọc theo trạng thái ở các tab phía trên."
+      }
+    ],
+    "subsFor": {
+      "zalo-oa": [
+        {
+          "id": "msg-warranty",
+          "icon": "shieldcheck",
+          "name": "Tin kích hoạt bảo hành",
+          "intro": "Tin Zalo OA gửi khi khách kích hoạt bảo hành thành công.",
+          "purpose": "Cho khách giữ lại bằng chứng: sản phẩm, số seri và hạn bảo hành.",
+          "steps": "Bấm Xem chi tiết bảo hành để mở thông tin sản phẩm trong Mini App."
+        }
+      ]
+    }
+  }
+}

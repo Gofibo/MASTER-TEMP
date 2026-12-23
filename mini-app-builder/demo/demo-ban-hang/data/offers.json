@@ -1,0 +1,37 @@
+{
+  "illustrative": true,
+  "vouchers": [
+    {
+      "id": "welcome",
+      "code": "MAU10",
+      "type": "percent",
+      "value": 10,
+      "min": 0,
+      "title": "Chào mừng thành viên mới",
+      "description": "Giảm 10% cho đơn hàng đầu tiên.",
+      "condition": "first-order",
+      "validDays": 30
+    },
+    {
+      "id": "m300",
+      "code": "GIAM50K",
+      "type": "amount",
+      "value": 50000,
+      "min": 300000,
+      "title": "Giảm 50.000đ cho đơn từ 300.000đ",
+      "description": "Áp dụng cho toàn bộ sản phẩm.",
+      "validDays": 30
+    },
+    {
+      "id": "birthday",
+      "code": "SINHNHAT15",
+      "type": "percent",
+      "value": 15,
+      "min": 0,
+      "title": "Ưu đãi sinh nhật",
+      "description": "Giảm 15% trong tháng sinh nhật của bạn.",
+      "condition": "birthday-month",
+      "validDays": 30
+    }
+  ]
+}

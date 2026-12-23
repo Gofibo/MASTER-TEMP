@@ -1,0 +1,11 @@
+.ti-hero { margin: 12px; padding: 22px 18px; border-radius: var(--r-l); background: var(--brand); color: var(--on-brand); text-align: center; }
+.ti-hero small { font-size: var(--fs-xs); letter-spacing: .2em; }
+.ti-hero h2 { margin: 6px 0 4px; font-size: 34px; font-weight: 400; letter-spacing: .08em; line-height: 1.2; text-transform: uppercase; }
+.ti-bar { height: 6px; overflow: hidden; margin: 18px 0 10px; border-radius: 3px; background: color-mix(in srgb, currentColor 25%, transparent); }
+.ti-bar i { display: block; height: 100%; border-radius: 3px; background: currentColor; }
+.ti-box { padding: 10px 0 14px; background: #fff; }
+.ti-tabs { display: flex; overflow-x: auto; margin: 0 16px 6px; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+.ti-tabs button { display: grid; flex: 1 0 auto; justify-items: center; gap: 4px; min-height: 56px; padding: 6px 8px; border-bottom: 3px solid transparent; color: var(--muted); }
+.ti-tabs [aria-pressed="true"] { border-bottom-color: var(--brand-text); color: var(--ink); font-weight: 600; }
+.ti-benefit { display: flex; gap: 12px; padding: 10px 16px 0; line-height: 1.5; }
+.ti-benefit svg { flex: none; color: var(--brand-text); }

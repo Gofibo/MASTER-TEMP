@@ -1,0 +1,56 @@
+{
+  "brand": {
+    "name": "Demo Bán Hàng",
+    "shortName": "Demo",
+    "tagline": "App mẫu bán lẻ.",
+    "industry": "Bán lẻ",
+    "intro": "App mẫu bán lẻ có đủ bước: xem sản phẩm, giỏ hàng, thanh toán, ưu đãi, tích điểm, tin tức.",
+    "logo": "assets/logo.png",
+    "banner": "assets/banner.png",
+    "bannerAlt": "Banner mẫu"
+  },
+  "theme": {
+    "brand": "#111111",
+    "soft": "#efefef",
+    "background": "#f2f2f2",
+    "font": "Inter, -apple-system, 'Segoe UI', Arial, sans-serif",
+    "corners": "soft"
+  },
+  "contact": {
+    "hotline": "1900 0000",
+    "address": ""
+  },
+  "member": {
+    "name": "Minh Anh",
+    "phone": "0931 310 xxx",
+    "birth": "2000-07-28",
+    "gender": "Nữ",
+    "email": ""
+  },
+  "features": [
+    "products",
+    "cart",
+    "checkout",
+    "flash-sale",
+    "offers",
+    "points",
+    "tiers",
+    "news",
+    "zalo-oa",
+    "affiliate",
+    "agent",
+    "wholesale"
+  ],
+  "shortcuts": [
+    "offers",
+    "flash-sale",
+    "news",
+    "account"
+  ],
+  "options": {},
+  "needsConfirm": [
+    "contact.hotline: số hotline đang là số giữ chỗ",
+    "offers.vouchers: mức ưu đãi là dữ liệu giả định",
+    "checkout: phí giao hàng và tài khoản nhận tiền là dữ liệu giả định"
+  ]
+}

@@ -2,7 +2,7 @@ const { esc, money, icon, act } = SAB.ui;
 const ID = 'cart';
 const items = () => Object.entries(SAB.my(ID).items).map(([id, quantity]) => {
   const product = SAB.read('product', id);
-  const pricing = SAB.read('productPricing', id) || { now: SAB.read('productPrice', id), old: product?.oldPrice };
+  const pricing = SAB.read('productPricing', { id, quantity }) || { now: SAB.read('productPrice', id), old: product?.oldPrice };
   return { id, quantity, product, price: pricing.now, oldPrice: pricing.old };
 });
 const chosen = () => items().filter(({ id }) => SAB.my(ID).chosen.includes(id));
@@ -50,6 +50,7 @@ SAB.feature(ID, {
       const allUnpriced = picked.length > 0 && picked.every((item) => item.price == null);
       return `${head}<div class="ca-all"><button type="button" aria-pressed="${picked.length === list.length}" ${act('cart:all')}>${tick(picked.length === list.length)}Sản phẩm đã chọn (${pickedCount})</button>${picked.length ? `<button type="button" class="ca-del" ${act('cart:clear')}>Xóa</button>` : ''}</div>
         ${list.map(({ id, quantity, product, price, oldPrice }) => { const on = picked.some((item) => item.id === id); return `<div class="ca-item"><button type="button" class="ca-pick" aria-pressed="${on}" ${act('cart:toggle', id)} aria-label="Chọn ${esc(product.name)}">${tick(on)}</button><span class="th">${SAB.read('productPhoto', id)}</span><div class="m"><b>${esc(product.name)}</b><small>${esc(product.size)}</small><strong>${priceLabel(price)}${price != null && oldPrice > price ? ` <span class="old">${money(oldPrice)}</span>` : ''}</strong><div class="line"><span class="step"><button type="button" ${act('cart:change', { id, by: -1 })}${quantity <= 1 ? ' disabled' : ''} aria-label="Bớt">−</button><b>${quantity}</b><button type="button" ${act('cart:change', { id, by: 1 })}${quantity >= maxStock(product) ? ' disabled' : ''} aria-label="Thêm">+</button></span><button type="button" class="ca-del" ${act('cart:remove', id)}>Xóa</button></div></div></div>`; }).join('')}
+        ${SAB.slot('cart.notice', { items: picked }).map((part) => part.html).join('')}
         <div class="ca-sum">${picked.length ? `<span>Tổng thanh toán:</span><div><b>${allUnpriced ? 'Giá liên hệ' : money(pickedTotal)}</b>${pickedSaved > 0 ? `<small class="ca-save">Bạn sẽ tiết kiệm được ${money(pickedSaved)}</small>` : ''}</div>` : '<span>Chưa chọn món nào</span>'}</div><button type="button" class="bigbtn" ${act('cart:submit')}>${submitName()}${pickedCount ? ` · ${pickedCount} sản phẩm` : ''}</button>`;
     }
   },

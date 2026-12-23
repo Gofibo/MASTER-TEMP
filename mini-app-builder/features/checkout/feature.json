@@ -2,33 +2,228 @@
   "id": "checkout",
   "name": "Thanh toán",
   "icon": "wallet",
-  "version": "1.3.0",
-  "status": "approved",
-  "requires": ["products"],
-  "uses": ["cart", "offers", "tiers", "zalo-oa"],
+  "version": "1.4.0",
+  "status": "draft",
+  "requires": [
+    "products"
+  ],
+  "uses": [
+    "cart",
+    "offers",
+    "tiers",
+    "zalo-oa"
+  ],
   "replaces": null,
   "options": {},
-  "screens": ["checkout", "orders", "addresses"],
-  "slots": ["home.shortcut", "account.row", "oa.message"],
-  "opens": ["checkout.discount", "checkout.shipping"],
-  "handles": ["buy.now", "checkout.start"],
+  "screens": [
+    "checkout",
+    "orders",
+    "addresses"
+  ],
+  "slots": [
+    "home.shortcut",
+    "account.row",
+    "oa.message"
+  ],
+  "opens": [
+    "checkout.discount",
+    "checkout.shipping",
+    "checkout.rule"
+  ],
+  "handles": [
+    "buy.now",
+    "checkout.start"
+  ],
   "provides": [],
-  "emits": ["order.placed", "order.received"],
+  "emits": [
+    "order.placed",
+    "order.received"
+  ],
   "listens": [],
-  "words": ["Đơn hàng", "đơn hàng", "Mua ngay", "Đặt hàng", "Thanh toán ngay", "Sổ địa chỉ", "vận chuyển"],
+  "words": [
+    "Đơn hàng",
+    "đơn hàng",
+    "Mua ngay",
+    "Đặt hàng",
+    "Thanh toán ngay",
+    "Sổ địa chỉ",
+    "vận chuyển"
+  ],
   "panel": {
     "intro": "Màn hình địa chỉ nhận hàng, phương thức thanh toán và tổng tiền.",
     "purpose": "Mô phỏng đặt hàng ngay trong Mini App, trả tiền khi nhận hoặc chuyển khoản.",
     "steps": "Kiểm tra địa chỉ, chọn phương thức thanh toán rồi bấm Đặt hàng. Mở từ đây thì có sẵn một món mẫu.",
     "subs": [
-      { "id": "orders", "icon": "clip", "name": "Đơn hàng", "intro": "Danh sách đơn theo bốn trạng thái.", "purpose": "Mô phỏng hành trình từ chờ thanh toán đến nhận hàng.", "steps": "Đặt một đơn, chọn trạng thái rồi bấm nút chuyển bước trên đơn." },
-      { "id": "addresses", "icon": "pin", "name": "Sổ địa chỉ", "intro": "Các địa chỉ nhận hàng của khách.", "purpose": "Cho khách thêm, sửa và chọn địa chỉ.", "steps": "Chọn một địa chỉ để sửa hoặc bấm Thêm địa chỉ mới." }
+      {
+        "id": "orders",
+        "icon": "clip",
+        "name": "Đơn hàng",
+        "intro": "Danh sách đơn theo bốn trạng thái.",
+        "purpose": "Mô phỏng hành trình từ chờ thanh toán đến nhận hàng.",
+        "steps": "Đặt một đơn, chọn trạng thái rồi bấm nút chuyển bước trên đơn."
+      },
+      {
+        "id": "addresses",
+        "icon": "pin",
+        "name": "Sổ địa chỉ",
+        "intro": "Các địa chỉ nhận hàng của khách.",
+        "purpose": "Cho khách thêm, sửa và chọn địa chỉ.",
+        "steps": "Chọn một địa chỉ để sửa hoặc bấm Thêm địa chỉ mới."
+      }
     ],
-    "subsFor": { "zalo-oa": [
-      { "id": "msg-order", "icon": "receipt", "name": "Tin xác nhận đơn", "intro": "Tin gửi ngay khi khách đặt hàng.", "purpose": "Giúp khách biết đơn đã được tiếp nhận.", "steps": "Bấm Xem chi tiết đơn hàng để mở đơn đang chờ thanh toán." },
-      { "id": "msg-paid", "icon": "bank", "name": "Tin xác nhận thanh toán", "intro": "Tin báo cửa hàng đã nhận tiền.", "purpose": "Giúp khách yên tâm đơn đã được thanh toán.", "steps": "Bấm Xem chi tiết đơn hàng để mở đơn đang xử lý." },
-      { "id": "msg-shipped", "icon": "truck", "name": "Tin giao hàng", "intro": "Tin báo đơn đang trên đường giao.", "purpose": "Cập nhật tình trạng giao hàng cho khách.", "steps": "Bấm Xem chi tiết đơn hàng rồi xác nhận đã nhận hàng." },
-      { "id": "msg-thanks", "icon": "star", "name": "Tin cảm ơn", "intro": "Tin cảm ơn sau khi khách nhận hàng.", "purpose": "Giữ liên hệ với khách sau khi mua.", "steps": "Bấm Truy cập Mini App để quay lại Trang chủ." }
-    ] }
+    "subsFor": {
+      "zalo-oa": [
+        {
+          "id": "msg-order",
+          "icon": "receipt",
+          "name": "Tin xác nhận đơn",
+          "intro": "Tin gửi ngay khi khách đặt hàng.",
+          "purpose": "Giúp khách biết đơn đã được tiếp nhận.",
+          "steps": "Bấm Xem chi tiết đơn hàng để mở đơn đang chờ thanh toán."
+        },
+        {
+          "id": "msg-paid",
+          "icon": "bank",
+          "name": "Tin xác nhận thanh toán",
+          "intro": "Tin báo cửa hàng đã nhận tiền.",
+          "purpose": "Giúp khách yên tâm đơn đã được thanh toán.",
+          "steps": "Bấm Xem chi tiết đơn hàng để mở đơn đang xử lý."
+        },
+        {
+          "id": "msg-shipped",
+          "icon": "truck",
+          "name": "Tin giao hàng",
+          "intro": "Tin báo đơn đang trên đường giao.",
+          "purpose": "Cập nhật tình trạng giao hàng cho khách.",
+          "steps": "Bấm Xem chi tiết đơn hàng rồi xác nhận đã nhận hàng."
+        },
+        {
+          "id": "msg-thanks",
+          "icon": "star",
+          "name": "Tin cảm ơn",
+          "intro": "Tin cảm ơn sau khi khách nhận hàng.",
+          "purpose": "Giữ liên hệ với khách sau khi mua.",
+          "steps": "Bấm Truy cập Mini App để quay lại Trang chủ."
+        }
+      ]
+    }
+  },
+  "engine": {
+    "min": "1.0.0",
+    "maxExclusive": "2.0.0"
+  },
+  "dataSchema": {
+    "type": "object",
+    "title": "Thanh toán",
+    "required": [
+      "shipping",
+      "payments",
+      "areas",
+      "address"
+    ],
+    "properties": {
+      "illustrative": {
+        "type": "boolean",
+        "title": "Số liệu minh họa (chưa xác nhận với khách)"
+      },
+      "shipping": {
+        "type": "object",
+        "title": "Phí giao hàng",
+        "required": [
+          "fee"
+        ],
+        "properties": {
+          "fee": {
+            "type": "number",
+            "title": "Phí giao (đồng)",
+            "minimum": 0
+          },
+          "freeFrom": {
+            "type": "number",
+            "title": "Miễn phí giao từ (đồng)",
+            "minimum": 0,
+            "nullable": true
+          }
+        }
+      },
+      "payments": {
+        "type": "array",
+        "title": "Cách thanh toán",
+        "minItems": 1,
+        "maxItems": 6,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "label"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "title": "Mã",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string",
+              "title": "Tên hiển thị",
+              "minLength": 1
+            },
+            "icon": {
+              "type": "string",
+              "title": "Biểu tượng"
+            },
+            "bank": {
+              "type": "object",
+              "title": "Tài khoản nhận tiền",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "Ngân hàng"
+                },
+                "number": {
+                  "type": "string",
+                  "title": "Số tài khoản"
+                },
+                "owner": {
+                  "type": "string",
+                  "title": "Chủ tài khoản"
+                }
+              }
+            }
+          }
+        }
+      },
+      "areas": {
+        "type": "array",
+        "title": "Khu vực giao hàng",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "string",
+          "title": "Khu vực",
+          "minLength": 1
+        }
+      },
+      "address": {
+        "type": "object",
+        "title": "Địa chỉ mẫu của khách",
+        "required": [
+          "area",
+          "line"
+        ],
+        "properties": {
+          "area": {
+            "type": "string",
+            "title": "Khu vực",
+            "minLength": 1
+          },
+          "line": {
+            "type": "string",
+            "title": "Số nhà, đường",
+            "minLength": 1
+          }
+        }
+      }
+    }
   }
 }
