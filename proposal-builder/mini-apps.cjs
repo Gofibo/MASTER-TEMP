@@ -159,7 +159,7 @@ function listFeatures(root, slug) {
       intro: sub.intro || '',
       purpose: sub.purpose || ''
     }));
-    return {id,name,version,latestVersion:latest.version,approved:status==='approved',requires,replaces:replaces || null,options,about:hint || panel?.purpose || '',dataSchema:dataSchema || null,
+    return {id,name,version,latestVersion:latest.version,tab:Boolean(manifest.slots?.includes('tab')),approved:status==='approved',requires,replaces:replaces || null,options,about:hint || panel?.purpose || '',dataSchema:dataSchema || null,
       compatible:featureRules.inRange(engine(root).store.contract.version,manifest.engine), engine:manifest.engine || {min:'1.0.0',maxExclusive:'2.0.0'},
       versions:engine(root).store.versions(id).map((entry)=>({version:entry.version,approved:entry.status==='approved',dataSchema:entry.dataSchema || null})),canRollback:Boolean(history[id]?.length),
       ...(oaSubs.length ? { oaSubs } : {}),
@@ -305,6 +305,12 @@ function save(root, input) {
       if (cleaned.length >= 8) break;
     }
     if (cleaned.length) client.shortcuts = cleaned;
+  }
+  // Thanh chân trang: tối đa 3 tính năng ở giữa, theo thứ tự trái sang phải. Mảng rỗng là dùng mặc định.
+  if (Array.isArray(input.tabs)) {
+    const cleaned = [];
+    for (const id of input.tabs) if (known.some((item) => item.id === id) && !cleaned.includes(id) && cleaned.length < 3) cleaned.push(id);
+    if (cleaned.length) client.tabs = cleaned; else delete client.tabs;
   }
   ensureData(root, folder, client, client.features);
   for (const { id, options } of known) for (const [key, rule] of Object.entries(options)) {

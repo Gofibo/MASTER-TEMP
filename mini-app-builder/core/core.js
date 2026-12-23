@@ -189,7 +189,12 @@ function tabBar() {
   const list = tabs();
   if (S.nav.stack.length || !list.some((tab) => tab.screen === S.nav.screen)) return '';
   const current = list.find((tab) => tab.sheet && tab.sheet === S.nav.sheet?.name) || list.find((tab) => tab.screen === S.nav.screen);
-  return `<nav class="tabs" style="--count:${list.length}" aria-label="Điều hướng">${list.map((tab) => `<button type="button" ${act(tab.action)}${tab === current ? ' aria-current="page"' : ''}>${icon(tab.icon, 18)}<span>${esc(tab.label)}</span></button>`).join('')}</nav>`;
+  // Đủ 5 nút thì nút giữa nổi lên, to hơn các nút còn lại.
+  const button = (tab, index) => {
+    const main = list.length === 5 && index === 2;
+    return `<button type="button"${main ? ' class="main"' : ''} ${act(tab.action)}${tab === current ? ' aria-current="page"' : ''}>${main ? `<i class="mic">${icon(tab.icon, 26, 1.7)}</i>` : icon(tab.icon, 18)}<span>${esc(tab.label)}</span></button>`;
+  };
+  return `<nav class="tabs" style="--count:${list.length}" aria-label="Điều hướng">${list.map(button).join('')}</nav>`;
 }
 
 let drawn = 0;

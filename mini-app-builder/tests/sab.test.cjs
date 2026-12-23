@@ -17,11 +17,13 @@ const fake = (id, name, handles, requires = []) => ({ id, css: '', check: () => 
   js: `SAB.feature('${id}', { initial: () => ({ got: [] }), screens: { '${id}': () => ({ title: '${name}', body: '<p>Đã nhận ' + SAB.my('${id}').got.length + '</p>' }) }, handles: { ${handles.map((intent) => `'${intent}': (value) => { SAB.my('${id}').got.push(value); SAB.go('${id}'); }`).join(', ')} } });` });
 const CART = () => fake('cart', 'Giỏ', ['cart.add']), CHECKOUT = () => { const feature=fake('checkout', 'Trả tiền', ['buy.now']); feature.manifest.opens=['checkout.discount','checkout.shipping']; return feature; };
 
-function open(source, features = source.client.features.map((id) => loadFeature(id))) {
+function open(source, features = source.client.features.map((id) => loadFeature(id)), opts = {}) {
   const result = bundle(source, features), window = {};
   assert.deepEqual(result.errors, []);
   vm.runInNewContext(result.files.get('demo.js'), { window });
   const demo = window.cnvMiniDemo, state = demo.initial();
+  // Từ v1.2.5 app mở lên là khách chưa đăng ký. Các bài kiểm thử mặc định cho khách đăng ký sẵn; bài nào cần khách mới thì tự đặt member = null.
+  if (!opts.guest) state.shared.member = { ...source.client.member };
   let html = demo.render('home', state);
   const buttons = () => [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(([, tag, label]) => ({ tag, text: textOf(label) || (tag.match(/aria-label="([^"]*)"/) || [])[1] }));
   return { demo, state, result, buttons: () => buttons().map(({ text }) => text), text: () => textOf(html), html: () => html,
@@ -279,7 +281,7 @@ test('CSS của tính năng không lọt ra ngoài điện thoại', () => {
 });
 
 test('Lõi và tính năng không chứa tên khách nào', () => {
-  const names = fs.readdirSync(path.join(HOME, 'clients')).flatMap((slug) => { const { brand } = loadClient(slug).client; return [brand.name, brand.shortName].filter(Boolean); });
+  const names = fs.readdirSync(path.join(HOME, 'clients')).filter((slug) => fs.existsSync(path.join(HOME, 'clients', slug, 'client.json'))).flatMap((slug) => { const { brand } = loadClient(slug).client; return [brand.name, brand.shortName].filter(Boolean); });
   const walk = (folder) => fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? walk(path.join(folder, entry.name)) : [path.join(folder, entry.name)]);
   for (const file of ['core', 'features', 'frame'].flatMap((name) => walk(path.join(HOME, name)))) { const text = fs.readFileSync(file, 'utf8'); for (const name of names) assert.ok(!text.includes(name), `${file} còn "${name}"`); }
 });
@@ -315,7 +317,7 @@ test('Bảo hành: kích hoạt bằng hóa đơn hoặc thẻ cào, xem danh s�
   const app = open(client(['warranty', 'zalo-oa']));
   const mine = () => app.state.features.warranty;
   const tap = (start) => app.press(app.buttons().find((text) => text.startsWith(start)));
-  // Khách chưa đăng ký: bấm mục Bảo hành trong Tài khoản thì được mời đăng ký, xong vào đúng khu Bảo hành.
+  // Khách chưa đăng ký: bấm lối tắt Bảo hành ở Trang chủ thì được mời đăng ký, xong vào đúng khu Bảo hành.
   app.show('home'); app.state.shared.member = null;
   tap('Bảo hành'); app.press('Quan tâm'); app.press('Cho phép');
   assert.equal(app.state.nav.screen, 'warranty');
@@ -374,4 +376,30 @@ test('Bảo hành: tắt OA thì không có nút xem tin; Reset đưa về như 
   assert.ok(app.text().includes('Kích hoạt bảo hành thành công') && !app.text().includes('Zalo OA'));
   const fresh = app.demo.initial();
   assert.equal(fresh.features.warranty.activated.length, 1, 'bấm Reset thì về một sản phẩm mẫu');
+});
+
+test('Bảo hành chỉ có lối tắt ở Trang chủ, không có dòng trong Tài khoản', () => {
+  const app = open(client(['warranty', 'zalo-oa']));
+  app.show('home'); assert.ok(app.buttons().includes('Bảo hành'));
+  app.show('account'); assert.ok(!app.buttons().includes('Bảo hành'));
+});
+
+test('Thanh chân trang: đủ 5 nút thì nút giữa nổi bật; chọn được 3 nút ở giữa', () => {
+  const ids = ['products', 'offers', 'news', 'booking', 'cart'];
+  const labels = (app) => app.html().match(/<nav class="tabs"[\s\S]*?<\/nav>/)[0];
+  const app = open(client(ids)); app.show('home');
+  let bar = labels(app);
+  assert.equal((bar.match(/<button/g) || []).length, 5);
+  assert.equal((bar.match(/class="main"/g) || []).length, 1);
+  // Nút nổi bật là nút thứ 3 trong 5 nút.
+  assert.ok(bar.indexOf('class="main"') > bar.indexOf('Trang chủ') && bar.indexOf('class="main"') < bar.indexOf('Tài khoản'));
+  // Khách chọn riêng: Đặt lịch, Giỏ hàng, Tin tức, theo đúng thứ tự đó.
+  const chosen = client(ids, { tabs: ['booking', 'cart', 'news'] }); const custom = open(chosen); custom.show('home');
+  bar = labels(custom);
+  const order = ['Trang chủ', 'Đặt lịch', 'Giỏ hàng', 'Tin tức', 'Tài khoản'].map((name) => bar.indexOf(name));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b)); assert.ok(order.every((at) => at > 0));
+  assert.ok(bar.match(/class="main"[^>]*>[\s\S]*?Giỏ hàng/), 'nút giữa là Giỏ hàng');
+  // Ít hơn 5 nút thì không có nút nổi bật.
+  const few = open(client(['products', 'news'])); few.show('home');
+  assert.equal((labels(few).match(/class="main"/g) || []).length, 0);
 });

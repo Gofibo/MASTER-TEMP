@@ -75,7 +75,7 @@ Tắt một tính năng thì tính năng cần nó tự tắt theo. SAB báo rõ
 | Hạng thành viên | Tài khoản | Hạng theo số điểm | Hạng hiện tại → Quyền lợi từng hạng | Đủ điểm thì tự lên hạng |
 | Tin tức | Trang chủ | Danh sách bài | Danh sách → Bài viết → Sản phẩm trong bài | Không đổi dữ liệu |
 | Zalo OA | Trang chủ, nút chat | Chưa quan tâm OA | Quan tâm → Chat, xem mẫu tin | Trang chủ bỏ lời mời quan tâm |
-| Bảo hành | Tài khoản, lối tắt Trang chủ | Có một sản phẩm mẫu đã kích hoạt, hai yêu cầu mẫu (gắn "Minh họa") | Kích hoạt: Quét QR → Form → Thông tin sản phẩm → Xác thực (hóa đơn hoặc thẻ cào) → Thành công. Yêu cầu: Danh sách → Tạo yêu cầu → Chi tiết | Sản phẩm vào danh sách đã kích hoạt kèm hạn bảo hành; có OA thì có tin xác nhận kích hoạt |
+| Bảo hành | Lối tắt Trang chủ | Có một sản phẩm mẫu đã kích hoạt, hai yêu cầu mẫu (gắn "Minh họa") | Kích hoạt: Quét QR → Form → Thông tin sản phẩm → Xác thực (hóa đơn hoặc thẻ cào) → Thành công. Yêu cầu: Danh sách → Tạo yêu cầu → Chi tiết | Sản phẩm vào danh sách đã kích hoạt kèm hạn bảo hành; có OA thì có tin xác nhận kích hoạt |
 | Đặt lịch | Trang chủ, tab dưới | Form trống | Form ngày, giờ, ghi chú → Gửi → Tin Zalo OA xác nhận lịch hẹn (không có OA: xác nhận trong app) | Khách đến dùng dịch vụ và trả tiền tại cửa hàng thì điểm tự cộng, hiện trong app |
 
 **Đăng ký thành viên** thuộc lõi: khách xem tự do, chỉ được mời khi mua, lấy ưu đãi, đặt lịch hoặc mở mục riêng trong Tài khoản. Đăng ký xong thì quay lại đúng việc đang làm dở. Có OA thì mời quan tâm OA trước khi vào Ưu đãi, như H2B.
@@ -94,9 +94,8 @@ Tắt một tính năng thì tính năng cần nó tự tắt theo. SAB báo rõ
 | Hạng, điểm, Lịch sử tích điểm | Hạng thành viên, Tích điểm |
 | Ưu đãi | Ưu đãi |
 | Đơn hàng, Sổ địa chỉ | Thanh toán |
-| Bảo hành | Bảo hành |
 
-**Tab dưới:** Trang chủ ở đầu, Tài khoản ở cuối. Ở giữa lấy tối đa 3 tính năng đang bật theo thứ tự Sản phẩm, Giỏ hàng, Đặt lịch, Ưu đãi, Tin tức. Hồ sơ khách sửa được thứ tự này.
+**Tab dưới:** tối đa 5 nút. Trang chủ ở đầu, Tài khoản ở cuối. Ở giữa là 3 tính năng đang bật; mặc định lấy theo thứ tự Sản phẩm, Giỏ hàng, Đặt lịch, Ưu đãi, Tin tức. Người dùng chọn và sắp xếp 3 nút này trong Mini App Builder (mục Thanh chân trang, lưu ở `client.json` trường `tabs`). Đủ 5 nút thì nút giữa nổi bật, tròn và to hơn; ít hơn 5 nút thì không có nút nổi bật.
 
 ## 6. Hồ sơ khách
 

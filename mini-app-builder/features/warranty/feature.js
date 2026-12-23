@@ -45,7 +45,7 @@ function enter(screen = 'warranty') {
   SAB.go('warranty');
   if (screen !== 'warranty') SAB.go(screen);
 }
-function fromTrang(screen) { SAB.root('account'); enter(screen); }
+function fromHome(screen) { SAB.root('home'); enter(screen); }
 
 // Tin Zalo OA dùng sản phẩm vừa kích hoạt, chưa có thì dùng sản phẩm đầu tiên làm mẫu.
 function latest() {
@@ -65,7 +65,6 @@ SAB.feature(ID, {
   },
   slots: {
     'home.shortcut': () => ({ icon: 'shield', label: 'Bảo hành', action: 'warranty:open', order: 55 }),
-    'account.row': () => ({ icon: 'shield', label: 'Bảo hành', action: 'warranty:enter', order: 25 }),
     'oa.message': () => ({ list: [{ id: 'warranty', view() {
       const { product, end } = latest(), member = SAB.shared.member || SAB.client.member;
       return { title: 'Kích hoạt bảo hành thành công', time: 'Vừa xong',
@@ -75,10 +74,10 @@ SAB.feature(ID, {
     } }] })
   },
   open: {
-    warranty: () => fromTrang('warranty'),
-    'warranty-products': () => fromTrang('warranty-products'),
-    'warranty-scan': () => fromTrang('warranty-scan'),
-    'warranty-requests': () => fromTrang('warranty-requests'),
+    warranty: () => fromHome('warranty'),
+    'warranty-products': () => fromHome('warranty-products'),
+    'warranty-scan': () => fromHome('warranty-scan'),
+    'warranty-requests': () => fromHome('warranty-requests'),
     'msg-warranty': () => SAB.do('oa.show', 'warranty')
   },
   screens: {
@@ -186,7 +185,7 @@ SAB.feature(ID, {
     }
   },
   actions: {
-    open: () => fromTrang('warranty'),
+    open: () => fromHome('warranty'),
     enter: (screen) => enter(screen),
     go: (screen) => SAB.go(screen),
     detail: (id) => SAB.go('warranty-detail', { id }),
@@ -216,12 +215,12 @@ SAB.feature(ID, {
       state.requests.unshift({ id: code(), type: ACTIVATION, itemId: product.id, status: 'replied', at: now, description: '', reply: `Đã xác thực bằng ${METHOD[method].toLowerCase()}. Bảo hành đã được kích hoạt.`, photos: method === 'invoice' ? flow.invoice : 0 });
       state.flow = fresh();
       delete SAB.form['warranty.card'];
-      SAB.root('account'); SAB.go('warranty'); SAB.go('warranty-done', { id: product.id });
+      SAB.root('home'); SAB.go('warranty'); SAB.go('warranty-done', { id: product.id });
     },
     oaMsg: () => SAB.do('oa.show', 'warranty'),
     fromOa() {
       const entry = my().activated[0];
-      SAB.root('account'); SAB.go('warranty');
+      SAB.root('home'); SAB.go('warranty');
       if (entry) SAB.go('warranty-detail', { id: entry.itemId });
     },
     newRequest(id) { my().draft = { itemId: id || null, photos: 0 }; for (const key of ['type', 'item', 'desc']) delete SAB.form[`warranty.${key}`]; SAB.go('warranty-request-new'); },
@@ -237,7 +236,7 @@ SAB.feature(ID, {
       state.draft = { itemId: null, photos: 0 };
       state.tab = 'all';
       for (const key of ['type', 'item', 'desc']) delete SAB.form[`warranty.${key}`];
-      SAB.root('account'); SAB.go('warranty'); SAB.go('warranty-requests');
+      SAB.root('home'); SAB.go('warranty'); SAB.go('warranty-requests');
       SAB.toast('Đã gửi yêu cầu. Chúng tôi sẽ phản hồi sớm.');
     }
   }

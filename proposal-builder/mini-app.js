@@ -168,6 +168,7 @@ function buildMiniForm() {
         h('div', { class: 'field', id: 'mini-banners' }),
         h('div', { id: 'mini-hotline', hidden: true }, text('Hotline cho nút Liên hệ (khi tắt Zalo OA)', 'contact', 'hotline', { max: 40 })))),
     h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Lối tắt trang chủ'), h('span', { class: 'muted', id: 'mini-shortcuts-count' })), h('div', { id: 'mini-shortcuts' })),
+    h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Thanh chân trang'), h('span', { class: 'muted' }, 'Trang chủ và Tài khoản luôn có')), h('div', { id: 'mini-tabs' })),
     h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Tính năng'), h('span', { class: 'muted', id: 'mini-total' }), button('+ Tính Năng', openFeaturePicker, 'btn btn--small')), h('ul', { class: 'rows', id: 'mini-features' })),
     h('section', { class: 'block', id: 'mini-notes' }));
   $('mini-form').scrollTop = 0;
@@ -338,6 +339,33 @@ function renderShortcutsSection(on) {
   box.replaceChildren(h('div', { class: 'shortcut-list' }, ...rows), addBar);
 }
 
+const DEFAULT_TAB_IDS = ['products', 'cart', 'booking', 'offers', 'news'];
+// Ba nút giữa của thanh chân trang. Chưa chọn thì lấy mặc định theo thứ tự cũ.
+function resolvedTabs(on) {
+  const can = (id) => on.has(id) && featureOf(id)?.tab;
+  const raw = Array.isArray(mini.client.tabs) ? mini.client.tabs.filter(can) : null;
+  return (raw && raw.length ? raw : DEFAULT_TAB_IDS.filter(can)).slice(0, 3);
+}
+function renderTabsSection(on) {
+  const box = $('mini-tabs');
+  if (!box) return;
+  const list = resolvedTabs(on), choices = mini.features.filter((f) => on.has(f.id) && f.tab);
+  const save = (next) => { miniChange('tabs', null, next.filter(Boolean), 120); renderMini(); };
+  const slot = (index, title) => {
+    const taken = new Set(list.filter((_, at) => at !== index));
+    return h('div', { class: 'shortcut-row' },
+      h('span', { class: 'shortcut-row__idx' }, String(index + 2)),
+      h('strong', { class: 'shortcut-row__name' }, title),
+      h('select', { class: 'shortcut-row__label', 'aria-label': title, onchange: (event) => { const next = [...list]; next[index] = event.target.value; save(next); } },
+        h('option', { value: '', selected: !list[index] }, '(Để trống)'),
+        ...choices.filter((f) => !taken.has(f.id)).map((f) => h('option', { value: f.id, selected: list[index] === f.id }, SHORTCUT_DEFAULT_LABELS[f.id] || f.name))));
+  };
+  box.replaceChildren(
+    h('p', { class: 'muted' }, 'Tối đa 5 nút: Trang chủ, 3 nút bên dưới, Tài khoản. Đủ 5 nút thì nút giữa nổi bật hơn.'),
+    h('div', { class: 'shortcut-list' }, slot(0, 'Nút 2 (trái)'), slot(1, 'Nút 3 (giữa, nổi bật)'), slot(2, 'Nút 4 (phải)')),
+    choices.length ? null : h('p', { class: 'muted' }, 'Chưa có tính năng nào dùng được ở thanh chân trang.'));
+}
+
 /* ---------- TÍNH NĂNG ---------- */
 const featureOf = (id) => mini.features.find((item) => item.id === id);
 // Tính năng đang bật thật sự: thiếu thứ nó cần thì tự tắt theo.
@@ -408,6 +436,7 @@ function renderMini() {
   for (const item of $('mini-corners').children) item.setAttribute('aria-pressed', String(item.dataset.corner === (mini.client.theme?.corners || 'soft')));
   if (!typingInBanners) renderBannersSection(on);
   if (!typingInShortcuts) renderShortcutsSection(on);
+  renderTabsSection(on);
   // Không có OA thì nút Liên hệ gọi hotline, nên mới cần khai số.
   $('mini-hotline').hidden = on.has('zalo-oa');
   const shown = mini.features.filter((feature) => mini.client.features.includes(feature.id));

@@ -198,7 +198,6 @@
   ],
   "slots": [
     "home.shortcut",
-    "account.row",
     "oa.message"
   ],
   "opens": [],
@@ -212,9 +211,9 @@
     "Sản phẩm đã kích hoạt"
   ],
   "panel": {
-    "intro": "Khu Bảo hành trong Tài khoản của {brand}: sản phẩm đã kích hoạt, kích hoạt bảo hành mới và yêu cầu bảo hành.",
+    "intro": "Khu Bảo hành của {brand}, mở từ lối tắt ở Trang chủ: sản phẩm đã kích hoạt, kích hoạt bảo hành mới và yêu cầu bảo hành.",
     "purpose": "Khách tự kích hoạt bảo hành bằng cách quét mã QR trên sản phẩm, theo dõi hạn bảo hành và gửi yêu cầu hỗ trợ ngay trong app.",
-    "steps": "Vào Tài khoản, chọn Bảo hành. Chọn Kích hoạt bảo hành để quét mã QR, kiểm tra thông tin, xác thực bằng hóa đơn hoặc thẻ cào rồi gửi. Sau đó xem sản phẩm ở mục Sản phẩm đã kích hoạt hoặc gửi Yêu cầu bảo hành.",
+    "steps": "Ở Trang chủ, chọn lối tắt Bảo hành. Chọn Kích hoạt bảo hành để quét mã QR, kiểm tra thông tin, xác thực bằng hóa đơn hoặc thẻ cào rồi gửi. Sau đó xem sản phẩm ở mục Sản phẩm đã kích hoạt hoặc gửi Yêu cầu bảo hành.",
     "subs": [
       {
         "id": "warranty-products",
