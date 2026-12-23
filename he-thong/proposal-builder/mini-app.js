@@ -367,7 +367,7 @@ const DEFAULT_TAB_IDS = ['products', 'cart', 'booking', 'offers', 'news'];
 // Thanh chân trang: tối đa 5 nút theo thứ tự. Trang chủ và Tài khoản cũng đổi được.
 // Chưa chọn (dạng cũ, chỉ lưu 3 nút giữa) thì lấy mặc định: Trang chủ, 3 nút giữa, Tài khoản.
 function resolvedTabs(on) {
-  const can = (id) => on.has(id) && featureOf(id)?.tab;
+  const can = (id) => on.has(id) && featureOf(id);
   const raw = Array.isArray(mini.client.tabs) ? mini.client.tabs : null;
   // Dạng mới: đủ 5 vị trí, giữ nguyên vị trí (ô trống là ''), kể cả khi không còn Trang chủ hay Tài khoản.
   if (raw && (raw.length >= 5 || raw.some((id) => id === 'home' || id === 'account'))) return Array.from({ length: 5 }, (_, at) => { const id = raw[at]; return id === 'home' || id === 'account' || can(id) ? id : ''; });
@@ -377,7 +377,7 @@ function resolvedTabs(on) {
 function renderTabsSection(on) {
   const box = $('mini-tabs');
   if (!box) return;
-  const list = resolvedTabs(on), choices = mini.features.filter((f) => on.has(f.id) && f.tab);
+  const list = resolvedTabs(on), choices = mini.features.filter((f) => on.has(f.id));
   const nameOf = (id) => id === 'home' ? 'Trang chủ' : id === 'account' ? 'Tài khoản' : (SHORTCUT_DEFAULT_LABELS[id] || featureOf(id)?.name || id);
   const options = [{ id: 'home' }, { id: 'account' }, ...choices];
   const save = (next) => { miniChange('tabs', null, Array.from({ length: 5 }, (_, at) => next[at] || ''), 120); renderMini(); };

@@ -181,13 +181,20 @@ function header(view, isRoot) {
 // Trang chủ đầu, Tài khoản cuối, giữa tối đa 3 tính năng đang bật.
 const HOME_TAB = { icon: 'home', label: 'Trang chủ', screen: 'home', action: 'core:home' };
 const ACCOUNT_TAB = { icon: 'user', label: 'Tài khoản', screen: 'account', action: 'core:account' };
+// Tính năng không khai báo ô tab thì dùng lối tắt của nó (giống lối tắt trang chủ).
+function asTab(id) {
+  if (!FEATURES.has(id)) return null;
+  const part = SAB.slot('home.shortcut').find((p) => p.owner === id);
+  if (part) return { icon: part.icon, label: part.label, screen: id, action: part.action, value: part.value };
+  return { icon: MANIFESTS[id]?.icon || 'grid', label: MANIFESTS[id]?.name || id, screen: id, action: 'core:openFeature', value: id };
+}
 function tabs() {
   // Dạng mới: CLIENT.tabs là cả 5 nút theo thứ tự, kể cả 'home' và 'account' (đổi được, bỏ trống được).
   if (Array.isArray(CLIENT.tabs) && (CLIENT.tabs.length >= 5 || CLIENT.tabs.some((id) => id === 'home' || id === 'account'))) {
     const parts = SAB.slot('tab');
     const list = [];
     for (const id of CLIENT.tabs) {
-      const tab = id === 'home' ? HOME_TAB : id === 'account' ? ACCOUNT_TAB : parts.find((part) => part.owner === id);
+      const tab = id === 'home' ? HOME_TAB : id === 'account' ? ACCOUNT_TAB : parts.find((part) => part.owner === id) || asTab(id);
       if (tab && !list.includes(tab)) list.push(tab);
     }
     return list.slice(0, 5);
@@ -199,12 +206,12 @@ function tabs() {
 }
 function tabBar() {
   const list = tabs();
-  if (S.nav.stack.length || !list.some((tab) => tab.screen === S.nav.screen)) return '';
+  if (!list.length || S.nav.stack.length || (S.nav.screen !== 'home' && !list.some((tab) => tab.screen === S.nav.screen))) return '';
   const current = list.find((tab) => tab.sheet && tab.sheet === S.nav.sheet?.name) || list.find((tab) => tab.screen === S.nav.screen);
   // Đủ 5 nút thì nút giữa nổi lên, to hơn các nút còn lại.
   const button = (tab, index) => {
     const main = list.length === 5 && index === 2;
-    return `<button type="button"${main ? ' class="main"' : ''} ${act(tab.action)}${tab === current ? ' aria-current="page"' : ''}>${main ? `<i class="mic">${icon(tab.icon, 26, 1.7)}</i>` : icon(tab.icon, 18)}<span>${esc(tab.label)}</span></button>`;
+    return `<button type="button"${main ? ' class="main"' : ''} ${act(tab.action, tab.value)}${tab === current ? ' aria-current="page"' : ''}>${main ? `<i class="mic">${icon(tab.icon, 26, 1.7)}</i>` : icon(tab.icon, 18)}<span>${esc(tab.label)}</span></button>`;
   };
   return `<nav class="tabs" style="--count:${list.length}" aria-label="Điều hướng">${list.map(button).join('')}</nav>`;
 }
