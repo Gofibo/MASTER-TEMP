@@ -1,0 +1,21 @@
+{
+  "illustrative": true,
+  "intro": {
+    "title": "Chương trình đại lý",
+    "text": "Nhập hàng chính hãng với chiết khấu theo số lượng.",
+    "benefits": [
+      "Giá sỉ theo số lượng từng sản phẩm.",
+      "Miễn phí vận chuyển cho đơn đại lý.",
+      "Chiết khấu tăng theo hạng đại lý.",
+      "Nhân viên phụ trách riêng."
+    ],
+    "steps": ["Gửi đăng ký", "Cửa hàng gọi tư vấn", "Duyệt hồ sơ", "Quay lại mua với giá đại lý"]
+  },
+  "terms": [
+    { "title": "Thanh toán", "text": "Chuyển khoản trước khi giao hàng, hoặc thanh toán khi nhận hàng cho đơn nhỏ." },
+    { "title": "Giao hàng", "text": "Thời gian giao 2–4 ngày làm việc trên toàn quốc." },
+    { "title": "Đổi trả", "text": "Đổi mới sản phẩm lỗi do nhà sản xuất hoặc hư hỏng khi vận chuyển trong 7 ngày kể từ ngày nhận." },
+    { "title": "Giá bán lại", "text": "Đại lý không bán thấp hơn giá niêm yết trên các kênh online." },
+    { "title": "Duy trì tư cách đại lý", "text": "Phát sinh tối thiểu 1 đơn mỗi quý. Hai quý liên tiếp không có đơn, tài khoản chuyển về khách lẻ." }
+  ]
+}
