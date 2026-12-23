@@ -1,0 +1,12 @@
+{
+  "id": "ELE-FLOW-017",
+  "name": "Đặt hàng trực tiếp trên Zalo Mini App",
+  "description": "Xem danh mục, chọn phiên bản sản phẩm, nhập địa chỉ, chọn phương thức thanh toán và nhận tin xác nhận đơn qua Zalo.",
+  "tags": [
+    "MES-order_received"
+  ],
+  "version": "1.0.0",
+  "status": "draft",
+  "html": "flow.html",
+  "type": "Mobile Journey"
+}

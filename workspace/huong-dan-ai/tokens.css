@@ -1,0 +1,167 @@
+/* TOKEN: bảng màu, cỡ và khoảng cách dùng chung cho khung và mọi section.
+   Muốn đổi màu hay kích thước thì sửa ở đây, không sửa trong từng file. */
+@import url('./visual/fonts.css');
+
+:root {
+  /* Màu thương hiệu CNV */
+  --cnv-primary: #E8365D;
+  --cnv-primary-dark: #C91E50;
+  --cnv-secondary: #6B5CE7;
+  --cnv-accent-pink: #FF7AA8;
+  --cnv-accent-violet: #A78BFA;
+  --cnv-navy: #101322;
+
+  /* Màu nền */
+  --cnv-white: #FFFFFF;
+  --cnv-soft-grey: #F5F6FA;
+  --cnv-soft-pink: #FFF3F7;
+  --cnv-soft-violet: #F3EFFF;
+  --cnv-surface-dark: #1B1D35;
+  --cnv-header-bg: rgba(255, 255, 255, .92);
+
+  /* Màu chữ và đường viền */
+  --cnv-heading: #17192D;
+  --cnv-body: #475569;
+  --cnv-muted: #64748B;
+  --cnv-on-dark: #FFFFFF;
+  --cnv-on-dark-muted: #CBD5E1;
+  --cnv-border: #E5E7EB;
+  --cnv-border-dark: rgba(255, 255, 255, .10);
+  --cnv-surface-glass: rgba(255, 255, 255, .08);
+  --cnv-surface-glass-hover: rgba(255, 255, 255, .14);
+  --cnv-border-glass: rgba(255, 255, 255, .16);
+
+  /* Màu trạng thái */
+  --cnv-success: #16A34A;
+  --cnv-warning: #D97706;
+  --cnv-error: #DC2626;
+  --cnv-info: #2563EB;
+
+  /* Dải chuyển màu */
+  --cnv-gradient-brand: linear-gradient(135deg, #C91E50 0%, #E8365D 50%, #6B5CE7 100%);
+  --cnv-gradient-light: linear-gradient(135deg, #FFF3F7 0%, #FFFFFF 50%, #F3EFFF 100%);
+  --cnv-gradient-dark: linear-gradient(135deg, #101322 0%, #1B1D35 60%, #352152 100%);
+
+  /* Bo góc */
+  --cnv-radius-card: 16px;
+  --cnv-radius-banner: 24px;
+  --cnv-radius-pill: 999px;
+
+  /* Đổ bóng */
+  --cnv-shadow-card: 0 24px 48px -24px rgba(0, 0, 0, .5);
+  --cnv-shadow-header: 0 2px 8px rgba(16, 19, 34, .06);
+  --cnv-shadow-menu: 0 8px 24px rgba(16, 19, 34, .08);
+  --cnv-shadow-notice: 0 12px 32px rgba(16, 19, 34, .18);
+  --cnv-shadow-sm: 0 2px 8px rgba(16, 19, 34, .04);
+  --cnv-shadow-md: 0 12px 28px -4px rgba(16, 19, 34, .08);
+  --cnv-shadow-lg: 0 24px 48px -12px rgba(16, 19, 34, .14);
+  --cnv-shadow-glow: 0 8px 24px -4px rgba(232, 54, 93, .35);
+
+  /* Kích thước */
+  --cnv-max-width: 1440px;
+  --cnv-header-height: 72px;
+  --cnv-page-padding: 48px;
+  --cnv-gap: 24px;
+  --cnv-tap: 44px; /* vùng bấm nhỏ nhất */
+
+  /* Chữ và nhịp thị giác theo design/tokens/Tokens.dc.html */
+  --cnv-font-family: 'Be Vietnam Pro', Arial, sans-serif;
+  --cnv-text-hero: 64px;
+  --cnv-text-section: 40px;
+  --cnv-text-component: 24px;
+  --cnv-text-h4: 20px;
+  --cnv-text-body: 16px;
+  --cnv-text-caption: 13px;
+  --cnv-text-eyebrow: 12px;
+
+  /* Line-height theo cấp chữ */
+  --cnv-lh-hero: 1.15;
+  --cnv-lh-section: 1.20;
+  --cnv-lh-component: 1.30;
+  --cnv-lh-h4: 1.40;
+  --cnv-lh-body: 1.60;
+  --cnv-lh-caption: 1.45;
+  --cnv-lh-eyebrow: 1.30;
+
+  /* Letter-spacing theo cấp chữ */
+  --cnv-ls-hero: -0.02em;
+  --cnv-ls-section: -0.015em;
+  --cnv-ls-component: -0.01em;
+  --cnv-ls-h4: 0em;
+  --cnv-ls-body: 0em;
+  --cnv-ls-caption: 0.01em;
+  --cnv-ls-eyebrow: 0.08em;
+
+  /* Font weight dùng chung */
+  --cnv-fw-regular: 400;
+  --cnv-fw-medium: 500;
+  --cnv-fw-semibold: 600;
+  --cnv-fw-bold: 700;
+  --cnv-fw-extrabold: 800;
+
+  /* Nút bấm */
+  --cnv-btn-height-lg: 48px;
+  --cnv-btn-padding-x-lg: 28px;
+  --cnv-btn-text-lg: 16px;
+  --cnv-btn-height-md: 40px;
+  --cnv-btn-padding-x-md: 20px;
+  --cnv-btn-text-md: 14px;
+
+  /* Icon (chuẩn Lucide) */
+  --cnv-icon-stroke: 1.75px;
+  --cnv-icon-stroke-sm: 2px;
+
+  /* Lưới bố cục */
+  --cnv-grid-columns: 12;
+  --cnv-grid-gutter: 24px;
+
+  --cnv-section-space: 96px;
+  --cnv-grid-size: 56px;
+  --cnv-grid-line: color-mix(in srgb, var(--cnv-heading) 4.5%, transparent);
+  --cnv-motion-rise-distance: 18px;
+  --cnv-motion-rise-duration: .7s;
+  --cnv-motion-rise-ease: cubic-bezier(.22,.61,.36,1);
+  --cnv-motion-stagger: .08s;
+  --cnv-motion-hover: 150ms;
+  --cnv-motion-flow: 1.6s;
+  --cnv-motion-float: 6s;
+
+  /* Màu khách: chỉ nhóm này đổi theo từng proposal */
+  --client-brand: #0F9F74;
+  --client-brand-soft: #D5EFE5;
+  --client-screen-bg: #F6FBF8;
+
+  font-family: 'Be Vietnam Pro', Arial, sans-serif;
+  color: var(--cnv-heading);
+  background: var(--cnv-white);
+}
+
+/* Máy tính bảng */
+@media (max-width: 1199px) {
+  :root {
+    --cnv-header-height: 64px;
+    --cnv-page-padding: 24px;
+    --cnv-section-space: 64px;
+    --cnv-text-hero: 48px;
+    --cnv-text-section: 32px;
+    --cnv-text-component: 22px;
+    --cnv-text-h4: 18px;
+    --cnv-grid-columns: 8;
+    --cnv-grid-gutter: 20px;
+  }
+}
+
+/* Điện thoại */
+@media (max-width: 767px) {
+  :root {
+    --cnv-page-padding: 16px;
+    --cnv-section-space: 48px;
+    --cnv-text-hero: 36px;
+    --cnv-text-section: 28px;
+    --cnv-text-component: 20px;
+    --cnv-text-h4: 18px;
+    --cnv-text-caption: 12px;
+    --cnv-grid-columns: 4;
+    --cnv-grid-gutter: 16px;
+  }
+}

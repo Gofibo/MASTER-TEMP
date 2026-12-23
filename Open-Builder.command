@@ -8,7 +8,7 @@ URL="http://127.0.0.1:${PORT}/proposal-builder/"
 if curl -s -o /dev/null "$URL"; then
   open "$URL"
 else
-  nohup node proposal-builder/server.js >/tmp/cnv-proposal-builder.log 2>&1 &
+  CNV_WORKSPACE_DIR="$(pwd)/workspace" nohup node he-thong/proposal-builder/server.js >/tmp/cnv-proposal-builder.log 2>&1 &
 fi
 
 osascript -e 'tell application "Terminal" to close (every window whose name contains "Open-Builder")' >/dev/null 2>&1 &

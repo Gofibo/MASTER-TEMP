@@ -1,0 +1,14 @@
+{
+  "id": "ELE-FLOW-013",
+  "name": "Hành trình tham gia minigame",
+  "description": "Từ QR hoặc link, khách mở Zalo Mini App, quan tâm OA, chơi vòng quay, nhận tin trúng thưởng và dùng voucher khi thanh toán.",
+  "tags": [
+    "LOY-automation.minigame_activation",
+    "LOY-automation.minigame_reward",
+    "LOY-automation.minigame_winner_notice"
+  ],
+  "version": "1.0.0",
+  "status": "draft",
+  "html": "flow.html",
+  "type": "Mobile Journey"
+}

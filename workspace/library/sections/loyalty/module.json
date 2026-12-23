@@ -1,0 +1,11 @@
+{
+  "id": "SEC-LOYALTY-001",
+  "name": "Loyalty Mẫu",
+  "version": "1.0.1",
+  "status": "approved",
+  "frame": true,
+  "description": "",
+  "tags": [],
+  "html": "index.html",
+  "guideline": "../../../docs/SECTION_03_LOYALTY.md"
+}

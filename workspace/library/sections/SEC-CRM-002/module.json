@@ -1,0 +1,11 @@
+{
+  "id": "SEC-CRM-002",
+  "name": "CRM MINH HỌA",
+  "description": "",
+  "tags": [
+    "integration.pos_erp_sync"
+  ],
+  "version": "1.0.0",
+  "status": "approved",
+  "html": "index.html"
+}

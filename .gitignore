@@ -1,7 +1,7 @@
 .DS_Store
 node_modules/
-/archive/kit/dist/
-/desktop-app/release/
+/phu-tro/archive/kit/dist/
+/he-thong/desktop-app/release/
 .env
 .env.*
 
@@ -10,9 +10,9 @@ node_modules/
 .cnv-workspace.json.tmp
 .proposal-publishing.json
 .proposal-publishing.json.tmp
-cloudflare-tracking/.wrangler/
+he-thong/cloudflare-tracking/.wrangler/
 
-/desktop-app/vendor/
+/he-thong/desktop-app/vendor/
 .proposal-setup.json
 .proposal-setup.json.tmp
 .proposal-github-login/

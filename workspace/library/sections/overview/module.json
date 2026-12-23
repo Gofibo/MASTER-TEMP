@@ -1,0 +1,14 @@
+{
+  "id": "SEC-OVERVIEW-001",
+  "name": "Tổng quan mẫu",
+  "version": "1.0.0",
+  "status": "approved",
+  "frame": true,
+  "description": "",
+  "tags": [
+    "frame.hero",
+    "frame.context"
+  ],
+  "html": "01-overview.html",
+  "guideline": "../../../docs/SECTION_01_OVERVIEW.md"
+}

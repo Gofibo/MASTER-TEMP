@@ -8,7 +8,7 @@ set URL=http://127.0.0.1:%PORT%/proposal-builder/
 
 powershell -NoProfile -Command "try { (New-Object Net.WebClient).DownloadString('%URL%') | Out-Null; exit 0 } catch { exit 1 }" >nul 2>nul
 if errorlevel 1 (
-  start "" /min cmd /c "node proposal-builder\server.js"
+  start "" /min cmd /c "set CNV_WORKSPACE_DIR=%~dp0workspace&& node he-thong\proposal-builder\server.js"
 ) else (
   start "" "%URL%"
 )

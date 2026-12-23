@@ -1,0 +1,174 @@
+{
+  "name": "gofibo-proposal-desktop",
+  "version": "1.2.6",
+  "private": true,
+  "description": "GOFIBO Proposal Builder — Công cụ tạo Proposal, Mini App và Báo giá cho macOS và Windows.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "npm run prepare:tools:mac && electron-builder --mac",
+    "dist:mac": "npm run prepare:tools:mac && electron-builder --mac",
+    "dist:win": "npm run prepare:tools:win && electron-builder --win --x64",
+    "dist:all": "npm run dist:mac && npm run dist:win",
+    "prepare:tools": "node ../scripts/prepare-github-cli.mjs --platform all",
+    "prepare:tools:mac": "node ../scripts/prepare-github-cli.mjs --platform mac",
+    "prepare:tools:win": "node ../scripts/prepare-github-cli.mjs --platform win"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "vn.gofibo.proposal-builder",
+    "productName": "GOFIBO Proposal Builder",
+    "directories": {
+      "output": "release"
+    },
+    "afterPack": "scripts/after-pack.cjs",
+    "files": [
+      "main.js",
+      "package.json",
+      "build/icon.ico"
+    ],
+    "extraResources": [
+      {
+        "from": "../master",
+        "to": "app/master"
+      },
+      {
+        "from": "../proposal-builder",
+        "to": "app/proposal-builder"
+      },
+      {
+        "from": "../mini-app-builder",
+        "to": "app/mini-app-builder",
+        "filter": [
+          "**/*",
+          "!clients",
+          "!dist"
+        ]
+      },
+      {
+        "from": "../library",
+        "to": "app/library",
+        "filter": [
+          "**/*",
+          "!old-versions/**"
+        ]
+      },
+      {
+        "from": "../../workspace/library",
+        "to": "app/library",
+        "filter": [
+          "**/*",
+          "!mini-app-features/**",
+          "!sections/SEC-MINIAPP-004/**",
+          "!loyalty-flows/ELE-FLOW-004/**",
+          "!loyalty-flows/ELE-FLOW-005/**",
+          "!loyalty-flows/ELE-FLOW-006/**",
+          "!sections/SEC-CRM-002/**",
+          "!sections/SEC-MINIAPP-002/**",
+          "!sections/cdp/**",
+          "!sections/loyalty/**",
+          "!sections/overview/**",
+          "!sections/pos/**",
+          "!loyalty-flows/ELE-FLOW-011/**",
+          "!loyalty-flows/ELE-FLOW-013/**",
+          "!loyalty-flows/ELE-FLOW-017/**",
+          "!loyalty-flows/ELE-FLOW-021/**"
+        ]
+      },
+      {
+        "from": "../../workspace/library/mini-app-features",
+        "to": "app/mini-app-builder/features"
+      },
+      {
+        "from": "../../workspace/knowledge",
+        "to": "app/knowledge"
+      },
+      {
+        "from": "../../workspace/huong-dan-ai",
+        "to": "app/huong-dan-ai"
+      },
+      {
+        "from": "../docs",
+        "to": "app/docs",
+        "filter": [
+          "**/*",
+          "!reviews/**"
+        ]
+      },
+      {
+        "from": "../templates",
+        "to": "app/templates"
+      },
+      {
+        "from": "../scripts",
+        "to": "app/scripts"
+      },
+      {
+        "from": "../cloudflare-tracking",
+        "to": "app/cloudflare-tracking",
+        "filter": [
+          "**/*",
+          "!.wrangler",
+          "!node_modules"
+        ]
+      }
+    ],
+    "mac": {
+      "identity": null,
+      "icon": "build/icon.icns",
+      "category": "public.app-category.business",
+      "extraResources": [
+        {
+          "from": "vendor/github-cli/darwin-arm64",
+          "to": "app/tools/github-cli/darwin-arm64"
+        }
+      ],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "extraResources": [
+        {
+          "from": "vendor/github-cli/win32-x64",
+          "to": "app/tools/github-cli/win32-x64"
+        }
+      ],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "GOFIBO Proposal Builder",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "uninstallDisplayName": "GOFIBO Proposal Builder"
+    },
+    "asar": false
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  }
+}

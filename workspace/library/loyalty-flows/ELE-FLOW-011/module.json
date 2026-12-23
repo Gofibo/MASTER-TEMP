@@ -1,0 +1,10 @@
+{
+  "id": "ELE-FLOW-011",
+  "name": "Hành trình khách hàng trên Zalo",
+  "description": "Năm điểm chạm minh họa bằng ảnh từ slide CNV CDP: Zalo Ads, Zalo Video, Zalo OA, ZNS và Zalo Mini App.",
+  "tags": [],
+  "version": "1.1.0",
+  "status": "draft",
+  "html": "flow.html",
+  "type": "Mobile Journey"
+}

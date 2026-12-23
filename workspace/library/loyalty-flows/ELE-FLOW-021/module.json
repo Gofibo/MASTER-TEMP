@@ -1,0 +1,12 @@
+{
+  "id": "ELE-FLOW-021",
+  "name": "Tích điểm và hạng thành viên",
+  "description": "Hai nhóm nguồn tích điểm Mua hàng và Hoạt động, cùng ảnh R8CKIE minh họa tiến độ tích điểm, Member Club và VIP Club trên Mini App.",
+  "tags": [
+    "LOY-automation.tier_setup"
+  ],
+  "version": "1.0.0",
+  "status": "draft",
+  "html": "flow.html",
+  "type": "Static Image"
+}

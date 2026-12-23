@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Một hồ sơ, nhiều nguồn dữ liệu · Customer Data Platform</title>
+  <link rel="stylesheet" href="../../../master/tokens.css">
+  <link rel="stylesheet" href="./cdp.css">
+</head>
+<body class="cdp-page">
+  <main class="cnv-cdp" data-section-id="cdp">
+    <div class="sheet">
+      <header class="intro">
+        <p class="eyebrow"><span data-section-number></span>Customer Data Platform</p>
+        <h1>Một hồ sơ, nhiều nguồn dữ liệu</h1>
+        <p>Xem cách đối chiếu một giao dịch tại quầy với hồ sơ thành viên và truy ngược từng thông tin về nguồn.</p>
+      </header>
+
+      <figure class="workspace">
+        <figcaption class="window-bar"><strong><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg> CNVCDP <span>/ Hồ sơ khách hàng</span></strong><span class="tag">Giao diện mô phỏng · Dữ liệu mô phỏng</span></figcaption>
+        <div class="profile-grid">
+          <div class="profile">
+            <span class="portrait"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span>
+            <p class="field-label">Hồ sơ minh họa</p>
+            <h2>Thành viên mẫu</h2>
+            <p class="member-code">TV-M01</p>
+            <dl><dt>Khóa đối chiếu đề xuất</dt><dd>Mã thành viên</dd>
+              <dt>Nguồn định danh</dt><dd>Danh sách thành viên mẫu</dd></dl>
+          </div>
+          <div class="sources">
+            <h3>Nguồn dữ liệu của hồ sơ</h3>
+            <p>Hai bản ghi mẫu có cùng mã thành viên TV-M01.</p>
+            <ul>
+              <li><span class="source-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c1-3 5-3 6 0m3-6h5m-5 4h4"/></svg></span><div><strong>Bản ghi thành viên</strong><p>Danh sách thành viên cung cấp mã TV-M01 để nhận diện hồ sơ.</p></div></li>
+              <li><span class="source-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 9 2-6h14l2 6M4 10v11h16V10M8 21v-7h5v7"/><path d="M3 9c0 4 5 4 6 0 1 4 5 4 6 0 1 4 6 4 6 0"/></svg></span><div><strong>Giao dịch tại quầy</strong><p>Hóa đơn GD-M01 từ POS mang mã TV-M01 và bổ sung lịch sử mua tại cửa hàng.</p></div></li>
+            </ul>
+          </div>
+        </div>
+      </figure>
+
+      <section class="reading" aria-labelledby="cdp-review">
+        <h2 id="cdp-review">Khi nào có thể ghép hai bản ghi?</h2>
+        <div><p>Trong ví dụ, mã TV-M01 chỉ thuộc một thành viên. Người đối soát có thể lần từ hóa đơn về đúng hồ sơ qua mã này.</p>
+          <p><strong>Điều kiện cần xác minh.</strong> Kiểm tra tính duy nhất của mã, quyền sử dụng từng nguồn và quy tắc xử lý mã trùng trước khi chốt phương án ghép hồ sơ trên nền tảng thực tế.</p></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
