@@ -310,3 +310,68 @@ test('Trình duyệt thật: tìm bằng Enter, đồng bộ danh sách, toàn m
     assert.deepEqual(browser.problems, []);
   } finally { browser.close(); fs.rmSync(folder, { recursive: true, force: true }); }
 });
+
+test('Bảo hành: kích hoạt bằng hóa đơn hoặc thẻ cào, xem danh sách, gửi và theo dõi yêu cầu', () => {
+  const app = open(client(['warranty', 'zalo-oa']));
+  const mine = () => app.state.features.warranty;
+  const tap = (start) => app.press(app.buttons().find((text) => text.startsWith(start)));
+  // Khách chưa đăng ký: bấm mục Bảo hành trong Tài khoản thì được mời đăng ký, xong vào đúng khu Bảo hành.
+  app.show('home'); app.state.shared.member = null;
+  tap('Bảo hành'); app.press('Quan tâm'); app.press('Cho phép');
+  assert.equal(app.state.nav.screen, 'warranty');
+  for (const text of ['Sản phẩm đã kích hoạt', 'Kích hoạt bảo hành', 'Yêu cầu bảo hành']) assert.ok(app.text().includes(text), text);
+
+  // Kích hoạt: quét, kiểm tra, xác thực. Chưa có ảnh hóa đơn thì chưa gửi được.
+  const before = mine().activated.length;
+  tap('Kích hoạt bảo hành'); app.press('Giả lập: quét mã QR trên sản phẩm');
+  assert.equal(app.state.nav.screen, 'warranty-form');
+  assert.ok(app.html().includes('MAU-200') && app.html().includes('SNMAU0000002'), 'mã và seri lấy từ sản phẩm vừa quét');
+  app.press('Tiếp tục'); assert.ok(app.text().includes('SẢN PHẨM CHÍNH HÃNG') && app.text().includes('Chưa kích hoạt'));
+  app.press('Tiếp tục'); assert.equal(app.state.nav.screen, 'warranty-verify');
+  app.press('Gửi yêu cầu'); assert.equal(mine().activated.length, before, 'thiếu ảnh hóa đơn thì chưa kích hoạt');
+  app.press('Thêm ảnh'); app.press('Gửi yêu cầu');
+  assert.equal(mine().activated.length, before + 1);
+  assert.equal(app.state.nav.screen, 'warranty-done');
+  assert.ok(app.text().includes('Kích hoạt bảo hành thành công') && app.text().includes('Sản phẩm mẫu 2'));
+  // Có Zalo OA thì có thêm tin xác nhận kích hoạt, mang đúng sản phẩm và hạn bảo hành.
+  app.press('Xem tin xác nhận từ Zalo OA');
+  assert.equal(app.state.nav.overlay.name, 'oa-message');
+  const end = new Date(mine().activated[0].at); end.setMonth(end.getMonth() + 24);
+  for (const text of ['Kích hoạt bảo hành thành công', 'SNMAU0000002', end.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })]) assert.ok(app.text().includes(text), text);
+  app.press('Xem chi tiết bảo hành'); assert.equal(app.state.nav.screen, 'warranty-detail');
+
+  // Thẻ cào: nhập mã quá ngắn thì không kích hoạt, đủ dài thì kích hoạt.
+  app.show('warranty-scan'); app.press('Giả lập: quét mã QR trên sản phẩm'); app.press('Tiếp tục'); app.press('Tiếp tục');
+  tap('Mã bảo mật trên thẻ cào'); app.press('Gửi yêu cầu', { 'warranty.card': 'abc' });
+  assert.equal(mine().activated.length, before + 1);
+  app.press('Gửi yêu cầu', { 'warranty.card': 'ABCD1234' });
+  assert.equal(mine().activated.length, before + 2);
+  assert.equal(mine().activated[0].via, 'card');
+  // Hết sản phẩm mẫu chưa kích hoạt thì quét báo rõ, không treo.
+  app.show('warranty-scan'); app.press('Giả lập: quét mã QR trên sản phẩm');
+  assert.ok(app.text().includes('đều đã kích hoạt'));
+
+  // Yêu cầu bảo hành: thiếu mô tả thì chưa gửi, đủ thì vào danh sách ở trạng thái Đang xử lý.
+  app.show('warranty-requests'); app.press('Tạo yêu cầu mới');
+  const count = mine().requests.length;
+  app.press('Gửi yêu cầu'); assert.equal(mine().requests.length, count, 'chưa mô tả thì chưa gửi');
+  app.press('Thêm ảnh'); app.press('Thêm ảnh');
+  app.press('Gửi yêu cầu', { 'warranty.type': 'Yêu cầu bảo hành sản phẩm', 'warranty.item': 'Sản phẩm mẫu 2 (SNMAU0000002)', 'warranty.desc': 'Loa rè khi mở to <b>quá</b>' });
+  const [request] = mine().requests;
+  assert.equal(JSON.stringify([mine().requests.length, request.status, request.itemId, request.photos, request.type]), JSON.stringify([count + 1, 'processing', 'bh-02', 2, 'Yêu cầu bảo hành sản phẩm']));
+  assert.equal(app.state.nav.screen, 'warranty-requests');
+  assert.ok(app.text().includes(request.id) && app.text().includes('Đang xử lý'));
+  tap('Đã phản hồi'); assert.ok(!app.text().includes(request.id), 'tab lọc đúng trạng thái');
+  tap('Tất cả'); app.press(app.buttons().find((text) => text.includes(request.id)));
+  assert.equal(app.state.nav.screen, 'warranty-request');
+  assert.ok(app.text().includes('Loa rè khi mở to <b>quá</b>'), 'nội dung khách gõ hiện nguyên văn, không thành thẻ HTML');
+});
+
+test('Bảo hành: tắt OA thì không có nút xem tin; Reset đưa về như ban đầu', () => {
+  const app = open(client(['warranty']));
+  app.state.shared.member = { name: 'Minh Anh', phone: '0931310xxx' }; app.show('warranty-scan');
+  app.press('Giả lập: quét mã QR trên sản phẩm'); app.press('Tiếp tục'); app.press('Tiếp tục'); app.press('Thêm ảnh'); app.press('Gửi yêu cầu');
+  assert.ok(app.text().includes('Kích hoạt bảo hành thành công') && !app.text().includes('Zalo OA'));
+  const fresh = app.demo.initial();
+  assert.equal(fresh.features.warranty.activated.length, 1, 'bấm Reset thì về một sản phẩm mẫu');
+});

@@ -43,6 +43,7 @@ Các app được phép giống nhau về bố cục. Mỗi khách khác nhau �
 | **Tin tức** | – | Sản phẩm |
 | **Zalo OA** (mặc định bật) | – | Mọi tính năng có tin báo khách |
 | **Đặt lịch** (gói rời) | – | Zalo OA, Tích điểm |
+| **Bảo hành** (gói rời, thêm 2026-12-23, đang Nháp) | – | Zalo OA |
 
 Tắt một tính năng thì tính năng cần nó tự tắt theo. SAB báo rõ, ví dụ: "Tắt Sản phẩm nên đã tắt thêm Thanh toán, Giỏ hàng, Flash Sale".
 
@@ -74,6 +75,7 @@ Tắt một tính năng thì tính năng cần nó tự tắt theo. SAB báo rõ
 | Hạng thành viên | Tài khoản | Hạng theo số điểm | Hạng hiện tại → Quyền lợi từng hạng | Đủ điểm thì tự lên hạng |
 | Tin tức | Trang chủ | Danh sách bài | Danh sách → Bài viết → Sản phẩm trong bài | Không đổi dữ liệu |
 | Zalo OA | Trang chủ, nút chat | Chưa quan tâm OA | Quan tâm → Chat, xem mẫu tin | Trang chủ bỏ lời mời quan tâm |
+| Bảo hành | Tài khoản, lối tắt Trang chủ | Có một sản phẩm mẫu đã kích hoạt, hai yêu cầu mẫu (gắn "Minh họa") | Kích hoạt: Quét QR → Form → Thông tin sản phẩm → Xác thực (hóa đơn hoặc thẻ cào) → Thành công. Yêu cầu: Danh sách → Tạo yêu cầu → Chi tiết | Sản phẩm vào danh sách đã kích hoạt kèm hạn bảo hành; có OA thì có tin xác nhận kích hoạt |
 | Đặt lịch | Trang chủ, tab dưới | Form trống | Form ngày, giờ, ghi chú → Gửi → Tin Zalo OA xác nhận lịch hẹn (không có OA: xác nhận trong app) | Khách đến dùng dịch vụ và trả tiền tại cửa hàng thì điểm tự cộng, hiện trong app |
 
 **Đăng ký thành viên** thuộc lõi: khách xem tự do, chỉ được mời khi mua, lấy ưu đãi, đặt lịch hoặc mở mục riêng trong Tài khoản. Đăng ký xong thì quay lại đúng việc đang làm dở. Có OA thì mời quan tâm OA trước khi vào Ưu đãi, như H2B.
@@ -92,6 +94,7 @@ Tắt một tính năng thì tính năng cần nó tự tắt theo. SAB báo rõ
 | Hạng, điểm, Lịch sử tích điểm | Hạng thành viên, Tích điểm |
 | Ưu đãi | Ưu đãi |
 | Đơn hàng, Sổ địa chỉ | Thanh toán |
+| Bảo hành | Bảo hành |
 
 **Tab dưới:** Trang chủ ở đầu, Tài khoản ở cuối. Ở giữa lấy tối đa 3 tính năng đang bật theo thứ tự Sản phẩm, Giỏ hàng, Đặt lịch, Ưu đãi, Tin tức. Hồ sơ khách sửa được thứ tự này.
 
@@ -211,7 +214,7 @@ mini-app-builder/
 - `words`: chữ riêng của tính năng. Tính năng tắt mà chữ này còn trên màn hình thì báo lỗi.
 - Kiểm tra dữ liệu khách của từng tính năng viết trong `check.cjs`, không đưa vào gói.
 - `panel`: nội dung cho danh sách và cột mô tả ngoài điện thoại. Mục con khai báo điều kiện hiện nếu phụ thuộc tính năng khác.
-- ID v1: `products`, `checkout`, `cart`, `flash-sale`, `offers`, `points`, `tiers`, `news`, `zalo-oa`; sau đó `booking`.
+- ID v1: `products`, `checkout`, `cart`, `flash-sale`, `offers`, `points`, `tiers`, `news`, `zalo-oa`; sau đó `booking`, `warranty`.
 
 `feature.js` là script thường, đăng ký một lần:
 
