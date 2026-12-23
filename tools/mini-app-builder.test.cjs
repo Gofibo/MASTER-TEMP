@@ -13,7 +13,24 @@ const root = path.resolve(__dirname, '..');
 function sandbox(t) {
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-mini-')));
   for (const item of ['master', 'templates', 'proposal-builder', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json', ...['core', 'frame', 'features', 'tools', 'clients'].map((name) => `mini-app-builder/${name}`)]) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
-  for (const slug of fs.readdirSync(path.join(temp, 'mini-app-builder/clients'))) if (!['h2b-global', 'demo-spa', 'demo-noi-that'].includes(slug)) fs.rmSync(path.join(temp, 'mini-app-builder/clients', slug), { recursive: true });
+  for (const slug of fs.readdirSync(path.join(temp, 'mini-app-builder/clients'))) if (!['h2b-global'].includes(slug)) fs.rmSync(path.join(temp, 'mini-app-builder/clients', slug), { recursive: true });
+  // Hai khách mẫu của bài kiểm thử, dựng từ H2B (khách mẫu cũ demo-spa, demo-noi-that đã xóa). Đổi tên H2B để không lẫn với khách H2B thật.
+  // khach-mau chưa món nào có giá, để thử luật "phải có giá" của Flash Sale.
+  const clientsDir = path.join(temp, 'mini-app-builder/clients');
+  for (const [slug, name] of [['khach-mau', 'Khách Mẫu'], ['khach-mau-2', 'Khách Mẫu Hai']]) {
+    fs.cpSync(path.join(clientsDir, 'h2b-global'), path.join(clientsDir, slug), { recursive: true });
+    fs.rmSync(path.join(clientsDir, slug, 'features.lock.json'), { force: true });
+    const files = [path.join(clientsDir, slug, 'client.json'), ...fs.readdirSync(path.join(clientsDir, slug, 'data')).map((file) => path.join(clientsDir, slug, 'data', file))];
+    for (const file of files) fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replaceAll('H2B Global', name).replaceAll('H2B', name));
+    if (slug === 'khach-mau') {
+      const file = path.join(clientsDir, slug, 'data/products.json'), data = JSON.parse(fs.readFileSync(file, 'utf8'));
+      for (const product of data.products) { product.price = null; delete product.oldPrice; }
+      fs.writeFileSync(file, JSON.stringify(data, null, 2));
+      const info = path.join(clientsDir, slug, 'client.json'), meta = JSON.parse(fs.readFileSync(info, 'utf8'));
+      meta.features = ['products', 'zalo-oa', 'news', 'offers']; meta.shortcuts = ['products', 'news', 'offers', 'zalo-oa'];
+      fs.writeFileSync(info, JSON.stringify(meta, null, 2));
+    }
+  }
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
   // Nạp từ bản sao để phần ghép app cũng đọc, ghi trong bản sao.
   return { temp, minis: require(path.join(temp, 'proposal-builder/mini-apps.cjs')), client: (slug) => library.readJson(path.join(temp, 'mini-app-builder/clients', slug, 'client.json')) };
@@ -40,12 +57,12 @@ test('Khách mới từ nội dung mẫu: xuất được ngay, có nhắc phầ
 
 test('Nhân bản: mọi khách có sẵn đều chép được, không sót tên khách cũ', (t) => {
   const { temp, minis, client } = sandbox(t);
-  for (const from of ['h2b-global', 'demo-spa', 'demo-noi-that']) {
+  for (const from of ['h2b-global', 'khach-mau', 'khach-mau-2']) {
     const { slug } = minis.create(temp, { name: `Khách Chép ${from.length}`, from });
     assert.ok(!client(slug).brand.logo && !client(slug).contact.hotline, 'không mang logo, hotline khách cũ');
     minis.exportClient(temp, { slug });
     const code = fs.readFileSync(path.join(minis.exportedFolder(temp, { slug }), 'demo.js'), 'utf8');
-    assert.ok(!/H2B|Spa Demo|Nội Thất Demo/.test(code), from);
+    assert.ok(!/H2B|Khách Mẫu/.test(code), from);
   }
 });
 
@@ -53,13 +70,13 @@ test('Bật tắt: bật từng tính năng cho từng khách đều xuất đư
   const { temp, minis, client } = sandbox(t);
   const { slug } = minis.create(temp, { name: 'Khách Bật Tắt' });
   const all = minis.describe(temp, slug).features;
-  // Spa Demo chưa món nào có giá: Flash Sale bị chặn, điền giá rồi thì chạy.
-  minis.save(temp, { slug: 'demo-spa', features: ['products', 'zalo-oa', 'flash-sale'] });
-  assert.throws(() => minis.exportClient(temp, { slug: 'demo-spa' }), refuses(/phải có giá/));
-  const priced = path.join(temp, 'mini-app-builder/clients/demo-spa/data/products.json'), items = library.readJson(priced);
-  items.products[0].price = 200000;
+  // Khách Mẫu chưa món nào có giá: Flash Sale bị chặn (giá flash phải thấp hơn giá thường), điền giá rồi thì chạy.
+  minis.save(temp, { slug: 'khach-mau', features: ['products', 'zalo-oa', 'flash-sale'] });
+  assert.throws(() => minis.exportClient(temp, { slug: 'khach-mau' }), refuses(/giá flash phải lớn hơn 0/));
+  const priced = path.join(temp, 'mini-app-builder/clients/khach-mau/data/products.json'), items = library.readJson(priced);
+  for (const product of items.products) product.price = 2000000;
   library.writeJson(priced, items);
-  for (const target of [slug, 'demo-spa', 'h2b-global']) {
+  for (const target of [slug, 'khach-mau', 'h2b-global']) {
     const first = client(target).features;
     for (const feature of all) {
       const wanted = new Set(); const add = (id) => { wanted.add(id); all.find((item) => item.id === id).requires.forEach(add); };
@@ -71,9 +88,9 @@ test('Bật tắt: bật từng tính năng cho từng khách đều xuất đư
     minis.exportClient(temp, { slug: target });
     minis.save(temp, { slug: target, features: first });
   }
-  const file = path.join(temp, 'mini-app-builder/clients/demo-spa/data/products.json'), before = fs.readFileSync(file, 'utf8');
-  minis.save(temp, { slug: 'demo-spa', features: ['news'] });
-  minis.save(temp, { slug: 'demo-spa', features: ['news', 'products', 'zalo-oa'] });
+  const file = path.join(temp, 'mini-app-builder/clients/khach-mau/data/products.json'), before = fs.readFileSync(file, 'utf8');
+  minis.save(temp, { slug: 'khach-mau', features: ['news'] });
+  minis.save(temp, { slug: 'khach-mau', features: ['news', 'products', 'zalo-oa'] });
   assert.equal(fs.readFileSync(file, 'utf8'), before);
   // Tắt Zalo OA không kéo tính năng nào khác tắt theo.
   const others = all.map(({ id }) => id).filter((id) => id !== 'zalo-oa');
@@ -81,9 +98,9 @@ test('Bật tắt: bật từng tính năng cho từng khách đều xuất đư
   assert.deepEqual(minis.describe(temp, 'h2b-global').active.sort(), [...others].sort());
   minis.exportClient(temp, { slug: 'h2b-global' });
   // Thiếu thứ bắt buộc thì vẫn tắt theo: Giỏ hàng cần Sản phẩm.
-  minis.save(temp, { slug: 'demo-spa', features: ['news', 'cart'] });
-  assert.deepEqual(minis.describe(temp, 'demo-spa').active, ['news']);
-  assert.throws(() => minis.save(temp, { slug: 'demo-spa', features: ['khong-co'] }), refuses(/thư viện/));
+  minis.save(temp, { slug: 'khach-mau', features: ['news', 'cart'] });
+  assert.deepEqual(minis.describe(temp, 'khach-mau').active, ['news']);
+  assert.throws(() => minis.save(temp, { slug: 'khach-mau', features: ['khong-co'] }), refuses(/thư viện/));
 });
 
 test('Thông tin khách: lưu đúng, từ chối màu sai, không ghi khi không đổi gì', (t) => {
@@ -91,39 +108,39 @@ test('Thông tin khách: lưu đúng, từ chối màu sai, không ghi khi khôn
   const file = path.join(temp, 'mini-app-builder/clients/h2b-global/client.json'), before = fs.readFileSync(file, 'utf8');
   minis.save(temp, { slug: 'h2b-global', brand: { name: 'H2B Global' }, theme: { brand: '#111111' }, options: { products: { featured: 4 } }, features: client('h2b-global').features });
   assert.equal(fs.readFileSync(file, 'utf8'), before);
-  minis.save(temp, { slug: 'demo-spa', brand: { name: 'An Spa' }, theme: { brand: '#336699', corners: 'sharp' }, contact: { hotline: '1900 1234' }, options: { products: { label: 'Liệu trình' } } });
-  const saved = client('demo-spa');
+  minis.save(temp, { slug: 'khach-mau', brand: { name: 'An Spa' }, theme: { brand: '#336699', corners: 'sharp' }, contact: { hotline: '1900 1234' }, options: { products: { label: 'Liệu trình' } } });
+  const saved = client('khach-mau');
   assert.deepEqual([saved.brand.name, saved.theme.brand, saved.theme.corners, saved.contact.hotline, saved.options.products.label], ['An Spa', '#336699', 'sharp', '1900 1234', 'Liệu trình']);
   assert.ok(!saved.needsConfirm.some((note) => note.startsWith('contact.hotline')));
-  assert.equal(library.readJson(path.join(temp, 'mini-app-builder/clients/demo-spa/data/zalo-oa.json')).name, 'An Spa');
-  assert.throws(() => minis.save(temp, { slug: 'demo-spa', theme: { brand: 'red' } }), refuses(/màu/));
-  assert.throws(() => minis.save(temp, { slug: 'demo-spa', brand: { name: '' } }), refuses(/điền tên/));
+  assert.equal(library.readJson(path.join(temp, 'mini-app-builder/clients/khach-mau/data/zalo-oa.json')).name, 'An Spa');
+  assert.throws(() => minis.save(temp, { slug: 'khach-mau', theme: { brand: 'red' } }), refuses(/màu/));
+  assert.throws(() => minis.save(temp, { slug: 'khach-mau', brand: { name: '' } }), refuses(/điền tên/));
   assert.throws(() => minis.save(temp, { slug: '../core', brand: {} }), refuses(/Không tìm thấy/));
-  const image = { slug: 'demo-spa', kind: 'logo', type: 'image/svg+xml', data: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>').toString('base64') };
+  const image = { slug: 'khach-mau', kind: 'logo', type: 'image/svg+xml', data: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>').toString('base64') };
   minis.setImage(temp, image);
-  assert.ok(minis.previewFile(temp, 'demo-spa', client('demo-spa').brand.logo));
-  assert.match(minis.previewFile(temp, 'demo-spa', 'index.html'), /is-filled"[^>]*><img src="assets\/logo-/, 'bản xem riêng có logo khách');
-  minis.save(temp, { slug: 'demo-spa', options: { offers: { redeemAtStore: true } } });
-  assert.equal(client('demo-spa').options.offers.redeemAtStore, true);
+  assert.ok(minis.previewFile(temp, 'khach-mau', client('khach-mau').brand.logo));
+  assert.match(minis.previewFile(temp, 'khach-mau', 'index.html'), /is-filled"[^>]*><img src="assets\/logo-/, 'bản xem riêng có logo khách');
+  minis.save(temp, { slug: 'khach-mau', options: { offers: { redeemAtStore: true } } });
+  assert.equal(client('khach-mau').options.offers.redeemAtStore, true);
   assert.throws(() => minis.setImage(temp, { ...image, type: 'text/html' }), refuses(/PNG/));
-  minis.setImage(temp, { slug: 'demo-spa', kind: 'logo', data: null });
-  assert.equal(client('demo-spa').brand.logo, undefined);
-  assert.match(minis.previewFile(temp, 'demo-spa', 'index.html'), /<strong>An Spa<\/strong>/);
-  assert.doesNotMatch(minis.previewFile(temp, 'demo-spa', 'index.html'), /LOGO|\{\{/);
+  minis.setImage(temp, { slug: 'khach-mau', kind: 'logo', data: null });
+  assert.equal(client('khach-mau').brand.logo, undefined);
+  assert.match(minis.previewFile(temp, 'khach-mau', 'index.html'), /<strong>An Spa<\/strong>/);
+  assert.doesNotMatch(minis.previewFile(temp, 'khach-mau', 'index.html'), /LOGO|\{\{/);
 });
 
 test('Đưa vào thư viện: cấp mã mới, lần sau cập nhật đúng mã đó, ghép được vào proposal', (t) => {
   const { temp, minis } = sandbox(t);
-  const first = minis.toLibrary(temp, { slug: 'demo-spa' });
+  const first = minis.toLibrary(temp, { slug: 'khach-mau' });
   assert.match(first.id, /^SEC-MINIAPP-\d{3}$/);
   assert.equal(first.version, '1.0.0');
-  assert.throws(() => minis.toLibrary(temp, { slug: 'demo-spa' }), refuses(/đúng bản này/));
-  minis.save(temp, { slug: 'demo-spa', theme: { brand: '#336699' } });
-  assert.equal(minis.describe(temp, 'demo-spa').library.same, false);
-  const second = minis.toLibrary(temp, { slug: 'demo-spa' });
+  assert.throws(() => minis.toLibrary(temp, { slug: 'khach-mau' }), refuses(/đúng bản này/));
+  minis.save(temp, { slug: 'khach-mau', theme: { brand: '#336699' } });
+  assert.equal(minis.describe(temp, 'khach-mau').library.same, false);
+  const second = minis.toLibrary(temp, { slug: 'khach-mau' });
   assert.deepEqual([second.id, second.version, second.updated], [first.id, '1.1.0', true]);
   for (const { id, version } of library.listModules(temp)) library.approve(temp, { id, version });
-  assert.ok(minis.describe(temp, 'demo-spa').library.approved);
+  assert.ok(minis.describe(temp, 'khach-mau').library.approved);
   const { id } = proposals.create(temp, { name: 'Spa thử' });
   proposals.setLogo(temp, { id, type: 'image/svg+xml', data: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>').toString('base64') });
   proposals.add(temp, { id, module: second.id });
@@ -133,13 +150,13 @@ test('Đưa vào thư viện: cấp mã mới, lần sau cập nhật đúng mã
 
 test('Còn lỗi thì không xuất, báo rõ lỗi gì', (t) => {
   const { temp, minis } = sandbox(t);
-  const file = path.join(temp, 'mini-app-builder/clients/demo-spa/data/offers.json'), data = library.readJson(file);
+  const file = path.join(temp, 'mini-app-builder/clients/khach-mau/data/offers.json'), data = library.readJson(file);
   data.vouchers[0].code = '';
   library.writeJson(file, data);
-  assert.throws(() => minis.exportClient(temp, { slug: 'demo-spa' }), refuses(/Ưu đãi/));
-  assert.throws(() => minis.toLibrary(temp, { slug: 'demo-spa' }), refuses(/Ưu đãi/));
-  assert.ok(minis.describe(temp, 'demo-spa').errors.length);
-  assert.throws(() => minis.exportedFolder(temp, { slug: 'demo-spa' }), refuses(/Chưa có bản xuất/));
+  assert.throws(() => minis.exportClient(temp, { slug: 'khach-mau' }), refuses(/Ưu đãi/));
+  assert.throws(() => minis.toLibrary(temp, { slug: 'khach-mau' }), refuses(/Ưu đãi/));
+  assert.ok(minis.describe(temp, 'khach-mau').errors.length);
+  assert.throws(() => minis.exportedFolder(temp, { slug: 'khach-mau' }), refuses(/Chưa có bản xuất/));
 });
 
 test('Máy chủ: xem trước chạy, trang lạ không gọi được chức năng ghi', async (t) => {
@@ -152,14 +169,14 @@ test('Máy chủ: xem trước chạy, trang lạ không gọi được chức n
   assert.equal(await fresh(), true);
   // Phần ghép app đổi thì dùng ngay bản mới; chính Builder đổi thì báo cần mở lại.
   const tool = path.join(temp, 'mini-app-builder/tools/build.cjs');
-  await fetch(`${home}/mini/demo-spa/`);
+  await fetch(`${home}/mini/khach-mau/`);
   fs.writeFileSync(tool, fs.readFileSync(tool, 'utf8').replace('--ink:#111;', '--ink:#123;')); fs.utimesSync(tool, later, later);
-  assert.match(await (await fetch(`${home}/mini/demo-spa/client.css`)).text(), /--ink:#123;/);
+  assert.match(await (await fetch(`${home}/mini/khach-mau/client.css`)).text(), /--ink:#123;/);
   const code = path.join(temp, 'proposal-builder/mini-apps.cjs'); fs.utimesSync(code, later, later);
   assert.equal(await fresh(), false);
-  assert.match(await (await fetch(`${home}/mini/demo-spa/`)).text(), /Spa Demo/);
-  assert.equal((await fetch(`${home}/mini/demo-spa/demo.js`)).status, 200);
-  assert.equal((await fetch(`${home}/mini/demo-spa/client.json`)).status, 404);
+  assert.match(await (await fetch(`${home}/mini/khach-mau/`)).text(), /Khách Mẫu/);
+  assert.equal((await fetch(`${home}/mini/khach-mau/demo.js`)).status, 200);
+  assert.equal((await fetch(`${home}/mini/khach-mau/client.json`)).status, 404);
   assert.equal((await fetch(`${home}/mini/khong-co/`)).status, 404);
   const post = (origin) => fetch(`${home}/api/mini-create`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify({ name: 'Khách Qua Máy Chủ' }) });
   assert.equal((await post('http://evil.test')).status, 403);

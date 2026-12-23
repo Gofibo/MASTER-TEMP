@@ -12,7 +12,8 @@ const featureRules = require('../mini-app-builder/tools/feature-store.cjs');
 
 const { fail, readJson, writeJson } = library;
 const IMAGE = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
-const START = ['membership', 'zalo-oa', 'products', 'cart', 'news']; // Khách tạo mới từ đầu bắt đầu với các tính năng nền tảng + 4 lối tắt mặc định.
+// Bộ tính năng mặc định cho ngành bán lẻ: Sản phẩm, Giỏ hàng và Thanh toán đi cùng nhau. Ngành khác sẽ có bộ mặc định riêng.
+const START = ['membership', 'zalo-oa', 'products', 'cart', 'checkout', 'news'];
 const DEFAULT_MEMBER = { name: 'Minh Anh', phone: '0931310xxx', birth: '2000-07-28', gender: 'Nữ', email: '' };
 const TEXT = { brand: { name: 120, tagline: 160, industry: 120, intro: 600 }, contact: { hotline: 40, address: 240 } };
 // Tính năng có nội dung sửa được ở màn "Nội dung", với tên mảng chứa các món và trường ảnh của mỗi món.
