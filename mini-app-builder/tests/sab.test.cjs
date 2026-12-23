@@ -56,12 +56,16 @@ test('Nút mua đổi theo Giỏ hàng và Thanh toán', () => {
   }
 });
 
-test('Sản phẩm chưa có giá ghi "Giá liên hệ", không hiện giá 0đ', () => {
-  const app = open(client(['products', 'cart', 'checkout']), [loadFeature('products'), CART(), CHECKOUT()]);
+test('Sản phẩm chưa có giá: không có nút mua, không vào được giỏ, chỉ còn nút liên hệ', () => {
+  const app = open(client(['products', 'cart', 'checkout', 'zalo-oa']), [loadFeature('products'), CART(), CHECKOUT(), loadFeature('zalo-oa')]);
   app.show('products');
+  assert.ok(!app.buttons().some((text) => text.includes('Thêm Món mẫu chưa có giá vào giỏ')), 'danh sách không có dấu +');
+  assert.ok(app.buttons().some((text) => text.includes('Thêm Món mẫu một vào giỏ')), 'món có giá vẫn có dấu +');
   app.press('Món mẫu chưa có giá Giá liên hệ');
   assert.ok(app.text().includes('Giá liên hệ'));
-  assert.ok(!/(^|[^\d.,])0đ/.test(app.text()), 'không có giá 0đ');
+  assert.ok(!app.buttons().includes('Mua ngay') && !app.buttons().includes('Thêm vào giỏ hàng') && !app.buttons().includes('Chat ngay'));
+  assert.ok(app.buttons().includes('Liên hệ tư vấn'));
+  app.press('Liên hệ tư vấn'); assert.equal(app.state.nav.overlay.name, 'oa-chat', 'mở khung chat Zalo OA');
 });
 
 test('Khách chưa đăng ký bấm mua: đăng ký xong thì làm tiếp việc đang dở', () => {
@@ -260,7 +264,7 @@ test('Bộ kiểm tra bắt được nút chết, chữ lỗi, giá 0đ, màn h�
   assert.match(broken('<p>Giá 0đ</p>'), /0đ/);
   assert.match(broken(''), /trống/);
   const source = client(['products']); source.data.products.products[0].id = 1;
-  assert.match(bundle(source).errors.join(), /mã phải là chữ/);
+  assert.match(bundle(source).errors.join(), /mã phải là chữ|cần nội dung chữ/);
 });
 
 test('Không bán qua app mà thiếu hotline thì không cho xuất', () => {

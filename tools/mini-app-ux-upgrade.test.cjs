@@ -274,35 +274,44 @@ test('9. Always starts as Guest (even without membership feature), Reset returns
   });
 
   const app = loadDemo(root, slug);
+  const priced = prodData.products.find((product) => product.price != null && product.stock !== 0);
   // 1. Luôn bắt đầu ở trạng thái Guest
   assert.equal(app.state.shared.member, null, 'Trạng thái ban đầu luôn là Guest');
   assert.ok(app.render('home').includes('Xin chào, Guest'));
 
-  // 2. Đăng ký thành viên rồi kiểm tra nút + trên cả sản phẩm Giá liên hệ
+  // 2. Đăng ký thành viên rồi kiểm tra nút +: món có giá có dấu +, món Giá liên hệ thì không
   app.state.shared.member = { name: 'Minh Anh', phone: '0931310xxx', birth: '2000-07-28', gender: 'Nữ', email: '' };
   const listHtml = app.render('products');
-  assert.ok(listHtml.includes('Thêm Mặt dây đá quý vào giỏ'), 'Sản phẩm Giá liên hệ vẫn có dấu + thêm vào giỏ');
+  assert.ok(listHtml.includes(`Thêm ${priced.name} vào giỏ`), 'Sản phẩm có giá có dấu + thêm vào giỏ');
+  assert.ok(!listHtml.includes('Thêm Mặt dây đá quý vào giỏ'), 'Sản phẩm Giá liên hệ không có dấu +');
 
   // Bấm dấu + -> popup chọn số lượng -> Xác nhận -> mở ngay Giỏ hàng
-  app.act('products:pick', { id: 'sp-contact', intent: 'cart.add', openCart: true });
+  app.act('products:pick', { id: priced.id, intent: 'cart.add', openCart: true });
   assert.equal(app.state.nav.sheet?.name, 'product-quantity');
-  app.act('products:confirm', { id: 'sp-contact', intent: 'cart.add', openCart: true });
+  app.act('products:confirm', { id: priced.id, intent: 'cart.add', openCart: true });
   assert.equal(app.state.nav.sheet?.name, 'cart', 'Bấm Xác nhận từ dấu + mở ngay Giỏ hàng');
   const cartHtml = app.render('products');
-  assert.ok(cartHtml.includes('Sản phẩm đã chọn (1)') && cartHtml.includes('Giá liên hệ') && cartHtml.includes('Thanh toán ngay · 1 sản phẩm'));
+  assert.ok(cartHtml.includes('Sản phẩm đã chọn (1)') && cartHtml.includes('Thanh toán ngay · 1 sản phẩm'));
 
-  // 3 & 4. Vào chi tiết sản phẩm: đủ 3 nút (Chat ngay, Thêm vào giỏ hàng, Mua ngay) và KHÔNG lặp tên + ảnh trong Thông tin chi tiết
+  // 3 & 4. Chi tiết món có giá: đủ 3 nút (Chat ngay, Thêm vào giỏ hàng, Mua ngay) và KHÔNG lặp tên + ảnh trong Thông tin chi tiết
   app.act('core:close');
-  app.act('do:product.open', 'sp-contact');
+  app.act('do:product.open', priced.id);
   const detailHtml = app.render('products');
   assert.ok(detailHtml.includes('Chat ngay') && detailHtml.includes('Thêm vào giỏ hàng') && detailHtml.includes('Mua ngay'), 'Chi tiết sản phẩm có đủ 3 nút');
   assert.ok(!detailHtml.includes('pr-hero'), 'Đã bỏ khối lặp tên và ảnh trong Thông tin chi tiết');
-  assert.ok(detailHtml.includes('Mô tả chữ thuần túy') && detailHtml.includes('Màu sắc:</b> Xanh đen'));
+  // Món Giá liên hệ: không có nút mua, không vào giỏ, chỉ còn nút liên hệ.
+  app.act('core:back');
+  app.act('do:product.open', 'sp-contact');
+  const contactHtml = app.render('products');
+  assert.ok(!contactHtml.includes('Thêm vào giỏ hàng') && !contactHtml.includes('Mua ngay') && !contactHtml.includes('Chat ngay'), 'Món chưa có giá không có nút mua');
+  assert.ok(contactHtml.includes('Liên hệ tư vấn'), 'Món chưa có giá chỉ có nút liên hệ');
+  const detailHtml2 = contactHtml;
+  assert.ok(detailHtml2.includes('Mô tả chữ thuần túy') && detailHtml2.includes('Màu sắc:</b> Xanh đen'));
 
   // Bấm Mua ngay -> popup chọn số lượng -> Xác nhận -> thêm vào giỏ & mở Giỏ hàng
-  app.act('products:pick', { id: 'sp-contact', intent: 'cart.add', openCart: true });
+  app.act('products:pick', { id: priced.id, intent: 'cart.add', openCart: true });
   assert.equal(app.state.nav.sheet?.name, 'product-quantity');
-  app.act('products:confirm', { id: 'sp-contact', intent: 'cart.add', openCart: true });
+  app.act('products:confirm', { id: priced.id, intent: 'cart.add', openCart: true });
   assert.equal(app.state.nav.sheet?.name, 'cart');
 
   // Reset demo -> quay về trạng thái Guest

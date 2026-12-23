@@ -21,7 +21,8 @@ const badge = (product) => SAB.slot('product.badge', product).map((part) => part
 // Món đã có khu riêng ở Trang chủ (ví dụ Flash Sale) thì không lặp lại ở khu nổi bật.
 const featured = () => products.filter((product) => !SAB.slot('product.section', product).length).slice(0, SAB.option(ID, 'featured'));
 const maxStock = (product) => (Number(product?.stock) > 0 ? Number(product.stock) : 99);
-const sellable = (product, intent) => SAB.can(intent);
+// Món chưa có giá thì không mua và không cho vào giỏ, chỉ còn nút liên hệ tư vấn.
+const sellable = (product, intent) => priceOf(product).now != null && SAB.can(intent);
 
 const card = (product) => `<div class="pr-card"><button type="button" class="pr-link" ${act('do:product.open', product.id)}><span class="pr-im">${photo(product)}</span><span class="pr-in"><span class="n">${esc(product.name)}</span><span class="sz">${esc(product.size)}</span><span class="pr">${priceTag(product)}</span></span></button>${badge(product) ? `<div class="pr-badge">${badge(product)}</div>` : ''}${
   sellable(product, 'cart.add') ? `<button type="button" class="pr-plus" ${act('products:pick', { id: product.id, intent: 'cart.add', openCart: true })} aria-label="Thêm ${esc(product.name)} vào giỏ">${icon('plus', 18, 2.4)}</button>` : ''}</div>`;
