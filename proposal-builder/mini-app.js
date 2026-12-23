@@ -187,13 +187,12 @@ function buildMiniForm() {
     h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Thông tin khách'), h('a', { class: 'link', href: '#mini-app' }, 'Danh sách khách')),
       h('div', { class: 'form form--mini' }, text('Tên khách hàng', 'brand', 'name', { max: 120 }),
         image('logo', 'Logo', 'Không có thì dùng chữ cái đầu'),
-        text('Câu giới thiệu ngắn', 'brand', 'tagline', { hint: 'Ví dụ: Một giờ cho riêng bạn' }),
         h('div', { class: 'pair' }, color('Màu thương hiệu', 'brand', '#2f5d50'), color('Màu nền app', 'background', '#f4f5f6')),
         h('div', { class: 'field' }, 'Kiểu góc', h('div', { class: 'segment', id: 'mini-corners', role: 'group', 'aria-label': 'Kiểu góc' }, [['sharp', 'Vuông'], ['soft', 'Bo vừa'], ['round', 'Bo tròn']].map(([id, name]) => button(name, () => { miniChange('theme', 'corners', id, 50); renderMini(); }, '', { 'data-corner': id })))),
         h('div', { class: 'field', id: 'mini-banners' }),
         h('div', { id: 'mini-hotline', hidden: true }, text('Hotline cho nút Liên hệ (khi tắt Zalo OA)', 'contact', 'hotline', { max: 40 })))),
     h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Lối tắt trang chủ'), h('span', { class: 'muted', id: 'mini-shortcuts-count' })), h('div', { id: 'mini-shortcuts' })),
-    h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Thanh chân trang'), h('span', { class: 'muted' }, 'Trang chủ và Tài khoản luôn có')), h('div', { id: 'mini-tabs' })),
+    h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Thanh chân trang'), h('span', { class: 'muted' }, 'Tối đa 5 nút')), h('div', { id: 'mini-tabs' })),
     h('section', { class: 'block' }, h('div', { class: 'block__head' }, h('h2', {}, 'Tính năng'), h('span', { class: 'muted', id: 'mini-total' }), button('+ Tính Năng', openFeaturePicker, 'btn btn--small')), h('ul', { class: 'rows', id: 'mini-features' })),
     h('section', { class: 'block', id: 'mini-notes' }));
   $('mini-form').scrollTop = 0;
@@ -361,34 +360,42 @@ function renderShortcutsSection(on) {
       h('span', { class: 'muted' }, 'Thêm nút:'),
       ...available.map((f) => button(`+ ${SHORTCUT_DEFAULT_LABELS[f.id] || f.name}`, () => saveList([...list, { id: f.id, label: '' }]), 'btn btn--small')))
     : null;
-  box.replaceChildren(h('div', { class: 'shortcut-list' }, ...rows), addBar);
+  box.replaceChildren(...[h('div', { class: 'shortcut-list' }, ...rows), addBar].filter(Boolean));
 }
 
 const DEFAULT_TAB_IDS = ['products', 'cart', 'booking', 'offers', 'news'];
-// Ba nút giữa của thanh chân trang. Chưa chọn thì lấy mặc định theo thứ tự cũ.
+// Thanh chân trang: tối đa 5 nút theo thứ tự. Trang chủ và Tài khoản cũng đổi được.
+// Chưa chọn (dạng cũ, chỉ lưu 3 nút giữa) thì lấy mặc định: Trang chủ, 3 nút giữa, Tài khoản.
 function resolvedTabs(on) {
   const can = (id) => on.has(id) && featureOf(id)?.tab;
-  const raw = Array.isArray(mini.client.tabs) ? mini.client.tabs.filter(can) : null;
-  return (raw && raw.length ? raw : DEFAULT_TAB_IDS.filter(can)).slice(0, 3);
+  const raw = Array.isArray(mini.client.tabs) ? mini.client.tabs : null;
+  // Dạng mới: đủ 5 vị trí, giữ nguyên vị trí (ô trống là ''), kể cả khi không còn Trang chủ hay Tài khoản.
+  if (raw && (raw.length >= 5 || raw.some((id) => id === 'home' || id === 'account'))) return Array.from({ length: 5 }, (_, at) => { const id = raw[at]; return id === 'home' || id === 'account' || can(id) ? id : ''; });
+  const middle = (raw && raw.filter(can).length ? raw.filter(can) : DEFAULT_TAB_IDS.filter(can)).slice(0, 3);
+  return ['home', ...middle, 'account'];
 }
 function renderTabsSection(on) {
   const box = $('mini-tabs');
   if (!box) return;
   const list = resolvedTabs(on), choices = mini.features.filter((f) => on.has(f.id) && f.tab);
-  const save = (next) => { miniChange('tabs', null, next.filter(Boolean), 120); renderMini(); };
-  const slot = (index, title) => {
-    const taken = new Set(list.filter((_, at) => at !== index));
+  const nameOf = (id) => id === 'home' ? 'Trang chủ' : id === 'account' ? 'Tài khoản' : (SHORTCUT_DEFAULT_LABELS[id] || featureOf(id)?.name || id);
+  const options = [{ id: 'home' }, { id: 'account' }, ...choices];
+  const save = (next) => { miniChange('tabs', null, Array.from({ length: 5 }, (_, at) => next[at] || ''), 120); renderMini(); };
+  const titles = ['Nút 1 (trái nhất)', 'Nút 2', 'Nút 3 (giữa, nổi bật khi đủ 5 nút)', 'Nút 4', 'Nút 5 (phải nhất)'];
+  const slot = (index) => {
+    const taken = new Set(list.filter((id, at) => id && at !== index));
     return h('div', { class: 'shortcut-row' },
-      h('span', { class: 'shortcut-row__idx' }, String(index + 2)),
-      h('strong', { class: 'shortcut-row__name' }, title),
-      h('select', { class: 'shortcut-row__label', 'aria-label': title, onchange: (event) => { const next = [...list]; next[index] = event.target.value; save(next); } },
+      h('span', { class: 'shortcut-row__idx' }, String(index + 1)),
+      h('strong', { class: 'shortcut-row__name' }, titles[index]),
+      h('select', { class: 'shortcut-row__label', 'aria-label': titles[index], onchange: (event) => { const next = [...list]; next[index] = event.target.value; save(next); } },
         h('option', { value: '', selected: !list[index] }, '(Để trống)'),
-        ...choices.filter((f) => !taken.has(f.id)).map((f) => h('option', { value: f.id, selected: list[index] === f.id }, SHORTCUT_DEFAULT_LABELS[f.id] || f.name))));
+        ...options.filter((f) => !taken.has(f.id)).map((f) => h('option', { value: f.id, selected: list[index] === f.id }, nameOf(f.id)))));
   };
-  box.replaceChildren(
-    h('p', { class: 'muted' }, 'Tối đa 5 nút: Trang chủ, 3 nút bên dưới, Tài khoản. Đủ 5 nút thì nút giữa nổi bật hơn.'),
-    h('div', { class: 'shortcut-list' }, slot(0, 'Nút 2 (trái)'), slot(1, 'Nút 3 (giữa, nổi bật)'), slot(2, 'Nút 4 (phải)')),
-    choices.length ? null : h('p', { class: 'muted' }, 'Chưa có tính năng nào dùng được ở thanh chân trang.'));
+  box.replaceChildren(...[
+    h('p', { class: 'muted' }, 'Tối đa 5 nút, chọn tự do kể cả Trang chủ và Tài khoản. Đủ 5 nút thì nút giữa nổi bật hơn. Nút để trống sẽ bị ẩn, các nút sau dồn lên.'),
+    h('div', { class: 'shortcut-list' }, ...titles.map((_, index) => slot(index))),
+    choices.length ? null : h('p', { class: 'muted' }, 'Chưa có tính năng nào dùng được ở thanh chân trang.')
+  ].filter(Boolean));
 }
 
 /* ---------- TÍNH NĂNG ---------- */

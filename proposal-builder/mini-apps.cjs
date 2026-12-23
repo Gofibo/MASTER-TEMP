@@ -354,11 +354,16 @@ function save(root, input) {
     }
     if (cleaned.length) client.shortcuts = cleaned;
   }
-  // Thanh chân trang: tối đa 3 tính năng ở giữa, theo thứ tự trái sang phải. Mảng rỗng là dùng mặc định.
+  // Thanh chân trang: 5 vị trí theo thứ tự trái sang phải, '' là để trống. 'home' (Trang chủ) và 'account' (Tài khoản) chọn được như tính năng.
+  // Dạng cũ (tối đa 3 nút giữa) vẫn đọc được. Mảng rỗng là dùng mặc định.
   if (Array.isArray(input.tabs)) {
     const cleaned = [];
-    for (const id of input.tabs) if (known.some((item) => item.id === id) && !cleaned.includes(id) && cleaned.length < 3) cleaned.push(id);
-    if (cleaned.length) client.tabs = cleaned; else delete client.tabs;
+    for (const id of input.tabs.slice(0, 5)) {
+      const ok = id === '' || id === 'home' || id === 'account' || known.some((item) => item.id === id);
+      cleaned.push(ok && (id === '' || !cleaned.includes(id)) ? id : '');
+    }
+    if (cleaned.some(Boolean)) client.tabs = input.tabs.length >= 5 || cleaned.some((id) => id === 'home' || id === 'account') ? Array.from({ length: 5 }, (_, at) => cleaned[at] || '') : cleaned.filter(Boolean).slice(0, 3);
+    else delete client.tabs;
   }
   ensureData(root, folder, client, client.features);
   for (const { id, options } of known) for (const [key, rule] of Object.entries(options)) {

@@ -398,6 +398,16 @@ test('Bảo hành chỉ có lối tắt ở Trang chủ, không có dòng trong 
   app.show('account'); assert.ok(!app.buttons().includes('Bảo hành'));
 });
 
+test('Thanh chân trang: Trang chủ và Tài khoản cũng đổi được', () => {
+  const ids = ['products', 'offers', 'news', 'booking', 'cart', 'checkout'];
+  const app = open(client(ids, { tabs: ['news', 'home', 'offers', 'products', 'cart'] })); app.show('home');
+  const bar = app.html().match(/<nav class="tabs"[\s\S]*?<\/nav>/)[0];
+  assert.equal((bar.match(/<button/g) || []).length, 5);
+  assert.ok(!bar.includes('Tài khoản'), 'bỏ Tài khoản khỏi thanh');
+  const order = ['Tin tức', 'Trang chủ', 'Ưu đãi'].map((name) => bar.indexOf(name));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b)); assert.ok(order.every((at) => at > 0));
+});
+
 test('Thanh chân trang: đủ 5 nút thì nút giữa nổi bật; chọn được 3 nút ở giữa', () => {
   const ids = ['products', 'offers', 'news', 'booking', 'cart', 'checkout'];
   const labels = (app) => app.html().match(/<nav class="tabs"[\s\S]*?<\/nav>/)[0];

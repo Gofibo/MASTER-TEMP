@@ -1,5 +1,0 @@
-/* Giữ nguyên tỷ lệ và toàn bộ nội dung của ảnh cắt từ slide. */
-.cf-screen > img {
-  object-fit: contain;
-  object-position: center;
-}

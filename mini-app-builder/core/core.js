@@ -179,11 +179,23 @@ function header(view, isRoot) {
 }
 
 // Trang chủ đầu, Tài khoản cuối, giữa tối đa 3 tính năng đang bật.
+const HOME_TAB = { icon: 'home', label: 'Trang chủ', screen: 'home', action: 'core:home' };
+const ACCOUNT_TAB = { icon: 'user', label: 'Tài khoản', screen: 'account', action: 'core:account' };
 function tabs() {
+  // Dạng mới: CLIENT.tabs là cả 5 nút theo thứ tự, kể cả 'home' và 'account' (đổi được, bỏ trống được).
+  if (Array.isArray(CLIENT.tabs) && (CLIENT.tabs.length >= 5 || CLIENT.tabs.some((id) => id === 'home' || id === 'account'))) {
+    const parts = SAB.slot('tab');
+    const list = [];
+    for (const id of CLIENT.tabs) {
+      const tab = id === 'home' ? HOME_TAB : id === 'account' ? ACCOUNT_TAB : parts.find((part) => part.owner === id);
+      if (tab && !list.includes(tab)) list.push(tab);
+    }
+    return list.slice(0, 5);
+  }
   const order = CLIENT.tabs || ['products', 'cart', 'booking', 'offers', 'news'];
   const rank = (part) => { const index = order.indexOf(part.owner); return index < 0 ? order.length : index; };
   const middle = SAB.slot('tab').filter((part) => !CLIENT.tabs || order.includes(part.owner)).sort((a, b) => rank(a) - rank(b)).slice(0, 3);
-  return [{ icon: 'home', label: 'Trang chủ', screen: 'home', action: 'core:home' }, ...middle, { icon: 'user', label: 'Tài khoản', screen: 'account', action: 'core:account' }];
+  return [HOME_TAB, ...middle, ACCOUNT_TAB];
 }
 function tabBar() {
   const list = tabs();
