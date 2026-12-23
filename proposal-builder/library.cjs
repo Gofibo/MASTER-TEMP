@@ -15,10 +15,6 @@ const TYPES = {
   POS: { name: 'POS', label: 'Kết nối POS', dir: 'pos', upload: true, freeform: true },
   CDP: { name: 'CDP', label: 'Nền tảng quản trị CDP', dir: 'cdp', upload: true, freeform: true },
   CRM: { name: 'CRM', label: 'CRM', dir: 'crm', upload: true, freeform: true },
-  // Báo giá (Final Quote): dựng trong Quote Builder, công cụ riêng (quyết định 45 — ROADMAP). Mỗi bản
-  // xuất ra là một module trong thư viện, có version như Mini App. upload:true vì ngoài đường Quote Builder
-  // tự tính giá, còn chấp nhận tải lên một trang HTML tự soạn (không đối chiếu thư viện giá).
-  QUOTE: { name: 'Báo giá', label: 'Báo giá', dir: 'bao-gia', upload: true },
   FLOW: { name: 'Luồng Loyalty', label: '', dir: 'luong', upload: true },
 };
 const TYPE_CODE = /^[A-Z][A-Z0-9]{1,15}$/;
@@ -230,18 +226,6 @@ function readTags(root) {
   return tags;
 }
 // Thư mục cố định của section Báo Giá: đúng thứ tự hiển thị trong Thư viện.
-const PRICE_FOLDERS = [
-  ['core', 'Nền tảng Lõi'],
-  ['addon', 'Add-on'],
-  ['custom', 'Tuỳ Biến'],
-  ['ops', 'Vận Hành'],
-  ['token', 'Token'],
-  ['service', 'Dịch vụ'],
-];
-function readPricing(root) {
-  const data = readJson(workspaceFile(root, 'library', 'pricing', 'price-items.json'));
-  return { folders: PRICE_FOLDERS, gift: data.gift, items: data.items, content: data.content || [] };
-}
 
 function readUseCases(root) {
   const lines = readLines(root, 'catalog.md');
@@ -250,4 +234,4 @@ function readUseCases(root) {
     .map((row) => ({ tag: row[1], name: row[3], group: groups.get(row[2]) || row[2] }));
 }
 
-module.exports = { UserError, fail, TYPES, TYPE_CODE, ID, getTypes, addSectionType, removeSectionType, typeOf, prefixOf, baseOf, oldFolder, readJson, writeJson, listModules, findModule, nextId, isApproved, approve, checkDetails, updateModule, readGroups, readTags, readUseCases, readPricing };
+module.exports = { UserError, fail, TYPES, TYPE_CODE, ID, getTypes, addSectionType, removeSectionType, typeOf, prefixOf, baseOf, oldFolder, readJson, writeJson, listModules, findModule, nextId, isApproved, approve, checkDetails, updateModule, readGroups, readTags, readUseCases };

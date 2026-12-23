@@ -112,14 +112,12 @@ async function route() {
   await flush();
   if (typeof miniFlushAll === 'function') await miniFlushAll();
   else if (typeof miniFlush === 'function') await miniFlush();
-  if (typeof quoteFlush === 'function') await quoteFlush();
   const hash = decodeURIComponent(location.hash.slice(1));
   if (!state || !hash || hash === 'thu-vien' || hash === 'tracking' || hash === 'publishing') await refresh();
   if (hash === 'tracking') show('tracking');
   else if (hash === 'publishing') show('publishing');
   else if (hash === 'thu-vien') show('library');
   else if (hash === 'mini-app' || hash.startsWith('m/')) await openMini(hash.startsWith('m/') ? hash.slice(2) : ''); // Xem mini-app.js
-  else if (hash === 'bao-gia' || hash.startsWith('bg/')) await openQuote(hash.startsWith('bg/') ? hash.slice(3) : ''); // Xem quote-app.js
   else if (hash.startsWith('p/')) {
     if (current?.id !== hash.slice(2)) activeTab = '';
     try { current = await api(`proposal?id=${encodeURIComponent(hash.slice(2))}`); } catch (error) { current = null; toast(error.message); location.hash = ''; return; }
@@ -128,12 +126,12 @@ async function route() {
   } else { current = null; show('home'); }
 }
 function show(screen) {
-  for (const id of ['home', 'work', 'minis', 'mini', 'quotes', 'quote', 'library', 'publishing', 'tracking']) $(id).hidden = id !== screen;
-  const tab = { publishing: 'publishing', tracking: 'tracking', library: 'library', minis: 'mini', mini: 'mini', quotes: 'quote', quote: 'quote' }[screen] || 'proposal';
+  for (const id of ['home', 'work', 'minis', 'mini', 'library', 'publishing', 'tracking']) $(id).hidden = id !== screen;
+  const tab = { publishing: 'publishing', tracking: 'tracking', library: 'library', minis: 'mini', mini: 'mini' }[screen] || 'proposal';
   for (const item of document.querySelectorAll('[data-screen]')) item.setAttribute('aria-current', item.dataset.screen === tab ? 'page' : 'false');
-  ({ publishing: renderPublishing, tracking: renderTracking, home: renderHome, work: renderWork, minis: renderMinis, mini: renderMini, quotes: renderQuotes, quote: renderQuoteForm, library: renderLibrary })[screen]();
+  ({ publishing: renderPublishing, tracking: renderTracking, home: renderHome, work: renderWork, minis: renderMinis, mini: renderMini, library: renderLibrary })[screen]();
 }
-const SCREEN_HASH = { library: 'thu-vien', mini: 'mini-app', quote: 'bao-gia' };
+const SCREEN_HASH = { library: 'thu-vien', mini: 'mini-app' };
 for (const item of document.querySelectorAll('[data-screen]')) {
   item.addEventListener('click', () => { location.hash = ({publishing:'publishing',tracking:'tracking'})[item.dataset.screen] || SCREEN_HASH[item.dataset.screen] || (current ? `p/${current.id}` : ''); });
 }
@@ -966,30 +964,6 @@ function card(module, actions) {
     h('div', { class: 'tagline' }, module.usedBy?.length ? `Đang dùng: ${module.usedBy.join(', ')}` : 'Chưa proposal nào dùng'),
     h('div', { class: 'card__actions' }, actions)));
 }
-const money = (n) => `${Math.round(n).toLocaleString('vi-VN').replace(/,/g, '.')}đ`;
-const CYCLE_LABEL = { year1: 'năm đầu', renewal: 'gia hạn/năm', year: '/năm', metered: 'theo lượng dùng', 'one-time': 'một lần' };
-function priceCard(item) {
-  const folderName = (state.pricing.folders.find(([id]) => id === item.folder) || [item.folder, item.folder])[1];
-  const price = !item.confirm && item.price != null ? money(item.price) : null;
-  return h('article', { class: 'card card--price' }, h('div', { class: 'card__body' },
-    h('div', { class: 'tagline' }, item.id, badge(folderName, 'new')),
-    h('h3', {}, item.name),
-    h('div', { class: 'tagline' }, item.group, '· ' + (CYCLE_LABEL[item.cycle] || item.unit)),
-    h('div', { class: 'price' }, price || badge('Cần xác nhận', 'wait')),
-    item.note && h('p', { title: item.note }, item.note)));
-}
-function renderPricing() {
-  const items = state.pricing.items;
-  const kinds = state.pricing.folders.filter(([id]) => items.some((item) => item.folder === id));
-  $('kinds').replaceChildren(...[['', 'Tất cả'], ...kinds].map(([id, name]) => button(`${name} (${items.filter((item) => !id || item.folder === id).length})`, () => { filter.kind = id; renderLibrary(); }, '', { 'aria-pressed': String(filter.kind === id) })));
-  $('tag').hidden = true;
-  $('tag').replaceChildren();
-  filter.tag = '';
-  const words = plainText(filter.text).split(/\s+/).filter(Boolean);
-  const found = items.filter((item) => (!filter.kind || item.folder === filter.kind) && words.every((word) => plainText([item.id, item.name, item.group, item.note || ''].join(' ')).includes(word)));
-  $('cards').replaceChildren(...found.map(priceCard));
-  if (!found.length) $('cards').append(h('p', { class: 'empty' }, 'Không tìm thấy mục nào.'));
-}
 // Xem trước 1 tính năng SAB trong khung điện thoại: chỉ mở iframe khi người dùng bấm xem trước.
 function featureCard(feature, all) {
   const thumb = thumbPreview({
@@ -1106,9 +1080,7 @@ function openSectionTypeModal({ onCreated, onChanged } = {}) {
 
 function renderLibrary() {
   $('open-import').textContent = filter.shelf === 'feature' ? '+ Nhập tính năng' : '+ Nhập module';
-  $('open-import').hidden = filter.shelf === 'pricing';
   for (const item of $('shelf').children) item.setAttribute('aria-pressed', String(item.dataset.shelf === filter.shelf));
-  if (filter.shelf === 'pricing') { renderPricing(); return; }
   if (filter.shelf === 'feature') { renderFeatures(); return; }
   $('tag').hidden = false;
   const flow = filter.shelf === 'element';
@@ -1140,7 +1112,7 @@ function renderLibrary() {
     button('Thêm vào proposal', () => addFromLibrary(module), 'btn btn--small'),
     module.status !== 'approved' && button('Duyệt', after(() => api('approve', { id: module.id, version: module.version })), 'btn btn--main btn--small'),
     button('Xem trước', () => openViewer(module), 'link'),
-    state?.types?.[module.type]?.upload && !(module.frame && module.type === 'OVERVIEW') && button('Cập nhật bản mới', () => (module.type === 'QUOTE' ? updateQuote(module) : openImport(module)), 'link'),
+    state?.types?.[module.type]?.upload && !(module.frame && module.type === 'OVERVIEW') && button('Cập nhật bản mới', () => openImport(module), 'link'),
     button('Sửa thông tin', () => openDetails(module), 'link'),
   ])));
   if (!found.length) {
@@ -1195,19 +1167,6 @@ function detailsForm(type, module = {}) {
   const element = h('div', { class: 'form' }, h('label', { class: 'field' }, 'Tên', name), h('label', { class: 'field' }, 'Mô tả', description), h('div', { class: 'tags' }, h('strong', {}, 'Thẻ', count), search, list));
   return { element, value: () => ({ name: name.value, description: description.value, tags: [...chosen] }) };
 }
-// Báo giá (QUOTE): "Cập nhật bản mới" có 2 đường — sửa trong Quote Builder (chỉ khi mã này từng được dựng
-// ở đó) hoặc tải lên một trang HTML tự soạn, như mọi module khác.
-const updateQuote = attempt(async (module) => {
-  const linked = (await api('quotes')).find((item) => item.library?.id === module.id);
-  const box = $('details');
-  box.replaceChildren(h('h2', {}, `Cập nhật ${module.id}`),
-    h('div', { class: 'form' },
-      linked ? button('Sửa trong Quote Builder', () => { box.close(); location.hash = `bg/${linked.id}`; }, 'btn btn--main')
-        : h('p', { class: 'muted' }, 'Mã này chưa có bản nháp trong Quote Builder (lần trước có thể đã tải lên HTML tự soạn). Hãy tải lên bản HTML mới.'),
-      button('Tải lên module mới', () => { box.close(); openImport(module); }, linked ? '' : 'btn btn--main')),
-    h('div', { class: 'end' }, button('Thôi', () => box.close(), 'link')));
-  box.showModal();
-});
 function openDetails(module) {
   const form = detailsForm(module.type, module);
   const box = $('details');

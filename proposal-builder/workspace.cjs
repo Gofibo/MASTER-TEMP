@@ -15,8 +15,6 @@ const ROUTES = [
   ['mini-app-builder/features', 'library/mini-app-features'],
   ['mini-app-builder/clients', 'customers/mini-apps'],
   ['mini-app-builder/dist', 'customers/mini-app-exports'],
-  ['proposal-builder/quotes', 'customers/quotes'],
-  ['quote-builder/clients', 'customers/quote-builder'],
 ];
 const inside = (parent, child) => child === parent || child.startsWith(parent + path.sep);
 // Resolve existing ancestors too, so symlink aliases cannot bypass overlap checks.
@@ -35,7 +33,7 @@ function open(system, workspace) {
   const root = context(system, workspace);
   const manifest = JSON.parse(fs.readFileSync(path.join(root.workspace, MARKER), 'utf8'));
   if (manifest.kind !== 'cnv-proposal-workspace' || manifest.format !== FORMAT) throw new Error('Thư mục làm việc không đúng định dạng hoặc cần chuyển đổi phiên bản.');
-  for (const directory of ['library/sections', 'library/loyalty-flows', 'library/mini-app-features', 'customers/proposals', 'customers/mini-apps', 'customers/mini-app-exports', 'customers/quotes']) {
+  for (const directory of ['library/sections', 'library/loyalty-flows', 'library/mini-app-features', 'customers/proposals', 'customers/mini-apps', 'customers/mini-app-exports']) {
     if (!fs.statSync(path.join(root.workspace, directory)).isDirectory()) throw new Error(`Thiếu thư mục làm việc: ${directory}`);
   }
   return root;
@@ -67,12 +65,10 @@ const AI_GUIDE_FILES = [
   ['docs/MINIAPP_UPLOAD_SPEC.md', 'MINIAPP_UPLOAD_SPEC.md'],
   ['docs/MINIAPP_FEATURE_GUIDELINE.md', 'MINIAPP_FEATURE_GUIDELINE.md'],
   ['docs/specs/mini-app-business-logic.md', 'mini-app-business-logic.md'],
-  ['docs/specs/quote-builder-saas.md', 'quote-builder-saas.md'],
   ['docs/SECTION_01_OVERVIEW.md', 'SECTION_01_OVERVIEW.md'],
   ['docs/SECTION_04_POS_INTEGRATION.md', 'SECTION_04_POS_INTEGRATION.md'],
   ['docs/SECTION_05_CDP.md', 'SECTION_05_CDP.md'],
   ['docs/SECTION_06_CRM.md', 'SECTION_06_CRM.md'],
-  ['docs/SECTION_07_QUOTE.md', 'SECTION_07_QUOTE.md'],
   ['master/tokens.css', 'tokens.css'],
 ];
 

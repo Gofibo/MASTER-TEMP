@@ -12,7 +12,7 @@ const proposals = require('../proposal-builder/proposals.cjs');
 const root = path.resolve(__dirname, '..');
 function sandbox(t) {
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-mini-')));
-  for (const item of ['master', 'templates', 'proposal-builder', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json', ...['core', 'frame', 'features', 'tools', 'demo'].map((name) => `mini-app-builder/${name}`)]) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
+  for (const item of ['master', 'templates', 'proposal-builder', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/module-codes.json', ...['core', 'frame', 'features', 'tools', 'demo'].map((name) => `mini-app-builder/${name}`)]) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
   // Bài kiểm thử dựng từ hồ sơ demo (khu demo/), không dùng khách thật trong clients/.
   fs.mkdirSync(path.join(temp, 'mini-app-builder/clients'), { recursive: true });
   fs.cpSync(path.join(temp, 'mini-app-builder/demo/demo-ban-hang'), path.join(temp, 'mini-app-builder/clients/demo-ban-hang'), { recursive: true });

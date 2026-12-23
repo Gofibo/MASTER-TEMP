@@ -1,6 +1,6 @@
 'use strict';
 // Hook sau khi đóng gói:
-// 1. Lọc thư viện demo riêng cho bộ cài (không đụng vào repo) & đổi tên SEC-QUOTE-002 thành "Báo Giá Mẫu".
+// 1. Lọc thư viện demo riêng cho bộ cài (không đụng vào repo).
 // 2. Nhúng icon.ico (chữ G đỏ) và thông tin phiên bản trực tiếp vào file .exe Windows ngay trên macOS (không cần Wine).
 const fs = require('node:fs');
 const path = require('node:path');
@@ -8,7 +8,6 @@ const ResEdit = require('resedit');
 
 const EXCLUDED_PACKAGE_MODULES = [
   'sections/SEC-MINIAPP-004',
-  'sections/quote',
   'loyalty-flows/ELE-FLOW-004',
   'loyalty-flows/ELE-FLOW-005',
   'loyalty-flows/ELE-FLOW-006',
@@ -24,17 +23,7 @@ function customizePackagedLibrary(libraryDir) {
       removed += 1;
     }
   }
-  const quoteMetaPath = path.join(libraryDir, 'sections', 'SEC-QUOTE-002', 'module.json');
-  let renamed = false;
-  if (fs.existsSync(quoteMetaPath)) {
-    const meta = JSON.parse(fs.readFileSync(quoteMetaPath, 'utf8'));
-    meta.name = 'Báo Giá Mẫu';
-    meta.description = 'Báo giá mẫu dựng bằng Quote Builder.';
-    meta.status = 'approved';
-    fs.writeFileSync(quoteMetaPath, JSON.stringify(meta, null, 2) + '\n');
-    renamed = true;
-  }
-  return { removed, renamed };
+  return { removed };
 }
 
 function patchWindowsExecutable(exePath, icoPath, meta = {}) {
@@ -89,7 +78,7 @@ async function afterPack(context) {
     : path.join(context.appOutDir, 'resources', 'app', 'library');
 
   const libResult = customizePackagedLibrary(libraryDir);
-  console.log(`  • customized packaged library (removed=${libResult.removed}, renamed SEC-QUOTE-002=${libResult.renamed})`);
+  console.log(`  • customized packaged library (removed=${libResult.removed})`);
 
   if (context.electronPlatformName === 'win32') {
     const exePath = path.join(context.appOutDir, `${productFilename}.exe`);

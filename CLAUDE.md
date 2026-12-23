@@ -18,7 +18,7 @@ Người dùng KHÔNG phải lập trình viên. Nói tiếng Việt, xưng "t�
 - Không tạo hệ thống, schema hay thư mục song song. Mọi thứ về proposal nằm trong repo này.
 - Thay đổi mô hình kinh doanh hoặc quy chuẩn: đưa bảng lựa chọn, chờ đồng ý. Yêu cầu nhỏ, rõ: làm luôn.
 - Sửa giao diện: chụp ảnh thật ở 1440px và 390px, đặt cạnh `design/` để so trước khi báo xong.
-- Không bịa số liệu, case study, giá. Giá chỉ lấy từ `library/pricing/`. Chưa chắc thì ghi "Cần xác nhận".
+- Không bịa số liệu, case study, giá. Giá hiện nằm ở nhánh `quote-builder` (đã gỡ khỏi `main` 2026-12-23); không tự đặt giá. Chưa chắc thì ghi "Cần xác nhận".
 - Chỉ commit/push khi người dùng bảo. `git add` theo đường dẫn cụ thể.
 - Không commit bí mật, khóa API, ảnh có dữ liệu cá nhân của bên thứ ba.
 - Làm demo Mini App: gọi skill `zalo-miniapp-demo`. Các demo đã giao nằm ở repo `CNV-PROPOSAL`.

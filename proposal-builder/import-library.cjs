@@ -85,7 +85,7 @@ function checkPackage(root, { type, id, files: list }) {
   if (!typeInfo?.upload) fail('Hãy chọn loại module.');
   const errors = [];
   const files = readFiles(list, errors);
-  if (typeInfo.freeform || kind === 'QUOTE') { // Bản in không còn dùng.
+  if (typeInfo.freeform) { // Bản in không còn dùng.
     const main = files.get('index.html')?.toString('utf8') || '';
     for (const name of ['print.html', 'print.css']) if (!main.includes(name)) files.delete(name);
   }

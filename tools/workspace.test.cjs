@@ -11,8 +11,6 @@ const { migrate, inventory } = require('../proposal-builder/migrate-workspace.cj
 const library = require('../proposal-builder/library.cjs');
 const proposals = require('../proposal-builder/proposals.cjs');
 const minis = require('../proposal-builder/mini-apps.cjs');
-const quotes = require('../proposal-builder/quote-builder.cjs');
-const pricing = require('../proposal-builder/pricing.cjs');
 const system = path.resolve(__dirname, '..');
 function temporary(t) {
   const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-workspaces-')));
@@ -21,7 +19,7 @@ function temporary(t) {
 }
 function fixture(home) {
   const source = path.join(home, 'source');
-  for (const name of ['library/sections', 'library/loyalty-flows', 'library/pricing', 'mini-app-builder/features']) fs.mkdirSync(path.join(source, name), { recursive: true });
+  for (const name of ['library/sections', 'library/loyalty-flows', 'mini-app-builder/features']) fs.mkdirSync(path.join(source, name), { recursive: true });
   fs.writeFileSync(path.join(source, 'library/module-codes.json'), '{}');
   return source;
 }
@@ -50,7 +48,6 @@ test('Chuyển dữ liệu thật, sửa và xuất ở workspace; bản gốc v
   assert.equal(library.listModules(root).length, library.listModules(system).length);
   assert.equal(minis.listFeatures(root).length, minis.listFeatures(system).length);
   assert.equal(minis.listClients(root).length, minis.listClients(system).length);
-  assert.equal(quotes.list(root).length, quotes.list(system).length);
   assert.equal(proposals.listProposals(root).length, proposals.listProposals(system).length);
   for (const entry of before.entries) {
     assert.deepEqual(fs.readFileSync(workspace.file(root, entry.source)), fs.readFileSync(path.join(report.backup, entry.source)));
@@ -75,14 +72,8 @@ test('Chuyển dữ liệu thật, sửa và xuất ở workspace; bản gốc v
   assert.ok(miniOut.clicks > 0);
   assert.ok(minis.exportedFolder(root, firstMini).startsWith(path.join(target, 'customers/mini-app-exports')));
   const miniModule = minis.toLibrary(root, firstMini);
-  const q = quotes.create(root, { name: 'Khách Workspace' });
-  const quoteModule = quotes.toLibrary(root, q);
-  const custom = pricing.addCustomItem(root, { name: 'Hạng mục Workspace', price: 123 });
-  assert.equal(pricing.findItem(root, custom.id).price, 123);
-  assert.equal(pricing.findItem(other, custom.id), undefined);
   const p = proposals.create(root, { name: 'Khách Workspace' });
   proposals.add(root, { id: p.id, module: miniModule.id });
-  proposals.add(root, { id: p.id, module: quoteModule.id });
   for (const module of library.listModules(root)) library.approve(root, module);
   const out = proposals.exportProposal(root, p).path;
   assert.ok(out.startsWith(path.join(target, 'customers/proposals')));
@@ -97,7 +88,7 @@ test('Chuyển dữ liệu thật, sửa và xuất ở workspace; bản gốc v
   const state = await (await fetch(url + '/api/state')).json();
   assert.equal((await (await fetch(url + '/api/workspace')).json()).directory, target);
   assert.ok(state.modules.some((module) => module.id === miniModule.id));
-  for (const route of ['/proposal-builder/', '/master/tokens.css', '/library/sections/_shared/dialog.js', `/mini/${firstMini.slug}/`, `/xem/${p.id}/`, `/xem/${p.id}/master/tokens.css`, `/output/${p.id}/index.html`, `/bao-gia/${q.id}/`, '/tinh-nang/booking/']) {
+  for (const route of ['/proposal-builder/', '/master/tokens.css', '/library/sections/_shared/dialog.js', `/mini/${firstMini.slug}/`, `/xem/${p.id}/`, `/xem/${p.id}/master/tokens.css`, `/output/${p.id}/index.html`, '/tinh-nang/booking/']) {
     assert.equal((await fetch(url + route)).status, 200, route);
   }
   assert.equal((await fetch(url + '/workspace.json')).status, 404);
@@ -117,7 +108,7 @@ test('Chuyển dữ liệu từ chối ghi đè, thư mục lồng nhau, symlink
   assert.throws(() => migrate(source, target), /đã tồn tại/);
   fs.writeFileSync(path.join(target, 'workspace.json'), '{"kind":"cnv-proposal-workspace","format":999}');
   assert.throws(() => workspace.open(source, target), /định dạng/);
-  fs.symlinkSync(path.join(source, 'library/module-codes.json'), path.join(source, 'library/pricing/alias.json'));
+  fs.symlinkSync(path.join(source, 'library/module-codes.json'), path.join(source, 'library/sections/alias.json'));
   assert.throws(() => migrate(source, path.join(home, 'other')), /liên kết/);
   assert.throws(() => workspace.file(source, 'output', '..', 'secret'), /không hợp lệ/);
 });

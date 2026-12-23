@@ -1,9 +1,0 @@
-{
-  "id": "SEC-QUOTE-002",
-  "name": "Báo giá REDWOK",
-  "description": "Báo giá dựng bằng Quote Builder cho REDWOK.",
-  "tags": [],
-  "version": "1.0.0",
-  "status": "draft",
-  "html": "index.html"
-}

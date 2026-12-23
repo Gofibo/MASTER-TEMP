@@ -23,7 +23,6 @@ Repo này là "nhà máy". Proposal và Mini App đã giao khách nằm ở repo
 | `library/loyalty-flows/` | Các luồng Loyalty |
 | `library/knowledge/` | Kho kiến thức CNV CDP |
 | `library/use-cases/` | Danh mục mã use case |
-| `library/pricing/` | File giá gốc xlsx và thư viện giá |
 | `proposal-builder/` | **Proposal Builder**: thư viện, lắp ghép, xem trước, xuất |
 | `mini-app-builder/` | **SAB** (Super App Base): tạo Mini App mô phỏng theo khách. Đang làm, xong 4 giai đoạn đầu (10 tính năng, nạp thêm được; 3 hồ sơ khách), xem [README](mini-app-builder/README.md) và [spec](docs/specs/sab-v0.2-spec.md) |
 | `proposals/demo/` | Proposal mẫu Tiệm Mộc |
@@ -55,10 +54,9 @@ Nếu chưa chọn thư mục làm việc, các lệnh và nút mở công cụ 
 | Trong repo/bộ cài | Mã Builder, lõi/khung Mini App, master, mẫu chuẩn, tài liệu, danh mục thẻ, kho kiến thức |
 | `<workspace>/library/sections`, `loyalty-flows`, `old-versions` | Module và các phiên bản trước |
 | `<workspace>/library/mini-app-features` | Gói tính năng Mini App, bao gồm mã và dữ liệu mẫu |
-| `<workspace>/library/pricing`, `module-codes.json` | Thư viện giá có thể sửa và sổ cấp mã |
+| `<workspace>/library/module-codes.json` | Sổ cấp mã |
 | `<workspace>/customers/proposals` | Proposal, bản xuất, phần sửa tay và `_noi-bo` |
 | `<workspace>/customers/mini-apps`, `mini-app-exports` | Hồ sơ Mini App và bản xuất |
-| `<workspace>/customers/quotes`, `quote-builder` | Báo giá của hai công cụ hiện có, giữ riêng định dạng để không mất dữ liệu |
 | `<workspace>/backups/before-migration` | Bản sao dữ liệu gốc trước chuyển đổi |
 
 ### Chuyển dữ liệu một lần

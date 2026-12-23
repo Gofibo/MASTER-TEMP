@@ -11,13 +11,11 @@ const workspace = require('./workspace.cjs');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 const library = require('./library.cjs');
-const pricing = require('./pricing.cjs');
 const proposals = require('./proposals.cjs');
 const consultants = require('./consultants.cjs');
 const miniApps = require('./mini-apps.cjs');
 const miniFeatures = require('./mini-features.cjs');
 const miniDataImport = require('./mini-data-import.cjs');
-const quoteBuilder = require('./quote-builder.cjs');
 const { checkPackage, saveModule } = require('./import-library.cjs');
 
 const mime = {
@@ -313,9 +311,6 @@ function createServer(options = {}) {
       sectionTags: library.readUseCases(root),
       proposals: list,
       consultants: consultants.list(root),
-      pricing: library.readPricing(root),
-      priceCatalog: pricing.catalog(root),
-      quotes: quoteBuilder.list(root),
       features: miniApps.listFeatures(root),
       modules: library.listModules(root).map(({ directory, guideline, ...item }) => ({
         ...item,
@@ -364,8 +359,6 @@ function createServer(options = {}) {
     }),
     mini: (query) => miniApps.describe(root, query.get('slug')),
     'mini-stamp': (query) => ({ stamp: miniApps.stampOf(root, query.get('slug')) }),
-    quotes: () => quoteBuilder.list(root),
-    quote: (query) => quoteBuilder.describe(root, query.get('id')),
   };
 
   const writes = {
@@ -464,17 +457,6 @@ function createServer(options = {}) {
       return saved;
     },
     'mini-open': (input) => { openHandler(miniApps.exportedFolder(root, input), false); return {}; },
-    'quote-create': (input) => quoteBuilder.create(root, input),
-    'quote-save': (input) => quoteBuilder.save(root, input),
-    'quote-duplicate': (input) => quoteBuilder.duplicate(root, input),
-    'quote-delete': (input) => quoteBuilder.deleteQuote(root, input),
-    'quote-library': (input) => {
-      const saved = quoteBuilder.toLibrary(root, input);
-      scheduleModuleThumbnail(saved?.id);
-      return saved;
-    },
-    'quote-custom-item': (input) => pricing.addCustomItem(root, input),
-    'quote-logo': (input) => quoteBuilder.setLogo(root, input),
   };
 
   function handleApi(request, response, url) {
@@ -610,14 +592,6 @@ function createServer(options = {}) {
         const content = miniFeatures.previewPending(root, segments[1], name);
         if (content === null) response.writeHead(404).end('Not found'); else sendContent(name, content);
       } catch (error) { response.writeHead(error.status || 500).end(error.status ? error.message : 'Không dựng được gói xem thử.'); }
-      return;
-    }
-    // Báo giá đang làm trong Quote Builder: dựng tại chỗ từ bản nháp mới nhất.
-    if (segments[0] === 'bao-gia') {
-      try {
-        const name = segments.slice(2).join('/') || 'index.html', content = quoteBuilder.previewFile(root, segments[1], name);
-        if (content === null) response.writeHead(404).end('Not found'); else sendContent(name, content);
-      } catch (error) { response.writeHead(error.status || 500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(error.status ? error.message : 'Không dựng được báo giá này.'); }
       return;
     }
     // Xem trước riêng 1 tính năng trong thư viện SAB: dựng khách mẫu chỉ gồm tính năng đó.

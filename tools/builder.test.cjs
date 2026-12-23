@@ -15,7 +15,7 @@ const root = path.resolve(__dirname, '..');
 // Mỗi test chạy trên một bản sao của repo, không đụng tới thư viện và output thật.
 function sandbox(t) {
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-builder-')));
-  for (const item of ['master', 'templates', 'proposal-builder', 'mini-app-builder', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json']) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
+  for (const item of ['master', 'templates', 'proposal-builder', 'mini-app-builder', 'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/module-codes.json']) fs.cpSync(path.join(root, item), path.join(temp, item), { recursive: true });
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
   return temp;
 }

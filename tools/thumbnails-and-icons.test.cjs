@@ -27,7 +27,7 @@ function createSandbox(t) {
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gofibo-thumbs-')));
   for (const item of [
     'master', 'templates', 'proposal-builder', 'mini-app-builder',
-    'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json',
+    'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/module-codes.json',
   ]) {
     fs.cpSync(path.join(repoRoot, item), path.join(temp, item), { recursive: true });
   }

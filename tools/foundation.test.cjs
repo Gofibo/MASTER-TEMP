@@ -14,7 +14,6 @@ const { migrate } = require('../proposal-builder/migrate-workspace.cjs');
 const consultants = require('../proposal-builder/consultants.cjs');
 const proposals = require('../proposal-builder/proposals.cjs');
 const miniApps = require('../proposal-builder/mini-apps.cjs');
-const quoteBuilder = require('../proposal-builder/quote-builder.cjs');
 const library = require('../proposal-builder/library.cjs');
 const { startServer, openOnComputer } = require('../proposal-builder/server.js');
 
@@ -24,7 +23,7 @@ function createSandbox(t) {
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gofibo-foundation-')));
   for (const item of [
     'master', 'templates', 'proposal-builder', 'mini-app-builder',
-    'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json',
+    'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/module-codes.json',
   ]) {
     fs.cpSync(path.join(repoRoot, item), path.join(temp, item), { recursive: true });
   }
@@ -205,15 +204,6 @@ test('Safe soft-delete & proposal duplicate across Proposals, Mini Apps, and Quo
   assert.ok(delMini.trashedTo.includes(path.join('mini-app-builder', 'clients', '_da-xoa', `${mini.slug}-`)));
   assert.ok(fs.existsSync(path.join(delMini.trashedTo, 'client.json')));
   assert.equal(miniApps.listClients(temp).some((c) => c.slug === mini.slug || c.slug.startsWith('_')), false);
-
-  // Quote soft-delete + ignore underscore dirs
-  const q = quoteBuilder.create(temp, { name: 'Báo Giá Xóa Thử' });
-  assert.ok(quoteBuilder.list(temp).some((item) => item.id === q.id));
-  const delQuote = quoteBuilder.deleteQuote(temp, { id: q.id });
-  assert.equal(delQuote.deleted, true);
-  assert.ok(delQuote.trashedTo.includes(path.join('proposal-builder', 'quotes', '_da-xoa', `${q.id}-`)));
-  assert.ok(fs.existsSync(path.join(delQuote.trashedTo, 'quote.json')));
-  assert.equal(quoteBuilder.list(temp).some((item) => item.id === q.id || item.id.startsWith('_')), false);
 });
 
 test('workspace.cjs: CNV_WORKSPACE_DIR=legacy bypasses .cnv-workspace.json & open() tolerates missing customers/quote-builder', (t) => {
@@ -221,7 +211,7 @@ test('workspace.cjs: CNV_WORKSPACE_DIR=legacy bypasses .cnv-workspace.json & ope
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
 
   const source = path.join(home, 'system');
-  for (const dir of ['library/sections', 'library/loyalty-flows', 'library/pricing', 'mini-app-builder/features']) {
+  for (const dir of ['library/sections', 'library/loyalty-flows', 'mini-app-builder/features']) {
     fs.mkdirSync(path.join(source, dir), { recursive: true });
   }
   fs.writeFileSync(path.join(source, 'library/module-codes.json'), '{}');
@@ -515,11 +505,6 @@ test('server.js: embedded EADDRINUSE fallback, readState cache + invalidation, c
   const miniCreated = (await post('mini-create', { name: 'Mini API' })).json();
   const delMiniResp = (await post('mini-delete', { slug: miniCreated.slug })).json();
   assert.equal(delMiniResp.deleted, true);
-
-  // Quote delete via API
-  const quoteCreated = (await post('quote-create', { name: 'Quote API' })).json();
-  const delQuoteResp = (await post('quote-delete', { id: quoteCreated.id })).json();
-  assert.equal(delQuoteResp.deleted, true);
 
   // Consultant delete via API
   const delConsResp = (await post('consultant-delete', { id: cid })).json();

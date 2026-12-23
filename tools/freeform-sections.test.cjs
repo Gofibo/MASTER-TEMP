@@ -21,7 +21,7 @@ function createSandbox(t) {
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gofibo-freeform-')));
   for (const item of [
     'master', 'templates', 'proposal-builder', 'mini-app-builder',
-    'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json',
+    'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/module-codes.json',
   ]) {
     fs.cpSync(path.join(repoRoot, item), path.join(temp, item), { recursive: true });
   }
@@ -95,10 +95,10 @@ test('Built-in freeform markers, ID regex, and custom section type creation/vali
   assert.equal(created3.code, 'CASESTUDY');
   assert.equal(created3.type.dir, 'case-study-khach-hang');
 
-  // Dir collision with built-in QUOTE ('bao-gia') produces unique dir
+  // 'Báo giá' không còn là loại có sẵn (đã tách sang nhánh quote-builder) nên không đụng thư mục
   const created4 = library.addSectionType(temp, { name: 'Báo giá', code: 'BAOGIAVIP' });
   assert.equal(created4.code, 'BAOGIAVIP');
-  assert.equal(created4.type.dir, 'bao-gia-2');
+  assert.equal(created4.type.dir, 'bao-gia');
 
   // Auto-disambiguation when code is omitted and base collides (built-in, FLOW, or custom)
   const autoDup = library.addSectionType(temp, { name: 'Lộ trình' });
@@ -255,7 +255,7 @@ test('Import freeform HTML into custom section type, build/reorder/toggle/export
     env: { ...process.env, CNV_WORKSPACE_DIR: 'legacy' },
     encoding: 'utf8',
   });
-  assert.match(validateOut, /Library validation passed: 31 package\(s\)/);
+  assert.match(validateOut, /Library validation passed: 29 package\(s\)/);
 
   // 7. Deleting custom type blocked when proposal uses it (even if library module is gone)
   fs.rmSync(path.join(temp, 'library', 'sections', 'SEC-CASESTUDY-001'), { recursive: true, force: true });
@@ -320,7 +320,7 @@ test('Workspace mode & migrate-workspace.cjs preserve library/section-types.json
   const source = path.join(home, 'system');
   for (const item of [
     'master', 'templates', 'proposal-builder', 'mini-app-builder',
-    'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/pricing', 'library/module-codes.json',
+    'library/sections', 'library/loyalty-flows', 'library/use-cases', 'library/module-codes.json',
   ]) {
     fs.cpSync(path.join(repoRoot, item), path.join(source, item), { recursive: true });
   }
