@@ -3,63 +3,166 @@
   "name": "Giá sỉ cho đại lý",
   "icon": "money",
   "version": "1.0.0",
-  "status": "draft",
-  "engine": { "min": "1.0.0", "maxExclusive": "2.0.0" },
-  "requires": ["agent"],
-  "uses": ["products", "cart", "checkout"],
+  "status": "approved",
+  "engine": {
+    "min": "1.0.0",
+    "maxExclusive": "2.0.0"
+  },
+  "requires": [
+    "agent"
+  ],
+  "uses": [
+    "products",
+    "cart",
+    "checkout"
+  ],
   "requiresVersions": {
-    "products": { "min": "1.7.0", "maxExclusive": "2.0.0" },
-    "cart": { "min": "1.5.0", "maxExclusive": "2.0.0" },
-    "checkout": { "min": "1.4.0", "maxExclusive": "2.0.0" }
+    "products": {
+      "min": "1.7.0",
+      "maxExclusive": "2.0.0"
+    },
+    "cart": {
+      "min": "1.5.0",
+      "maxExclusive": "2.0.0"
+    },
+    "checkout": {
+      "min": "1.4.0",
+      "maxExclusive": "2.0.0"
+    }
   },
   "replaces": null,
   "options": {},
   "dataSchema": {
     "type": "object",
     "title": "Giá sỉ cho đại lý",
-    "required": ["tiers", "minOrder", "freeShipping", "ranks"],
+    "required": [
+      "tiers",
+      "minOrder",
+      "freeShipping",
+      "ranks"
+    ],
     "properties": {
-      "illustrative": { "type": "boolean", "title": "Số liệu minh họa (chưa xác nhận với khách)" },
+      "illustrative": {
+        "type": "boolean",
+        "title": "Số liệu minh họa (chưa xác nhận với khách)"
+      },
       "tiers": {
-        "type": "array", "title": "Bậc chiết khấu theo số lượng từng sản phẩm", "minItems": 1, "maxItems": 8,
+        "type": "array",
+        "title": "Bậc chiết khấu theo số lượng từng sản phẩm",
+        "minItems": 1,
+        "maxItems": 8,
         "items": {
-          "type": "object", "required": ["min", "off"],
+          "type": "object",
+          "required": [
+            "min",
+            "off"
+          ],
           "properties": {
-            "min": { "type": "integer", "title": "Từ số lượng", "minimum": 1 },
-            "off": { "type": "number", "title": "Giảm (0,2 = 20%)", "minimum": 0.01, "maximum": 0.9 }
+            "min": {
+              "type": "integer",
+              "title": "Từ số lượng",
+              "minimum": 1
+            },
+            "off": {
+              "type": "number",
+              "title": "Giảm (0,2 = 20%)",
+              "minimum": 0.01,
+              "maximum": 0.9
+            }
           }
         }
       },
-      "minOrder": { "type": "number", "title": "Đơn tối thiểu (đồng, tính trên tổng giỏ)", "minimum": 0 },
-      "freeShipping": { "type": "boolean", "title": "Miễn phí giao hàng cho đại lý" },
+      "minOrder": {
+        "type": "number",
+        "title": "Đơn tối thiểu (đồng, tính trên tổng giỏ)",
+        "minimum": 0
+      },
+      "freeShipping": {
+        "type": "boolean",
+        "title": "Miễn phí giao hàng cho đại lý"
+      },
       "ranks": {
-        "type": "array", "title": "Hạng đại lý theo doanh số", "minItems": 1, "maxItems": 6,
+        "type": "array",
+        "title": "Hạng đại lý theo doanh số",
+        "minItems": 1,
+        "maxItems": 6,
         "items": {
-          "type": "object", "required": ["name", "minRevenue", "extraOff"],
+          "type": "object",
+          "required": [
+            "name",
+            "minRevenue",
+            "extraOff"
+          ],
           "properties": {
-            "name": { "type": "string", "title": "Tên hạng", "minLength": 1 },
-            "minRevenue": { "type": "number", "title": "Doanh số tối thiểu (đồng)", "minimum": 0 },
-            "extraOff": { "type": "number", "title": "Chiết khấu thêm (0,02 = 2%)", "minimum": 0, "maximum": 0.5 },
-            "benefits": { "type": "array", "title": "Quyền lợi", "maxItems": 6, "items": { "type": "string", "title": "Quyền lợi", "minLength": 1 } }
+            "name": {
+              "type": "string",
+              "title": "Tên hạng",
+              "minLength": 1
+            },
+            "minRevenue": {
+              "type": "number",
+              "title": "Doanh số tối thiểu (đồng)",
+              "minimum": 0
+            },
+            "extraOff": {
+              "type": "number",
+              "title": "Chiết khấu thêm (0,02 = 2%)",
+              "minimum": 0,
+              "maximum": 0.5
+            },
+            "benefits": {
+              "type": "array",
+              "title": "Quyền lợi",
+              "maxItems": 6,
+              "items": {
+                "type": "string",
+                "title": "Quyền lợi",
+                "minLength": 1
+              }
+            }
           }
         }
       }
     }
   },
-  "screens": ["wholesale-rank"],
-  "slots": ["account.row", "agent.section", "product.price", "product.badge", "product.quantity", "product.info", "cart.notice", "checkout.rule", "checkout.shipping", "checkout.discount"],
+  "screens": [
+    "wholesale-rank"
+  ],
+  "slots": [
+    "account.row",
+    "agent.section",
+    "product.price",
+    "product.badge",
+    "product.quantity",
+    "product.info",
+    "cart.notice",
+    "checkout.rule",
+    "checkout.shipping",
+    "checkout.discount"
+  ],
   "opens": [],
   "handles": [],
   "provides": [],
   "emits": [],
   "listens": [],
-  "words": ["Hạng đại lý", "Giá đại lý", "Đơn đại lý"],
+  "words": [
+    "Hạng đại lý",
+    "Giá đại lý",
+    "Đơn đại lý"
+  ],
   "panel": {
     "intro": "Đại lý đã duyệt của {brand} mua theo giá sỉ: giảm theo số lượng từng sản phẩm, có đơn tối thiểu, miễn phí giao và hạng đại lý.",
     "purpose": "Cho khách sỉ thấy ngay giá đại lý và điều kiện đặt hàng khác khách lẻ.",
     "steps": "Duyệt đại lý (tính năng Đại lý), rồi xem Sản phẩm: giá đã giảm. Chọn số lượng lớn hơn để lên bậc giá. Đơn chưa đủ mức tối thiểu thì không đặt được. Hạng đại lý nằm trong Tài khoản.",
     "subs": [
-      { "id": "wholesale-rank", "icon": "star", "name": "Hạng đại lý", "intro": "Hạng hiện tại, doanh số và quyền lợi từng hạng.", "purpose": "Đại lý biết cần thêm bao nhiêu doanh số để đạt hạng cao hơn.", "steps": "Chỉ hiện khi đã là đại lý. Doanh số tính từ các đơn đã đặt." }
+      {
+        "id": "wholesale-rank",
+        "icon": "star",
+        "name": "Hạng đại lý",
+        "intro": "Hạng hiện tại, doanh số và quyền lợi từng hạng.",
+        "purpose": "Đại lý biết cần thêm bao nhiêu doanh số để đạt hạng cao hơn.",
+        "steps": "Chỉ hiện khi đã là đại lý. Doanh số tính từ các đơn đã đặt."
+      }
     ]
   }
 }

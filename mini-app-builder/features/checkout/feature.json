@@ -3,7 +3,7 @@
   "name": "Thanh toán",
   "icon": "wallet",
   "version": "1.4.0",
-  "status": "draft",
+  "status": "approved",
   "requires": [
     "products"
   ],

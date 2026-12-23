@@ -203,7 +203,7 @@ test('App mẫu: liệt kê từ khu demo, tạo dự án mới từ app mẫu, 
   assert.ok(String(minis.previewTemplate(temp, 'demo-ban-hang', 'index.html')).includes('<'));
   assert.ok(minis.previewTemplate(temp, 'demo-ban-hang', 'assets/logo.png').length > 100);
   assert.throws(() => minis.previewTemplate(temp, '../clients', 'index.html'), refuses(/app mẫu/));
-  // Tạo từ app mẫu: tên mới, không mang tên mẫu, tính năng Nháp không theo sang khách, mẫu không bị sửa.
+  // Tạo từ app mẫu: tên mới, không mang tên mẫu, tính năng đã duyệt theo sang khách (Nháp thì không), mẫu không bị sửa.
   const before = fs.readFileSync(path.join(root, 'mini-app-builder/demo/demo-ban-hang/client.json'), 'utf8');
   const { slug } = minis.create(temp, { name: 'Khách Từ Mẫu', template: 'demo-ban-hang' });
   const made = client(slug);
@@ -212,8 +212,8 @@ test('App mẫu: liệt kê từ khu demo, tạo dự án mới từ app mẫu, 
   const folder = path.join(temp, 'mini-app-builder/clients', slug);
   const draft = (id) => JSON.parse(fs.readFileSync(path.join(temp, 'mini-app-builder/features', id, 'feature.json'), 'utf8')).status !== 'approved';
   for (const id of made.features) assert.ok(!draft(id) || JSON.parse(fs.readFileSync(path.join(folder, 'features.lock.json'), 'utf8')).versions[id], `${id} còn Nháp mà không ghim bản đã duyệt`);
-  assert.ok(!made.features.includes('affiliate'), 'Săn thưởng còn Nháp nên chưa theo sang khách mới');
-  assert.ok(fs.existsSync(path.join(folder, 'assets/sp-01.png')) && !fs.existsSync(path.join(folder, 'data/affiliate.json')));
+  assert.ok(['affiliate', 'agent', 'wholesale'].every((id) => made.features.includes(id)), 'tính năng đã duyệt của app mẫu theo sang khách mới');
+  assert.ok(fs.existsSync(path.join(folder, 'assets/sp-01.png')) && fs.existsSync(path.join(folder, 'data/affiliate.json')));
   assert.ok(!fs.readFileSync(path.join(folder, 'data/zalo-oa.json'), 'utf8').includes('Demo Bán Hàng'));
   assert.equal(fs.readFileSync(path.join(root, 'mini-app-builder/demo/demo-ban-hang/client.json'), 'utf8'), before, 'app mẫu không bị sửa');
   assert.ok(!fs.existsSync(path.join(root, 'mini-app-builder/demo/demo-ban-hang/features.lock.json')), 'không ghi file khóa vào app mẫu');

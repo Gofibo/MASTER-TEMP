@@ -3,48 +3,161 @@
   "name": "Săn thưởng (Affiliate)",
   "icon": "affiliate",
   "version": "1.0.0",
-  "status": "draft",
-  "engine": { "min": "1.0.0", "maxExclusive": "2.0.0" },
+  "status": "approved",
+  "engine": {
+    "min": "1.0.0",
+    "maxExclusive": "2.0.0"
+  },
   "requires": [],
-  "uses": ["products", "checkout"],
-  "requiresVersions": { "products": { "min": "1.6.0", "maxExclusive": "2.0.0" } },
+  "uses": [
+    "products",
+    "checkout"
+  ],
+  "requiresVersions": {
+    "products": {
+      "min": "1.6.0",
+      "maxExclusive": "2.0.0"
+    }
+  },
   "replaces": null,
   "options": {},
   "dataSchema": {
     "type": "object",
     "title": "Săn thưởng (Affiliate)",
-    "required": ["rate", "referralCode", "intro", "members", "chart"],
+    "required": [
+      "rate",
+      "referralCode",
+      "intro",
+      "members",
+      "chart"
+    ],
     "properties": {
-      "rate": { "type": "number", "title": "Tỷ lệ hoa hồng (0,1 = 10%)", "minimum": 0.01, "maximum": 0.5 },
-      "referralCode": { "type": "string", "title": "Mã giới thiệu mẫu", "minLength": 1, "maxLength": 20 },
+      "rate": {
+        "type": "number",
+        "title": "Tỷ lệ hoa hồng (0,1 = 10%)",
+        "minimum": 0.01,
+        "maximum": 0.5
+      },
+      "referralCode": {
+        "type": "string",
+        "title": "Mã giới thiệu mẫu",
+        "minLength": 1,
+        "maxLength": 20
+      },
       "intro": {
-        "type": "object", "title": "Trang giới thiệu chương trình", "required": ["title", "text", "benefits"],
+        "type": "object",
+        "title": "Trang giới thiệu chương trình",
+        "required": [
+          "title",
+          "text",
+          "benefits"
+        ],
         "properties": {
-          "title": { "type": "string", "title": "Tiêu đề", "minLength": 1 },
-          "text": { "type": "string", "title": "Mô tả ngắn", "format": "textarea" },
-          "benefits": { "type": "array", "title": "Quyền lợi", "minItems": 1, "maxItems": 8, "items": { "type": "string", "title": "Quyền lợi", "minLength": 1 } }
+          "title": {
+            "type": "string",
+            "title": "Tiêu đề",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "title": "Mô tả ngắn",
+            "format": "textarea"
+          },
+          "benefits": {
+            "type": "array",
+            "title": "Quyền lợi",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "title": "Quyền lợi",
+              "minLength": 1
+            }
+          }
         }
       },
       "members": {
-        "type": "array", "title": "Người đã giới thiệu (minh họa)", "minItems": 1, "maxItems": 20,
+        "type": "array",
+        "title": "Người đã giới thiệu (minh họa)",
+        "minItems": 1,
+        "maxItems": 20,
         "items": {
-          "type": "object", "required": ["name", "joinedDaysAgo", "events"],
+          "type": "object",
+          "required": [
+            "name",
+            "joinedDaysAgo",
+            "events"
+          ],
           "properties": {
-            "name": { "type": "string", "title": "Tên", "minLength": 1 },
-            "phone": { "type": "string", "title": "Số điện thoại (che bớt)" },
-            "joinedDaysAgo": { "type": "integer", "title": "Tham gia cách đây (ngày)", "minimum": 0, "maximum": 3650 },
+            "name": {
+              "type": "string",
+              "title": "Tên",
+              "minLength": 1
+            },
+            "phone": {
+              "type": "string",
+              "title": "Số điện thoại (che bớt)"
+            },
+            "joinedDaysAgo": {
+              "type": "integer",
+              "title": "Tham gia cách đây (ngày)",
+              "minimum": 0,
+              "maximum": 3650
+            },
             "events": {
-              "type": "array", "title": "Hoạt động", "maxItems": 40,
+              "type": "array",
+              "title": "Hoạt động",
+              "maxItems": 40,
               "items": {
-                "type": "object", "required": ["kind", "daysAgo", "time"],
+                "type": "object",
+                "required": [
+                  "kind",
+                  "daysAgo",
+                  "time"
+                ],
                 "properties": {
-                  "kind": { "type": "string", "title": "Loại", "enum": ["view", "cart", "order", "commission"] },
-                  "daysAgo": { "type": "integer", "title": "Cách đây (ngày)", "minimum": 0, "maximum": 3650 },
-                  "time": { "type": "string", "title": "Giờ", "format": "time" },
-                  "productId": { "type": "string", "title": "Mã sản phẩm" },
-                  "orderId": { "type": "string", "title": "Mã đơn" },
-                  "amount": { "type": "number", "title": "Số tiền (đồng)", "minimum": 0 },
-                  "status": { "type": "string", "title": "Đối soát", "enum": ["done", "pending"] }
+                  "kind": {
+                    "type": "string",
+                    "title": "Loại",
+                    "enum": [
+                      "view",
+                      "cart",
+                      "order",
+                      "commission"
+                    ]
+                  },
+                  "daysAgo": {
+                    "type": "integer",
+                    "title": "Cách đây (ngày)",
+                    "minimum": 0,
+                    "maximum": 3650
+                  },
+                  "time": {
+                    "type": "string",
+                    "title": "Giờ",
+                    "format": "time"
+                  },
+                  "productId": {
+                    "type": "string",
+                    "title": "Mã sản phẩm"
+                  },
+                  "orderId": {
+                    "type": "string",
+                    "title": "Mã đơn"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "title": "Số tiền (đồng)",
+                    "minimum": 0
+                  },
+                  "status": {
+                    "type": "string",
+                    "title": "Đối soát",
+                    "enum": [
+                      "done",
+                      "pending"
+                    ]
+                  }
                 }
               }
             }
@@ -52,35 +165,140 @@
         }
       },
       "chart": {
-        "type": "object", "title": "Biểu đồ hoa hồng theo tuần (nghìn đồng, T2 đến CN)", "required": ["last", "this"],
+        "type": "object",
+        "title": "Biểu đồ hoa hồng theo tuần (nghìn đồng, T2 đến CN)",
+        "required": [
+          "last",
+          "this"
+        ],
         "properties": {
-          "last": { "type": "object", "title": "Tuần trước", "required": ["done", "pending"], "properties": {
-            "done": { "type": "array", "title": "Đã đối soát", "minItems": 7, "maxItems": 7, "items": { "type": "number", "minimum": 0 } },
-            "pending": { "type": "array", "title": "Chờ đối soát", "minItems": 7, "maxItems": 7, "items": { "type": "number", "minimum": 0 } } } },
-          "this": { "type": "object", "title": "Tuần này", "required": ["done", "pending"], "properties": {
-            "done": { "type": "array", "title": "Đã đối soát", "minItems": 7, "maxItems": 7, "items": { "type": "number", "minimum": 0 } },
-            "pending": { "type": "array", "title": "Chờ đối soát", "minItems": 7, "maxItems": 7, "items": { "type": "number", "minimum": 0 } } } }
+          "last": {
+            "type": "object",
+            "title": "Tuần trước",
+            "required": [
+              "done",
+              "pending"
+            ],
+            "properties": {
+              "done": {
+                "type": "array",
+                "title": "Đã đối soát",
+                "minItems": 7,
+                "maxItems": 7,
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "pending": {
+                "type": "array",
+                "title": "Chờ đối soát",
+                "minItems": 7,
+                "maxItems": 7,
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "this": {
+            "type": "object",
+            "title": "Tuần này",
+            "required": [
+              "done",
+              "pending"
+            ],
+            "properties": {
+              "done": {
+                "type": "array",
+                "title": "Đã đối soát",
+                "minItems": 7,
+                "maxItems": 7,
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "pending": {
+                "type": "array",
+                "title": "Chờ đối soát",
+                "minItems": 7,
+                "maxItems": 7,
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
         }
       }
     }
   },
-  "screens": ["affiliate", "affiliate-pending", "affiliate-dash", "affiliate-member", "affiliate-history", "affiliate-share"],
-  "slots": ["home.shortcut", "account.row", "product.badge", "product.info", "checkout.discount"],
+  "screens": [
+    "affiliate",
+    "affiliate-pending",
+    "affiliate-dash",
+    "affiliate-member",
+    "affiliate-history",
+    "affiliate-share"
+  ],
+  "slots": [
+    "home.shortcut",
+    "account.row",
+    "product.badge",
+    "product.info",
+    "checkout.discount"
+  ],
   "opens": [],
   "handles": [],
   "provides": [],
   "emits": [],
   "listens": [],
-  "words": ["Săn thưởng", "Affiliate", "Hoa hồng", "hoa hồng"],
+  "words": [
+    "Săn thưởng",
+    "Affiliate",
+    "Hoa hồng",
+    "hoa hồng"
+  ],
   "panel": {
     "intro": "Khách của {brand} đăng ký làm cộng tác viên, chia sẻ sản phẩm và nhận hoa hồng khi người được giới thiệu mua hàng.",
     "purpose": "Biến khách quen thành kênh giới thiệu. Người mua vẫn trả giá bán lẻ, cộng tác viên nhận hoa hồng riêng.",
     "steps": "Chọn Săn thưởng ở Trang chủ hoặc Tài khoản, đăng ký, chờ duyệt (bấm nút Giả lập: Admin duyệt) rồi xem hoa hồng, người đã giới thiệu và chia sẻ sản phẩm.",
     "subs": [
-      { "id": "affiliate", "icon": "affiliate", "name": "Giới thiệu chương trình", "intro": "Trang giới thiệu quyền lợi và nút đăng ký.", "purpose": "Khách hiểu mình được gì trước khi đăng ký.", "steps": "Bấm Đăng ký tham gia để gửi yêu cầu." },
-      { "id": "affiliate-pending", "icon": "hourglass", "name": "Chờ duyệt", "intro": "Màn hình sau khi gửi đăng ký.", "purpose": "Báo khách hồ sơ đang được xét. Khách vẫn mua giá lẻ.", "steps": "Bấm Giả lập: Admin duyệt để thành cộng tác viên, hoặc Giả lập: Admin từ chối." },
-      { "id": "affiliate-dash", "icon": "coin", "name": "Hoa hồng và người giới thiệu", "intro": "Bảng điều khiển của cộng tác viên: hoa hồng, biểu đồ tuần, người đã giới thiệu, sản phẩm để chia sẻ.", "purpose": "Cộng tác viên theo dõi thu nhập và hoạt động của người mình giới thiệu.", "steps": "Đổi qua lại giữa các tab Hoa hồng, Người giới thiệu, Chia sẻ. Bấm một người để xem họ đã xem, thêm giỏ, đặt đơn gì. Bấm Rút hoa hồng để giả lập yêu cầu rút." },
-      { "id": "affiliate-share", "icon": "share", "name": "Chia sẻ sản phẩm", "intro": "Danh sách sản phẩm kèm hoa hồng, chọn bạn Zalo để gửi link có mã giới thiệu.", "purpose": "Đưa sản phẩm tới người quen ngay trong app.", "steps": "Bấm Chia sẻ ở một sản phẩm, chọn bạn rồi Gửi (giả lập)." }
+      {
+        "id": "affiliate",
+        "icon": "affiliate",
+        "name": "Giới thiệu chương trình",
+        "intro": "Trang giới thiệu quyền lợi và nút đăng ký.",
+        "purpose": "Khách hiểu mình được gì trước khi đăng ký.",
+        "steps": "Bấm Đăng ký tham gia để gửi yêu cầu."
+      },
+      {
+        "id": "affiliate-pending",
+        "icon": "hourglass",
+        "name": "Chờ duyệt",
+        "intro": "Màn hình sau khi gửi đăng ký.",
+        "purpose": "Báo khách hồ sơ đang được xét. Khách vẫn mua giá lẻ.",
+        "steps": "Bấm Giả lập: Admin duyệt để thành cộng tác viên, hoặc Giả lập: Admin từ chối."
+      },
+      {
+        "id": "affiliate-dash",
+        "icon": "coin",
+        "name": "Hoa hồng và người giới thiệu",
+        "intro": "Bảng điều khiển của cộng tác viên: hoa hồng, biểu đồ tuần, người đã giới thiệu, sản phẩm để chia sẻ.",
+        "purpose": "Cộng tác viên theo dõi thu nhập và hoạt động của người mình giới thiệu.",
+        "steps": "Đổi qua lại giữa các tab Hoa hồng, Người giới thiệu, Chia sẻ. Bấm một người để xem họ đã xem, thêm giỏ, đặt đơn gì. Bấm Rút hoa hồng để giả lập yêu cầu rút."
+      },
+      {
+        "id": "affiliate-share",
+        "icon": "share",
+        "name": "Chia sẻ sản phẩm",
+        "intro": "Danh sách sản phẩm kèm hoa hồng, chọn bạn Zalo để gửi link có mã giới thiệu.",
+        "purpose": "Đưa sản phẩm tới người quen ngay trong app.",
+        "steps": "Bấm Chia sẻ ở một sản phẩm, chọn bạn rồi Gửi (giả lập)."
+      }
     ]
   }
 }
