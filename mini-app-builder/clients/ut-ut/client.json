@@ -27,7 +27,8 @@
     "offers",
     "tiers",
     "points",
-    "checkout"
+    "checkout",
+    "warranty"
   ],
   "options": {
     "products": {
@@ -40,5 +41,11 @@
     "tiers: đang dùng nội dung mẫu, cần thay bằng nội dung của khách",
     "points: đang dùng nội dung mẫu, cần thay bằng nội dung của khách",
     "checkout: đang dùng nội dung mẫu, cần thay bằng nội dung của khách"
+  ],
+  "shortcuts": [
+    "products",
+    "news",
+    "zalo-oa",
+    "warranty"
   ]
 }
